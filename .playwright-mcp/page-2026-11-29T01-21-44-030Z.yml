@@ -1,0 +1,16 @@
+- main [ref=f23e11]:
+  - region "Email verification" [ref=f23e12]:
+    - generic [ref=f23e13]: mark_email_unread
+    - heading "CHECK YOUR EMAIL" [level=1] [ref=f23e15]
+    - paragraph [ref=f23e16]: "Verification email address:"
+    - paragraph [ref=f23e17]: your inbox
+    - textbox "Account email" [ref=f23e18]:
+      - /placeholder: Enter your account email
+    - button "Back to Sign In" [ref=f23e19]
+    - generic [ref=f23e20]:
+      - paragraph [ref=f23e21]:
+        - text: Didn't receive it?
+        - button "Resend Verification Email" [ref=f23e22] [cursor=pointer]
+      - paragraph [ref=f23e23]:
+        - text: Wrong email?
+        - button "Change Email Address" [ref=f23e24] [cursor=pointer]

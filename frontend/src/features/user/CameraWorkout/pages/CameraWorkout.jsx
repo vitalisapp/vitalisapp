@@ -6,6 +6,7 @@ import { useAuth } from '../../../../hooks/useAuth.jsx';
 import { WORKOUT_OPTIONS } from '../constants/workout.js';
 import { resolveWorkout, frameUrl } from '../constants/workoutGuide.js';
 import { useRepCounter, speak, assessPose } from '../hooks/useRepCounter.js';
+import { buildFormTracker } from '../hooks/formChecks.js';
 import { useHoldTimer } from '../hooks/useHoldTimer.js';
 import { useWorkoutSession } from '../hooks/useWorkoutSession.js';
 import { apiPost } from '../../../../lib/apiClient.js';
@@ -152,6 +153,10 @@ const CameraWorkout = () => {
   const wasHoldingRef = useRef(true);
   const WARN_COOLDOWN_MS = 4000;
   const lastPartialRef = useRef(0);
+  // Per-exercise form checks (squat / push-up): measured from real joint angles.
+  const formRef = useRef(null);
+  const getForm = () => (formRef.current ??= buildFormTracker());
+  const lastFormCueRef = useRef(0);
   useEffect(() => {
     partialHandlerRef.current = (type) => {
       const hint = partialHint(type);
@@ -268,8 +273,11 @@ const CameraWorkout = () => {
       tempoState = goodTempo ? 'Good' : 'Needs work';
       tempoNum = goodTempo ? 90 : 50;
     }
-    const alignGood = avgSym >= 70;
-    const scoreParts = [avgSym, avgSym];
+    // Real form checks (when enough reps were measured) beat the shoulder-level heuristic.
+    const techScore = getForm().sessionScore();
+    const formBase = techScore ?? avgSym;
+    const alignGood = formBase >= 70;
+    const scoreParts = [formBase, formBase];
     if (tempoNum !== null) scoreParts.push(tempoNum);
     const score = Math.max(0, Math.min(100, Math.round(scoreParts.reduce((a, b) => a + b, 0) / scoreParts.length)));
 
@@ -412,6 +420,7 @@ const CameraWorkout = () => {
       completedSetsRef.current = 0;
       setCompletedSets(0);
       samplesRef.current = [];
+      getForm().reset();
       pendingNavRef.current = null;
       skipSummaryRef.current = false;
       setSummary(null);
@@ -542,6 +551,7 @@ const CameraWorkout = () => {
       if (!isVisible || paused) {
         invalidateRep();
         updateHold(null, false);
+        getForm().breakRep();
         setBiometrics(prev => (prev.alignment === 30 ? prev : { ...prev, alignment: 30 }));
         return;
       }
@@ -563,8 +573,15 @@ const CameraWorkout = () => {
             doStopRef.current?.();
           }
         } else if (!selfTracked) {
+          const formReport = getForm().update(type, framing);
+          if (formReport?.issues.length && Date.now() - lastFormCueRef.current > WARN_COOLDOWN_MS) {
+            lastFormCueRef.current = Date.now();
+            const cue = formReport.issues[0].message;
+            setAiFeedback(cue);
+            if (voiceEnabled) speak(cue, 0.95, 1.0, false);
+          }
           countRep(landmarks, type, framing);
-          maybeAnalyze(landmarks);
+          maybeAnalyze(landmarks, getForm().summary());
           completeSetIfReady();
         }
       }
@@ -577,7 +594,7 @@ const CameraWorkout = () => {
       // is not instrumented yet so velocity stays 0 until wired. Card header
       // drives the form pill + alignment % (no fake precision).
       publishBiometrics({
-        alignment: isVisible ? Math.round(symScore) : 0,
+        alignment: isVisible ? Math.round(getForm().recentScore() ?? symScore) : 0,
         velocity:  0,
         symmetry:  Math.floor(symScore),
       });
@@ -632,6 +649,7 @@ const CameraWorkout = () => {
     try {
       resetReps();
       resetHold();
+      getForm().reset();
       const r = resolveWorkout(id);
       setAiFeedback(`Switched to ${r?.label ?? opt?.label ?? id}. ${r?.cue ?? opt?.cue ?? ''}`);
       if (isRecording) setIsRecording(false);

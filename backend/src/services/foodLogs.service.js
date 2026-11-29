@@ -242,7 +242,7 @@ async function suggestPlan(userId, body) {
   // 500 that made Macro Coach look broken.
   const [[{ caloriesSoFar }], plans, gRows] = await Promise.all([
     clientValid
-      ? Promise.resolve([[{ caloriesSoFar: Math.round(Number(clientSoFar)) }]])
+      ? Promise.resolve([{ caloriesSoFar: Math.round(Number(clientSoFar)) }])
       : db
           .execute(
             `SELECT COALESCE(SUM(calories), 0) AS caloriesSoFar

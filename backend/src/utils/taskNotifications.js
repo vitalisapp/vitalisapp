@@ -21,7 +21,11 @@ function fmtMinutes(seconds) {
   return `${h}h ${m % 60}m`;
 }
 
-/** Workout finished. Returns null for empty sessions (no reps and < 1 min). */
+/**
+ * Workout finished. Returns null for empty sessions (no reps and < 1 min).
+ * @param {import('../config/db').DbRow & { workout_type?: string | null, rep_count?: number | null, duration_seconds?: number | null }} log  a workout_logs row
+ * @param {{ manual?: boolean }} [options]
+ */
 function workoutMessage({ workout_type, rep_count, duration_seconds }, { manual = false } = {}) {
   const reps = Math.max(0, Number(rep_count) || 0);
   const secs = Math.max(0, Number(duration_seconds) || 0);

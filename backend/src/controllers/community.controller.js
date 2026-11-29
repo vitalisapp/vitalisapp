@@ -5,6 +5,7 @@ const communityService = require('../services/community.service');
 const { z } = require('zod');
 const { validId } = require('../utils/ids');
 
+/** @type {[string, ...string[]]} */
 const ALLOWED_TAGS = ['General', 'Training', 'Nutrition', 'Recovery'];
 
 const createPostSchema = z.object({

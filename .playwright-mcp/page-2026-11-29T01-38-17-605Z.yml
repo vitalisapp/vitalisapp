@@ -1,0 +1,394 @@
+- generic [ref=f32e815]:
+  - link "Skip to console content" [ref=f32e816] [cursor=pointer]:
+    - /url: "#admin-main"
+  - complementary "Admin console navigation" [ref=f32e817]:
+    - generic [ref=f32e818]:
+      - link "Vitalis admin home" [ref=f32e819] [cursor=pointer]:
+        - /url: /admin
+        - generic [ref=f32e821]:
+          - generic [ref=f32e822]: Vitalis
+          - generic [ref=f32e823]: Admin console
+      - button "Collapse admin sidebar" [expanded] [ref=f32e824] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f32e825]: left_panel_close
+    - navigation "Admin sections" [ref=f32e827]:
+      - group "Console" [ref=f32e828]:
+        - generic [ref=f32e830]: Console
+        - link "Overview" [ref=f32e831] [cursor=pointer]:
+          - /url: /admin
+          - generic [aria-hidden] [ref=f32e833]: space_dashboard
+        - link "Users" [ref=f32e835] [cursor=pointer]:
+          - /url: /admin/users
+          - generic [aria-hidden] [ref=f32e837]: group
+        - link "Monitoring" [ref=f32e839] [cursor=pointer]:
+          - /url: /admin/monitoring
+          - generic [aria-hidden] [ref=f32e841]: monitor_heart
+      - group "Content" [ref=f32e843]:
+        - generic [ref=f32e845]: Content
+        - link "Content" [ref=f32e846] [cursor=pointer]:
+          - /url: /admin/content
+          - generic [aria-hidden] [ref=f32e848]: library_books
+        - link "AI Usage" [ref=f32e850] [cursor=pointer]:
+          - /url: /admin/ai-usage
+          - generic [aria-hidden] [ref=f32e852]: monitoring
+      - group "Security" [ref=f32e854]:
+        - generic [ref=f32e856]: Security
+        - link "Access QR" [ref=f32e857] [cursor=pointer]:
+          - /url: /admin/access
+          - generic [aria-hidden] [ref=f32e859]: qr_code_2
+        - link "Audit Trail" [ref=f32e861] [cursor=pointer]:
+          - /url: /admin/audit
+          - generic [aria-hidden] [ref=f32e863]: history_edu
+    - generic [ref=f32e865]:
+      - button "Sign out" [ref=f32e866] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f32e868]: logout
+      - link "Admin — profile & settings" [ref=f32e870] [cursor=pointer]:
+        - /url: /admin/profile
+        - generic [ref=f32e871]: A
+        - generic [aria-hidden] [ref=f32e873]:
+          - generic [ref=f32e874]: Admin
+          - generic [ref=f32e875]: Administrator · Elevated access
+        - generic [aria-hidden] [ref=f32e876]: chevron_right
+  - generic [ref=f32e877]:
+    - banner [ref=f32e878]:
+      - search [ref=f32e880]:
+        - generic [aria-hidden] [ref=f32e881]: search
+        - searchbox "Search members by name or email" [ref=f32e882]
+        - generic [aria-hidden] [ref=f32e883]: ↵
+      - generic [ref=f32e884]:
+        - button "Notifications (4 unread)" [ref=f32e977] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f32e887]: notifications
+          - generic [aria-hidden]: "4"
+        - button "Switch to light mode" [pressed] [ref=f32e889] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f32e890]:
+            - generic [aria-hidden] [ref=f32e892]: light_mode
+            - generic [aria-hidden] [ref=f32e894]: dark_mode
+        - button "Account menu" [ref=f32e895] [cursor=pointer]:
+          - generic [ref=f32e896]:
+            - generic [ref=f32e897]: Admin
+            - generic [ref=f32e898]: Administrator
+          - generic [ref=f32e899]:
+            - generic [ref=f32e900]: A
+            - img "Your password is weak — open Profile" [ref=f32e901]: "!"
+          - generic [aria-hidden] [ref=f32e902]: expand_more
+    - main [ref=f32e903]:
+      - generic [ref=f32e904]:
+        - generic [ref=f32e906]:
+          - generic [ref=f32e907]:
+            - generic [ref=f32e908]: Sunday, November 29 · Administration
+            - heading [level=1] [ref=f32e909]:
+              - text: Platform
+              - emphasis [ref=f32e910]: overview.
+            - paragraph [ref=f32e911]: Welcome back, Admin. Live platform health, access and content — the numbers below come straight from the database, and every admin action is audited.
+          - generic [ref=f32e913]:
+            - generic [ref=f32e914]: Live data
+            - button "Export" [ref=f32e917] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f32e918]: download
+              - text: Export
+              - generic [aria-hidden] [ref=f32e919]: expand_more
+            - button "Refresh" [ref=f32e920] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f32e921]: refresh
+              - text: Refresh
+        - generic [ref=f32e978]:
+          - generic [ref=f32e979]:
+            - region "Statistics" [ref=f32e980]:
+              - generic [ref=f32e981]:
+                - generic [ref=f32e982]:
+                  - heading "Statistics" [level=2] [ref=f32e983]
+                  - paragraph [ref=f32e984]: Member growth, sessions and AI activity across the platform.
+                - group "Analytics window" [ref=f32e985]:
+                  - button "7 days" [ref=f32e986] [cursor=pointer]
+                  - button "14 days" [pressed] [ref=f32e987] [cursor=pointer]
+                  - button "30 days" [ref=f32e988] [cursor=pointer]
+              - generic [ref=f32e989]:
+                - article [ref=f32e990]:
+                  - generic [ref=f32e991]:
+                    - generic [ref=f32e992]: Total members
+                    - generic [aria-hidden] [ref=f32e994]: group
+                  - generic [ref=f32e995]: "17"
+                  - paragraph [ref=f32e996]:
+                    - generic [aria-hidden] [ref=f32e997]: trending_up
+                    - text: 11 joined this week
+                - article [ref=f32e998]:
+                  - generic [ref=f32e999]:
+                    - generic [ref=f32e1000]: Active sessions
+                    - generic [aria-hidden] [ref=f32e1002]: devices
+                  - generic [ref=f32e1003]: "66"
+                  - paragraph [ref=f32e1004]: Known devices in the last 30 days
+                - article [ref=f32e1005]:
+                  - generic [ref=f32e1006]:
+                    - generic [ref=f32e1007]: AI calls today
+                    - generic [aria-hidden] [ref=f32e1009]: neurology
+                  - generic [ref=f32e1010]: "2"
+                  - paragraph [ref=f32e1011]: 169 lifetime calls
+                - article [ref=f32e1012]:
+                  - generic [ref=f32e1013]:
+                    - generic [ref=f32e1014]: Community posts
+                    - generic [aria-hidden] [ref=f32e1016]: forum
+                  - generic [ref=f32e1017]: "9"
+                  - paragraph [ref=f32e1018]: Public feed content
+              - generic [ref=f32e1019]:
+                - generic [ref=f32e1020]:
+                  - generic [ref=f32e1021]:
+                    - heading "AI activity" [level=3] [ref=f32e1022]
+                    - paragraph [ref=f32e1023]: Daily calls versus distinct active members · last 14 days
+                  - generic [ref=f32e1024]:
+                    - generic [ref=f32e1025]: AI calls
+                    - generic [ref=f32e1027]: Active members
+                - img "AI calls versus active members over the last 14 days trend chart" [ref=f32e1030]
+                - generic [ref=f32e1031]:
+                  - generic [ref=f32e1032]: 169 calls in 14 days
+                  - generic [ref=f32e1033]: Peak 91 calls in a day
+                  - generic [ref=f32e1034]: 11 new members in 30 days
+              - generic [ref=f32e1035]:
+                - generic [ref=f32e1036]:
+                  - generic [ref=f32e1037]:
+                    - heading "SMS verification" [level=3] [ref=f32e1038]
+                    - paragraph [ref=f32e1039]: UniSMS credits and verification codes sent · last 14 days
+                  - generic [ref=f32e1040]:
+                    - generic [ref=f32e1041]: SMS sent
+                    - generic [ref=f32e1043]: Phones verified
+                - status [ref=f32e1045]:
+                  - generic [aria-hidden] [ref=f32e1047]: sms
+                  - generic [ref=f32e1048]:
+                    - generic [ref=f32e1049]: UniSMS credits left
+                    - generic [ref=f32e1050]: "9"
+                    - generic [ref=f32e1053]: Warning below 20 · critical at 5 · checked Just now
+                  - generic [ref=f32e1054]:
+                    - generic [ref=f32e1055]:
+                      - generic [aria-hidden] [ref=f32e1056]: warning
+                      - text: Running low
+                    - generic [ref=f32e1057]: Sender ID Unisoft
+                    - button "Refresh" [ref=f32e1058] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=f32e1059]: refresh
+                      - text: Refresh
+                - img "Verification SMS sent versus phones verified over the last 14 days trend chart" [ref=f32e1061]
+                - generic [ref=f32e1062]:
+                  - generic [ref=f32e1063]: 3 SMS sent in 14 days
+                  - generic [ref=f32e1064]: 3 phones verified
+                  - generic [ref=f32e1065]: 0 sent today
+                  - generic [ref=f32e1066]: 3 members verified by phone
+            - generic [ref=f32e1067]:
+              - generic [ref=f32e1068]:
+                - generic [ref=f32e1069]:
+                  - heading "Member engagement" [level=2] [ref=f32e1070]:
+                    - generic [aria-hidden] [ref=f32e1071]: monitor_heart
+                    - text: Member engagement
+                  - paragraph [ref=f32e1072]: Last 7 days, from members' own workout, meal and weight logs.
+                - link "Open monitoring" [ref=f32e1074] [cursor=pointer]:
+                  - /url: /admin/monitoring
+                  - text: Open monitoring
+                  - generic [aria-hidden] [ref=f32e1075]: arrow_forward
+              - generic [ref=f32e1076]:
+                - paragraph [ref=f32e1077]: 44% of members logged activity in the last 7 days. 15 of 16 need attention (0 inactive). The most common gap is "no meals logged this week" (12 members).
+                - img "1 green, 15 yellow, 0 red" [ref=f32e1078]
+                - generic [ref=f32e1081]:
+                  - link "Active 1" [ref=f32e1082] [cursor=pointer]:
+                    - /url: /admin/monitoring?status=green
+                    - text: Active
+                    - generic [ref=f32e1084]: "1"
+                  - link "Needs attention 15" [ref=f32e1085] [cursor=pointer]:
+                    - /url: /admin/monitoring?status=yellow
+                    - text: Needs attention
+                    - generic [ref=f32e1087]: "15"
+                  - link "Inactive 0" [ref=f32e1088] [cursor=pointer]:
+                    - /url: /admin/monitoring?status=red
+                    - text: Inactive
+                    - generic [ref=f32e1090]: "0"
+                - generic [ref=f32e1091]:
+                  - generic [ref=f32e1092]:
+                    - generic [ref=f32e1093]:
+                      - text: "7"
+                      - generic [ref=f32e1094]: / 16
+                    - generic [ref=f32e1095]: Members active
+                  - generic [ref=f32e1096]:
+                    - generic [ref=f32e1097]: "31"
+                    - generic [ref=f32e1098]: Workouts logged
+                  - generic [ref=f32e1099]:
+                    - generic [ref=f32e1100]: "13"
+                    - generic [ref=f32e1101]: Meals logged
+            - generic [ref=f32e1102]:
+              - generic [ref=f32e1103]:
+                - generic [ref=f32e1105]:
+                  - heading "Platform breakdown" [level=2] [ref=f32e1106]:
+                    - generic [aria-hidden] [ref=f32e1107]: category
+                    - text: Platform breakdown
+                  - paragraph [ref=f32e1108]: Explore the live counters behind each workspace.
+                - generic [ref=f32e1109]:
+                  - group "Metric category" [ref=f32e1110]:
+                    - button "Members" [pressed] [ref=f32e1111] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=f32e1112]: group
+                      - text: Members
+                    - button "Training" [ref=f32e1113] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=f32e1114]: exercise
+                      - text: Training
+                    - button "Nutrition" [ref=f32e1115] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=f32e1116]: restaurant
+                      - text: Nutrition
+                    - button "Content" [ref=f32e1117] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=f32e1118]: auto_stories
+                      - text: Content
+                  - generic [ref=f32e1119]:
+                    - generic [ref=f32e1120]:
+                      - generic [aria-hidden] [ref=f32e1122]: how_to_reg
+                      - generic [ref=f32e1123]:
+                        - generic [ref=f32e1124]: "17"
+                        - generic [ref=f32e1125]: Active accounts
+                    - generic [ref=f32e1126]:
+                      - generic [aria-hidden] [ref=f32e1128]: person_off
+                      - generic [ref=f32e1129]:
+                        - generic [ref=f32e1130]: "0"
+                        - generic [ref=f32e1131]: Deactivated
+                    - generic [ref=f32e1132]:
+                      - generic [aria-hidden] [ref=f32e1134]: shield_person
+                      - generic [ref=f32e1135]:
+                        - generic [ref=f32e1136]: "1"
+                        - generic [ref=f32e1137]: Admin accounts
+                    - generic [ref=f32e1138]:
+                      - generic [aria-hidden] [ref=f32e1140]: person_add
+                      - generic [ref=f32e1141]:
+                        - generic [ref=f32e1142]: "11"
+                        - generic [ref=f32e1143]: New in 30 days
+              - generic [ref=f32e1144]:
+                - generic [ref=f32e1145]:
+                  - generic [ref=f32e1146]:
+                    - heading "Needs attention" [level=2] [ref=f32e1147]:
+                      - generic [aria-hidden] [ref=f32e1148]: notification_important
+                      - text: Needs attention
+                    - paragraph [ref=f32e1149]: Accounts that may need a nudge or a review.
+                  - generic [ref=f32e1150]: 1 to review
+                - generic [ref=f32e1152]:
+                  - generic [ref=f32e1153]:
+                    - generic [ref=f32e1154]:
+                      - generic [aria-hidden] [ref=f32e1156]: mark_email_unread
+                      - generic [ref=f32e1157]:
+                        - generic [ref=f32e1158]: Unverified emails
+                        - generic [ref=f32e1159]: Never confirmed their address
+                      - generic [ref=f32e1160]: "0"
+                    - generic [ref=f32e1161]:
+                      - generic [aria-hidden] [ref=f32e1163]: pending_actions
+                      - generic [ref=f32e1164]:
+                        - generic [ref=f32e1165]: Onboarding incomplete
+                        - generic [ref=f32e1166]: Profile setup not finished
+                      - generic [ref=f32e1167]: "1"
+                    - generic [ref=f32e1168]:
+                      - generic [aria-hidden] [ref=f32e1170]: person_off
+                      - generic [ref=f32e1171]:
+                        - generic [ref=f32e1172]: Deactivated accounts
+                        - generic [ref=f32e1173]: Access currently suspended
+                      - generic [ref=f32e1174]: "0"
+                    - generic [ref=f32e1175]:
+                      - generic [aria-hidden] [ref=f32e1177]: person_add
+                      - generic [ref=f32e1178]:
+                        - generic [ref=f32e1179]: New in 30 days
+                        - generic [ref=f32e1180]: Recently joined members
+                      - generic [ref=f32e1181]: "11"
+                  - link "Review members" [ref=f32e1183] [cursor=pointer]:
+                    - /url: /admin/users
+                    - generic [aria-hidden] [ref=f32e1184]: group
+                    - text: Review members
+          - complementary "Calendar and admin activity" [ref=f32e1185]:
+            - generic [ref=f32e1186]:
+              - generic [ref=f32e1188]:
+                - heading "Calendar" [level=2] [ref=f32e1189]:
+                  - generic [aria-hidden] [ref=f32e1190]: calendar_month
+                  - text: Calendar
+                - paragraph [ref=f32e1191]: Pick a day to inspect the actions recorded on it.
+              - generic [ref=f32e1193]:
+                - generic [ref=f32e1194]:
+                  - generic [ref=f32e1195]: November 2026
+                  - generic [ref=f32e1196]:
+                    - button "Previous month" [ref=f32e1197] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=f32e1198]: chevron_left
+                    - button "Today" [ref=f32e1199] [cursor=pointer]
+                    - button "Next month" [ref=f32e1200] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=f32e1201]: chevron_right
+                - group "November 2026 calendar" [ref=f32e1202]:
+                  - generic [aria-hidden] [ref=f32e1203]: M
+                  - generic [aria-hidden] [ref=f32e1204]: T
+                  - generic [aria-hidden] [ref=f32e1205]: W
+                  - generic [aria-hidden] [ref=f32e1206]: T
+                  - generic [aria-hidden] [ref=f32e1207]: F
+                  - generic [aria-hidden] [ref=f32e1208]: S
+                  - generic [aria-hidden] [ref=f32e1209]: S
+                  - button "Monday, October 26, 2026" [ref=f32e1210] [cursor=pointer]: "26"
+                  - button "Tuesday, October 27, 2026" [ref=f32e1211] [cursor=pointer]: "27"
+                  - button "Wednesday, October 28, 2026" [ref=f32e1212] [cursor=pointer]: "28"
+                  - button "Thursday, October 29, 2026" [ref=f32e1213] [cursor=pointer]: "29"
+                  - button "Friday, October 30, 2026" [ref=f32e1214] [cursor=pointer]: "30"
+                  - button "Saturday, October 31, 2026" [ref=f32e1215] [cursor=pointer]: "31"
+                  - button "Sunday, November 1, 2026" [ref=f32e1216] [cursor=pointer]: "1"
+                  - button "Monday, November 2, 2026" [ref=f32e1217] [cursor=pointer]: "2"
+                  - button "Tuesday, November 3, 2026" [ref=f32e1218] [cursor=pointer]: "3"
+                  - button "Wednesday, November 4, 2026" [ref=f32e1219] [cursor=pointer]: "4"
+                  - button "Thursday, November 5, 2026" [ref=f32e1220] [cursor=pointer]: "5"
+                  - button "Friday, November 6, 2026" [ref=f32e1221] [cursor=pointer]: "6"
+                  - button "Saturday, November 7, 2026" [ref=f32e1222] [cursor=pointer]: "7"
+                  - button "Sunday, November 8, 2026" [ref=f32e1223] [cursor=pointer]: "8"
+                  - button "Monday, November 9, 2026" [ref=f32e1224] [cursor=pointer]: "9"
+                  - button "Tuesday, November 10, 2026" [ref=f32e1225] [cursor=pointer]: "10"
+                  - button "Wednesday, November 11, 2026" [ref=f32e1226] [cursor=pointer]: "11"
+                  - button "Thursday, November 12, 2026" [ref=f32e1227] [cursor=pointer]: "12"
+                  - button "Friday, November 13, 2026" [ref=f32e1228] [cursor=pointer]: "13"
+                  - button "Saturday, November 14, 2026" [ref=f32e1229] [cursor=pointer]: "14"
+                  - button "Sunday, November 15, 2026" [ref=f32e1230] [cursor=pointer]: "15"
+                  - button "Monday, November 16, 2026" [ref=f32e1231] [cursor=pointer]: "16"
+                  - button "Tuesday, November 17, 2026" [ref=f32e1232] [cursor=pointer]: "17"
+                  - button "Wednesday, November 18, 2026" [ref=f32e1233] [cursor=pointer]: "18"
+                  - button "Thursday, November 19, 2026" [ref=f32e1234] [cursor=pointer]: "19"
+                  - button "Friday, November 20, 2026" [ref=f32e1235] [cursor=pointer]: "20"
+                  - button "Saturday, November 21, 2026" [ref=f32e1236] [cursor=pointer]: "21"
+                  - button "Sunday, November 22, 2026, 7 admin actions" [ref=f32e1237] [cursor=pointer]: "22"
+                  - button "Monday, November 23, 2026" [ref=f32e1239] [cursor=pointer]: "23"
+                  - button "Tuesday, November 24, 2026" [ref=f32e1240] [cursor=pointer]: "24"
+                  - button "Wednesday, November 25, 2026" [ref=f32e1241] [cursor=pointer]: "25"
+                  - button "Thursday, November 26, 2026" [ref=f32e1242] [cursor=pointer]: "26"
+                  - button "Friday, November 27, 2026" [ref=f32e1243] [cursor=pointer]: "27"
+                  - button "Saturday, November 28, 2026" [ref=f32e1244] [cursor=pointer]: "28"
+                  - button "Sunday, November 29, 2026, 4 admin actions" [ref=f32e1245] [cursor=pointer]: "29"
+                  - button "Monday, November 30, 2026" [ref=f32e1247] [cursor=pointer]: "30"
+                  - button "Tuesday, December 1, 2026" [ref=f32e1248] [cursor=pointer]: "1"
+                  - button "Wednesday, December 2, 2026" [ref=f32e1249] [cursor=pointer]: "2"
+                  - button "Thursday, December 3, 2026" [ref=f32e1250] [cursor=pointer]: "3"
+                  - button "Friday, December 4, 2026" [ref=f32e1251] [cursor=pointer]: "4"
+                  - button "Saturday, December 5, 2026" [ref=f32e1252] [cursor=pointer]: "5"
+                  - button "Sunday, December 6, 2026" [ref=f32e1253] [cursor=pointer]: "6"
+                - generic [ref=f32e1254]:
+                  - generic [ref=f32e1255]: Sun, Nov 29 · today
+                  - generic [ref=f32e1256]: 2 active days
+            - generic [ref=f32e1257]:
+              - generic [ref=f32e1258]:
+                - generic [ref=f32e1259]:
+                  - heading "Recent activity" [level=2] [ref=f32e1260]:
+                    - generic [aria-hidden] [ref=f32e1261]: history
+                    - text: Recent activity
+                  - paragraph [ref=f32e1262]: The latest actions taken inside the console.
+                - link "View trail" [ref=f32e1264] [cursor=pointer]:
+                  - /url: /admin/audit
+                  - text: View trail
+                  - generic [aria-hidden] [ref=f32e1265]: arrow_forward
+              - list [ref=f32e1267]:
+                - listitem [ref=f32e1268]:
+                  - generic [aria-hidden] [ref=f32e1270]: qr_code_2
+                  - generic [ref=f32e1271]:
+                    - paragraph [ref=f32e1272]: Admin · Access QR turned on
+                    - paragraph [ref=f32e1273]: Platform · 9h ago
+                - listitem [ref=f32e1274]:
+                  - generic [aria-hidden] [ref=f32e1276]: qr_code_2
+                  - generic [ref=f32e1277]:
+                    - paragraph [ref=f32e1278]: Admin · Access QR turned off
+                    - paragraph [ref=f32e1279]: Platform · 9h ago
+                - listitem [ref=f32e1280]:
+                  - generic [aria-hidden] [ref=f32e1282]: qr_code_2
+                  - generic [ref=f32e1283]:
+                    - paragraph [ref=f32e1284]: Admin · Access QR turned on
+                    - paragraph [ref=f32e1285]: Platform · 9h ago
+                - listitem [ref=f32e1286]:
+                  - generic [aria-hidden] [ref=f32e1288]: qr_code_2
+                  - generic [ref=f32e1289]:
+                    - paragraph [ref=f32e1290]: Admin · Access QR turned off
+                    - paragraph [ref=f32e1291]: Platform · 9h ago
+                - listitem [ref=f32e1292]:
+                  - generic [aria-hidden] [ref=f32e1294]: bolt
+                  - generic [ref=f32e1295]:
+                    - paragraph [ref=f32e1296]: Admin · demo_seed
+                    - paragraph [ref=f32e1297]: user5 · Nov 22

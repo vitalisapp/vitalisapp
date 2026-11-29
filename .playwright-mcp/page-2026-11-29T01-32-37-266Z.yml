@@ -1,0 +1,309 @@
+- generic [ref=f30e53]:
+  - complementary "Primary" [ref=f30e54]:
+    - generic [ref=f30e55]:
+      - link "Vitalis dashboard" [ref=f30e56] [cursor=pointer]:
+        - /url: /dashboard
+        - generic [ref=f30e58]: Vitalis
+      - button "Collapse sidebar" [expanded] [ref=f30e59] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f30e60]: left_panel_close
+    - navigation "Primary navigation" [ref=f30e62]:
+      - group "Overview" [ref=f30e63]:
+        - generic [ref=f30e65]: Overview
+        - link "Dashboard" [ref=f30e66] [cursor=pointer]:
+          - /url: /dashboard
+          - generic [aria-hidden] [ref=f30e68]: dashboard
+      - group "Fitness" [ref=f30e70]:
+        - generic [ref=f30e72]: Fitness
+        - link "Nutrition" [ref=f30e73] [cursor=pointer]:
+          - /url: /meal-tracker
+          - generic [aria-hidden] [ref=f30e75]: restaurant
+        - link "Training" [ref=f30e77] [cursor=pointer]:
+          - /url: /workouts
+          - generic [aria-hidden] [ref=f30e79]: exercise
+        - link "Plans" [ref=f30e81] [cursor=pointer]:
+          - /url: /plans
+          - generic [aria-hidden] [ref=f30e83]: book
+        - link "Activity" [ref=f30e85] [cursor=pointer]:
+          - /url: /activity-map
+          - generic [aria-hidden] [ref=f30e87]: directions_run
+        - link "Progress" [ref=f30e89] [cursor=pointer]:
+          - /url: /logs
+          - generic [aria-hidden] [ref=f30e91]: history
+      - group "Social" [ref=f30e93]:
+        - generic [ref=f30e95]: Social
+        - link "Community" [ref=f30e96] [cursor=pointer]:
+          - /url: /community
+          - generic [aria-hidden] [ref=f30e98]: groups
+    - generic [ref=f30e100]:
+      - button "Feedback" [ref=f30e101] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f30e103]: rate_review
+      - button "Log out" [ref=f30e105] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f30e107]: logout
+      - link "User5 — profile & settings" [ref=f30e109] [cursor=pointer]:
+        - /url: /profile
+        - generic [ref=f30e110]: U
+        - generic [aria-hidden] [ref=f30e112]:
+          - generic [ref=f30e113]: User5
+          - generic [ref=f30e114]: Member
+        - generic [aria-hidden] [ref=f30e115]: chevron_right
+  - banner [ref=f30e116]:
+    - generic [ref=f30e120]:
+      - generic [aria-hidden] [ref=f30e121]: search
+      - combobox "Jump to a page" [ref=f30e122]
+      - generic [aria-hidden] [ref=f30e123]: Ctrl K
+    - generic [ref=f30e124]:
+      - button "Notifications" [ref=f30e126] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f30e127]: notifications
+      - button "Switch to light mode" [pressed] [ref=f30e129] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f30e130]:
+          - generic [aria-hidden] [ref=f30e132]: light_mode
+          - generic [aria-hidden] [ref=f30e134]: dark_mode
+      - button "Account menu" [ref=f30e135] [cursor=pointer]:
+        - generic [ref=f30e136]:
+          - generic [ref=f30e137]: User5
+          - generic [ref=f30e138]: Member
+        - generic [ref=f30e139]:
+          - generic [ref=f30e140]: U
+          - img "Your password is weak — open Profile" [ref=f30e141]: "!"
+        - generic [aria-hidden] [ref=f30e142]: expand_more
+  - main [ref=f30e143]:
+    - generic [ref=f30e145]:
+      - generic [ref=f30e146]:
+        - generic [ref=f30e147]: Today's dashboard
+        - heading [level=1] [ref=f30e148]:
+          - text: Good morning,
+          - emphasis [ref=f30e149]: user5
+          - text: .
+        - paragraph [ref=f30e150]: 1,500 kcal left today — no sessions logged yet.
+        - generic [ref=f30e151]:
+          - button "add Quick Log" [ref=f30e152]:
+            - generic [ref=f30e153]: add
+            - text: Quick Log
+          - generic [ref=f30e154]: Sun, Nov 29 • 09:32 AM
+          - button "Refresh" [ref=f30e155] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f30e156]: refresh
+            - text: Refresh
+      - region "Today's activity summary" [ref=f30e157]:
+        - generic [ref=f30e159]:
+          - generic [ref=f30e160]:
+            - generic [ref=f30e161]:
+              - generic [aria-hidden] [ref=f30e162]: bolt
+              - text: Today · Vitalis
+            - paragraph [ref=f30e163]:
+              - text: 1,500
+              - generic [ref=f30e164]: kcal remaining today
+            - generic [ref=f30e165]:
+              - generic [ref=f30e166]:
+                - generic [aria-hidden] [ref=f30e167]: restaurant
+                - text: 0 kcal eaten
+              - generic [ref=f30e168]:
+                - generic [aria-hidden] [ref=f30e169]: local_fire_department
+                - text: 0 kcal burned
+              - generic [ref=f30e170]:
+                - generic [aria-hidden] [ref=f30e171]: timer
+                - text: 0 / 30 min
+          - generic [ref=f30e172]:
+            - button "Log activity" [ref=f30e173] [cursor=pointer]:
+              - text: Log activity
+              - generic [aria-hidden] [ref=f30e175]: arrow_forward
+            - button "Start workout" [ref=f30e176] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f30e177]: fitness_center
+              - text: Start workout
+      - region "Your coach" [ref=f30e178]
+      - region "Daily streak" [ref=f30e180]
+      - generic [ref=f30e186]:
+        - generic [ref=f30e187]:
+          - generic [ref=f30e189]:
+            - heading "Your Week" [level=2] [ref=f30e190]
+            - paragraph [ref=f30e191]: This week at a glance
+          - group "This week" [ref=f30e192]:
+            - generic [aria-hidden]:
+              - generic: Mon
+              - generic: –
+            - generic [aria-hidden]:
+              - generic: Tue
+              - generic: –
+            - generic [aria-hidden]:
+              - generic: Wed
+              - generic: –
+            - generic [aria-hidden]:
+              - generic: Thu
+              - generic: –
+            - generic [aria-hidden]:
+              - generic: Fri
+              - generic: –
+            - generic [aria-hidden]:
+              - generic: Sat
+              - generic: –
+            - generic [aria-hidden]:
+              - generic: Sun
+              - generic: –
+          - generic [ref=f30e193]:
+            - generic [ref=f30e194]:
+              - generic [aria-hidden] [ref=f30e195]: touch_app
+              - text: Tap a day to review · future days locked
+            - generic [aria-hidden] [ref=f30e196]:
+              - generic [ref=f30e197]: Workout
+              - generic [ref=f30e199]: Meals
+        - button "Get started No workout yet today Start a session or log your activity" [ref=f30e201] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f30e203]: exercise
+          - generic [ref=f30e204]:
+            - generic [ref=f30e205]: Get started
+            - generic [ref=f30e206]: No workout yet today
+            - generic [ref=f30e207]: Start a session or log your activity
+          - generic [aria-hidden] [ref=f30e210]: arrow_forward
+      - generic [ref=f30e212]:
+        - generic [ref=f30e215]:
+          - heading "Today's Plan" [level=2] [ref=f30e216]
+          - paragraph [ref=f30e217]: Your targets for today
+        - generic [ref=f30e218]:
+          - generic [aria-hidden] [ref=f30e220]: local_fire_department
+          - generic [ref=f30e221]:
+            - text: "0"
+            - generic [ref=f30e222]: Active calories burned
+        - generic [ref=f30e223]:
+          - generic [ref=f30e224]:
+            - generic [aria-hidden] [ref=f30e226]: fitness_center
+            - generic [ref=f30e228]:
+              - generic [ref=f30e229]: Workout
+              - generic [ref=f30e230]:
+                - strong [ref=f30e231]: 0/30
+                - text: min
+            - generic [aria-hidden] [ref=f30e233]: radio_button_unchecked
+          - generic [ref=f30e234]:
+            - generic [aria-hidden] [ref=f30e236]: footprint
+            - generic [ref=f30e238]:
+              - generic [ref=f30e239]: Steps
+              - generic [ref=f30e240]:
+                - strong [ref=f30e241]: "0"
+                - text: / 8,000
+            - generic [aria-hidden] [ref=f30e243]: radio_button_unchecked
+        - button "Log Activity" [ref=f30e245] [cursor=pointer]:
+          - text: Log Activity
+          - generic [aria-hidden] [ref=f30e247]: add
+        - generic [ref=f30e248]:
+          - generic [ref=f30e249]:
+            - generic [ref=f30e250]: Loading your plans…
+            - generic [ref=f30e251]: Checking your enrollments
+          - button "Explore plans" [disabled] [ref=f30e252]
+      - generic [ref=f30e254]:
+        - generic [ref=f30e255]:
+          - generic [ref=f30e256]:
+            - generic [ref=f30e257]: Steps
+            - generic [aria-hidden] [ref=f30e259]: footprint
+          - generic [ref=f30e260]:
+            - paragraph [ref=f30e261]: "0"
+            - paragraph [ref=f30e262]: of 8,000 step goal
+          - generic [ref=f30e265]:
+            - generic [ref=f30e266]: Progress
+            - strong [ref=f30e267]: 0%
+        - generic [ref=f30e268]:
+          - generic [ref=f30e269]:
+            - generic [ref=f30e270]: Calories
+            - generic [aria-hidden] [ref=f30e272]: local_fire_department
+          - generic [ref=f30e273]:
+            - paragraph [ref=f30e274]: 0kcal
+            - paragraph [ref=f30e275]: eaten of 1,500 kcal target
+          - generic [ref=f30e278]:
+            - generic [ref=f30e279]: Burned
+            - strong [ref=f30e280]: 0 kcal
+        - generic [ref=f30e281]:
+          - generic [ref=f30e282]:
+            - generic [ref=f30e283]: Workout
+            - generic [aria-hidden] [ref=f30e285]: timer
+          - generic [ref=f30e286]:
+            - paragraph [ref=f30e287]: 0min
+            - paragraph [ref=f30e288]: of 30 min goal
+          - generic [ref=f30e291]:
+            - generic [ref=f30e292]: Sessions
+            - strong [ref=f30e293]: "0"
+        - generic [ref=f30e294]:
+          - generic [ref=f30e295]:
+            - generic [ref=f30e297]:
+              - heading "Macro Focus" [level=2] [ref=f30e298]
+              - paragraph [ref=f30e299]: Today's intake vs targets
+            - button "Add food" [ref=f30e300] [cursor=pointer]:
+              - text: Add food
+              - generic [aria-hidden] [ref=f30e301]: arrow_forward
+          - button [ref=f30e302] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f30e303]: egg_alt
+            - generic [ref=f30e304]:
+              - strong [ref=f30e305]: No macro targets yet
+              - text: Set a fitness goal to unlock personalized macro tracking
+      - generic [ref=f30e307]:
+        - generic [ref=f30e308]:
+          - generic [ref=f30e309]:
+            - generic [ref=f30e311]:
+              - heading "Workout Progress" [level=2] [ref=f30e312]
+              - paragraph [ref=f30e313]: Today vs your goal
+            - button "Open" [ref=f30e314] [cursor=pointer]:
+              - text: Open
+              - generic [aria-hidden] [ref=f30e315]: arrow_forward
+          - generic [ref=f30e316]:
+            - generic [ref=f30e321]:
+              - generic [ref=f30e322]: 0%
+              - generic [ref=f30e323]: Complete
+            - generic [ref=f30e324]:
+              - generic [ref=f30e325]:
+                - generic [ref=f30e326]: Today
+                - strong [ref=f30e327]: 0/30 min
+              - generic [ref=f30e328]:
+                - generic [ref=f30e329]: Sessions
+                - strong [ref=f30e330]: "0"
+              - generic [ref=f30e331]:
+                - generic [ref=f30e332]: This week
+                - strong [ref=f30e333]: 0 min
+        - generic [ref=f30e334]:
+          - generic [ref=f30e336]:
+            - generic [aria-hidden] [ref=f30e337]: bolt
+            - text: Motivation
+          - heading "Keep pushing your limits." [level=2] [ref=f30e338]
+          - paragraph [ref=f30e339]: A focused session today is how progress compounds.
+          - button "Start a workout" [ref=f30e340] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f30e341]: fitness_center
+            - text: Start a workout
+        - generic [ref=f30e342]:
+          - generic [ref=f30e345]:
+            - heading "This Week" [level=2] [ref=f30e346]
+            - paragraph [ref=f30e347]: Last 7 days at a glance
+          - generic [ref=f30e348]:
+            - generic [ref=f30e349]:
+              - generic [aria-hidden] [ref=f30e351]: calendar_month
+              - generic [ref=f30e352]:
+                - generic [ref=f30e353]: Workouts logged
+                - generic [ref=f30e354]: "0"
+            - generic [ref=f30e355]:
+              - generic [aria-hidden] [ref=f30e357]: schedule
+              - generic [ref=f30e358]:
+                - generic [ref=f30e359]: Active minutes
+                - generic [ref=f30e360]: 0 min
+          - button "Fitness goal Not set Set up →" [ref=f30e361] [cursor=pointer]:
+            - generic [ref=f30e362]:
+              - generic [ref=f30e363]: Fitness goal
+              - generic [ref=f30e364]: Not set
+            - generic [ref=f30e365]: Set up →
+      - generic [ref=f30e367]:
+        - generic [ref=f30e368]:
+          - generic [ref=f30e369]:
+            - generic [ref=f30e371]:
+              - heading "Recent Workouts" [level=2] [ref=f30e372]
+              - paragraph [ref=f30e373]: No sessions logged today yet
+            - button "View all" [ref=f30e374] [cursor=pointer]:
+              - text: View all
+              - generic [aria-hidden] [ref=f30e375]: arrow_forward
+          - button [ref=f30e376] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f30e377]: fitness_center
+            - generic [ref=f30e378]:
+              - strong [ref=f30e379]: No workouts logged yet
+              - text: Start a camera workout or log a session manually
+        - generic [ref=f30e380]:
+          - generic [ref=f30e381]:
+            - generic [ref=f30e382]:
+              - generic [aria-hidden] [ref=f30e384]: auto_awesome
+              - generic [ref=f30e385]:
+                - heading "AI Coach" [level=2] [ref=f30e386]
+                - paragraph [ref=f30e387]: Adapts to your data daily
+            - button "Refresh AI coaching" [ref=f30e388] [cursor=pointer]:
+              - text: Refresh
+              - generic [aria-hidden] [ref=f30e389]: refresh
+          - status "Loading AI coaching" [ref=f30e390]

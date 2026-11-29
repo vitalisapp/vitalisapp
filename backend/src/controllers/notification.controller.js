@@ -129,6 +129,10 @@ async function putreadAllUserId(req, res, next) {
 // Cross-module helper: persist a notification AND push it live over SSE in one
 // call. Used by other domains (messenger/friends, plans, …) so they don't have
 // to know about the SSE client registry. Best-effort — never throws.
+/**
+ * @param {number} userId
+ * @param {{ message?: string | null, type?: string, category?: string, source?: string | null }} [options]
+ */
 async function notifyUser(userId, { message, type = 'info', category = 'SYSTEM', source = null } = {}) {
   const text = String(message || '').trim();
   if (!text) return false;

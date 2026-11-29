@@ -71,4 +71,33 @@ pool.on('error', (err) => {
   console.error('[db] pool error:', err.code || err.message);
 });
 
-module.exports = pool.promise();
+/**
+ * Typed view of the mysql2 promise pool used across the backend.
+ *
+ * mysql2 types every result as the broad `QueryResult` union, which forces
+ * each `[rows] = await db.execute(...)` call site to narrow it by hand. The
+ * app reads rows from SELECTs and `insertId`/`affectedRows` from writes, so
+ * the result is declared as the row array that also carries the write header.
+ *
+ * A single result row. Column values come from the driver untyped, so they are
+ * `any` here exactly as in mysql2's own RowDataPacket.
+ * @typedef {{ [column: string]: any }} DbRow
+ * @typedef {import('mysql2').RowDataPacket[] & import('mysql2').ResultSetHeader} QueryRows
+ * @typedef {[QueryRows, import('mysql2').FieldPacket[]]} QueryReturn
+ * @typedef {(sql: string, values?: unknown) => Promise<QueryReturn>} QueryFn
+ * @typedef {object} DbConnection
+ * @property {QueryFn} query
+ * @property {QueryFn} execute
+ * @property {() => void} release
+ * @property {() => Promise<void>} beginTransaction
+ * @property {() => Promise<void>} commit
+ * @property {() => Promise<void>} rollback
+ * @typedef {object} Db
+ * @property {QueryFn} query
+ * @property {QueryFn} execute
+ * @property {() => Promise<DbConnection>} getConnection
+ * @property {() => Promise<void>} end
+ */
+
+// Type-only view: the runtime object is the unchanged mysql2 promise pool.
+module.exports = /** @type {Db} */ (pool.promise());

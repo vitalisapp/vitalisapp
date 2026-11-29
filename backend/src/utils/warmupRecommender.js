@@ -43,6 +43,7 @@ const PATTERN_REGIONS = {
   push: ['upper'], pull: ['upper'], core: ['core'], cardio: ['cardio', 'lower'], mobility: ['full'],
 };
 // Names not in the recommender pool (curated plans) fall back to keywords.
+/** @type {[RegExp, string[]][]} */
 const KEYWORD_REGIONS = [
   [/squat|lunge|deadlift|leg|glute|hip thrust|calf|step-?up|bridge|hamstring|quad/i, ['lower']],
   [/push-?up|press|row|pull|curl|chest|shoulder|tricep|bicep|dip|lat|fly/i, ['upper']],
@@ -85,6 +86,10 @@ function isRestDay(day = {}) {
   return REST_TYPES.has(String(day.activity_type || '').trim().toLowerCase());
 }
 
+/**
+ * @param {*} move
+ * @param {{ seconds?: number, reps?: number }} amount  seconds for timed moves, reps otherwise
+ */
 function dose(move, { seconds, reps }) {
   const timed = move.measure === 'time';
   const sides = move.perSide ? 2 : 1;
@@ -133,7 +138,7 @@ function pickCovering(candidates, regions, count, { preferHarder = false, prefer
  * @param {object} input
  * @param {string} [input.experience]           BEGINNER | INTERMEDIATE | ADVANCED
  * @param {string[]} [input.goals]              primary first
- * @param {object} input.day                    { title, activity_type, exercises:[{name}] }
+ * @param {object} [input.day]                  { title, activity_type, exercises:[{name}] }
  * @param {string[]} [input.excludedCategories]
  * @param {boolean} [input.lowImpact]           BMI / sedentary safety rule
  * @param {number} [input.age]

@@ -68,14 +68,21 @@ const avg = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : nul
 const round1 = (n) => (n === null ? null : Math.round(n * 10) / 10);
 
 /**
- * @param {object} stats
- * @param {number}   stats.sessions        completed sessions (≥ 2 min)
- * @param {string[]} stats.sessionDates    'YYYY-MM-DD' of those sessions (recent ones suffice)
- * @param {number[]} stats.ratings         difficulty ratings 1–5, newest first
- * @param {number[]} stats.formScores      camera form scores 0–100, newest first
+ * @typedef {{ key: string, label: string, hint: string, current: number, target: number, met: boolean, value?: number | null }} Requirement
+ * @typedef {{ level: number, key: string, name: string, unlocks: string[], unlocked?: boolean, requirements: Requirement[], metNow?: boolean, progressPct?: number, metCount?: number }} LevelResult
+ * @typedef {{ sessions?: number, sessionDates?: string[], ratings?: number[], formScores?: number[] }} ProgressionStats
+ */
+
+/**
+ * @param {*} levelDef
+ * @param {ProgressionStats} stats
+ *   sessions: completed sessions (≥ 2 min); sessionDates: 'YYYY-MM-DD' of those
+ *   sessions (recent ones suffice); ratings: difficulty 1–5, newest first;
+ *   formScores: camera form scores 0–100, newest first. Missing fields count as empty.
  * @param {object} [opts]
  * @param {boolean} [opts.selfAdvanced]    said "Advanced" in onboarding → Level 2 needs half the sessions/weeks
  * @param {Date}    [opts.today]
+ * @returns {Requirement[]}
  */
 function requirementsFor(levelDef, stats, { selfAdvanced = false, today = new Date() } = {}) {
   const r = { ...levelDef.req };
@@ -134,10 +141,13 @@ function requirementsFor(levelDef, stats, { selfAdvanced = false, today = new Da
 /**
  * Evaluate readiness. `storedLevel` is the highest level already earned —
  * the result never drops below it.
+ * @param {ProgressionStats} [stats]
+ * @param {{ storedLevel?: number, selfAdvanced?: boolean, today?: Date }} [options]
  */
 function evaluate(stats = {}, { storedLevel = 1, selfAdvanced = false, today = new Date() } = {}) {
   const stored = Math.min(MAX_LEVEL, Math.max(1, Number(storedLevel) || 1));
   let earned = 1;
+  /** @type {LevelResult[]} */
   const levels = LEVELS.map((def) => {
     if (!def.req) return { level: def.level, key: def.key, name: def.name, unlocks: def.unlocks, unlocked: true, requirements: [] };
     const requirements = requirementsFor(def, stats, { selfAdvanced, today });

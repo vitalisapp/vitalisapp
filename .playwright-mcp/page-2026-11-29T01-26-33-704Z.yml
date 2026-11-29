@@ -1,0 +1,316 @@
+- generic [ref=f28e12]:
+  - complementary "Primary" [ref=f28e13]:
+    - generic [ref=f28e14]:
+      - link "Vitalis dashboard" [ref=f28e15] [cursor=pointer]:
+        - /url: /dashboard
+        - generic [ref=f28e17]: Vitalis
+      - button "Collapse sidebar" [expanded] [ref=f28e18] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f28e19]: left_panel_close
+    - navigation "Primary navigation" [ref=f28e21]:
+      - group "Overview" [ref=f28e22]:
+        - generic [ref=f28e24]: Overview
+        - link "Dashboard" [ref=f28e25] [cursor=pointer]:
+          - /url: /dashboard
+          - generic [aria-hidden] [ref=f28e27]: dashboard
+      - group "Fitness" [ref=f28e29]:
+        - generic [ref=f28e31]: Fitness
+        - link "Nutrition" [ref=f28e32] [cursor=pointer]:
+          - /url: /meal-tracker
+          - generic [aria-hidden] [ref=f28e34]: restaurant
+        - link "Training" [ref=f28e36] [cursor=pointer]:
+          - /url: /workouts
+          - generic [aria-hidden] [ref=f28e38]: exercise
+        - link "Plans" [ref=f28e40] [cursor=pointer]:
+          - /url: /plans
+          - generic [aria-hidden] [ref=f28e42]: book
+        - link "Activity" [ref=f28e44] [cursor=pointer]:
+          - /url: /activity-map
+          - generic [aria-hidden] [ref=f28e46]: directions_run
+        - link "Progress" [ref=f28e48] [cursor=pointer]:
+          - /url: /logs
+          - generic [aria-hidden] [ref=f28e50]: history
+      - group "Social" [ref=f28e52]:
+        - generic [ref=f28e54]: Social
+        - link "Community" [ref=f28e55] [cursor=pointer]:
+          - /url: /community
+          - generic [aria-hidden] [ref=f28e57]: groups
+    - generic [ref=f28e59]:
+      - button "Feedback" [ref=f28e60] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f28e62]: rate_review
+      - button "Log out" [ref=f28e64] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f28e66]: logout
+      - link "User5 — profile & settings" [ref=f28e68] [cursor=pointer]:
+        - /url: /profile
+        - generic [ref=f28e69]: U
+        - generic [aria-hidden] [ref=f28e71]:
+          - generic [ref=f28e72]: User5
+          - generic [ref=f28e73]: Member
+        - generic [aria-hidden] [ref=f28e74]: chevron_right
+  - banner [ref=f28e75]:
+    - generic [ref=f28e79]:
+      - generic [aria-hidden] [ref=f28e80]: search
+      - combobox "Jump to a page" [ref=f28e81]
+      - generic [aria-hidden] [ref=f28e82]: Ctrl K
+    - generic [ref=f28e83]:
+      - button "Notifications (2 unread)" [ref=f28e85] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f28e86]: notifications
+        - generic [aria-hidden]: "2"
+      - button "Switch to light mode" [pressed] [ref=f28e88] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f28e89]:
+          - generic [aria-hidden] [ref=f28e91]: light_mode
+          - generic [aria-hidden] [ref=f28e93]: dark_mode
+      - button "Account menu" [ref=f28e94] [cursor=pointer]:
+        - generic [ref=f28e95]:
+          - generic [ref=f28e96]: User5
+          - generic [ref=f28e97]: Member
+        - generic [ref=f28e98]:
+          - generic [ref=f28e99]: U
+          - img "Your password is weak — open Profile" [ref=f28e100]: "!"
+        - generic [aria-hidden] [ref=f28e101]: expand_more
+  - main [ref=f28e102]:
+    - generic [ref=f28e103]:
+      - generic [ref=f28e104]:
+        - generic [ref=f28e105]:
+          - generic [ref=f28e106]:
+            - generic [ref=f28e107]: Nutrition
+            - heading "Meal Tracker" [level=1] [ref=f28e108]
+            - paragraph [ref=f28e109]: Fuel your goals. Log meals, watch your macros and keep the day on target.
+          - button "Pick a date" [ref=f28e112] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f28e114]: calendar_month
+            - generic [ref=f28e115]: Today
+            - generic [aria-hidden] [ref=f28e116]: expand_more
+        - region "Week date selector" [ref=f28e117]:
+          - generic [ref=f28e118]:
+            - button "Previous week" [ref=f28e119] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f28e120]: chevron_left
+            - paragraph [ref=f28e121]: November 2026
+            - button "Next week" [disabled] [ref=f28e122]:
+              - generic [aria-hidden] [ref=f28e123]: chevron_right
+          - tablist "Week days" [ref=f28e124]:
+            - tab "Sun 29" [selected] [ref=f28e125] [cursor=pointer]:
+              - generic [ref=f28e126]: Sun
+              - generic [ref=f28e127]: "29"
+            - tab "Mon 30" [disabled] [ref=f28e128]:
+              - generic [ref=f28e129]: Mon
+              - generic [ref=f28e130]: "30"
+            - tab "Tue 1" [disabled] [ref=f28e131]:
+              - generic [ref=f28e132]: Tue
+              - generic [ref=f28e133]: "1"
+            - tab "Wed 2" [disabled] [ref=f28e134]:
+              - generic [ref=f28e135]: Wed
+              - generic [ref=f28e136]: "2"
+            - tab "Thu 3" [disabled] [ref=f28e137]:
+              - generic [ref=f28e138]: Thu
+              - generic [ref=f28e139]: "3"
+            - tab "Fri 4" [disabled] [ref=f28e140]:
+              - generic [ref=f28e141]: Fri
+              - generic [ref=f28e142]: "4"
+            - tab "Sat 5" [disabled] [ref=f28e143]:
+              - generic [ref=f28e144]: Sat
+              - generic [ref=f28e145]: "5"
+        - generic [ref=f28e146]:
+          - generic [ref=f28e147]:
+            - region "Calorie tracker" [ref=f28e148]:
+              - generic [ref=f28e149]:
+                - generic [ref=f28e150]:
+                  - paragraph [ref=f28e151]: Today's energy
+                  - heading "Calorie tracker" [level=2] [ref=f28e152]
+                - generic [ref=f28e153]:
+                  - generic [aria-hidden] [ref=f28e154]: calendar_today
+                  - text: Today
+              - generic [ref=f28e155]:
+                - generic [ref=f28e156]:
+                  - img "930 of 2,262 calories consumed, 41% of daily goal. Macros at 44% of target." [ref=f28e157]:
+                    - generic [aria-hidden] [ref=f28e164]:
+                      - generic [aria-hidden] [ref=f28e166]: local_fire_department
+                      - generic [ref=f28e167]: of 2,262 kcal
+                      - strong [ref=f28e168]: "930"
+                  - generic [aria-hidden] [ref=f28e169]:
+                    - generic [ref=f28e170]:
+                      - text: Calories
+                      - strong [ref=f28e172]: 41%
+                    - generic [ref=f28e173]:
+                      - text: Macros
+                      - strong [ref=f28e175]: 44%
+                - generic [ref=f28e176]:
+                  - generic [ref=f28e177]:
+                    - generic [ref=f28e178]: Remaining today
+                    - paragraph [ref=f28e179]: 1,332kcal
+                    - paragraph [ref=f28e180]: 2,161 target + 101 of 202 burned
+                  - generic [ref=f28e181]:
+                    - generic [ref=f28e182]:
+                      - generic [ref=f28e183]: Consumed
+                      - strong [ref=f28e184]: "930"
+                      - text: kcal
+                    - generic [ref=f28e185]:
+                      - generic [ref=f28e186]: Daily goal
+                      - strong [ref=f28e187]: 2,262
+                      - text: kcal
+            - region "Macronutrients" [ref=f28e188]:
+              - generic [ref=f28e190]:
+                - heading "Macronutrients" [level=2] [ref=f28e191]
+                - paragraph [ref=f28e192]: Your daily split at a glance.
+              - generic [ref=f28e193]:
+                - 'article "Protein: 29 of 140 grams, 21% of goal" [ref=f28e194]':
+                  - generic [ref=f28e195]:
+                    - generic [aria-hidden] [ref=f28e197]: fitness_center
+                    - generic [ref=f28e198]: Protein
+                    - generic [ref=f28e199]: 21%
+                  - paragraph [ref=f28e200]: 29g
+                  - paragraph [ref=f28e201]: of 140 g
+                  - progressbar "Protein progress" [ref=f28e202]
+                - 'article "Carbs: 99 of 275 grams, 36% of goal" [ref=f28e204]':
+                  - generic [ref=f28e205]:
+                    - generic [aria-hidden] [ref=f28e207]: bakery_dining
+                    - generic [ref=f28e208]: Carbs
+                    - generic [ref=f28e209]: 36%
+                  - paragraph [ref=f28e210]: 99g
+                  - paragraph [ref=f28e211]: of 275 g
+                  - progressbar "Carbs progress" [ref=f28e212]
+                - 'article "Fat: 45 of 60 grams, 75% of goal" [ref=f28e214]':
+                  - generic [ref=f28e215]:
+                    - generic [aria-hidden] [ref=f28e217]: water_drop
+                    - generic [ref=f28e218]: Fat
+                    - generic [ref=f28e219]: 75%
+                  - paragraph [ref=f28e220]: 45g
+                  - paragraph [ref=f28e221]: of 60 g
+                  - progressbar "Fat progress" [ref=f28e222]
+            - region "Sugar & sodium" [ref=f28e224]:
+              - generic [ref=f28e225]:
+                - heading "Sugar & sodium" [level=3] [ref=f28e226]
+                - generic [ref=f28e227]: Today
+              - paragraph [ref=f28e228]:
+                - generic [aria-hidden] [ref=f28e229]: flag
+                - text: "On track for weight loss: 1231 kcal left. You still need about 111 g protein. Try eggs, chicken, fish or tofu."
+              - generic [ref=f28e230]:
+                - generic [ref=f28e231]:
+                  - generic [ref=f28e232]:
+                    - generic [ref=f28e233]:
+                      - generic [aria-hidden] [ref=f28e234]: water_drop
+                      - text: Sodium
+                    - generic [ref=f28e235]:
+                      - text: 450 mg
+                      - generic [ref=f28e236]: / 2,000 mg limit
+                  - progressbar "Sodium vs daily limit" [ref=f28e237]
+                  - paragraph [ref=f28e239]: Within the daily limit.
+                - generic [ref=f28e240]:
+                  - generic [ref=f28e241]:
+                    - generic [ref=f28e242]:
+                      - generic [aria-hidden] [ref=f28e243]: cookie
+                      - text: Sugar
+                    - generic [ref=f28e244]:
+                      - text: 4 g
+                      - generic [ref=f28e245]: / 50 g limit (ideal 25 g)
+                  - progressbar "Sugar vs daily limit" [ref=f28e246]
+                  - paragraph [ref=f28e248]: Under the ideal 25 g.
+              - paragraph [ref=f28e249]: WHO guidance. 1 older entry has no sugar/sodium data and is not counted.
+          - complementary "Meal logging and nutrition insight" [ref=f28e250]:
+            - region "Log a meal" [ref=f28e251]:
+              - generic [ref=f28e253]:
+                - paragraph [ref=f28e254]: Quick add
+                - heading "Log a meal" [level=2] [ref=f28e255]
+              - generic [ref=f28e256]:
+                - button "Scan a meal Use your camera and AI" [ref=f28e257] [cursor=pointer]:
+                  - generic [aria-hidden] [ref=f28e259]: photo_camera
+                  - generic [ref=f28e260]:
+                    - strong [ref=f28e261]: Scan a meal
+                    - generic [ref=f28e262]: Use your camera and AI
+                  - generic [aria-hidden] [ref=f28e263]: arrow_forward
+                - generic [ref=f28e264]:
+                  - button "Upload Gallery" [ref=f28e265] [cursor=pointer]:
+                    - generic [aria-hidden] [ref=f28e267]: upload
+                    - generic [ref=f28e268]:
+                      - strong [ref=f28e269]: Upload
+                      - generic [ref=f28e270]: Gallery
+                  - button "Manual Enter values" [ref=f28e271] [cursor=pointer]:
+                    - generic [aria-hidden] [ref=f28e273]: edit_note
+                    - generic [ref=f28e274]:
+                      - strong [ref=f28e275]: Manual
+                      - generic [ref=f28e276]: Enter values
+            - region "Macro Coach" [ref=f28e278]:
+              - generic [ref=f28e279]:
+                - generic [aria-hidden] [ref=f28e281]: auto_awesome
+                - generic [ref=f28e282]:
+                  - paragraph [ref=f28e283]: Nutrition insight
+                  - heading "Macro Coach" [level=2] [ref=f28e284]
+                  - paragraph [ref=f28e285]: Lose Weight / Fat · 2,161 kcal target
+              - paragraph [ref=f28e286]: You have 125g of protein remaining today.
+              - button "View suggestions" [ref=f28e287] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f28e289]: arrow_forward
+          - region "Daily meals" [ref=f28e290]:
+            - generic [ref=f28e291]:
+              - generic [ref=f28e292]:
+                - paragraph [ref=f28e293]: Today diary
+                - heading "Daily meals" [level=2] [ref=f28e294]
+              - paragraph [ref=f28e295]:
+                - strong [ref=f28e296]: "2"
+                - text: items930 of 2,161 kcal
+            - generic [ref=f28e298]:
+              - article [ref=f28e299]:
+                - generic [ref=f28e300]:
+                  - generic [aria-hidden] [ref=f28e302]: free_breakfast
+                  - generic [ref=f28e303]:
+                    - heading "Breakfast" [level=3] [ref=f28e304]
+                    - paragraph [ref=f28e305]: 1 item · 120 kcal
+                  - button "Add food to Breakfast" [ref=f28e306] [cursor=pointer]:
+                    - generic [aria-hidden] [ref=f28e307]: add
+                - generic [ref=f28e309]:
+                  - generic [aria-hidden] [ref=f28e311]: free_breakfast
+                  - generic [ref=f28e312]:
+                    - generic [ref=f28e313]:
+                      - heading "QA Disposable Test Food" [level=4] [ref=f28e314]
+                      - paragraph [ref=f28e315]: 120kcal
+                    - generic [ref=f28e316]:
+                      - generic [ref=f28e317]: 100 g
+                      - generic [ref=f28e318]:
+                        - generic [aria-hidden] [ref=f28e319]: schedule
+                        - text: 1:25 AM
+                      - generic [ref=f28e320]:
+                        - generic [ref=f28e321]: P 5g
+                        - generic [ref=f28e322]: C 15g
+                        - generic [ref=f28e323]: F 3g
+                  - button "Delete QA Disposable Test Food" [ref=f28e324] [cursor=pointer]:
+                    - generic [aria-hidden] [ref=f28e325]: delete
+              - article [ref=f28e326]:
+                - generic [ref=f28e327]:
+                  - generic [aria-hidden] [ref=f28e329]: lunch_dining
+                  - generic [ref=f28e330]:
+                    - heading "Lunch" [level=3] [ref=f28e331]
+                    - paragraph [ref=f28e332]: Nothing logged
+                  - button "Add food to Lunch" [ref=f28e333] [cursor=pointer]:
+                    - generic [aria-hidden] [ref=f28e334]: add
+              - article [ref=f28e335]:
+                - generic [ref=f28e336]:
+                  - generic [aria-hidden] [ref=f28e338]: dinner_dining
+                  - generic [ref=f28e339]:
+                    - heading "Dinner" [level=3] [ref=f28e340]
+                    - paragraph [ref=f28e341]: Nothing logged
+                  - button "Add food to Dinner" [ref=f28e342] [cursor=pointer]:
+                    - generic [aria-hidden] [ref=f28e343]: add
+              - article [ref=f28e344]:
+                - generic [ref=f28e345]:
+                  - generic [aria-hidden] [ref=f28e347]: cookie
+                  - generic [ref=f28e348]:
+                    - heading "Snack" [level=3] [ref=f28e349]
+                    - paragraph [ref=f28e350]: 1 item · 810 kcal
+                  - button "Add food to Snack" [ref=f28e351] [cursor=pointer]:
+                    - generic [aria-hidden] [ref=f28e352]: add
+                - generic [ref=f28e354]:
+                  - generic [ref=f28e355]:
+                    - generic [ref=f28e356]:
+                      - heading "Empanada fried (3 pcs)" [level=4] [ref=f28e357]
+                      - paragraph [ref=f28e358]: 810kcal
+                    - generic [ref=f28e359]:
+                      - generic [ref=f28e360]: 3 pcs
+                      - generic [ref=f28e361]:
+                        - generic [aria-hidden] [ref=f28e362]: schedule
+                        - text: 12:28 AM
+                      - generic [ref=f28e363]:
+                        - generic [ref=f28e364]: P 24g
+                        - generic [ref=f28e365]: C 84g
+                        - generic [ref=f28e366]: F 42g
+                        - generic [ref=f28e367]: Sugar 4g
+                        - generic [ref=f28e368]: Na 450mg
+                  - button "Delete Empanada fried (3 pcs)" [ref=f28e369] [cursor=pointer]:
+                    - generic [aria-hidden] [ref=f28e370]: delete
+      - button "Choose File" [ref=f28e371]

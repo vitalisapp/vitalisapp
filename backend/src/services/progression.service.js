@@ -148,7 +148,7 @@ async function markSeen(userId) {
 
 /**
  * Verify a challenge against a completed workout log of this user.
- * @returns {{ completed: boolean, achieved: number, target: number, firstTime?: boolean }}
+ * @returns {Promise<{ completed: boolean, achieved: number, target: number, firstTime?: boolean }>}
  */
 async function completeChallenge(userId, key, workoutLogId) {
   const challenge = getChallenge(key);

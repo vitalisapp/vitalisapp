@@ -1,0 +1,132 @@
+- generic [ref=f21e5]:
+  - complementary "Primary" [ref=f21e6]:
+    - generic [ref=f21e7]:
+      - link "Vitalis dashboard" [ref=f21e8] [cursor=pointer]:
+        - /url: /dashboard
+        - generic [ref=f21e10]: Vitalis
+      - button "Collapse sidebar" [expanded] [ref=f21e11] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f21e12]: left_panel_close
+    - navigation "Primary navigation" [ref=f21e14]:
+      - group "Overview" [ref=f21e15]:
+        - generic [ref=f21e17]: Overview
+        - link "Dashboard" [ref=f21e18] [cursor=pointer]:
+          - /url: /dashboard
+          - generic [aria-hidden] [ref=f21e20]: dashboard
+      - group "Fitness" [ref=f21e22]:
+        - generic [ref=f21e24]: Fitness
+        - link "Nutrition" [ref=f21e25] [cursor=pointer]:
+          - /url: /meal-tracker
+          - generic [aria-hidden] [ref=f21e27]: restaurant
+        - link "Training" [ref=f21e29] [cursor=pointer]:
+          - /url: /workouts
+          - generic [aria-hidden] [ref=f21e31]: exercise
+        - link "Plans" [ref=f21e33] [cursor=pointer]:
+          - /url: /plans
+          - generic [aria-hidden] [ref=f21e35]: book
+        - link "Activity" [ref=f21e37] [cursor=pointer]:
+          - /url: /activity-map
+          - generic [aria-hidden] [ref=f21e39]: directions_run
+        - link "Progress" [ref=f21e41] [cursor=pointer]:
+          - /url: /logs
+          - generic [aria-hidden] [ref=f21e43]: history
+      - group "Social" [ref=f21e45]:
+        - generic [ref=f21e47]: Social
+        - link "Community" [ref=f21e48] [cursor=pointer]:
+          - /url: /community
+          - generic [aria-hidden] [ref=f21e50]: groups
+    - generic [ref=f21e52]:
+      - button "Feedback" [ref=f21e53] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f21e55]: rate_review
+      - button "Log out" [ref=f21e57] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f21e59]: logout
+      - link "User5 — profile & settings" [ref=f21e61] [cursor=pointer]:
+        - /url: /profile
+        - generic [ref=f21e62]: U
+        - generic [aria-hidden] [ref=f21e64]:
+          - generic [ref=f21e65]: User5
+          - generic [ref=f21e66]: Member
+        - generic [aria-hidden] [ref=f21e67]: chevron_right
+  - banner [ref=f21e68]:
+    - generic [ref=f21e72]:
+      - generic [aria-hidden] [ref=f21e73]: search
+      - combobox "Jump to a page" [ref=f21e74]
+      - generic [aria-hidden] [ref=f21e75]: Ctrl K
+    - generic [ref=f21e76]:
+      - button "Notifications (1 unread)" [ref=f21e78] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f21e79]: notifications
+        - generic [aria-hidden]: "1"
+      - button "Switch to light mode" [pressed] [ref=f21e81] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f21e82]:
+          - generic [aria-hidden] [ref=f21e84]: light_mode
+          - generic [aria-hidden] [ref=f21e86]: dark_mode
+      - button "Account menu" [ref=f21e87] [cursor=pointer]:
+        - generic [ref=f21e88]:
+          - generic [ref=f21e89]: User5
+          - generic [ref=f21e90]: Member
+        - generic [ref=f21e91]:
+          - generic [ref=f21e92]: U
+          - img "Your password is weak — open Profile" [ref=f21e93]: "!"
+        - generic [aria-hidden] [ref=f21e94]: expand_more
+  - main [ref=f21e95]:
+    - generic [ref=f21e97]:
+      - generic [ref=f21e99]:
+        - generic [ref=f21e100]: Community
+        - navigation "Community sections" [ref=f21e102]:
+          - link "Feed" [ref=f21e103] [cursor=pointer]:
+            - /url: /community
+            - generic [aria-hidden] [ref=f21e104]: dynamic_feed
+            - text: Feed
+          - link "Messages" [ref=f21e105] [cursor=pointer]:
+            - /url: /community/messages
+            - generic [aria-hidden] [ref=f21e106]: forum
+            - text: Messages
+      - generic [ref=f21e107]:
+        - complementary "Conversations" [ref=f21e108]:
+          - generic [ref=f21e109]:
+            - heading "Messages 1 friend requests" [level=2] [ref=f21e110]:
+              - text: Messages
+              - generic "1 friend requests" [ref=f21e111]: "1"
+            - generic [ref=f21e112]:
+              - generic [aria-hidden]: search
+              - searchbox "Search conversations or people" [ref=f21e113]
+            - group "Filter conversations" [ref=f21e114]:
+              - button "All 3" [pressed] [ref=f21e115]:
+                - text: All
+                - generic [ref=f21e116]: "3"
+              - button "Online 1" [ref=f21e117]:
+                - text: Online
+                - generic [ref=f21e118]: "1"
+          - generic [ref=f21e119]:
+            - region "Friend requests" [ref=f21e120]:
+              - paragraph [ref=f21e121]: Friend requests
+              - generic [ref=f21e122]:
+                - generic [aria-hidden] [ref=f21e124]: J
+                - generic [ref=f21e125]:
+                  - paragraph [ref=f21e126]: John Philip
+                  - paragraph [ref=f21e127]: Wants to connect
+                - button "Accept John Philip" [ref=f21e128]:
+                  - generic [aria-hidden] [ref=f21e129]: check
+                - button "Decline John Philip" [ref=f21e130]:
+                  - generic [aria-hidden] [ref=f21e131]: close
+            - region "Conversations list" [ref=f21e132]:
+              - paragraph [ref=f21e133]: All conversations
+              - button "user6 Offline · BUILD MUSCLE" [ref=f21e134]:
+                - generic [aria-hidden] [ref=f21e136]: U
+                - generic [ref=f21e137]:
+                  - generic [ref=f21e138]: user6
+                  - generic [ref=f21e140]: Offline · BUILD MUSCLE
+              - button "user9 Offline · GAIN WEIGHT" [ref=f21e141]:
+                - generic [aria-hidden] [ref=f21e143]: U
+                - generic [ref=f21e144]:
+                  - generic [ref=f21e145]: user9
+                  - generic [ref=f21e147]: Offline · GAIN WEIGHT
+              - button "ryan Active now · General fitness" [ref=f21e148]:
+                - generic [aria-hidden] [ref=f21e150]: R
+                - generic [ref=f21e152]:
+                  - generic [ref=f21e153]: ryan
+                  - generic [ref=f21e155]: Active now · General fitness
+        - region "Chat" [ref=f21e156]:
+          - generic [ref=f21e157]:
+            - generic [aria-hidden] [ref=f21e159]: forum
+            - heading "Your conversations, all in one place" [level=2] [ref=f21e160]
+            - paragraph [ref=f21e161]: Select a conversation to start chatting.

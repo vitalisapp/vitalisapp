@@ -1,3 +1,5 @@
+const { isRecord } = require('../utils/isRecord');
+
 // Implements the sendMail interface used by email.service over HTTPS.
 function createBrevoTransport({ apiKey, senderEmail, senderName }) {
   return {
@@ -50,8 +52,9 @@ function createBrevoTransport({ apiKey, senderEmail, senderName }) {
         let detail = '';
         try {
           const body = await response.json();
-          const code = sanitize(body?.code);
-          const message = sanitize(body?.message);
+          // The error body is untrusted JSON: only read fields off a real object.
+          const code = sanitize(isRecord(body) ? body.code : undefined);
+          const message = sanitize(isRecord(body) ? body.message : undefined);
           if (code || message) detail = ` Provider: ${[code, message].filter(Boolean).join(': ')}.`;
         } catch {
           // Non-JSON/empty error bodies still get the HTTP status and guidance.

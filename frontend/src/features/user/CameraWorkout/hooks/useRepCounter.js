@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-function angle3(a, b, c) {
+export function angle3(a, b, c) {
   const u = [a.x - b.x, a.y - b.y, (a.z ?? 0) - (b.z ?? 0)];
   const v = [c.x - b.x, c.y - b.y, (c.z ?? 0) - (b.z ?? 0)];
   const length = Math.hypot(...u) * Math.hypot(...v);

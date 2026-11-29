@@ -1,5 +1,6 @@
 const { GoogleGenerativeAI } = require("@google/generative-ai");
-const Groq = require("groq-sdk");
+// groq-sdk's CJS entry is a callable wrapper; the constructor is the named export.
+const { Groq } = require("groq-sdk");
 const { OpenRouter } = require("@openrouter/sdk");
 
 function devLog(...args) {
@@ -179,6 +180,14 @@ function withTimeout(promise, ms, label) {
   return Promise.race([Promise.resolve(promise), timeout]).finally(() => clearTimeout(t));
 }
 
+/**
+ * Content parts OpenRouter's chat API accepts (discriminated on `type`).
+ * Mirrors the SDK's ChatContentText / ChatContentImage shapes; note OpenRouter
+ * uses `image_url` + `imageUrl`, which differs from Gemini's inlineData parts.
+ * @typedef {{ type: "text", text: string }
+ *   | { type: "image_url", imageUrl: { url: string } }} OpenRouterContentPart
+ */
+
 // Single OpenRouter call used by both the text and vision chains. The key
 // never leaves the backend; images ride as data URIs, never third-party storage.
 async function callOpenRouter({
@@ -190,6 +199,7 @@ async function callOpenRouter({
   maxTokens = 2048,
   json = false,
 }) {
+  /** @type {OpenRouterContentPart[]} */
   const content = [{ type: "text", text: prompt }];
   if (base64Data) {
     content.push({

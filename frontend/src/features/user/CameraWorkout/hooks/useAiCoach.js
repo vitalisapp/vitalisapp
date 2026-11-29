@@ -33,7 +33,7 @@ export function useAICoach({ workoutType, voiceEnabled }) {
     setIsAnalyzing(false);
   }, [workoutType]);
 
-  const analyzeWithAI = useCallback(async (landmarks) => {
+  const analyzeWithAI = useCallback(async (landmarks, formFacts = '') => {
     if (analyzingGuard.current) return;
     analyzingGuard.current = true;
     const requestId = ++requestIdRef.current;
@@ -61,6 +61,11 @@ Pose snapshot (normalised y-coords, 0=top 1=bottom):
   knees     L=${y(25)} R=${y(26)}
   ankles    L=${y(27)} R=${y(28)}
 
+${formFacts ? `
+Measured form (checked by the app, trust it):
+${formFacts}
+Base the cue on these findings. If nothing is flagged, praise one specific thing.
+` : ''}
 Give ONE short (≤12 word) coaching cue. No quotes. No punctuation at end.
 `.trim();
 
@@ -129,13 +134,13 @@ Give ONE short (≤12 word) coaching cue. No quotes. No punctuation at end.
     }
   }, [workoutType, speakCue]);
 
-  const maybeAnalyze = useCallback((landmarks) => {
+  const maybeAnalyze = useCallback((landmarks, formFacts = '') => {
     const now = Date.now();
     // Blocked camera fires faster (every 2s) vs normal pose (every 3.5s)
     const throttle = landmarks ? 3500 : 2000;
     if (now - lastAICallRef.current > throttle) {
       lastAICallRef.current = now;
-      analyzeWithAI(landmarks);
+      analyzeWithAI(landmarks, formFacts);
     }
   }, [analyzeWithAI]);
 

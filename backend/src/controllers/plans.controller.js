@@ -13,8 +13,11 @@ const progressCompleteSchema = z.object({
   dayNumber: z.coerce.number().int().min(1).max(365, 'dayNumber out of range'),
 });
 
+/** @type {[string, ...string[]]} */
 const TAG_OPTIONS = ['Strength', 'Cardio', 'Fat Loss', 'Mobility', 'Flexibility', 'Performance', 'General'];
+/** @type {[string, ...string[]]} */
 const INTENSITY_OPTIONS = ['Low', 'Moderate', 'High'];
+/** @type {[string, ...string[]]} */
 const FOCUS_OPTIONS = ['Strength', 'Cardio', 'Fat Loss', 'Mobility', 'Recovery', 'General'];
 
 const createPersonalSchema = z.object({

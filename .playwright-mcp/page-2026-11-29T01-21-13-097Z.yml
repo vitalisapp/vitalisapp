@@ -1,0 +1,25 @@
+- generic [ref=f22e7]:
+  - generic [ref=f22e8]: VITALIS
+  - generic [ref=f22e13]:
+    - generic [ref=f22e14]:
+      - generic [ref=f22e15]: "1"
+      - generic [ref=f22e16]: Email
+    - generic [ref=f22e18]:
+      - generic [ref=f22e19]: "2"
+      - generic [ref=f22e20]: Verify
+    - generic [ref=f22e22]:
+      - generic [ref=f22e23]: "3"
+      - generic [ref=f22e24]: Reset
+  - heading "RESET ACCESS" [level=2] [ref=f22e25]
+  - paragraph [ref=f22e26]: Enter the email linked to your account. We'll send you a 6-digit verification code.
+  - generic [ref=f22e27]:
+    - generic [ref=f22e28]:
+      - generic [ref=f22e29]: Email Address
+      - textbox "athlete@vitalis.io" [ref=f22e30]
+    - button "Send Verification Code →" [ref=f22e31] [cursor=pointer]:
+      - text: Send Verification Code
+      - generic [ref=f22e32]: →
+  - generic [ref=f22e33]:
+    - text: Remember it?
+    - link "Sign in" [ref=f22e34] [cursor=pointer]:
+      - /url: /login

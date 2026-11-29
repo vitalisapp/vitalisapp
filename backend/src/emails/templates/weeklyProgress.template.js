@@ -12,8 +12,8 @@ const {
 
 /**
  * Section 5 — weekly progress email (Sunday evening, opt-out in Preferences).
- * @param {{ name?: string, stats: { workouts: number, minutes: number, planned?: number|null,
- *   logDays: number, weightChangeKg?: number|null, streak?: number } , interpretation?: string }} props
+ * @param {{ name?: string, stats?: { workouts?: number, minutes?: number, planned?: number|null,
+ *   logDays?: number, weightChangeKg?: number|null, streak?: number }, interpretation?: string }} [props]
  * @returns {{ subject: string, html: string, text: string }}
  */
 function weeklyProgressEmail({ name, stats, interpretation } = {}) {

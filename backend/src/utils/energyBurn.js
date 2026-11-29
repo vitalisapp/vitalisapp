@@ -90,6 +90,7 @@ function metForSpeed(kmh) {
 /**
  * Net kcal for one activity from its duration (s) and distance (km).
  * Returns an integer ≥ 0; 0 when there is no duration to go on.
+ * @param {{ durationSeconds?: number | string | null, distanceKm?: number | string | null, weightKg?: number | string | null }} [activity]
  */
 function estimateActivityKcal({ durationSeconds, distanceKm, weightKg } = {}) {
   const secs = Math.min(Math.max(Number(durationSeconds) || 0, 0), MAX_SESSION_SECONDS);

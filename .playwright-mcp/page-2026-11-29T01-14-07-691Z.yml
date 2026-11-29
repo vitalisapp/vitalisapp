@@ -1,0 +1,207 @@
+- generic [ref=f7e12]:
+  - complementary "Primary" [ref=f7e13]:
+    - generic [ref=f7e14]:
+      - link "Vitalis dashboard" [ref=f7e15] [cursor=pointer]:
+        - /url: /dashboard
+        - generic [ref=f7e17]: Vitalis
+      - button "Collapse sidebar" [expanded] [ref=f7e18] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f7e19]: left_panel_close
+    - navigation "Primary navigation" [ref=f7e21]:
+      - group "Overview" [ref=f7e22]:
+        - generic [ref=f7e24]: Overview
+        - link "Dashboard" [ref=f7e25] [cursor=pointer]:
+          - /url: /dashboard
+          - generic [aria-hidden] [ref=f7e27]: dashboard
+      - group "Fitness" [ref=f7e29]:
+        - generic [ref=f7e31]: Fitness
+        - link "Nutrition" [ref=f7e32] [cursor=pointer]:
+          - /url: /meal-tracker
+          - generic [aria-hidden] [ref=f7e34]: restaurant
+        - link "Training" [ref=f7e36] [cursor=pointer]:
+          - /url: /workouts
+          - generic [aria-hidden] [ref=f7e38]: exercise
+        - link "Plans" [ref=f7e40] [cursor=pointer]:
+          - /url: /plans
+          - generic [aria-hidden] [ref=f7e42]: book
+        - link "Activity" [ref=f7e44] [cursor=pointer]:
+          - /url: /activity-map
+          - generic [aria-hidden] [ref=f7e46]: directions_run
+        - link "Progress" [ref=f7e48] [cursor=pointer]:
+          - /url: /logs
+          - generic [aria-hidden] [ref=f7e50]: history
+      - group "Social" [ref=f7e52]:
+        - generic [ref=f7e54]: Social
+        - link "Community" [ref=f7e55] [cursor=pointer]:
+          - /url: /community
+          - generic [aria-hidden] [ref=f7e57]: groups
+    - generic [ref=f7e59]:
+      - button "Feedback" [ref=f7e60] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f7e62]: rate_review
+      - button "Log out" [ref=f7e64] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f7e66]: logout
+      - link "User5 — profile & settings" [ref=f7e68] [cursor=pointer]:
+        - /url: /profile
+        - generic [ref=f7e69]: U
+        - generic [aria-hidden] [ref=f7e71]:
+          - generic [ref=f7e72]: User5
+          - generic [ref=f7e73]: Member
+        - generic [aria-hidden] [ref=f7e74]: chevron_right
+  - banner [ref=f7e75]:
+    - generic [ref=f7e79]:
+      - generic [aria-hidden] [ref=f7e80]: search
+      - combobox "Jump to a page" [ref=f7e81]
+      - generic [aria-hidden] [ref=f7e82]: Ctrl K
+    - generic [ref=f7e83]:
+      - button "Notifications (1 unread)" [ref=f7e85] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f7e86]: notifications
+        - generic [aria-hidden]: "1"
+      - button "Switch to light mode" [pressed] [ref=f7e88] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f7e89]:
+          - generic [aria-hidden] [ref=f7e91]: light_mode
+          - generic [aria-hidden] [ref=f7e93]: dark_mode
+      - button "Account menu" [ref=f7e94] [cursor=pointer]:
+        - generic [ref=f7e95]:
+          - generic [ref=f7e96]: User5
+          - generic [ref=f7e97]: Member
+        - generic [ref=f7e98]:
+          - generic [ref=f7e99]: U
+          - img "Your password is weak — open Profile" [ref=f7e100]: "!"
+        - generic [aria-hidden] [ref=f7e101]: expand_more
+  - main [ref=f7e102]:
+    - main [ref=f7e105]:
+      - generic [ref=f7e106]:
+        - generic [ref=f7e107]:
+          - button "Back to dashboard" [ref=f7e108]:
+            - generic [ref=f7e109]: arrow_back
+          - generic [ref=f7e110]:
+            - heading "Workouts" [level=2] [ref=f7e111]
+            - paragraph [ref=f7e112]: Pick an exercise, then train with the camera or log it manually.
+        - generic [ref=f7e113]:
+          - generic [ref=f7e114]:
+            - generic: search
+            - searchbox "Search exercises" [ref=f7e115]
+          - button "Filters" [ref=f7e116]:
+            - generic [ref=f7e117]: tune
+        - paragraph [ref=f7e119]: Quick picks · 302 in the full library — search or filter to explore
+        - generic [ref=f7e120]:
+          - button "Reps Push-up Camera rep count" [ref=f7e121]:
+            - generic [ref=f7e122]: Reps
+            - generic [ref=f7e124]:
+              - generic [ref=f7e125]: Push-up
+              - generic [ref=f7e126]: Camera rep count
+          - button "Reps Squat Camera rep count" [ref=f7e127]:
+            - generic [ref=f7e128]: Reps
+            - generic [ref=f7e130]:
+              - generic [ref=f7e131]: Squat
+              - generic [ref=f7e132]: Camera rep count
+          - button "Hold Plank Timer" [ref=f7e133]:
+            - generic [ref=f7e134]: Hold
+            - generic [ref=f7e136]:
+              - generic [ref=f7e137]: Plank
+              - generic [ref=f7e138]: Timer
+          - button "Reps Walking Lunge Camera rep count" [ref=f7e139]:
+            - generic [ref=f7e140]: Reps
+            - generic [ref=f7e142]:
+              - generic [ref=f7e143]: Walking Lunge
+              - generic [ref=f7e144]: Camera rep count
+          - button "Reps Overhead Press Camera rep count" [ref=f7e145]:
+            - generic [ref=f7e146]: Reps
+            - generic [ref=f7e148]:
+              - generic [ref=f7e149]: Overhead Press
+              - generic [ref=f7e150]: Camera rep count
+          - button "Reps Dip Camera rep count" [ref=f7e151]:
+            - generic [ref=f7e152]: Reps
+            - generic [ref=f7e154]:
+              - generic [ref=f7e155]: Dip
+              - generic [ref=f7e156]: Camera rep count
+          - button "Reps Burpee Camera rep count" [ref=f7e157]:
+            - generic [ref=f7e158]: Reps
+            - generic [ref=f7e160]:
+              - generic [ref=f7e161]: Burpee
+              - generic [ref=f7e162]: Camera rep count
+          - button "Hold Jumping Jack Timer" [ref=f7e163]:
+            - generic [ref=f7e164]: Hold
+            - generic [ref=f7e166]:
+              - generic [ref=f7e167]: Jumping Jack
+              - generic [ref=f7e168]: Timer
+          - button "Hold Mountain Climber Timer" [ref=f7e169]:
+            - generic [ref=f7e170]: Hold
+            - generic [ref=f7e172]:
+              - generic [ref=f7e173]: Mountain Climber
+              - generic [ref=f7e174]: Timer
+          - button "Hold High Knees Timer" [ref=f7e175]:
+            - generic [ref=f7e176]: Hold
+            - generic [ref=f7e178]:
+              - generic [ref=f7e179]: High Knees
+              - generic [ref=f7e180]: Timer
+          - button "Reps Glute Bridge Camera rep count" [ref=f7e181]:
+            - generic [ref=f7e182]: Reps
+            - generic [ref=f7e184]:
+              - generic [ref=f7e185]: Glute Bridge
+              - generic [ref=f7e186]: Camera rep count
+          - button "Reps Crunch Camera rep count" [ref=f7e187]:
+            - generic [ref=f7e188]: Reps
+            - generic [ref=f7e190]:
+              - generic [ref=f7e191]: Crunch
+              - generic [ref=f7e192]: Camera rep count
+          - button "Reps Decline Sit-Up Camera rep count" [ref=f7e193]:
+            - generic [ref=f7e194]: Reps
+            - generic [ref=f7e196]:
+              - generic [ref=f7e197]: Decline Sit-Up
+              - generic [ref=f7e198]: Camera rep count
+          - button "Reps Bicep Curl Camera rep count" [ref=f7e199]:
+            - generic [ref=f7e200]: Reps
+            - generic [ref=f7e202]:
+              - generic [ref=f7e203]: Bicep Curl
+              - generic [ref=f7e204]: Camera rep count
+          - button "Reps Lateral Raise Camera rep count" [ref=f7e205]:
+            - generic [ref=f7e206]: Reps
+            - generic [ref=f7e208]:
+              - generic [ref=f7e209]: Lateral Raise
+              - generic [ref=f7e210]: Camera rep count
+          - button "Reps Deadlift Camera rep count" [ref=f7e211]:
+            - generic [ref=f7e212]: Reps
+            - generic [ref=f7e214]:
+              - generic [ref=f7e215]: Deadlift
+              - generic [ref=f7e216]: Camera rep count
+          - button "Reps Hip Thrust Camera rep count" [ref=f7e217]:
+            - generic [ref=f7e218]: Reps
+            - generic [ref=f7e220]:
+              - generic [ref=f7e221]: Hip Thrust
+              - generic [ref=f7e222]: Camera rep count
+          - button "Hold Side Plank Timer" [ref=f7e223]:
+            - generic [ref=f7e224]: Hold
+            - generic [ref=f7e226]:
+              - generic [ref=f7e227]: Side Plank
+              - generic [ref=f7e228]: Timer
+          - button "Reps Pull-up Camera rep count" [ref=f7e229]:
+            - generic [ref=f7e230]: Reps
+            - generic [ref=f7e232]:
+              - generic [ref=f7e233]: Pull-up
+              - generic [ref=f7e234]: Camera rep count
+          - button "Reps Calf Raise Camera rep count" [ref=f7e235]:
+            - generic [ref=f7e236]: Reps
+            - generic [ref=f7e238]:
+              - generic [ref=f7e239]: Calf Raise
+              - generic [ref=f7e240]: Camera rep count
+          - button "Hold Wall Sit Timer" [ref=f7e241]:
+            - generic [ref=f7e242]: Hold
+            - generic [ref=f7e244]:
+              - generic [ref=f7e245]: Wall Sit
+              - generic [ref=f7e246]: Timer
+          - button "Reps Reverse Lunge Camera rep count" [ref=f7e247]:
+            - generic [ref=f7e248]: Reps
+            - generic [ref=f7e250]:
+              - generic [ref=f7e251]: Reverse Lunge
+              - generic [ref=f7e252]: Camera rep count
+          - button "Reps Tricep Ext. Camera rep count" [ref=f7e253]:
+            - generic [ref=f7e254]: Reps
+            - generic [ref=f7e256]:
+              - generic [ref=f7e257]: Tricep Ext.
+              - generic [ref=f7e258]: Camera rep count
+          - button "Reps Box Jumps Camera rep count" [ref=f7e259]:
+            - generic [ref=f7e260]: Reps
+            - generic [ref=f7e262]:
+              - generic [ref=f7e263]: Box Jumps
+              - generic [ref=f7e264]: Camera rep count
+        - paragraph [ref=f7e265]: Original exercise artwork by Everkinetic, expanded by Bryl Lim, licensed under CC BY-SA 4.0.

@@ -1,0 +1,457 @@
+- generic [ref=f12e12]:
+  - complementary "Primary" [ref=f12e13]:
+    - generic [ref=f12e14]:
+      - link "Vitalis dashboard" [ref=f12e15] [cursor=pointer]:
+        - /url: /dashboard
+        - generic [ref=f12e17]: Vitalis
+      - button "Collapse sidebar" [expanded] [ref=f12e18] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f12e19]: left_panel_close
+    - navigation "Primary navigation" [ref=f12e21]:
+      - group "Overview" [ref=f12e22]:
+        - generic [ref=f12e24]: Overview
+        - link "Dashboard" [ref=f12e25] [cursor=pointer]:
+          - /url: /dashboard
+          - generic [aria-hidden] [ref=f12e27]: dashboard
+      - group "Fitness" [ref=f12e29]:
+        - generic [ref=f12e31]: Fitness
+        - link "Nutrition" [ref=f12e32] [cursor=pointer]:
+          - /url: /meal-tracker
+          - generic [aria-hidden] [ref=f12e34]: restaurant
+        - link "Training" [ref=f12e36] [cursor=pointer]:
+          - /url: /workouts
+          - generic [aria-hidden] [ref=f12e38]: exercise
+        - link "Plans" [ref=f12e40] [cursor=pointer]:
+          - /url: /plans
+          - generic [aria-hidden] [ref=f12e42]: book
+        - link "Activity" [ref=f12e44] [cursor=pointer]:
+          - /url: /activity-map
+          - generic [aria-hidden] [ref=f12e46]: directions_run
+        - link "Progress" [ref=f12e48] [cursor=pointer]:
+          - /url: /logs
+          - generic [aria-hidden] [ref=f12e50]: history
+      - group "Social" [ref=f12e52]:
+        - generic [ref=f12e54]: Social
+        - link "Community" [ref=f12e55] [cursor=pointer]:
+          - /url: /community
+          - generic [aria-hidden] [ref=f12e57]: groups
+    - generic [ref=f12e59]:
+      - button "Feedback" [ref=f12e60] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f12e62]: rate_review
+      - button "Log out" [ref=f12e64] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f12e66]: logout
+      - link "User5 — profile & settings" [ref=f12e68] [cursor=pointer]:
+        - /url: /profile
+        - generic [ref=f12e69]: U
+        - generic [aria-hidden] [ref=f12e71]:
+          - generic [ref=f12e72]: User5
+          - generic [ref=f12e73]: Member
+        - generic [aria-hidden] [ref=f12e74]: chevron_right
+  - banner [ref=f12e75]:
+    - generic [ref=f12e79]:
+      - generic [aria-hidden] [ref=f12e80]: search
+      - combobox "Jump to a page" [ref=f12e81]
+      - generic [aria-hidden] [ref=f12e82]: Ctrl K
+    - generic [ref=f12e83]:
+      - button "Notifications (1 unread)" [ref=f12e85] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f12e86]: notifications
+        - generic [aria-hidden]: "1"
+      - button "Switch to light mode" [pressed] [ref=f12e88] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f12e89]:
+          - generic [aria-hidden] [ref=f12e91]: light_mode
+          - generic [aria-hidden] [ref=f12e93]: dark_mode
+      - button "Account menu" [ref=f12e94] [cursor=pointer]:
+        - generic [ref=f12e95]:
+          - generic [ref=f12e96]: User5
+          - generic [ref=f12e97]: Member
+        - generic [ref=f12e98]:
+          - generic [ref=f12e99]: U
+          - img "Your password is weak — open Profile" [ref=f12e100]: "!"
+        - generic [aria-hidden] [ref=f12e101]: expand_more
+  - main [ref=f12e102]:
+    - generic [ref=f12e104]:
+      - generic [ref=f12e105]:
+        - generic [ref=f12e106]:
+          - generic [ref=f12e107]: Inbox
+          - heading "Notifications" [level=1] [ref=f12e108]
+          - paragraph [ref=f12e109]: You have 1 unread notification. Coach insights, reminders and account updates, newest first.
+        - button "Mark all read" [ref=f12e111] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f12e112]: done_all
+          - text: Mark all read
+      - generic "Notification summary" [ref=f12e113]:
+        - generic [ref=f12e114]:
+          - generic [aria-hidden] [ref=f12e116]: notifications
+          - generic [ref=f12e117]:
+            - generic [ref=f12e118]: "30"
+            - generic [ref=f12e119]: Total
+        - generic [ref=f12e120]:
+          - generic [aria-hidden] [ref=f12e122]: mark_email_unread
+          - generic [ref=f12e123]:
+            - generic [ref=f12e124]: "1"
+            - generic [ref=f12e125]: Unread
+        - generic [ref=f12e126]:
+          - generic [aria-hidden] [ref=f12e128]: done_all
+          - generic [ref=f12e129]:
+            - generic [ref=f12e130]: "29"
+            - generic [ref=f12e131]: Read
+      - generic [ref=f12e132]:
+        - group "Read status filter" [ref=f12e133]:
+          - button "All 30" [pressed] [ref=f12e134] [cursor=pointer]:
+            - text: All
+            - generic [ref=f12e135]: "30"
+          - button "Unread 1" [ref=f12e136] [cursor=pointer]:
+            - text: Unread
+            - generic [ref=f12e137]: "1"
+          - button "Read 29" [ref=f12e138] [cursor=pointer]:
+            - text: Read
+            - generic [ref=f12e139]: "29"
+        - group "Category filter" [ref=f12e140]:
+          - button "All" [pressed] [ref=f12e141] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f12e142]: apps
+            - text: All
+          - button "Training 4" [ref=f12e143] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f12e144]: fitness_center
+            - text: Training
+            - generic [ref=f12e145]: "4"
+          - button "Activity" [ref=f12e146] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f12e147]: directions_run
+            - text: Activity
+          - button "Nutrition 5" [ref=f12e148] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f12e149]: restaurant
+            - text: Nutrition
+            - generic [ref=f12e150]: "5"
+          - button "Progress" [ref=f12e151] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f12e152]: monitor_weight
+            - text: Progress
+          - button "Goals 2" [ref=f12e153] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f12e154]: flag
+            - text: Goals
+            - generic [ref=f12e155]: "2"
+          - button "Social 3" [ref=f12e156] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f12e157]: group
+            - text: Social
+            - generic [ref=f12e158]: "3"
+          - button "System 16" [ref=f12e159] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f12e160]: campaign
+            - text: System
+            - generic [ref=f12e161]: "16"
+      - region "Today" [ref=f12e162]:
+        - heading "Today 3" [level=2] [ref=f12e163]:
+          - text: Today
+          - generic [ref=f12e164]: "3"
+        - list [ref=f12e165]:
+          - listitem [ref=f12e166]:
+            - 'button "Unread: System. New sign-in from Chrome on Windows. If this wasn''t you, review your devices in Profile → Devices & Sessions.. 11/29/2026, 1:13:15 AM. Mark as read" [ref=f12e167] [cursor=pointer]':
+              - generic [aria-hidden] [ref=f12e169]: warning
+              - generic [ref=f12e170]:
+                - generic [ref=f12e171]: System
+                - generic [ref=f12e174]: New sign-in from Chrome on Windows. If this wasn't you, review your devices in Profile → Devices & Sessions.
+                - generic [ref=f12e175]:
+                  - time [ref=f12e176]: 8h ago
+                  - generic [aria-hidden] [ref=f12e177]: ·
+                  - generic [ref=f12e178]: System
+                  - generic [ref=f12e179]: Mark as read
+          - listitem [ref=f12e180]:
+            - generic [ref=f12e181]:
+              - generic [aria-hidden] [ref=f12e183]: restaurant
+              - generic [ref=f12e184]:
+                - generic [ref=f12e185]: Nutrition
+                - generic [ref=f12e187]: "Meal logged! Today: 810 kcal | P: 24g | C: 84g | F: 42g | Sat:12.0g Trans:0.5g"
+                - generic [ref=f12e188]:
+                  - time [ref=f12e189]: 9h ago
+                  - generic [aria-hidden] [ref=f12e190]: ·
+                  - generic [ref=f12e191]: Nutrition
+          - listitem [ref=f12e192]:
+            - generic [ref=f12e193]:
+              - generic [aria-hidden] [ref=f12e195]: fitness_center
+              - generic [ref=f12e196]:
+                - generic [ref=f12e197]: Workout complete
+                - generic [ref=f12e199]: burpee · 14s · 2 reps. Nice work.
+                - generic [ref=f12e200]:
+                  - time [ref=f12e201]: 9h ago
+                  - generic [aria-hidden] [ref=f12e202]: ·
+                  - generic [ref=f12e203]: Training
+      - region "Yesterday" [ref=f12e204]:
+        - heading "Yesterday 5" [level=2] [ref=f12e205]:
+          - text: Yesterday
+          - generic [ref=f12e206]: "5"
+        - list [ref=f12e207]:
+          - listitem [ref=f12e208]:
+            - generic [ref=f12e209]:
+              - generic [aria-hidden] [ref=f12e211]: flag
+              - generic [ref=f12e212]:
+                - generic [ref=f12e213]: Goals
+                - generic [ref=f12e215]: Hey User5! I think you forgot to log your activities today.
+                - generic [ref=f12e216]:
+                  - time [ref=f12e217]: Yesterday
+                  - generic [aria-hidden] [ref=f12e218]: ·
+                  - generic [ref=f12e219]: Goals
+          - listitem [ref=f12e220]:
+            - generic [ref=f12e221]:
+              - generic [aria-hidden] [ref=f12e223]: group
+              - generic [ref=f12e224]:
+                - generic [ref=f12e225]: Social
+                - generic [ref=f12e227]: John Philip sent you a friend request
+                - generic [ref=f12e228]:
+                  - time [ref=f12e229]: Yesterday
+                  - generic [aria-hidden] [ref=f12e230]: ·
+                  - generic [ref=f12e231]: Social
+          - listitem [ref=f12e232]:
+            - generic [ref=f12e233]:
+              - generic [aria-hidden] [ref=f12e235]: warning
+              - generic [ref=f12e236]:
+                - generic [ref=f12e237]: System
+                - generic [ref=f12e239]: New sign-in from Chrome on Windows. If this wasn't you, review your devices in Profile → Devices & Sessions.
+                - generic [ref=f12e240]:
+                  - time [ref=f12e241]: Yesterday
+                  - generic [aria-hidden] [ref=f12e242]: ·
+                  - generic [ref=f12e243]: System
+          - listitem [ref=f12e244]:
+            - generic [ref=f12e245]:
+              - generic [aria-hidden] [ref=f12e247]: warning
+              - generic [ref=f12e248]:
+                - generic [ref=f12e249]: System
+                - generic [ref=f12e251]: New sign-in from Chrome on Windows. If this wasn't you, review your devices in Profile → Devices & Sessions.
+                - generic [ref=f12e252]:
+                  - time [ref=f12e253]: Yesterday
+                  - generic [aria-hidden] [ref=f12e254]: ·
+                  - generic [ref=f12e255]: System
+          - listitem [ref=f12e256]:
+            - generic [ref=f12e257]:
+              - generic [aria-hidden] [ref=f12e259]: fitness_center
+              - generic [ref=f12e260]:
+                - generic [ref=f12e261]: Training
+                - generic [ref=f12e263]: Hey! Keep moving. Your fitness journey is still ongoing!
+                - generic [ref=f12e264]:
+                  - time [ref=f12e265]: Yesterday
+                  - generic [aria-hidden] [ref=f12e266]: ·
+                  - generic [ref=f12e267]: Training
+      - region "Earlier this week" [ref=f12e268]:
+        - heading "Earlier this week 16" [level=2] [ref=f12e269]:
+          - text: Earlier this week
+          - generic [ref=f12e270]: "16"
+        - list [ref=f12e271]:
+          - listitem [ref=f12e272]:
+            - generic [ref=f12e273]:
+              - generic [aria-hidden] [ref=f12e275]: group
+              - generic [ref=f12e276]:
+                - generic [ref=f12e277]: ryan
+                - generic [ref=f12e279]: hello
+                - generic [ref=f12e280]:
+                  - time [ref=f12e281]: 2d ago
+                  - generic [aria-hidden] [ref=f12e282]: ·
+                  - generic [ref=f12e283]: Social
+          - listitem [ref=f12e284]:
+            - generic [ref=f12e285]:
+              - generic [aria-hidden] [ref=f12e287]: group
+              - generic [ref=f12e288]:
+                - generic [ref=f12e289]: Social
+                - generic [ref=f12e291]: ryan accepted your friend request
+                - generic [ref=f12e292]:
+                  - time [ref=f12e293]: 2d ago
+                  - generic [aria-hidden] [ref=f12e294]: ·
+                  - generic [ref=f12e295]: Social
+          - listitem [ref=f12e296]:
+            - generic [ref=f12e297]:
+              - generic [aria-hidden] [ref=f12e299]: restaurant
+              - generic [ref=f12e300]:
+                - generic [ref=f12e301]: Nutrition
+                - generic [ref=f12e303]: "Meal logged! Today: 1350 kcal | P: 40g | C: 140g | F: 70g | Sat:15.0g Trans:0.0g"
+                - generic [ref=f12e304]:
+                  - time [ref=f12e305]: 3d ago
+                  - generic [aria-hidden] [ref=f12e306]: ·
+                  - generic [ref=f12e307]: Nutrition
+          - listitem [ref=f12e308]:
+            - generic [ref=f12e309]:
+              - generic [aria-hidden] [ref=f12e311]: warning
+              - generic [ref=f12e312]:
+                - generic [ref=f12e313]: System
+                - generic [ref=f12e315]: New sign-in from Chrome on Windows. If this wasn't you, review your devices in Profile → Devices & Sessions.
+                - generic [ref=f12e316]:
+                  - time [ref=f12e317]: 3d ago
+                  - generic [aria-hidden] [ref=f12e318]: ·
+                  - generic [ref=f12e319]: System
+          - listitem [ref=f12e320]:
+            - generic [ref=f12e321]:
+              - generic [aria-hidden] [ref=f12e323]: warning
+              - generic [ref=f12e324]:
+                - generic [ref=f12e325]: Training
+                - generic [ref=f12e327]: User5, today's Training didn't happen, and that's okay. Open your dashboard and I'll rearrange the week.
+                - generic [ref=f12e328]:
+                  - time [ref=f12e329]: 4d ago
+                  - generic [aria-hidden] [ref=f12e330]: ·
+                  - generic [ref=f12e331]: Training
+          - listitem [ref=f12e332]:
+            - generic [ref=f12e333]:
+              - generic [aria-hidden] [ref=f12e335]: restaurant
+              - generic [ref=f12e336]:
+                - generic [ref=f12e337]: Nutrition
+                - generic [ref=f12e339]: "Meal logged! Today: 990 kcal | P: 45g | C: 80g | F: 55g | Sat:25.0g Trans:1.0g"
+                - generic [ref=f12e340]:
+                  - time [ref=f12e341]: 5d ago
+                  - generic [aria-hidden] [ref=f12e342]: ·
+                  - generic [ref=f12e343]: Nutrition
+          - listitem [ref=f12e344]:
+            - generic [ref=f12e345]:
+              - generic [aria-hidden] [ref=f12e347]: restaurant
+              - generic [ref=f12e348]:
+                - generic [ref=f12e349]: Nutrition
+                - generic [ref=f12e351]: "Meal logged! Today: 850 kcal | P: 45g | C: 45g | F: 55g | Sat:25.0g Trans:1.0g"
+                - generic [ref=f12e352]:
+                  - time [ref=f12e353]: 5d ago
+                  - generic [aria-hidden] [ref=f12e354]: ·
+                  - generic [ref=f12e355]: Nutrition
+          - listitem [ref=f12e356]:
+            - generic [ref=f12e357]:
+              - generic [aria-hidden] [ref=f12e359]: warning
+              - generic [ref=f12e360]:
+                - generic [ref=f12e361]: System
+                - generic [ref=f12e363]: New sign-in from Chrome on Windows. If this wasn't you, review your devices in Profile → Devices & Sessions.
+                - generic [ref=f12e364]:
+                  - time [ref=f12e365]: 5d ago
+                  - generic [aria-hidden] [ref=f12e366]: ·
+                  - generic [ref=f12e367]: System
+          - listitem [ref=f12e368]:
+            - generic [ref=f12e369]:
+              - generic [aria-hidden] [ref=f12e371]: warning
+              - generic [ref=f12e372]:
+                - generic [ref=f12e373]: System
+                - generic [ref=f12e375]: New sign-in from Chrome on Windows. If this wasn't you, review your devices in Profile → Devices & Sessions.
+                - generic [ref=f12e376]:
+                  - time [ref=f12e377]: 5d ago
+                  - generic [aria-hidden] [ref=f12e378]: ·
+                  - generic [ref=f12e379]: System
+          - listitem [ref=f12e380]:
+            - generic [ref=f12e381]:
+              - generic [aria-hidden] [ref=f12e383]: warning
+              - generic [ref=f12e384]:
+                - generic [ref=f12e385]: System
+                - generic [ref=f12e387]: New sign-in from Chrome on Windows. If this wasn't you, review your devices in Profile → Devices & Sessions.
+                - generic [ref=f12e388]:
+                  - time [ref=f12e389]: 6d ago
+                  - generic [aria-hidden] [ref=f12e390]: ·
+                  - generic [ref=f12e391]: System
+          - listitem [ref=f12e392]:
+            - generic [ref=f12e393]:
+              - generic [aria-hidden] [ref=f12e395]: warning
+              - generic [ref=f12e396]:
+                - generic [ref=f12e397]: Training
+                - generic [ref=f12e399]: You missed today's workout (Training). Let's adjust your routine! Your coach has options on the dashboard.
+                - generic [ref=f12e400]:
+                  - time [ref=f12e401]: 6d ago
+                  - generic [aria-hidden] [ref=f12e402]: ·
+                  - generic [ref=f12e403]: Training
+          - listitem [ref=f12e404]:
+            - generic [ref=f12e405]:
+              - generic [aria-hidden] [ref=f12e407]: restaurant
+              - generic [ref=f12e408]:
+                - generic [ref=f12e409]: Nutrition
+                - generic [ref=f12e411]: "Meal logged! Today: 105 kcal | P: 1g | C: 27g | F: 0g | Sat:0.0g Trans:0.0g"
+                - generic [ref=f12e412]:
+                  - time [ref=f12e413]: 6d ago
+                  - generic [aria-hidden] [ref=f12e414]: ·
+                  - generic [ref=f12e415]: Nutrition
+          - listitem [ref=f12e416]:
+            - generic [ref=f12e417]:
+              - generic [aria-hidden] [ref=f12e419]: warning
+              - generic [ref=f12e420]:
+                - generic [ref=f12e421]: System
+                - generic [ref=f12e423]: New sign-in from Facebook on Android. If this wasn't you, review your devices in Profile → Devices & Sessions.
+                - generic [ref=f12e424]:
+                  - time [ref=f12e425]: 6d ago
+                  - generic [aria-hidden] [ref=f12e426]: ·
+                  - generic [ref=f12e427]: System
+          - listitem [ref=f12e428]:
+            - generic [ref=f12e429]:
+              - generic [aria-hidden] [ref=f12e431]: warning
+              - generic [ref=f12e432]:
+                - generic [ref=f12e433]: System
+                - generic [ref=f12e435]: New sign-in from Mobile Chrome on Android. If this wasn't you, review your devices in Profile → Devices & Sessions.
+                - generic [ref=f12e436]:
+                  - time [ref=f12e437]: 6d ago
+                  - generic [aria-hidden] [ref=f12e438]: ·
+                  - generic [ref=f12e439]: System
+          - listitem [ref=f12e440]:
+            - generic [ref=f12e441]:
+              - generic [aria-hidden] [ref=f12e443]: warning
+              - generic [ref=f12e444]:
+                - generic [ref=f12e445]: System
+                - generic [ref=f12e447]: New sign-in from Mobile Chrome on Android. If this wasn't you, review your devices in Profile → Devices & Sessions.
+                - generic [ref=f12e448]:
+                  - time [ref=f12e449]: 6d ago
+                  - generic [aria-hidden] [ref=f12e450]: ·
+                  - generic [ref=f12e451]: System
+          - listitem [ref=f12e452]:
+            - generic [ref=f12e453]:
+              - generic [aria-hidden] [ref=f12e455]: warning
+              - generic [ref=f12e456]:
+                - generic [ref=f12e457]: System
+                - generic [ref=f12e459]: New sign-in from Chrome on Windows. If this wasn't you, review your devices in Profile → Devices & Sessions.
+                - generic [ref=f12e460]:
+                  - time [ref=f12e461]: 6d ago
+                  - generic [aria-hidden] [ref=f12e462]: ·
+                  - generic [ref=f12e463]: System
+      - region "Older" [ref=f12e464]:
+        - heading "Older 6" [level=2] [ref=f12e465]:
+          - text: Older
+          - generic [ref=f12e466]: "6"
+        - list [ref=f12e467]:
+          - listitem [ref=f12e468]:
+            - generic [ref=f12e469]:
+              - generic [aria-hidden] [ref=f12e471]: warning
+              - generic [ref=f12e472]:
+                - generic [ref=f12e473]: System
+                - generic [ref=f12e475]: New sign-in from Mobile Safari on iOS. If this wasn't you, review your devices in Profile → Devices & Sessions.
+                - generic [ref=f12e476]:
+                  - time [ref=f12e477]: Nov 22
+                  - generic [aria-hidden] [ref=f12e478]: ·
+                  - generic [ref=f12e479]: System
+          - listitem [ref=f12e480]:
+            - generic [ref=f12e481]:
+              - generic [aria-hidden] [ref=f12e483]: flag
+              - generic [ref=f12e484]:
+                - generic [ref=f12e485]: Goals
+                - generic [ref=f12e487]: Time to check your progress and see how far you've come!
+                - generic [ref=f12e488]:
+                  - time [ref=f12e489]: Nov 22
+                  - generic [aria-hidden] [ref=f12e490]: ·
+                  - generic [ref=f12e491]: Goals
+          - listitem [ref=f12e492]:
+            - generic [ref=f12e493]:
+              - generic [aria-hidden] [ref=f12e495]: campaign
+              - generic [ref=f12e496]:
+                - generic [ref=f12e497]: System
+                - generic [ref=f12e499]: Your demo workout has been logged. Keep up the steady progress!
+                - generic [ref=f12e500]:
+                  - time [ref=f12e501]: Nov 22
+                  - generic [aria-hidden] [ref=f12e502]: ·
+                  - generic [ref=f12e503]: System
+          - listitem [ref=f12e504]:
+            - generic [ref=f12e505]:
+              - generic [aria-hidden] [ref=f12e507]: warning
+              - generic [ref=f12e508]:
+                - generic [ref=f12e509]: System
+                - generic [ref=f12e511]: New sign-in from Mobile Chrome on Android. If this wasn't you, review your devices in Profile → Devices & Sessions.
+                - generic [ref=f12e512]:
+                  - time [ref=f12e513]: Nov 22
+                  - generic [aria-hidden] [ref=f12e514]: ·
+                  - generic [ref=f12e515]: System
+          - listitem [ref=f12e516]:
+            - generic [ref=f12e517]:
+              - generic [aria-hidden] [ref=f12e519]: warning
+              - generic [ref=f12e520]:
+                - generic [ref=f12e521]: System
+                - generic [ref=f12e523]: New sign-in from Chrome on Windows. If this wasn't you, review your devices in Profile → Devices & Sessions.
+                - generic [ref=f12e524]:
+                  - time [ref=f12e525]: Nov 22
+                  - generic [aria-hidden] [ref=f12e526]: ·
+                  - generic [ref=f12e527]: System
+          - listitem [ref=f12e528]:
+            - generic [ref=f12e529]:
+              - generic [aria-hidden] [ref=f12e531]: warning
+              - generic [ref=f12e532]:
+                - generic [ref=f12e533]: System
+                - generic [ref=f12e535]: New sign-in from Facebook on Android. If this wasn't you, review your devices in Profile → Devices & Sessions.
+                - generic [ref=f12e536]:
+                  - time [ref=f12e537]: Nov 22
+                  - generic [aria-hidden] [ref=f12e538]: ·
+                  - generic [ref=f12e539]: System

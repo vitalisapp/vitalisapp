@@ -1,0 +1,112 @@
+- generic [ref=f15e12]:
+  - complementary "Primary" [ref=f15e13]:
+    - generic [ref=f15e14]:
+      - link "Vitalis dashboard" [ref=f15e15] [cursor=pointer]:
+        - /url: /dashboard
+        - generic [ref=f15e17]: Vitalis
+      - button "Collapse sidebar" [expanded] [ref=f15e18] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f15e19]: left_panel_close
+    - navigation "Primary navigation" [ref=f15e21]:
+      - group "Overview" [ref=f15e22]:
+        - generic [ref=f15e24]: Overview
+        - link "Dashboard" [ref=f15e25] [cursor=pointer]:
+          - /url: /dashboard
+          - generic [aria-hidden] [ref=f15e27]: dashboard
+      - group "Fitness" [ref=f15e29]:
+        - generic [ref=f15e31]: Fitness
+        - link "Nutrition" [ref=f15e32] [cursor=pointer]:
+          - /url: /meal-tracker
+          - generic [aria-hidden] [ref=f15e34]: restaurant
+        - link "Training" [ref=f15e36] [cursor=pointer]:
+          - /url: /workouts
+          - generic [aria-hidden] [ref=f15e38]: exercise
+        - link "Plans" [ref=f15e40] [cursor=pointer]:
+          - /url: /plans
+          - generic [aria-hidden] [ref=f15e42]: book
+        - link "Activity" [ref=f15e44] [cursor=pointer]:
+          - /url: /activity-map
+          - generic [aria-hidden] [ref=f15e46]: directions_run
+        - link "Progress" [ref=f15e48] [cursor=pointer]:
+          - /url: /logs
+          - generic [aria-hidden] [ref=f15e50]: history
+      - group "Social" [ref=f15e52]:
+        - generic [ref=f15e54]: Social
+        - link "Community" [ref=f15e55] [cursor=pointer]:
+          - /url: /community
+          - generic [aria-hidden] [ref=f15e57]: groups
+    - generic [ref=f15e59]:
+      - button "Feedback" [ref=f15e60] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f15e62]: rate_review
+      - button "Log out" [ref=f15e64] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f15e66]: logout
+      - link "User5 — profile & settings" [ref=f15e68] [cursor=pointer]:
+        - /url: /profile
+        - generic [ref=f15e69]: U
+        - generic [aria-hidden] [ref=f15e71]:
+          - generic [ref=f15e72]: User5
+          - generic [ref=f15e73]: Member
+        - generic [aria-hidden] [ref=f15e74]: chevron_right
+  - banner [ref=f15e75]:
+    - generic [ref=f15e79]:
+      - generic [aria-hidden] [ref=f15e80]: search
+      - combobox "Jump to a page" [ref=f15e81]
+      - generic [aria-hidden] [ref=f15e82]: Ctrl K
+    - generic [ref=f15e83]:
+      - button "Notifications (1 unread)" [ref=f15e85] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f15e86]: notifications
+        - generic [aria-hidden]: "1"
+      - button "Switch to light mode" [pressed] [ref=f15e88] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f15e89]:
+          - generic [aria-hidden] [ref=f15e91]: light_mode
+          - generic [aria-hidden] [ref=f15e93]: dark_mode
+      - button "Account menu" [ref=f15e94] [cursor=pointer]:
+        - generic [ref=f15e95]:
+          - generic [ref=f15e96]: User5
+          - generic [ref=f15e97]: Member
+        - generic [ref=f15e98]:
+          - generic [ref=f15e99]: U
+          - img "Your password is weak — open Profile" [ref=f15e100]: "!"
+        - generic [aria-hidden] [ref=f15e101]: expand_more
+  - main [ref=f15e102]:
+    - generic [ref=f15e104]:
+      - generic [ref=f15e106]:
+        - generic [ref=f15e107]: Support
+        - heading [level=1] [ref=f15e108]:
+          - text: Help &
+          - emphasis [ref=f15e109]: Support
+        - paragraph [ref=f15e110]: Real answers for the flows in Vitalis. Search a topic or send feedback straight to the team.
+      - generic [ref=f15e111]:
+        - generic [ref=f15e112]: search
+        - textbox "Search help topics" [ref=f15e113]:
+          - /placeholder: Search help topics…
+      - generic [ref=f15e114]:
+        - generic [ref=f15e115]:
+          - button "How do I log a workout or meal? expand_more" [expanded] [ref=f15e116]:
+            - generic [ref=f15e117]: How do I log a workout or meal?
+            - generic [ref=f15e118]: expand_more
+          - paragraph [ref=f15e119]: Tap the + button in the bottom bar for a manual entry. Camera workouts run from Training, and meals (scan or manual) from Meal Tracker. All entries are manual for now — automatic wearable sync is not available yet.
+        - button "What can the AI Coach do? expand_more" [ref=f15e121]:
+          - generic [ref=f15e122]: What can the AI Coach do?
+          - generic [ref=f15e123]: expand_more
+        - button "Community vs Messages — what is the difference? expand_more" [ref=f15e125]:
+          - generic [ref=f15e126]: Community vs Messages — what is the difference?
+          - generic [ref=f15e127]: expand_more
+        - button "How do I change my fitness goal? expand_more" [ref=f15e129]:
+          - generic [ref=f15e130]: How do I change my fitness goal?
+          - generic [ref=f15e131]: expand_more
+        - button "How do I change units, step goal, or theme? expand_more" [ref=f15e133]:
+          - generic [ref=f15e134]: How do I change units, step goal, or theme?
+          - generic [ref=f15e135]: expand_more
+        - button "I forgot my password. What now? expand_more" [ref=f15e137]:
+          - generic [ref=f15e138]: I forgot my password. What now?
+          - generic [ref=f15e139]: expand_more
+        - button "How do I manage signed-in devices? expand_more" [ref=f15e141]:
+          - generic [ref=f15e142]: How do I manage signed-in devices?
+          - generic [ref=f15e143]: expand_more
+      - generic [ref=f15e144]:
+        - paragraph [ref=f15e145]: Still stuck?
+        - paragraph [ref=f15e146]: Send feedback straight to the team — it goes through the in-app feedback channel.
+        - generic [ref=f15e147]:
+          - button "Send Feedback" [ref=f15e148]
+          - button "Open Preferences" [ref=f15e149]
+        - paragraph [ref=f15e150]: Signed in as user5@gmail.com

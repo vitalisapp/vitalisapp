@@ -5,6 +5,7 @@
 // category icon instead.
 //   PEXELS_API_KEY=...        (backend/.env)
 const db = require('../config/db');
+const { isRecord } = require('../utils/isRecord');
 
 const API = 'https://api.pexels.com/v1/search';
 const RETRY_EMPTY_DAYS = 30;
@@ -43,8 +44,9 @@ async function fetchPhoto(query) {
     const res = await fetch(url, { headers: { Authorization: process.env.PEXELS_API_KEY.trim() }, signal: ctrl.signal });
     if (res.status === 429) { used = HOURLY_BUDGET; return undefined; } // rate-limited: try later
     if (!res.ok) return undefined;
-    const data = await res.json();
-    const p = data?.photos?.[0];
+    const data = await res.json(); // untrusted JSON from Pexels
+    const photos = isRecord(data) && Array.isArray(data.photos) ? data.photos : [];
+    const p = photos[0];
     if (!p) return null; // no match: cache the miss
     return {
       url: p.src?.medium || p.src?.small || null,
@@ -96,7 +98,10 @@ function fillInBackground(rows, max = 6) {
   });
 }
 
-/** Fill every catalog food missing a photo (npm run foods:images). */
+/**
+ * Fill every catalog food missing a photo (npm run foods:images).
+ * @param {{ limit?: number, log?: (line: string) => void }} [options]
+ */
 async function fillAll({ limit = HOURLY_BUDGET, log = () => {} } = {}) {
   if (!configured()) throw new Error('PEXELS_API_KEY is not set in backend/.env');
   const [rows] = await db.query('SELECT name, image_url, image_checked_at FROM food_catalog ORDER BY id');

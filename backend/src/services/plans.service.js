@@ -6,6 +6,7 @@ const { recommendPlan } = require('../utils/workoutRecommender');
 const { ageOn } = require('../utils/age');
 const { recommendRoutine } = require('../utils/warmupRecommender');
 const { classifyBmi } = require('../utils/health');
+const { applyTargetOverrides } = require('./nutrientGoals.service');
 const { requiredLevelForPlan } = require('../utils/progression');
 
 // Bodyweight starter sets per plan focus (equipment: none).
@@ -79,6 +80,11 @@ function skeletonDays(durationDays, minutes) {
 // Runs inside the caller's transaction (conn), so a failure rolls everything back.
 // dayMins: preferred session length from training_preferences (Module 5) —
 // sizes each training day; recovery days get half. null keeps the default 30.
+/**
+ * @param {*} conn
+ * @param {number} userId
+ * @param {{ title: string, tag?: string, intensity?: string, targetFocus?: string, durationDays?: number, description?: string, imageSeed?: string | number, dayMins?: number | null }} plan
+ */
 async function insertPersonalPlan(conn, userId, { title, tag, intensity, targetFocus, durationDays, description, imageSeed, dayMins }) {
     const [[dup]] = await conn.execute(
         'SELECT id FROM plans WHERE owner_user_id = ? AND title = ? LIMIT 1',
@@ -674,7 +680,7 @@ async function getGoalStatus(userId) {
     }
     if (!rows || rows.length === 0) return { goal: null, linkedPlan: null };
     const g = rows[0];
-    const goal = {
+    let goal = {
         id: g.id,
         goalType: g.goal_type,
         dailyKcal: g.daily_kcal != null ? Number(g.daily_kcal) : null,
@@ -684,6 +690,7 @@ async function getGoalStatus(userId) {
         targetWeightKg: g.target_weight_kg != null ? Number(g.target_weight_kg) : null,
         sourcePlanId: g.source_plan_id != null ? Number(g.source_plan_id) : null,
     };
+    goal = await applyTargetOverrides(userId, goal);
     let linkedPlan = null;
     if (goal.sourcePlanId) {
         try {

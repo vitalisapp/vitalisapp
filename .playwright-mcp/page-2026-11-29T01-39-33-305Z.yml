@@ -1,0 +1,562 @@
+- generic [ref=f34e11]:
+  - link "Skip to console content" [ref=f34e12] [cursor=pointer]:
+    - /url: "#admin-main"
+  - complementary "Admin console navigation" [ref=f34e13]:
+    - generic [ref=f34e14]:
+      - link "Vitalis admin home" [ref=f34e15] [cursor=pointer]:
+        - /url: /admin
+        - generic [ref=f34e17]:
+          - generic [ref=f34e18]: Vitalis
+          - generic [ref=f34e19]: Admin console
+      - button "Collapse admin sidebar" [expanded] [ref=f34e20] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f34e21]: left_panel_close
+    - navigation "Admin sections" [ref=f34e23]:
+      - group "Console" [ref=f34e24]:
+        - generic [ref=f34e26]: Console
+        - link "Overview" [ref=f34e27] [cursor=pointer]:
+          - /url: /admin
+          - generic [aria-hidden] [ref=f34e29]: space_dashboard
+        - link "Users" [ref=f34e31] [cursor=pointer]:
+          - /url: /admin/users
+          - generic [aria-hidden] [ref=f34e33]: group
+        - link "Monitoring" [ref=f34e35] [cursor=pointer]:
+          - /url: /admin/monitoring
+          - generic [aria-hidden] [ref=f34e37]: monitor_heart
+      - group "Content" [ref=f34e39]:
+        - generic [ref=f34e41]: Content
+        - link "Content" [ref=f34e42] [cursor=pointer]:
+          - /url: /admin/content
+          - generic [aria-hidden] [ref=f34e44]: library_books
+        - link "AI Usage" [ref=f34e46] [cursor=pointer]:
+          - /url: /admin/ai-usage
+          - generic [aria-hidden] [ref=f34e48]: monitoring
+      - group "Security" [ref=f34e50]:
+        - generic [ref=f34e52]: Security
+        - link "Access QR" [ref=f34e53] [cursor=pointer]:
+          - /url: /admin/access
+          - generic [aria-hidden] [ref=f34e55]: qr_code_2
+        - link "Audit Trail" [ref=f34e57] [cursor=pointer]:
+          - /url: /admin/audit
+          - generic [aria-hidden] [ref=f34e59]: history_edu
+    - generic [ref=f34e61]:
+      - button "Sign out" [ref=f34e62] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f34e64]: logout
+      - link "Admin — profile & settings" [ref=f34e66] [cursor=pointer]:
+        - /url: /admin/profile
+        - generic [ref=f34e67]: A
+        - generic [aria-hidden] [ref=f34e69]:
+          - generic [ref=f34e70]: Admin
+          - generic [ref=f34e71]: Administrator · Elevated access
+        - generic [aria-hidden] [ref=f34e72]: chevron_right
+  - generic [ref=f34e73]:
+    - banner [ref=f34e74]:
+      - search [ref=f34e76]:
+        - generic [aria-hidden] [ref=f34e77]: search
+        - searchbox "Search members by name or email" [ref=f34e78]
+        - generic [aria-hidden] [ref=f34e79]: ↵
+      - generic [ref=f34e80]:
+        - button "Notifications (4 unread)" [ref=f34e82] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f34e83]: notifications
+          - generic [aria-hidden]: "4"
+        - button "Switch to light mode" [pressed] [ref=f34e85] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f34e86]:
+            - generic [aria-hidden] [ref=f34e88]: light_mode
+            - generic [aria-hidden] [ref=f34e90]: dark_mode
+        - button "Account menu" [ref=f34e91] [cursor=pointer]:
+          - generic [ref=f34e92]:
+            - generic [ref=f34e93]: Admin
+            - generic [ref=f34e94]: Administrator
+          - generic [ref=f34e95]:
+            - generic [ref=f34e96]: A
+            - img "Your password is weak — open Profile" [ref=f34e97]: "!"
+          - generic [aria-hidden] [ref=f34e98]: expand_more
+    - main [ref=f34e99]:
+      - generic [ref=f34e100]:
+        - generic [ref=f34e103]:
+          - generic [ref=f34e104]: User monitoring
+          - heading [level=1] [ref=f34e105]:
+            - text: Activity
+            - emphasis [ref=f34e106]: status.
+          - paragraph [ref=f34e107]: See who is training, who is slipping and who has gone quiet. Every member is rated green, yellow or red from their own logs.
+          - generic [ref=f34e108]:
+            - generic [ref=f34e109]:
+              - generic [aria-hidden] [ref=f34e110]: group
+              - text: 16 members
+            - generic [ref=f34e111]:
+              - generic [aria-hidden] [ref=f34e112]: notification_important
+              - text: 15 need attention
+        - group "Filter by activity status" [ref=f34e114]:
+          - 'button "Green Active 1 6% In the last 7 days: at least 2 workouts (or the user''s planned training days, up to 3), meals logged on 4+ days, and a weigh-in within 30 days." [ref=f34e115] [cursor=pointer]':
+            - generic [ref=f34e116]:
+              - generic [ref=f34e117]: Green
+              - generic [ref=f34e119]: Active
+            - generic [ref=f34e120]:
+              - text: "1"
+              - generic [ref=f34e121]: 6%
+            - generic [ref=f34e124]: "In the last 7 days: at least 2 workouts (or the user's planned training days, up to 3), meals logged on 4+ days, and a weigh-in within 30 days."
+          - button "Yellow Needs attention 15 94% Active within the last 14 days but missing one or more GREEN rules (missed workouts, incomplete meal logs or no recent weigh-in)." [ref=f34e125] [cursor=pointer]:
+            - generic [ref=f34e126]:
+              - generic [ref=f34e127]: Yellow
+              - generic [ref=f34e129]: Needs attention
+            - generic [ref=f34e130]:
+              - text: "15"
+              - generic [ref=f34e131]: 94%
+            - generic [ref=f34e134]: Active within the last 14 days but missing one or more GREEN rules (missed workouts, incomplete meal logs or no recent weigh-in).
+          - button "Red Inactive 0 0% No workout, meal, weigh-in, photo or login for 14+ days. Accounts younger than 7 days are never RED." [ref=f34e135] [cursor=pointer]:
+            - generic [ref=f34e136]:
+              - generic [ref=f34e137]: Red
+              - generic [ref=f34e139]: Inactive
+            - generic [ref=f34e140]:
+              - text: "0"
+              - generic [ref=f34e141]: 0%
+            - generic [ref=f34e143]: No workout, meal, weigh-in, photo or login for 14+ days. Accounts younger than 7 days are never RED.
+        - generic [ref=f34e144]:
+          - generic [ref=f34e145]:
+            - generic [ref=f34e146]:
+              - heading "Members by activity" [level=2] [ref=f34e147]:
+                - generic [aria-hidden] [ref=f34e148]: monitor_heart
+                - text: Members by activity
+              - paragraph [ref=f34e149]: Most urgent first. Click a member to inspect the account.
+            - generic [ref=f34e150]:
+              - button "Export" [ref=f34e152] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f34e153]: download
+                - text: Export
+                - generic [aria-hidden] [ref=f34e154]: expand_more
+              - button "Refresh" [ref=f34e155] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f34e156]: refresh
+                - text: Refresh
+          - generic [ref=f34e157]:
+            - generic [ref=f34e158]:
+              - generic [ref=f34e159]:
+                - generic [aria-hidden]: search
+                - searchbox "Search name or email…" [ref=f34e160]
+              - button "Search" [ref=f34e161] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f34e162]: search
+                - text: Search
+              - group "Filter by flag" [ref=f34e163]:
+                - button "All flags" [pressed] [ref=f34e164] [cursor=pointer]
+                - button "Inactive 0" [ref=f34e165] [cursor=pointer]:
+                  - generic [aria-hidden] [ref=f34e166]: bedtime
+                  - text: Inactive
+                  - generic [ref=f34e167]: "0"
+                - button "Missing records 15" [ref=f34e168] [cursor=pointer]:
+                  - generic [aria-hidden] [ref=f34e169]: event_busy
+                  - text: Missing records
+                  - generic [ref=f34e170]: "15"
+                - button "Unusual progress 1" [ref=f34e171] [cursor=pointer]:
+                  - generic [aria-hidden] [ref=f34e172]: monitor_heart
+                  - text: Unusual progress
+                  - generic [ref=f34e173]: "1"
+            - generic [ref=f34e174]:
+              - table [ref=f34e175]:
+                - rowgroup [ref=f34e176]:
+                  - row [ref=f34e177]:
+                    - columnheader "Member" [ref=f34e178]
+                    - columnheader "Status" [ref=f34e179]
+                    - columnheader "Last active" [ref=f34e180]
+                    - columnheader "This week" [ref=f34e181]
+                    - columnheader "Flags" [ref=f34e182]
+                - rowgroup [ref=f34e183]:
+                  - row [ref=f34e184] [cursor=pointer]:
+                    - cell "V Vitalis App vitalisapp1@gmail.com" [ref=f34e185]:
+                      - generic [ref=f34e186]:
+                        - generic [ref=f34e187]: V
+                        - generic [ref=f34e188]:
+                          - generic [ref=f34e189]: Vitalis App
+                          - generic [ref=f34e190]: vitalisapp1@gmail.com
+                    - cell "Needs attention" [ref=f34e191]
+                    - cell "7 days ago Nov 22, 2026" [ref=f34e194]:
+                      - generic [ref=f34e195]: 7 days ago
+                      - generic [ref=f34e196]: Nov 22, 2026
+                    - cell [ref=f34e197]:
+                      - generic [ref=f34e198]:
+                        - generic "Workouts logged / planned this week" [ref=f34e199]:
+                          - generic [aria-hidden] [ref=f34e200]: fitness_center
+                          - text: 0/2
+                        - generic "Days with meals logged, out of 7" [ref=f34e201]:
+                          - generic [aria-hidden] [ref=f34e202]: restaurant
+                          - text: 0/7
+                    - cell "No workouts this week No meals logged this week +1" [ref=f34e203]:
+                      - generic "No workouts this week No meals logged this week No weigh-in in 30 days" [ref=f34e204]:
+                        - generic [ref=f34e205]: No workouts this week
+                        - generic [ref=f34e206]: No meals logged this week
+                        - generic [ref=f34e207]: "+1"
+                  - row [ref=f34e208] [cursor=pointer]:
+                    - cell "D DarrenAbrenica abrenicadaniel72@gmail.com" [ref=f34e209]:
+                      - generic [ref=f34e210]:
+                        - generic [ref=f34e211]: D
+                        - generic [ref=f34e212]:
+                          - generic [ref=f34e213]: DarrenAbrenica
+                          - generic [ref=f34e214]: abrenicadaniel72@gmail.com
+                    - cell "Needs attention" [ref=f34e215]
+                    - cell "7 days ago Nov 22, 2026" [ref=f34e218]:
+                      - generic [ref=f34e219]: 7 days ago
+                      - generic [ref=f34e220]: Nov 22, 2026
+                    - cell [ref=f34e221]:
+                      - generic [ref=f34e222]:
+                        - generic "Workouts logged / planned this week" [ref=f34e223]:
+                          - generic [aria-hidden] [ref=f34e224]: fitness_center
+                          - text: 0/2
+                        - generic "Days with meals logged, out of 7" [ref=f34e225]:
+                          - generic [aria-hidden] [ref=f34e226]: restaurant
+                          - text: 0/7
+                    - cell "No workouts this week No meals logged this week +1" [ref=f34e227]:
+                      - generic "No workouts this week No meals logged this week No weigh-in in 30 days" [ref=f34e228]:
+                        - generic [ref=f34e229]: No workouts this week
+                        - generic [ref=f34e230]: No meals logged this week
+                        - generic [ref=f34e231]: "+1"
+                  - row [ref=f34e232] [cursor=pointer]:
+                    - cell "U user6 user6@gmail.com" [ref=f34e233]:
+                      - generic [ref=f34e234]:
+                        - generic [ref=f34e235]: U
+                        - generic [ref=f34e236]:
+                          - generic [ref=f34e237]: user6
+                          - generic [ref=f34e238]: user6@gmail.com
+                    - cell "Needs attention" [ref=f34e239]
+                    - cell "6 days ago Nov 22, 2026" [ref=f34e242]:
+                      - generic [ref=f34e243]: 6 days ago
+                      - generic [ref=f34e244]: Nov 22, 2026
+                    - cell [ref=f34e245]:
+                      - generic [ref=f34e246]:
+                        - generic "Workouts logged / planned this week" [ref=f34e247]:
+                          - generic [aria-hidden] [ref=f34e248]: fitness_center
+                          - text: 0/3
+                        - generic "Days with meals logged, out of 7" [ref=f34e249]:
+                          - generic [aria-hidden] [ref=f34e250]: restaurant
+                          - text: 0/7
+                    - cell "No workouts this week No meals logged this week" [ref=f34e251]:
+                      - generic "No workouts this week No meals logged this week" [ref=f34e252]:
+                        - generic [ref=f34e253]: No workouts this week
+                        - generic [ref=f34e254]: No meals logged this week
+                  - row [ref=f34e255] [cursor=pointer]:
+                    - cell "U user7 user7@gmail.com" [ref=f34e256]:
+                      - generic [ref=f34e257]:
+                        - generic [ref=f34e258]: U
+                        - generic [ref=f34e259]:
+                          - generic [ref=f34e260]: user7
+                          - generic [ref=f34e261]: user7@gmail.com
+                    - cell "Needs attention" [ref=f34e262]
+                    - cell "6 days ago Nov 22, 2026" [ref=f34e265]:
+                      - generic [ref=f34e266]: 6 days ago
+                      - generic [ref=f34e267]: Nov 22, 2026
+                    - cell [ref=f34e268]:
+                      - generic [ref=f34e269]:
+                        - generic "Workouts logged / planned this week" [ref=f34e270]:
+                          - generic [aria-hidden] [ref=f34e271]: fitness_center
+                          - text: 0/3
+                        - generic "Days with meals logged, out of 7" [ref=f34e272]:
+                          - generic [aria-hidden] [ref=f34e273]: restaurant
+                          - text: 0/7
+                    - cell "No workouts this week No meals logged this week" [ref=f34e274]:
+                      - generic "No workouts this week No meals logged this week" [ref=f34e275]:
+                        - generic [ref=f34e276]: No workouts this week
+                        - generic [ref=f34e277]: No meals logged this week
+                  - row [ref=f34e278] [cursor=pointer]:
+                    - cell "U user8 user8@gmail.com" [ref=f34e279]:
+                      - generic [ref=f34e280]:
+                        - generic [ref=f34e281]: U
+                        - generic [ref=f34e282]:
+                          - generic [ref=f34e283]: user8
+                          - generic [ref=f34e284]: user8@gmail.com
+                    - cell "Needs attention" [ref=f34e285]
+                    - cell "6 days ago Nov 22, 2026" [ref=f34e288]:
+                      - generic [ref=f34e289]: 6 days ago
+                      - generic [ref=f34e290]: Nov 22, 2026
+                    - cell [ref=f34e291]:
+                      - generic [ref=f34e292]:
+                        - generic "Workouts logged / planned this week" [ref=f34e293]:
+                          - generic [aria-hidden] [ref=f34e294]: fitness_center
+                          - text: 0/3
+                        - generic "Days with meals logged, out of 7" [ref=f34e295]:
+                          - generic [aria-hidden] [ref=f34e296]: restaurant
+                          - text: 0/7
+                    - cell "No workouts this week No meals logged this week" [ref=f34e297]:
+                      - generic "No workouts this week No meals logged this week" [ref=f34e298]:
+                        - generic [ref=f34e299]: No workouts this week
+                        - generic [ref=f34e300]: No meals logged this week
+                  - row [ref=f34e301] [cursor=pointer]:
+                    - cell "U user9 user9@gmail.com" [ref=f34e302]:
+                      - generic [ref=f34e303]:
+                        - generic [ref=f34e304]: U
+                        - generic [ref=f34e305]:
+                          - generic [ref=f34e306]: user9
+                          - generic [ref=f34e307]: user9@gmail.com
+                    - cell "Needs attention" [ref=f34e308]
+                    - cell "6 days ago Nov 22, 2026" [ref=f34e311]:
+                      - generic [ref=f34e312]: 6 days ago
+                      - generic [ref=f34e313]: Nov 22, 2026
+                    - cell [ref=f34e314]:
+                      - generic [ref=f34e315]:
+                        - generic "Workouts logged / planned this week" [ref=f34e316]:
+                          - generic [aria-hidden] [ref=f34e317]: fitness_center
+                          - text: 0/3
+                        - generic "Days with meals logged, out of 7" [ref=f34e318]:
+                          - generic [aria-hidden] [ref=f34e319]: restaurant
+                          - text: 0/7
+                    - cell "No workouts this week No meals logged this week" [ref=f34e320]:
+                      - generic "No workouts this week No meals logged this week" [ref=f34e321]:
+                        - generic [ref=f34e322]: No workouts this week
+                        - generic [ref=f34e323]: No meals logged this week
+                  - row [ref=f34e324] [cursor=pointer]:
+                    - cell "R Ryan CastilloNew ryancastillogarcia256@gmail.com" [ref=f34e325]:
+                      - generic [ref=f34e326]:
+                        - generic [ref=f34e327]: R
+                        - generic [ref=f34e328]:
+                          - generic [ref=f34e329]: Ryan CastilloNew
+                          - generic [ref=f34e330]: ryancastillogarcia256@gmail.com
+                    - cell "Needs attention" [ref=f34e331]
+                    - cell "6 days ago Nov 22, 2026" [ref=f34e334]:
+                      - generic [ref=f34e335]: 6 days ago
+                      - generic [ref=f34e336]: Nov 22, 2026
+                    - cell [ref=f34e337]:
+                      - generic [ref=f34e338]:
+                        - generic "Workouts logged / planned this week" [ref=f34e339]:
+                          - generic [aria-hidden] [ref=f34e340]: fitness_center
+                          - text: 0/2
+                        - generic "Days with meals logged, out of 7" [ref=f34e341]:
+                          - generic [aria-hidden] [ref=f34e342]: restaurant
+                          - text: 0/7
+                    - cell "No workouts this week No meals logged this week" [ref=f34e343]:
+                      - generic "No workouts this week No meals logged this week" [ref=f34e344]:
+                        - generic [ref=f34e345]: No workouts this week
+                        - generic [ref=f34e346]: No meals logged this week
+                  - row [ref=f34e347] [cursor=pointer]:
+                    - cell "D Darren AbrenicaNew abrenicadarren@gmail.com" [ref=f34e348]:
+                      - generic [ref=f34e349]:
+                        - generic [ref=f34e350]: D
+                        - generic [ref=f34e351]:
+                          - generic [ref=f34e352]: Darren AbrenicaNew
+                          - generic [ref=f34e353]: abrenicadarren@gmail.com
+                    - cell "Needs attention" [ref=f34e354]
+                    - cell "6 days ago Nov 23, 2026" [ref=f34e357]:
+                      - generic [ref=f34e358]: 6 days ago
+                      - generic [ref=f34e359]: Nov 23, 2026
+                    - cell [ref=f34e360]:
+                      - generic [ref=f34e361]:
+                        - generic "Workouts logged / planned this week" [ref=f34e362]:
+                          - generic [aria-hidden] [ref=f34e363]: fitness_center
+                          - text: 2/2
+                        - generic "Days with meals logged, out of 7" [ref=f34e364]:
+                          - generic [aria-hidden] [ref=f34e365]: restaurant
+                          - text: 0/7
+                    - cell "No meals logged this week" [ref=f34e366]
+                  - row [ref=f34e369] [cursor=pointer]:
+                    - cell "U Uno johnphilipvoi@gmail.com" [ref=f34e370]:
+                      - generic [ref=f34e371]:
+                        - generic [ref=f34e372]: U
+                        - generic [ref=f34e373]:
+                          - generic [ref=f34e374]: Uno
+                          - generic [ref=f34e375]: johnphilipvoi@gmail.com
+                    - cell "Needs attention" [ref=f34e376]
+                    - cell "5 days ago Nov 24, 2026" [ref=f34e379]:
+                      - generic [ref=f34e380]: 5 days ago
+                      - generic [ref=f34e381]: Nov 24, 2026
+                    - cell [ref=f34e382]:
+                      - generic [ref=f34e383]:
+                        - generic "Workouts logged / planned this week" [ref=f34e384]:
+                          - generic [aria-hidden] [ref=f34e385]: fitness_center
+                          - text: 0/3
+                        - generic "Days with meals logged, out of 7" [ref=f34e386]:
+                          - generic [aria-hidden] [ref=f34e387]: restaurant
+                          - text: 1/7
+                    - cell "No workouts this week Meals on 1 of 7 days +1" [ref=f34e388]:
+                      - generic "No workouts this week Meals on 1 of 7 days No weigh-in in 30 days" [ref=f34e389]:
+                        - generic [ref=f34e390]: No workouts this week
+                        - generic [ref=f34e391]: Meals on 1 of 7 days
+                        - generic [ref=f34e392]: "+1"
+                  - row [ref=f34e393] [cursor=pointer]:
+                    - cell "G Gerard LandichoNew gerardlandicho@gmail.com" [ref=f34e394]:
+                      - generic [ref=f34e395]:
+                        - generic [ref=f34e396]: G
+                        - generic [ref=f34e397]:
+                          - generic [ref=f34e398]: Gerard LandichoNew
+                          - generic [ref=f34e399]: gerardlandicho@gmail.com
+                    - cell "Needs attention" [ref=f34e400]
+                    - cell "4 days ago Nov 24, 2026" [ref=f34e403]:
+                      - generic [ref=f34e404]: 4 days ago
+                      - generic [ref=f34e405]: Nov 24, 2026
+                    - cell [ref=f34e406]:
+                      - generic [ref=f34e407]:
+                        - generic "Workouts logged / planned this week" [ref=f34e408]:
+                          - generic [aria-hidden] [ref=f34e409]: fitness_center
+                          - text: 0/3
+                        - generic "Days with meals logged, out of 7" [ref=f34e410]:
+                          - generic [aria-hidden] [ref=f34e411]: restaurant
+                          - text: 0/7
+                    - cell "No workouts this week No meals logged this week" [ref=f34e412]:
+                      - generic "No workouts this week No meals logged this week" [ref=f34e413]:
+                        - generic [ref=f34e414]: No workouts this week
+                        - generic [ref=f34e415]: No meals logged this week
+                  - row [ref=f34e416] [cursor=pointer]:
+                    - cell "P PhilipNew dalangin.johnphilipvoi@stcbauan.edu.ph" [ref=f34e417]:
+                      - generic [ref=f34e418]:
+                        - generic [ref=f34e419]: P
+                        - generic [ref=f34e420]:
+                          - generic [ref=f34e421]: PhilipNew
+                          - generic [ref=f34e422]: dalangin.johnphilipvoi@stcbauan.edu.ph
+                    - cell "Needs attention" [ref=f34e423]
+                    - cell "2 days ago Nov 27, 2026" [ref=f34e426]:
+                      - generic [ref=f34e427]: 2 days ago
+                      - generic [ref=f34e428]: Nov 27, 2026
+                    - cell [ref=f34e429]:
+                      - generic [ref=f34e430]:
+                        - generic "Workouts logged / planned this week" [ref=f34e431]:
+                          - generic [aria-hidden] [ref=f34e432]: fitness_center
+                          - text: 0/2
+                        - generic "Days with meals logged, out of 7" [ref=f34e433]:
+                          - generic [aria-hidden] [ref=f34e434]: restaurant
+                          - text: 0/7
+                    - cell "No workouts this week No meals logged this week" [ref=f34e435]:
+                      - generic "No workouts this week No meals logged this week" [ref=f34e436]:
+                        - generic [ref=f34e437]: No workouts this week
+                        - generic [ref=f34e438]: No meals logged this week
+                  - row [ref=f34e439] [cursor=pointer]:
+                    - cell "R ryanNew ryanchristiancastillo0@gmail.com" [ref=f34e440]:
+                      - generic [ref=f34e441]:
+                        - generic [ref=f34e442]: R
+                        - generic [ref=f34e443]:
+                          - generic [ref=f34e444]: ryanNew
+                          - generic [ref=f34e445]: ryanchristiancastillo0@gmail.com
+                    - cell "Needs attention" [ref=f34e446]
+                    - cell "1 day ago Nov 27, 2026" [ref=f34e449]:
+                      - generic [ref=f34e450]: 1 day ago
+                      - generic [ref=f34e451]: Nov 27, 2026
+                    - cell [ref=f34e452]:
+                      - generic [ref=f34e453]:
+                        - generic "Workouts logged / planned this week" [ref=f34e454]:
+                          - generic [aria-hidden] [ref=f34e455]: fitness_center
+                          - text: 1/2
+                        - generic "Days with meals logged, out of 7" [ref=f34e456]:
+                          - generic [aria-hidden] [ref=f34e457]: restaurant
+                          - text: 0/7
+                    - cell "1 of 2 planned No meals logged this week" [ref=f34e458]:
+                      - generic "1 of 2 planned No meals logged this week" [ref=f34e459]:
+                        - generic [ref=f34e460]: 1 of 2 planned
+                        - generic [ref=f34e461]: No meals logged this week
+                  - row [ref=f34e462] [cursor=pointer]:
+                    - cell "A Allanicel MarquezNew allanicelmarquez06@gmail.com" [ref=f34e463]:
+                      - generic [ref=f34e464]:
+                        - generic [ref=f34e465]: A
+                        - generic [ref=f34e466]:
+                          - generic [ref=f34e467]: Allanicel MarquezNew
+                          - generic [ref=f34e468]: allanicelmarquez06@gmail.com
+                    - cell "Needs attention" [ref=f34e469]
+                    - cell "1 day ago Nov 28, 2026" [ref=f34e472]:
+                      - generic [ref=f34e473]: 1 day ago
+                      - generic [ref=f34e474]: Nov 28, 2026
+                    - cell [ref=f34e475]:
+                      - generic [ref=f34e476]:
+                        - generic "Workouts logged / planned this week" [ref=f34e477]:
+                          - generic [aria-hidden] [ref=f34e478]: fitness_center
+                          - text: 19/3
+                        - generic "Days with meals logged, out of 7" [ref=f34e479]:
+                          - generic [aria-hidden] [ref=f34e480]: restaurant
+                          - text: 1/7
+                    - cell "Meals on 1 of 7 days" [ref=f34e481]
+                  - row [ref=f34e484] [cursor=pointer]:
+                    - cell "S Ser NajNew sernaj@gmail.com" [ref=f34e485]:
+                      - generic [ref=f34e486]:
+                        - generic [ref=f34e487]: S
+                        - generic [ref=f34e488]:
+                          - generic [ref=f34e489]: Ser NajNew
+                          - generic [ref=f34e490]: sernaj@gmail.com
+                    - cell "Needs attention" [ref=f34e491]
+                    - cell "1 day ago Nov 28, 2026" [ref=f34e494]:
+                      - generic [ref=f34e495]: 1 day ago
+                      - generic [ref=f34e496]: Nov 28, 2026
+                    - cell [ref=f34e497]:
+                      - generic [ref=f34e498]:
+                        - generic "Workouts logged / planned this week" [ref=f34e499]:
+                          - generic [aria-hidden] [ref=f34e500]: fitness_center
+                          - text: 4/1
+                        - generic "Days with meals logged, out of 7" [ref=f34e501]:
+                          - generic [aria-hidden] [ref=f34e502]: restaurant
+                          - text: 1/7
+                    - cell "Meals on 1 of 7 days" [ref=f34e503]
+                  - row [ref=f34e506] [cursor=pointer]:
+                    - cell "J John Philip dalanginphilip23@gmail.com" [ref=f34e507]:
+                      - generic [ref=f34e508]:
+                        - generic [ref=f34e509]: J
+                        - generic [ref=f34e510]:
+                          - generic [ref=f34e511]: John Philip
+                          - generic [ref=f34e512]: dalanginphilip23@gmail.com
+                    - cell "Needs attention" [ref=f34e513]
+                    - cell "Today Nov 28, 2026" [ref=f34e516]:
+                      - generic [ref=f34e517]: Today
+                      - generic [ref=f34e518]: Nov 28, 2026
+                    - cell [ref=f34e519]:
+                      - generic [ref=f34e520]:
+                        - generic "Workouts logged / planned this week" [ref=f34e521]:
+                          - generic [aria-hidden] [ref=f34e522]: fitness_center
+                          - text: 2/3
+                        - generic "Days with meals logged, out of 7" [ref=f34e523]:
+                          - generic [aria-hidden] [ref=f34e524]: restaurant
+                          - text: 0/7
+                    - cell "2 of 3 planned No meals logged this week +1" [ref=f34e525]:
+                      - generic "2 of 3 planned No meals logged this week No weigh-in in 30 days" [ref=f34e526]:
+                        - generic [ref=f34e527]: 2 of 3 planned
+                        - generic [ref=f34e528]: No meals logged this week
+                        - generic [ref=f34e529]: "+1"
+                  - row [ref=f34e530] [cursor=pointer]:
+                    - cell "U user5 user5@gmail.com" [ref=f34e531]:
+                      - generic [ref=f34e532]:
+                        - generic [ref=f34e533]: U
+                        - generic [ref=f34e534]:
+                          - generic [ref=f34e535]: user5
+                          - generic [ref=f34e536]: user5@gmail.com
+                    - cell "Active" [ref=f34e537]
+                    - cell "Today Nov 29, 2026" [ref=f34e540]:
+                      - generic [ref=f34e541]: Today
+                      - generic [ref=f34e542]: Nov 29, 2026
+                    - cell [ref=f34e543]:
+                      - generic [ref=f34e544]:
+                        - generic "Workouts logged / planned this week" [ref=f34e545]:
+                          - generic [aria-hidden] [ref=f34e546]: fitness_center
+                          - text: 3/3
+                        - generic "Days with meals logged, out of 7" [ref=f34e547]:
+                          - generic [aria-hidden] [ref=f34e548]: restaurant
+                          - text: 4/7
+                    - cell "Avg 814 kcal on logged days" [ref=f34e549]
+              - generic [ref=f34e552]:
+                - generic [ref=f34e553]: 1–16 of 16
+                - generic [ref=f34e554]:
+                  - button "Previous page" [disabled] [ref=f34e555]:
+                    - generic [aria-hidden] [ref=f34e556]: chevron_left
+                  - button "1" [ref=f34e557] [cursor=pointer]
+                  - button "Next page" [disabled] [ref=f34e558]:
+                    - generic [aria-hidden] [ref=f34e559]: chevron_right
+        - generic [ref=f34e560]:
+          - generic [ref=f34e562]:
+            - heading "How status is decided" [level=2] [ref=f34e563]:
+              - generic [aria-hidden] [ref=f34e564]: rule
+              - text: How status is decided
+            - paragraph [ref=f34e565]: Measured from each member's own logs over fixed time windows.
+          - generic [ref=f34e566]:
+            - generic [ref=f34e567]:
+              - generic [ref=f34e568]:
+                - term [ref=f34e569]:
+                  - generic "Active" [ref=f34e570]
+                - definition [ref=f34e572]: "In the last 7 days: at least 2 workouts (or the user's planned training days, up to 3), meals logged on 4+ days, and a weigh-in within 30 days."
+              - generic [ref=f34e573]:
+                - term [ref=f34e574]:
+                  - generic "Needs attention" [ref=f34e575]
+                - definition [ref=f34e577]: Active within the last 14 days but missing one or more GREEN rules (missed workouts, incomplete meal logs or no recent weigh-in).
+              - generic [ref=f34e578]:
+                - term [ref=f34e579]:
+                  - generic "Inactive" [ref=f34e580]
+                - definition [ref=f34e582]: No workout, meal, weigh-in, photo or login for 14+ days. Accounts younger than 7 days are never RED.
+            - heading "Report flags" [level=3] [ref=f34e583]
+            - generic [ref=f34e584]:
+              - generic [ref=f34e585]:
+                - term [ref=f34e586]:
+                  - generic [ref=f34e587]: Inactive
+                - definition [ref=f34e588]: No activity for 14+ days.
+              - generic [ref=f34e589]:
+                - term [ref=f34e590]:
+                  - generic [ref=f34e591]: Missing records
+                - definition [ref=f34e592]: No/too few workouts or meals this week, or no weigh-in in 30 days.
+              - generic [ref=f34e593]:
+                - term [ref=f34e594]:
+                  - generic [ref=f34e595]: Unusual progress
+                - definition [ref=f34e596]: Weight change faster than 1 kg/week, a jump of 3+ kg within 7 days, or average intake under 1000 kcal/day.
+            - paragraph [ref=f34e597]: Report generated Just now. Unusual-progress flags never change a color on their own.

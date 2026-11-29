@@ -65,7 +65,7 @@ const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
 /**
  * Characteristic tags for one serving.
- * @param {{calories, protein, carbs, fat, sugar?, sodium?, serving_grams?, prep_method?}} f
+ * @param {{calories?, protein?, carbs?, fat?, sugar?, sodium?, serving_grams?, prep_method?}} [f]
  * @returns {{key: string, label: string, tone: 'good'|'warn'|'info'}[]}
  */
 function foodTraits(f = {}) {
@@ -134,7 +134,10 @@ function goalFit(f = {}, goalType) {
   return { level: 'ok', note: 'Fits a balanced diet in a normal portion.' };
 }
 
-/** Daily sugar / sodium status against WHO limits. */
+/**
+ * Daily sugar / sodium status against WHO limits.
+ * @param {{ sugar?: number | string | null, sodium?: number | string | null }} [totals]
+ */
 function dailyLimits({ sugar, sodium } = {}) {
   const s = num(sugar);
   const na = num(sodium);

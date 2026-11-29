@@ -65,15 +65,18 @@ function plannedWorkouts(preferredDays) {
  */
 function weightFlags(weights, now) {
   const pts = (weights || [])
-    .map((w) => ({ at: toDate(w.date), kg: Number(w.kg) }))
-    .filter((w) => w.at && Number.isFinite(w.kg) && w.kg > 0)
-    .sort((a, b) => a.at - b.at);
+    .flatMap((w) => {
+      const at = toDate(w.date);
+      const kg = Number(w.kg);
+      return at && Number.isFinite(kg) && kg > 0 ? [{ at, kg }] : [];
+    })
+    .sort((a, b) => a.at.getTime() - b.at.getTime());
   const flags = [];
   const details = {};
 
   // Sudden jump between two close weigh-ins (often a typo: 72 → 27, or lb vs kg).
   for (let i = 1; i < pts.length; i += 1) {
-    const gap = (pts[i].at - pts[i - 1].at) / DAY_MS;
+    const gap = (pts[i].at.getTime() - pts[i - 1].at.getTime()) / DAY_MS;
     const diff = Math.abs(pts[i].kg - pts[i - 1].kg);
     if (gap <= CRITERIA.jumpWithinDays && diff >= CRITERIA.jumpKg) {
       flags.push('weight_jump');
@@ -88,7 +91,7 @@ function weightFlags(weights, now) {
   if (recent.length >= 2) {
     const first = recent[0];
     const last = recent[recent.length - 1];
-    const spanDays = (last.at - first.at) / DAY_MS;
+    const spanDays = (last.at.getTime() - first.at.getTime()) / DAY_MS;
     if (spanDays >= 7) {
       const perWeek = ((last.kg - first.kg) / spanDays) * 7;
       if (Math.abs(perWeek) > CRITERIA.rapidChangeKgPerWeek) {
@@ -104,14 +107,18 @@ function weightFlags(weights, now) {
  * Classify one user.
  * @param {object} s signals
  * @param {string|Date} s.createdAt
- * @param {string|Date|null} s.lastLogin, s.lastWorkout, s.lastMeal, s.lastWeighIn, s.lastPhoto
+ * @param {string|Date|null} [s.lastLogin]
+ * @param {string|Date|null} [s.lastWorkout]
+ * @param {string|Date|null} [s.lastMeal]
+ * @param {string|Date|null} [s.lastWeighIn]
+ * @param {string|Date|null} [s.lastPhoto]
  * @param {number} s.workouts7   workouts in the last 7 days
  * @param {number} s.mealDays7   distinct days with a meal in the last 7 days
  * @param {number} s.kcal7       total logged kcal in the last 7 days
  * @param {*} s.preferredDays    training_preferences.preferred_days
  * @param {{date, kg}[]} s.weights recent weigh-ins (≈60 days)
  * @param {Date} [now]
- * @returns {{status, lastActive, daysInactive, planned, flags: {key, group, label, detail?}[], reasons: string[]}}
+ * @returns {{status, lastActive, daysInactive, planned, isNew: boolean, flags: {key, group, label, detail?}[], reasons: string[]}}
  */
 function classifyUser(s, now = new Date()) {
   const created = toDate(s.createdAt) || now;

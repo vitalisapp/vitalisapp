@@ -17,7 +17,10 @@ const PAGE_LIMIT_DEFAULT = 20;
 const PAGE_LIMIT_MAX = 100;
 const fmt = (d) => (d ? String(d instanceof Date ? d.toISOString() : d) : null);
 
-/** Per-member signals. `userIds` narrows to specific users (Users page dots). */
+/**
+ * Per-member signals. `userIds` narrows to specific users (Users page dots).
+ * @returns {Promise<(import('../config/db').DbRow & { weights: { date: any, kg: number }[] })[]>}
+ */
 async function loadSignals(userIds) {
   const ids = Array.isArray(userIds) ? userIds.map(Number).filter((n) => Number.isInteger(n) && n > 0) : null;
   if (ids && ids.length === 0) return [];

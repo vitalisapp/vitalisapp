@@ -62,8 +62,8 @@ function calcBmr({ weightKg, heightCm, age, sex }) {
 
 /**
  * Build a nutrition plan (BMI/BMR/TDEE + macro split) from raw profile input.
- * @param {{ weightKg?: number | string | null, heightCm?: number | string | null, dob?: string | number | Date | null, sex?: string | null, activityLevel?: string | null, goalType?: string | null, pace?: string | null }} [input]
- * @returns {{ bmi: number | null, bmiCategory: string, age: number | null, bmr: number | null, tdee: number | null, dailyKcal: number | null, proteinG: number | null, carbsG: number | null, fatG: number | null }}
+ * @param {{ weightKg?: number | string | null, heightCm?: number | string | null, dob?: string | number | Date | null, sex?: string | null, activityLevel?: string | null, goalType?: string | null, pace?: string | null, secondaryGoals?: string[] | null }} [input]
+ * @returns {{ bmi: number | null, bmiCategory: string, age: number | null, bmr: number | null, tdee: number | null, dailyKcal: number | null, proteinG: number | null, carbsG: number | null, fatG: number | null, recomposition: boolean, proteinPerKg: number | null }}
  */
 function generatePlan(input = {}) {
   const { weightKg, heightCm, dob, sex, activityLevel, goalType, pace } = input;

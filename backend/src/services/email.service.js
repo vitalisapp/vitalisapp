@@ -29,6 +29,11 @@ function requireRecipient(to) {
   }
 }
 
+/**
+ * @param {string} to
+ * @param {{ subject: string, html: string, text?: string }} message  `text` is the optional plain-text alternative
+ * @param {Record<string, unknown>} [extra]  extra mail options merged into the send call
+ */
 async function deliver(to, { subject, html, text }, extra = {}) {
   requireRecipient(to);
   return getTransporter().sendMail({

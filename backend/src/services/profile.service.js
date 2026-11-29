@@ -1,6 +1,7 @@
 
 const db = require('../config/db');
 const { AppError } = require('../utils/errors');
+const { applyTargetOverrides } = require('./nutrientGoals.service');
 
 // Returns false when the user row does not exist, true once the profile is saved.
 async function updateProfile(userId, { fullName, contact, bio, avatar }) {
@@ -108,6 +109,8 @@ async function getProfile(userId) {
           onboarding.experienceLevel = extra.experience_level || null;
         }
       } catch (_) { /* pre-032/050 schema */ }
+      // Explicit calorie/macro overrides win so Profile matches every other screen.
+      onboarding = await applyTargetOverrides(userId, onboarding);
     }
   } catch (_) { /* onboarding optional */ }
 

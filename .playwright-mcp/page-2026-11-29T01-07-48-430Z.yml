@@ -1,0 +1,43 @@
+- generic [ref=f4e11]:
+  - button "← Back to Landing" [ref=f4e13]:
+    - generic [ref=f4e14]: ←
+    - text: Back to Landing
+  - generic [ref=f4e15]:
+    - generic [ref=f4e16]:
+      - generic [ref=f4e17]: AI-powered fitness & nutrition
+      - heading "TRAIN HARDER. RECOVER SMARTER." [level=1] [ref=f4e18]: TRAINHARDER.RECOVERSMARTER.
+      - paragraph [ref=f4e19]: Manual training, nutrition, and activity logging with AI insights from your own data.
+      - generic [ref=f4e20]:
+        - generic [ref=f4e21]:
+          - generic [ref=f4e22]: "6"
+          - generic [ref=f4e23]: Modules
+        - generic [ref=f4e24]:
+          - generic [ref=f4e25]: 100%
+          - generic [ref=f4e26]: Manual-first
+    - generic [ref=f4e28]:
+      - generic [ref=f4e29]:
+        - img "Vitalis logo" [ref=f4e30]
+        - generic [ref=f4e31]: VITALIS
+      - heading "WELCOME BACK" [level=2] [ref=f4e32]
+      - paragraph [ref=f4e33]: Sign in to continue your training.
+      - generic [ref=f4e34]:
+        - generic [ref=f4e35]:
+          - generic [ref=f4e36]: Email Address
+          - textbox "athlete@vitalis.io" [ref=f4e37]
+        - generic [ref=f4e38]:
+          - generic [ref=f4e39]: Password
+          - generic [ref=f4e40]:
+            - textbox "••••••••••••" [ref=f4e41]
+            - button "Show password" [ref=f4e42] [cursor=pointer]:
+              - generic [ref=f4e43]: visibility
+        - link "Forgot Password?" [ref=f4e45] [cursor=pointer]:
+          - /url: /reset-password
+        - button "Sign In →" [ref=f4e46]:
+          - text: Sign In
+          - generic [ref=f4e47]: →
+        - generic [ref=f4e48]: or
+        - button "Continue with Google" [ref=f4e52]
+      - generic [ref=f4e58]:
+        - text: Don't have an account?
+        - link "Register" [ref=f4e59] [cursor=pointer]:
+          - /url: /register

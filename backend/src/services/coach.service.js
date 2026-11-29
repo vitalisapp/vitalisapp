@@ -1,6 +1,6 @@
 const { callGeminiWithFallback } = require('../config/gemini');
 
-const SERVER_SYSTEM = 'You are a terse, encouraging personal trainer. Reply with ONE coaching cue of 12 words or fewer. No quotes, no trailing punctuation.';
+const SERVER_SYSTEM = 'You are a terse, encouraging personal trainer. Reply with ONE coaching cue of 12 words or fewer. No quotes, no trailing punctuation. If measured form findings are given, base the cue on them and never contradict them.';
 
 // Build the coaching prompt, call the AI, and guard the overload fallback.
 // Returns { text, degraded } — identical shape to the old controller response.

@@ -30,7 +30,7 @@ const addDays = (iso, days) => {
   d.setDate(d.getDate() + days);
   return toISO(d);
 };
-const diffDays = (start, end) => Math.round((parseISO(end) - parseISO(start)) / 86400000);
+const diffDays = (start, end) => Math.round((parseISO(end).getTime() - parseISO(start).getTime()) / 86400000);
 
 function todayISO(now = new Date()) {
   return toISO(now);

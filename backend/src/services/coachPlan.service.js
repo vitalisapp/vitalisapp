@@ -4,6 +4,7 @@
 const db = require('../config/db');
 const { AppError } = require('../utils/errors');
 const engine = require('../utils/coachEngine');
+const { applyTargetOverridesToRow } = require('./nutrientGoals.service');
 const { callGeminiWithFallback, safeParseAI, withTimeout, aiConfigured } = require('../config/gemini');
 
 const AI_TIMEOUT_MS = 5000;
@@ -39,6 +40,7 @@ async function loadContext(userId) {
     );
   }
   if (!goal) return { goal: null };
+  goal = await applyTargetOverridesToRow(userId, goal);
   const planId = goal.source_plan_id;
   if (!planId) return { goal };
   const [[plan]] = await db.execute('SELECT id, title FROM plans WHERE id = ? LIMIT 1', [planId]);

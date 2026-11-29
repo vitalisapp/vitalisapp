@@ -1,0 +1,272 @@
+- generic [ref=f36e11]:
+  - link "Skip to console content" [ref=f36e12] [cursor=pointer]:
+    - /url: "#admin-main"
+  - complementary "Admin console navigation" [ref=f36e13]:
+    - generic [ref=f36e14]:
+      - link "Vitalis admin home" [ref=f36e15] [cursor=pointer]:
+        - /url: /admin
+        - generic [ref=f36e17]:
+          - generic [ref=f36e18]: Vitalis
+          - generic [ref=f36e19]: Admin console
+      - button "Collapse admin sidebar" [expanded] [ref=f36e20] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f36e21]: left_panel_close
+    - navigation "Admin sections" [ref=f36e23]:
+      - group "Console" [ref=f36e24]:
+        - generic [ref=f36e26]: Console
+        - link "Overview" [ref=f36e27] [cursor=pointer]:
+          - /url: /admin
+          - generic [aria-hidden] [ref=f36e29]: space_dashboard
+        - link "Users" [ref=f36e31] [cursor=pointer]:
+          - /url: /admin/users
+          - generic [aria-hidden] [ref=f36e33]: group
+        - link "Monitoring" [ref=f36e35] [cursor=pointer]:
+          - /url: /admin/monitoring
+          - generic [aria-hidden] [ref=f36e37]: monitor_heart
+      - group "Content" [ref=f36e39]:
+        - generic [ref=f36e41]: Content
+        - link "Content" [ref=f36e42] [cursor=pointer]:
+          - /url: /admin/content
+          - generic [aria-hidden] [ref=f36e44]: library_books
+        - link "AI Usage" [ref=f36e46] [cursor=pointer]:
+          - /url: /admin/ai-usage
+          - generic [aria-hidden] [ref=f36e48]: monitoring
+      - group "Security" [ref=f36e50]:
+        - generic [ref=f36e52]: Security
+        - link "Access QR" [ref=f36e53] [cursor=pointer]:
+          - /url: /admin/access
+          - generic [aria-hidden] [ref=f36e55]: qr_code_2
+        - link "Audit Trail" [ref=f36e57] [cursor=pointer]:
+          - /url: /admin/audit
+          - generic [aria-hidden] [ref=f36e59]: history_edu
+    - generic [ref=f36e61]:
+      - button "Sign out" [ref=f36e62] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f36e64]: logout
+      - link "Admin — profile & settings" [ref=f36e66] [cursor=pointer]:
+        - /url: /admin/profile
+        - generic [ref=f36e67]: A
+        - generic [aria-hidden] [ref=f36e69]:
+          - generic [ref=f36e70]: Admin
+          - generic [ref=f36e71]: Administrator · Elevated access
+        - generic [aria-hidden] [ref=f36e72]: chevron_right
+  - generic [ref=f36e73]:
+    - banner [ref=f36e74]:
+      - search [ref=f36e76]:
+        - generic [aria-hidden] [ref=f36e77]: search
+        - searchbox "Search members by name or email" [ref=f36e78]
+        - generic [aria-hidden] [ref=f36e79]: ↵
+      - generic [ref=f36e80]:
+        - button "Notifications (4 unread)" [ref=f36e82] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f36e83]: notifications
+          - generic [aria-hidden]: "4"
+        - button "Switch to light mode" [pressed] [ref=f36e85] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f36e86]:
+            - generic [aria-hidden] [ref=f36e88]: light_mode
+            - generic [aria-hidden] [ref=f36e90]: dark_mode
+        - button "Account menu" [ref=f36e91] [cursor=pointer]:
+          - generic [ref=f36e92]:
+            - generic [ref=f36e93]: Admin
+            - generic [ref=f36e94]: Administrator
+          - generic [ref=f36e95]:
+            - generic [ref=f36e96]: A
+            - img "Your password is weak — open Profile" [ref=f36e97]: "!"
+          - generic [aria-hidden] [ref=f36e98]: expand_more
+    - main [ref=f36e99]:
+      - generic [ref=f36e100]:
+        - generic [ref=f36e102]:
+          - generic [ref=f36e103]:
+            - generic [ref=f36e104]: Cost & adoption
+            - heading [level=1] [ref=f36e105]:
+              - text: AI usage
+              - emphasis [ref=f36e106]: ledger.
+            - paragraph [ref=f36e107]: Daily call volume and the heaviest consumers across the selected window. Quota resets per UTC day in ai_daily_usage.
+          - group "Usage window" [ref=f36e109]:
+            - button "7 days" [ref=f36e110] [cursor=pointer]
+            - button "14 days" [pressed] [ref=f36e111] [cursor=pointer]
+            - button "30 days" [ref=f36e112] [cursor=pointer]
+            - button "90 days" [ref=f36e113] [cursor=pointer]
+        - generic [ref=f36e115]:
+          - article [ref=f36e116]:
+            - generic [ref=f36e117]:
+              - generic [ref=f36e118]: Calls in 14d
+              - generic [aria-hidden] [ref=f36e120]: neurology
+            - generic [ref=f36e121]: "169"
+            - paragraph [ref=f36e122]: 7 active days
+          - article [ref=f36e123]:
+            - generic [ref=f36e124]:
+              - generic [ref=f36e125]: Calls today
+              - generic [aria-hidden] [ref=f36e127]: today
+            - generic [ref=f36e128]: "0"
+            - paragraph [ref=f36e129]: 0 members today
+          - article [ref=f36e130]:
+            - generic [ref=f36e131]:
+              - generic [ref=f36e132]: Heaviest member
+              - generic [aria-hidden] [ref=f36e134]: workspace_premium
+            - generic [ref=f36e135]: "104"
+            - paragraph [ref=f36e136]: Allanicel Marquez
+          - article [ref=f36e137]:
+            - generic [ref=f36e138]:
+              - generic [ref=f36e139]: Members active
+              - generic [aria-hidden] [ref=f36e141]: group
+            - generic [ref=f36e142]: "10"
+            - paragraph [ref=f36e143]: Distinct users with at least one call
+        - generic [ref=f36e144]:
+          - generic [ref=f36e145]:
+            - generic [ref=f36e146]:
+              - heading "Daily call volume" [level=2] [ref=f36e147]:
+                - generic [aria-hidden] [ref=f36e148]: monitoring
+                - text: Daily call volume
+              - paragraph [ref=f36e149]: 14 days, oldest → newest. Hover the chart for exact counts.
+            - generic [ref=f36e151]:
+              - generic [aria-hidden] [ref=f36e152]: schedule
+              - text: 14d window
+          - generic [ref=f36e153]:
+            - generic [ref=f36e154]:
+              - generic [ref=f36e155]:
+                - heading "Daily activity" [level=3] [ref=f36e156]
+                - paragraph [ref=f36e157]: Calls and distinct members per UTC day.
+              - generic [ref=f36e158]:
+                - generic [ref=f36e159]: AI calls
+                - generic [ref=f36e161]: Active members
+            - img "AI calls per day for the last 14 days trend chart" [ref=f36e164]
+            - generic [ref=f36e165]:
+              - generic [ref=f36e166]: Nov 16 → Nov 29
+              - generic [ref=f36e167]: Peak 91 calls in a day
+              - generic [ref=f36e168]: 169 calls across 7 active days
+        - generic [ref=f36e169]:
+          - generic [ref=f36e170]:
+            - generic [ref=f36e171]:
+              - heading "Top consumers" [level=2] [ref=f36e172]:
+                - generic [aria-hidden] [ref=f36e173]: leaderboard
+                - text: Top consumers
+              - paragraph [ref=f36e174]: Ranked by total calls inside the selected window.
+            - button "Refresh" [ref=f36e176] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f36e177]: refresh
+              - text: Refresh
+          - generic [ref=f36e179]:
+            - table [ref=f36e180]:
+              - rowgroup [ref=f36e181]:
+                - row [ref=f36e182]:
+                  - columnheader "Rank" [ref=f36e183]
+                  - columnheader "Member" [ref=f36e184]
+                  - columnheader "Role" [ref=f36e185]
+                  - columnheader "Calls" [ref=f36e186]
+                  - columnheader "Share" [ref=f36e187]
+              - rowgroup [ref=f36e188]:
+                - row [ref=f36e189]:
+                  - cell "#1" [ref=f36e190]
+                  - cell "A Allanicel Marquez allanicelmarquez06@gmail.com" [ref=f36e192]:
+                    - generic [ref=f36e193]:
+                      - generic [ref=f36e194]: A
+                      - generic [ref=f36e195]:
+                        - generic [ref=f36e196]: Allanicel Marquez
+                        - generic [ref=f36e197]: allanicelmarquez06@gmail.com
+                  - cell "member" [ref=f36e198]
+                  - cell "104" [ref=f36e200]
+                  - cell "62%" [ref=f36e201]
+                - row [ref=f36e202]:
+                  - cell "#2" [ref=f36e203]
+                  - cell "S Ser Naj sernaj@gmail.com" [ref=f36e205]:
+                    - generic [ref=f36e206]:
+                      - generic [ref=f36e207]: S
+                      - generic [ref=f36e208]:
+                        - generic [ref=f36e209]: Ser Naj
+                        - generic [ref=f36e210]: sernaj@gmail.com
+                  - cell "member" [ref=f36e211]
+                  - cell "40" [ref=f36e213]
+                  - cell "24%" [ref=f36e214]
+                - row [ref=f36e215]:
+                  - cell "#3" [ref=f36e216]
+                  - cell "U user5 user5@gmail.com" [ref=f36e218]:
+                    - generic [ref=f36e219]:
+                      - generic [ref=f36e220]: U
+                      - generic [ref=f36e221]:
+                        - generic [ref=f36e222]: user5
+                        - generic [ref=f36e223]: user5@gmail.com
+                  - cell "member" [ref=f36e224]
+                  - cell "11" [ref=f36e226]
+                  - cell "7%" [ref=f36e227]
+                - row [ref=f36e228]:
+                  - cell "#4" [ref=f36e229]
+                  - cell "J John Philip dalanginphilip23@gmail.com" [ref=f36e231]:
+                    - generic [ref=f36e232]:
+                      - generic [ref=f36e233]: J
+                      - generic [ref=f36e234]:
+                        - generic [ref=f36e235]: John Philip
+                        - generic [ref=f36e236]: dalanginphilip23@gmail.com
+                  - cell "member" [ref=f36e237]
+                  - cell "8" [ref=f36e239]
+                  - cell "5%" [ref=f36e240]
+                - row [ref=f36e241]:
+                  - cell "#5" [ref=f36e242]
+                  - cell "U user6 user6@gmail.com" [ref=f36e244]:
+                    - generic [ref=f36e245]:
+                      - generic [ref=f36e246]: U
+                      - generic [ref=f36e247]:
+                        - generic [ref=f36e248]: user6
+                        - generic [ref=f36e249]: user6@gmail.com
+                  - cell "member" [ref=f36e250]
+                  - cell "1" [ref=f36e252]
+                  - cell "1%" [ref=f36e253]
+                - row [ref=f36e254]:
+                  - cell "#6" [ref=f36e255]
+                  - cell "U user7 user7@gmail.com" [ref=f36e257]:
+                    - generic [ref=f36e258]:
+                      - generic [ref=f36e259]: U
+                      - generic [ref=f36e260]:
+                        - generic [ref=f36e261]: user7
+                        - generic [ref=f36e262]: user7@gmail.com
+                  - cell "member" [ref=f36e263]
+                  - cell "1" [ref=f36e265]
+                  - cell "1%" [ref=f36e266]
+                - row [ref=f36e267]:
+                  - cell "#7" [ref=f36e268]
+                  - cell "U user8 user8@gmail.com" [ref=f36e270]:
+                    - generic [ref=f36e271]:
+                      - generic [ref=f36e272]: U
+                      - generic [ref=f36e273]:
+                        - generic [ref=f36e274]: user8
+                        - generic [ref=f36e275]: user8@gmail.com
+                  - cell "member" [ref=f36e276]
+                  - cell "1" [ref=f36e278]
+                  - cell "1%" [ref=f36e279]
+                - row [ref=f36e280]:
+                  - cell "#8" [ref=f36e281]
+                  - cell "U user9 user9@gmail.com" [ref=f36e283]:
+                    - generic [ref=f36e284]:
+                      - generic [ref=f36e285]: U
+                      - generic [ref=f36e286]:
+                        - generic [ref=f36e287]: user9
+                        - generic [ref=f36e288]: user9@gmail.com
+                  - cell "member" [ref=f36e289]
+                  - cell "1" [ref=f36e291]
+                  - cell "1%" [ref=f36e292]
+                - row [ref=f36e293]:
+                  - cell "#9" [ref=f36e294]
+                  - cell "U Uno johnphilipvoi@gmail.com" [ref=f36e296]:
+                    - generic [ref=f36e297]:
+                      - generic [ref=f36e298]: U
+                      - generic [ref=f36e299]:
+                        - generic [ref=f36e300]: Uno
+                        - generic [ref=f36e301]: johnphilipvoi@gmail.com
+                  - cell "member" [ref=f36e302]
+                  - cell "1" [ref=f36e304]
+                  - cell "1%" [ref=f36e305]
+                - row [ref=f36e306]:
+                  - cell "#10" [ref=f36e307]
+                  - cell "D Darren Abrenica abrenicadarren@gmail.com" [ref=f36e309]:
+                    - generic [ref=f36e310]:
+                      - generic [ref=f36e311]: D
+                      - generic [ref=f36e312]:
+                        - generic [ref=f36e313]: Darren Abrenica
+                        - generic [ref=f36e314]: abrenicadarren@gmail.com
+                  - cell "member" [ref=f36e315]
+                  - cell "1" [ref=f36e317]
+                  - cell "1%" [ref=f36e318]
+            - generic [ref=f36e319]:
+              - generic [ref=f36e320]: 1–10 of 10
+              - generic [ref=f36e321]:
+                - button "Previous page" [disabled] [ref=f36e322]:
+                  - generic [aria-hidden] [ref=f36e323]: chevron_left
+                - button "1" [ref=f36e324] [cursor=pointer]
+                - button "Next page" [disabled] [ref=f36e325]:
+                  - generic [aria-hidden] [ref=f36e326]: chevron_right

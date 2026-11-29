@@ -234,6 +234,10 @@ function missedMessage(proposal, recovery) {
   return `Oops! You missed ${which}. No worries! ${plan}`;
 }
 
+/**
+ * @param {*} statuses
+ * @param {{ firstName?: string, today?: string }} [options]
+ */
 function dailyMessage(statuses, { firstName, today: todayIso } = {}) {
   const name = firstName ? `, ${firstName}` : '';
   const today = statuses.find((e) => e.date === todayIso);

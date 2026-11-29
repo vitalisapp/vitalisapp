@@ -1,0 +1,228 @@
+- generic [ref=f35e11]:
+  - link "Skip to console content" [ref=f35e12] [cursor=pointer]:
+    - /url: "#admin-main"
+  - complementary "Admin console navigation" [ref=f35e13]:
+    - generic [ref=f35e14]:
+      - link "Vitalis admin home" [ref=f35e15] [cursor=pointer]:
+        - /url: /admin
+        - generic [ref=f35e17]:
+          - generic [ref=f35e18]: Vitalis
+          - generic [ref=f35e19]: Admin console
+      - button "Collapse admin sidebar" [expanded] [ref=f35e20] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f35e21]: left_panel_close
+    - navigation "Admin sections" [ref=f35e23]:
+      - group "Console" [ref=f35e24]:
+        - generic [ref=f35e26]: Console
+        - link "Overview" [ref=f35e27] [cursor=pointer]:
+          - /url: /admin
+          - generic [aria-hidden] [ref=f35e29]: space_dashboard
+        - link "Users" [ref=f35e31] [cursor=pointer]:
+          - /url: /admin/users
+          - generic [aria-hidden] [ref=f35e33]: group
+        - link "Monitoring" [ref=f35e35] [cursor=pointer]:
+          - /url: /admin/monitoring
+          - generic [aria-hidden] [ref=f35e37]: monitor_heart
+      - group "Content" [ref=f35e39]:
+        - generic [ref=f35e41]: Content
+        - link "Content" [ref=f35e42] [cursor=pointer]:
+          - /url: /admin/content
+          - generic [aria-hidden] [ref=f35e44]: library_books
+        - link "AI Usage" [ref=f35e46] [cursor=pointer]:
+          - /url: /admin/ai-usage
+          - generic [aria-hidden] [ref=f35e48]: monitoring
+      - group "Security" [ref=f35e50]:
+        - generic [ref=f35e52]: Security
+        - link "Access QR" [ref=f35e53] [cursor=pointer]:
+          - /url: /admin/access
+          - generic [aria-hidden] [ref=f35e55]: qr_code_2
+        - link "Audit Trail" [ref=f35e57] [cursor=pointer]:
+          - /url: /admin/audit
+          - generic [aria-hidden] [ref=f35e59]: history_edu
+    - generic [ref=f35e61]:
+      - button "Sign out" [ref=f35e62] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f35e64]: logout
+      - link "Admin — profile & settings" [ref=f35e66] [cursor=pointer]:
+        - /url: /admin/profile
+        - generic [ref=f35e67]: A
+        - generic [aria-hidden] [ref=f35e69]:
+          - generic [ref=f35e70]: Admin
+          - generic [ref=f35e71]: Administrator · Elevated access
+        - generic [aria-hidden] [ref=f35e72]: chevron_right
+  - generic [ref=f35e73]:
+    - banner [ref=f35e74]:
+      - search [ref=f35e76]:
+        - generic [aria-hidden] [ref=f35e77]: search
+        - searchbox "Search members by name or email" [ref=f35e78]
+        - generic [aria-hidden] [ref=f35e79]: ↵
+      - generic [ref=f35e80]:
+        - button "Notifications (4 unread)" [ref=f35e82] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f35e83]: notifications
+          - generic [aria-hidden]: "4"
+        - button "Switch to light mode" [pressed] [ref=f35e85] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f35e86]:
+            - generic [aria-hidden] [ref=f35e88]: light_mode
+            - generic [aria-hidden] [ref=f35e90]: dark_mode
+        - button "Account menu" [ref=f35e91] [cursor=pointer]:
+          - generic [ref=f35e92]:
+            - generic [ref=f35e93]: Admin
+            - generic [ref=f35e94]: Administrator
+          - generic [ref=f35e95]:
+            - generic [ref=f35e96]: A
+            - img "Your password is weak — open Profile" [ref=f35e97]: "!"
+          - generic [aria-hidden] [ref=f35e98]: expand_more
+    - main [ref=f35e99]:
+      - generic [ref=f35e100]:
+        - generic [ref=f35e102]:
+          - generic [ref=f35e103]:
+            - generic [ref=f35e104]: Content oversight
+            - heading [level=1] [ref=f35e105]:
+              - text: Library &
+              - emphasis [ref=f35e106]: community.
+            - paragraph [ref=f35e107]: Plan catalog insight and live moderation of the public feed. Plan shells are read-only by design; posts can be removed with one audited action.
+            - generic [ref=f35e108]:
+              - generic [ref=f35e109]:
+                - generic [aria-hidden] [ref=f35e110]: menu_book
+                - text: 30 catalog plans
+              - generic [ref=f35e111]:
+                - generic [aria-hidden] [ref=f35e112]: forum
+                - text: 9 posts
+          - tablist "Content sections" [ref=f35e114]:
+            - tab "Plan library" [selected] [ref=f35e115] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f35e116]: auto_stories
+              - text: Plan library
+            - tab "Community" [ref=f35e117] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f35e118]: forum
+              - text: Community
+        - generic [ref=f35e120]:
+          - generic [ref=f35e121]:
+            - generic [ref=f35e122]:
+              - heading "Plan catalog" [level=2] [ref=f35e123]:
+                - generic [aria-hidden] [ref=f35e124]: auto_stories
+                - text: Plan catalog
+              - paragraph [ref=f35e125]: Catalog plans and how many members are enrolled. Read-only — content is versioned in code/migrations.
+            - generic [ref=f35e126]:
+              - button "Export" [ref=f35e128] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f35e129]: download
+                - text: Export
+                - generic [aria-hidden] [ref=f35e130]: expand_more
+              - button "Refresh" [ref=f35e131] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f35e132]: refresh
+                - text: Refresh
+          - generic [ref=f35e134]:
+            - table [ref=f35e135]:
+              - rowgroup [ref=f35e136]:
+                - row [ref=f35e137]:
+                  - columnheader "Plan" [ref=f35e138]
+                  - columnheader "Tag" [ref=f35e139]
+                  - columnheader "Difficulty" [ref=f35e140]
+                  - columnheader "Duration" [ref=f35e141]
+                  - columnheader "Days" [ref=f35e142]
+                  - columnheader "Enrolled" [ref=f35e143]
+              - rowgroup [ref=f35e144]:
+                - row [ref=f35e145]:
+                  - cell "Foundations of Strength Plan ID 40" [ref=f35e146]:
+                    - generic [ref=f35e147]:
+                      - generic [aria-hidden] [ref=f35e149]: menu_book
+                      - generic [ref=f35e150]:
+                        - generic [ref=f35e151]: Foundations of Strength
+                        - generic [ref=f35e152]: Plan ID 40
+                  - cell "Strength" [ref=f35e153]
+                  - cell "—" [ref=f35e155]
+                  - cell "28 days" [ref=f35e156]
+                  - cell "28" [ref=f35e157]
+                  - cell "4" [ref=f35e158]
+                - row [ref=f35e159]:
+                  - cell "Fat Loss Sprint Plan ID 42" [ref=f35e160]:
+                    - generic [ref=f35e161]:
+                      - generic [aria-hidden] [ref=f35e163]: menu_book
+                      - generic [ref=f35e164]:
+                        - generic [ref=f35e165]: Fat Loss Sprint
+                        - generic [ref=f35e166]: Plan ID 42
+                  - cell "Fat Loss" [ref=f35e167]
+                  - cell "—" [ref=f35e169]
+                  - cell "14 days" [ref=f35e170]
+                  - cell "14" [ref=f35e171]
+                  - cell "3" [ref=f35e172]
+                - row [ref=f35e173]:
+                  - cell "Cardio Surge Plan ID 43" [ref=f35e174]:
+                    - generic [ref=f35e175]:
+                      - generic [aria-hidden] [ref=f35e177]: menu_book
+                      - generic [ref=f35e178]:
+                        - generic [ref=f35e179]: Cardio Surge
+                        - generic [ref=f35e180]: Plan ID 43
+                  - cell "Cardio" [ref=f35e181]
+                  - cell "—" [ref=f35e183]
+                  - cell "28 days" [ref=f35e184]
+                  - cell "28" [ref=f35e185]
+                  - cell "2" [ref=f35e186]
+                - row [ref=f35e187]:
+                  - cell "Upper Body Foundations Upper Body Foundations" [ref=f35e188]:
+                    - generic [ref=f35e189]:
+                      - generic [aria-hidden] [ref=f35e191]: menu_book
+                      - generic [ref=f35e192]:
+                        - generic [ref=f35e193]: Upper Body Foundations
+                        - generic [ref=f35e194]: Upper Body Foundations
+                  - cell "Strength" [ref=f35e195]
+                  - cell "Beginner" [ref=f35e197]
+                  - cell "28 days" [ref=f35e198]
+                  - cell "28" [ref=f35e199]
+                  - cell "2" [ref=f35e200]
+                - row [ref=f35e201]:
+                  - cell "Mobility Reset Plan ID 44" [ref=f35e202]:
+                    - generic [ref=f35e203]:
+                      - generic [aria-hidden] [ref=f35e205]: menu_book
+                      - generic [ref=f35e206]:
+                        - generic [ref=f35e207]: Mobility Reset
+                        - generic [ref=f35e208]: Plan ID 44
+                  - cell "Recovery" [ref=f35e209]
+                  - cell "—" [ref=f35e211]
+                  - cell "7 days" [ref=f35e212]
+                  - cell "7" [ref=f35e213]
+                  - cell "1" [ref=f35e214]
+                - row [ref=f35e215]:
+                  - cell "Total Flexibility Flow Plan ID 45" [ref=f35e216]:
+                    - generic [ref=f35e217]:
+                      - generic [aria-hidden] [ref=f35e219]: menu_book
+                      - generic [ref=f35e220]:
+                        - generic [ref=f35e221]: Total Flexibility Flow
+                        - generic [ref=f35e222]: Plan ID 45
+                  - cell "Flexibility" [ref=f35e223]
+                  - cell "—" [ref=f35e225]
+                  - cell "14 days" [ref=f35e226]
+                  - cell "14" [ref=f35e227]
+                  - cell "1" [ref=f35e228]
+                - row [ref=f35e229]:
+                  - cell "Bodyweight Basics Bodyweight Basics" [ref=f35e230]:
+                    - generic [ref=f35e231]:
+                      - generic [aria-hidden] [ref=f35e233]: menu_book
+                      - generic [ref=f35e234]:
+                        - generic [ref=f35e235]: Bodyweight Basics
+                        - generic [ref=f35e236]: Bodyweight Basics
+                  - cell "Strength" [ref=f35e237]
+                  - cell "Beginner" [ref=f35e239]
+                  - cell "28 days" [ref=f35e240]
+                  - cell "28" [ref=f35e241]
+                  - cell "1" [ref=f35e242]
+                - row [ref=f35e243]:
+                  - cell "Lower Body Builder Lower Body Builder" [ref=f35e244]:
+                    - generic [ref=f35e245]:
+                      - generic [aria-hidden] [ref=f35e247]: menu_book
+                      - generic [ref=f35e248]:
+                        - generic [ref=f35e249]: Lower Body Builder
+                        - generic [ref=f35e250]: Lower Body Builder
+                  - cell "Strength" [ref=f35e251]
+                  - cell "Moderate" [ref=f35e253]
+                  - cell "28 days" [ref=f35e254]
+                  - cell "28" [ref=f35e255]
+                  - cell "1" [ref=f35e256]
+            - generic [ref=f35e257]:
+              - generic [ref=f35e258]: 1–8 of 30
+              - generic [ref=f35e259]:
+                - button "Previous page" [disabled] [ref=f35e260]:
+                  - generic [aria-hidden] [ref=f35e261]: chevron_left
+                - button "1" [ref=f35e262] [cursor=pointer]
+                - button "2" [ref=f35e263] [cursor=pointer]
+                - button "3" [ref=f35e264] [cursor=pointer]
+                - button "4" [ref=f35e265] [cursor=pointer]
+                - button "Next page" [ref=f35e266] [cursor=pointer]:
+                  - generic [aria-hidden] [ref=f35e267]: chevron_right

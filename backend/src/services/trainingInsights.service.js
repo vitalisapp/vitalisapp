@@ -91,15 +91,17 @@ async function collectStats(userId) {
   const paused = status.paused ?? 0;
   const totalSessions = Object.values(status).reduce((a, b) => a + b, 0);
 
-  const avgMinutes7d = durationRows.avg_secs != null ? Math.round(Number(durationRows.avg_secs) / 60) : null;
+  // Aggregate queries return exactly one row inside the rows array.
+  const durationRow = durationRows[0];
+  const avgMinutes7d = durationRow?.avg_secs != null ? Math.round(Number(durationRow.avg_secs) / 60) : null;
 
   const recentRatings = ratingRows.map((r) => Number(r.difficulty_rating));
   const avgRating = recentRatings.length
     ? Math.round(recentRatings.reduce((a, b) => a + b, 0) * 100 / recentRatings.length) / 100
     : null;
 
-  const volLast = Number(vol14.vol ?? 0);
-  const volPrev = Number(volPrev14.vol ?? 0);
+  const volLast = Number(vol14[0]?.vol ?? 0);
+  const volPrev = Number(volPrev14[0]?.vol ?? 0);
 
   // Consecutive-day streak (completed or in-progress days count as showing
   // up; cancelled doesn't). A streak ending yesterday still counts — today's
@@ -119,7 +121,7 @@ async function collectStats(userId) {
     }
   }
 
-  const minutesThisWeek = Math.round(Number(weeklyMins.secs ?? 0) / 60);
+  const minutesThisWeek = Math.round(Number(weeklyMins[0]?.secs ?? 0) / 60);
 
   // Module 6 — weekly active-minute trend from real buckets. Mean of the
   // latest 2 weeks vs the 2 before that (%). Paused time excluded upstream.

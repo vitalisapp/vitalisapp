@@ -1,0 +1,251 @@
+- generic [ref=f29e1]:
+  - generic [ref=f29e460]:
+    - complementary "Primary" [ref=f29e461]:
+      - generic [ref=f29e462]:
+        - link "Vitalis dashboard" [ref=f29e463] [cursor=pointer]:
+          - /url: /dashboard
+          - generic [ref=f29e465]: Vitalis
+        - button "Collapse sidebar" [expanded] [ref=f29e466] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f29e467]: left_panel_close
+      - navigation "Primary navigation" [ref=f29e469]:
+        - group "Overview" [ref=f29e470]:
+          - generic [ref=f29e472]: Overview
+          - link "Dashboard" [ref=f29e473] [cursor=pointer]:
+            - /url: /dashboard
+            - generic [aria-hidden] [ref=f29e475]: dashboard
+        - group "Fitness" [ref=f29e477]:
+          - generic [ref=f29e479]: Fitness
+          - link "Nutrition" [ref=f29e480] [cursor=pointer]:
+            - /url: /meal-tracker
+            - generic [aria-hidden] [ref=f29e482]: restaurant
+          - link "Training" [ref=f29e484] [cursor=pointer]:
+            - /url: /workouts
+            - generic [aria-hidden] [ref=f29e486]: exercise
+          - link "Plans" [ref=f29e488] [cursor=pointer]:
+            - /url: /plans
+            - generic [aria-hidden] [ref=f29e490]: book
+          - link "Activity" [ref=f29e492] [cursor=pointer]:
+            - /url: /activity-map
+            - generic [aria-hidden] [ref=f29e494]: directions_run
+          - link "Progress" [ref=f29e496] [cursor=pointer]:
+            - /url: /logs
+            - generic [aria-hidden] [ref=f29e498]: history
+        - group "Social" [ref=f29e500]:
+          - generic [ref=f29e502]: Social
+          - link "Community" [ref=f29e503] [cursor=pointer]:
+            - /url: /community
+            - generic [aria-hidden] [ref=f29e505]: groups
+      - generic [ref=f29e507]:
+        - button "Feedback" [ref=f29e508] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f29e510]: rate_review
+        - button "Log out" [ref=f29e512] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f29e514]: logout
+        - link "User5 — profile & settings" [ref=f29e516] [cursor=pointer]:
+          - /url: /profile
+          - generic [ref=f29e517]: U
+          - generic [aria-hidden] [ref=f29e519]:
+            - generic [ref=f29e520]: User5
+            - generic [ref=f29e521]: Member
+          - generic [aria-hidden] [ref=f29e522]: chevron_right
+    - banner [ref=f29e523]:
+      - generic [ref=f29e527]:
+        - generic [aria-hidden] [ref=f29e528]: search
+        - combobox "Jump to a page" [ref=f29e529]
+        - generic [aria-hidden] [ref=f29e530]: Ctrl K
+      - generic [ref=f29e531]:
+        - button "Notifications (2 unread)" [ref=f29e533] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f29e534]: notifications
+          - generic [aria-hidden]: "2"
+        - button "Switch to light mode" [pressed] [ref=f29e536] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f29e537]:
+            - generic [aria-hidden] [ref=f29e539]: light_mode
+            - generic [aria-hidden] [ref=f29e541]: dark_mode
+        - button "Account menu" [ref=f29e542] [cursor=pointer]:
+          - generic [ref=f29e543]:
+            - generic [ref=f29e544]: User5
+            - generic [ref=f29e545]: Member
+          - generic [ref=f29e546]:
+            - generic [ref=f29e547]: U
+            - img "Your password is weak — open Profile" [ref=f29e548]: "!"
+          - generic [aria-hidden] [ref=f29e549]: expand_more
+    - main [ref=f29e550]:
+      - generic [ref=f29e551]:
+        - status:
+          - generic: check_circle
+        - generic [ref=f29e552]:
+          - generic [ref=f29e553]:
+            - generic [ref=f29e554]: Account
+            - heading [level=1] [ref=f29e555]:
+              - text: Your
+              - emphasis [ref=f29e556]: Profile
+            - paragraph [ref=f29e557]: Identity, body metrics, goals and the settings tied to your account.
+          - button "Edit profile" [ref=f29e559] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f29e560]: edit
+        - generic [ref=f29e562]:
+          - complementary "Profile identity" [ref=f29e563]:
+            - generic [ref=f29e566]:
+              - generic [ref=f29e567]:
+                - generic [ref=f29e568]:
+                  - generic [ref=f29e569]: U
+                  - button "Change photo" [ref=f29e571] [cursor=pointer]:
+                    - generic [aria-hidden]: photo_camera
+                - generic [ref=f29e572]:
+                  - heading "User5" [level=2] [ref=f29e573]
+                  - paragraph [ref=f29e574]: user5@gmail.com
+              - generic [ref=f29e575]:
+                - generic [ref=f29e576]:
+                  - generic [ref=f29e577]: calendar_month
+                  - generic [ref=f29e579]:
+                    - generic [ref=f29e580]: Member since
+                    - generic [ref=f29e581]: Nov 2026
+                - generic [ref=f29e582]:
+                  - generic [ref=f29e583]: local_fire_department
+                  - generic [ref=f29e585]:
+                    - generic [ref=f29e586]: Day streak
+                    - generic [ref=f29e587]: 1 day
+                - generic [ref=f29e588]:
+                  - generic [ref=f29e589]: trending_up
+                  - generic [ref=f29e591]:
+                    - generic [ref=f29e592]: Goal progress
+                    - generic [ref=f29e593]: On track
+              - generic [ref=f29e594]:
+                - heading "About me" [level=3] [ref=f29e595]
+                - paragraph [ref=f29e596]: Fictional Vitalis demo account.
+          - generic [ref=f29e597]:
+            - region "Lose Weight / Fat" [ref=f29e598]:
+              - generic [ref=f29e600]: flag
+              - generic [ref=f29e601]:
+                - generic [ref=f29e602]: Your goal
+                - heading "Lose Weight / Fat" [level=2] [ref=f29e603]
+                - paragraph [ref=f29e604]: Target 66.0 kg · Gradual pace · Moderately Active
+              - button "View" [ref=f29e605] [cursor=pointer]:
+                - text: View
+                - generic [aria-hidden] [ref=f29e606]: arrow_forward
+            - region "Measurements & targets" [ref=f29e607]:
+              - generic [ref=f29e609]:
+                - generic [ref=f29e610]: Body metrics
+                - heading "Measurements & targets" [level=2] [ref=f29e611]
+                - paragraph [ref=f29e612]: Your latest measurements and the targets calculated from them.
+              - generic [ref=f29e613]:
+                - generic [ref=f29e614]:
+                  - generic [ref=f29e615]:
+                    - paragraph [ref=f29e616]: Weight
+                    - paragraph [ref=f29e617]: 70.0 kg
+                  - generic [ref=f29e618]:
+                    - paragraph [ref=f29e619]: Height
+                    - paragraph [ref=f29e620]: 170.0 cm
+                  - generic [ref=f29e621]:
+                    - paragraph [ref=f29e622]: BMI
+                    - paragraph [ref=f29e623]: "24.2"
+                    - paragraph [ref=f29e624]: Normal weight
+                - region "BMI result and interpretation" [ref=f29e625]:
+                  - generic [ref=f29e626]:
+                    - generic [ref=f29e627]:
+                      - paragraph [ref=f29e628]: Body Mass Index
+                      - paragraph [ref=f29e629]:
+                        - text: "24.2"
+                        - generic [ref=f29e630]: Normal weight
+                    - paragraph [ref=f29e631]: Range 18.5 – 24.9
+                  - generic [aria-hidden] [ref=f29e638]:
+                    - generic [ref=f29e639]: "18.5"
+                    - generic [ref=f29e640]: "25"
+                    - generic [ref=f29e641]: "30"
+                  - paragraph [ref=f29e642]: Your weight is in the healthy range for your height. This range is linked with the lowest risk of weight-related health problems.
+                  - paragraph [ref=f29e643]:
+                    - generic [aria-hidden] [ref=f29e644]: straighten
+                    - generic [ref=f29e645]:
+                      - text: "Healthy weight for your height:"
+                      - strong [ref=f29e646]: 53.5–72 kg
+                      - text: .
+                  - paragraph [ref=f29e647]:
+                    - generic [aria-hidden] [ref=f29e648]: tips_and_updates
+                    - generic [ref=f29e649]: Keep it up with balanced meals and regular activity. Use your goal (muscle, performance or maintenance) to guide your training.
+                  - paragraph [ref=f29e650]: BMI is a screening estimate. It does not measure muscle or body fat directly, so very muscular people can read high. General fitness information only, not medical advice.
+                - button "View all metrics expand_more" [ref=f29e652] [cursor=pointer]:
+                  - text: View all metrics
+                  - generic [ref=f29e653]: expand_more
+            - region "Profile details" [ref=f29e654]:
+              - generic [ref=f29e655]:
+                - generic [ref=f29e656]:
+                  - generic [ref=f29e657]: Account
+                  - heading "Profile details" [level=2] [ref=f29e658]
+                - paragraph [ref=f29e659]: Personal information and preferences
+              - generic [ref=f29e660]:
+                - button "person My Account Name, mobile, contact & bio" [ref=f29e662] [cursor=pointer]:
+                  - generic [ref=f29e663]: person
+                  - generic [ref=f29e665]:
+                    - generic [ref=f29e666]: My Account
+                    - generic [ref=f29e667]: Name, mobile, contact & bio
+                  - generic [ref=f29e669]: expand_more
+                - button "flag My Goals Lose Weight / Fat" [ref=f29e671] [cursor=pointer]:
+                  - generic [ref=f29e672]: flag
+                  - generic [ref=f29e674]:
+                    - generic [ref=f29e675]: My Goals
+                    - generic [ref=f29e676]: Lose Weight / Fat
+                  - generic [ref=f29e678]: expand_more
+                - button "tune Personalization Allergies, activity & exercise" [ref=f29e680] [cursor=pointer]:
+                  - generic [ref=f29e681]: tune
+                  - generic [ref=f29e683]:
+                    - generic [ref=f29e684]: Personalization
+                    - generic [ref=f29e685]: Allergies, activity & exercise
+                  - generic [ref=f29e687]: expand_more
+                - button "devices Devices & Sessions Manage where you're signed in" [ref=f29e689] [cursor=pointer]:
+                  - generic [ref=f29e690]: devices
+                  - generic [ref=f29e692]:
+                    - generic [ref=f29e693]: Devices & Sessions
+                    - generic [ref=f29e694]: Manage where you're signed in
+                  - generic [ref=f29e696]: expand_more
+            - region "Security" [ref=f29e697]:
+              - generic [ref=f29e698]:
+                - generic [ref=f29e699]:
+                  - generic [ref=f29e700]: Account
+                  - heading "Security" [level=2] [ref=f29e701]
+                - paragraph [ref=f29e702]: Access and account controls
+              - generic [ref=f29e703]:
+                - generic [ref=f29e704]:
+                  - button "key Your password is weak Change Password Needs attention — your password is weak" [ref=f29e705] [cursor=pointer]:
+                    - generic [ref=f29e706]:
+                      - generic [ref=f29e707]: key
+                      - img "Your password is weak" [ref=f29e708]: "!"
+                    - generic [ref=f29e709]:
+                      - generic [ref=f29e710]: Change Password
+                      - generic [ref=f29e711]: Needs attention — your password is weak
+                    - generic [ref=f29e713]: chevron_right
+                  - status [ref=f29e714]:
+                    - generic [aria-hidden] [ref=f29e715]: warning
+                    - generic [ref=f29e716]:
+                      - strong [ref=f29e717]: Your password is weak
+                      - paragraph [ref=f29e718]: Update it to 12+ characters with mixed case, a number and a symbol.
+                    - button "Update" [ref=f29e719] [cursor=pointer]
+                    - button "Dismiss password warning" [ref=f29e720] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=f29e721]: close
+                - button "verified_user Terms & Privacy Accepted Oct 23, 2026" [ref=f29e723] [cursor=pointer]:
+                  - generic [ref=f29e724]: verified_user
+                  - generic [ref=f29e726]:
+                    - generic [ref=f29e727]: Terms & Privacy
+                    - generic [ref=f29e728]: Accepted Oct 23, 2026
+                  - generic [ref=f29e730]: chevron_right
+                - button "logout Log Out Sign out of this device" [ref=f29e732] [cursor=pointer]:
+                  - generic [ref=f29e733]: logout
+                  - generic [ref=f29e735]:
+                    - generic [ref=f29e736]: Log Out
+                    - generic [ref=f29e737]: Sign out of this device
+                  - generic [ref=f29e739]: chevron_right
+                - button "pause_circle Deactivate Account Reversible · ends all sessions" [ref=f29e741] [cursor=pointer]:
+                  - generic [ref=f29e742]: pause_circle
+                  - generic [ref=f29e744]:
+                    - generic [ref=f29e745]: Deactivate Account
+                    - generic [ref=f29e746]: Reversible · ends all sessions
+                  - generic [ref=f29e748]: chevron_right
+  - dialog "Log out?" [ref=f29e749]:
+    - generic [active] [ref=f29e750]:
+      - generic [ref=f29e751]:
+        - generic [ref=f29e752]:
+          - generic [aria-hidden] [ref=f29e754]: logout
+          - heading "Log out?" [level=3] [ref=f29e756]
+        - button "Close dialog" [ref=f29e757]:
+          - generic [aria-hidden] [ref=f29e758]: close
+      - paragraph [ref=f29e760]: You will be signed out of this device. You can sign back in at any time.
+      - generic [ref=f29e762]:
+        - button "Cancel" [ref=f29e763]
+        - button "Log out" [ref=f29e765]

@@ -1,5 +1,5 @@
 // Central rate-limit presets (single-instance in-memory buckets).
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 
 // Bucket key: the signed-in user when verifyUser already ran, else the IP.
 // Per-user keys stop classmates on one campus Wi-Fi (one NAT IP) from

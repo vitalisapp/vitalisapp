@@ -1,5 +1,6 @@
 const service = require('../services/goals.service');
 const { validUserId } = require('../utils/ids');
+const { applyTargetOverrides } = require('../services/nutrientGoals.service');
 const { parseSecondaryGoals, parseExperience, checkTargetDate } = require('../utils/goalSetup');
 
 const {
@@ -153,8 +154,10 @@ async function getactiveUserId(req, res, next) {
     const row = await service.getActiveGoalRow(userId);
     if (!row) return res.json({ goal: null });
 
-    const goal = toRecord(row);
-    const { currentWeightKg, progressPct } = await service.computeProgress(userId, goal);
+    const planGoal = toRecord(row);
+    const { currentWeightKg, progressPct } = await service.computeProgress(userId, planGoal);
+    // Explicit calorie/macro overrides win so every screen shows the same targets.
+    const goal = await applyTargetOverrides(userId, planGoal);
 
     res.json({ goal, currentWeightKg, progressPct });
   } catch (e) {

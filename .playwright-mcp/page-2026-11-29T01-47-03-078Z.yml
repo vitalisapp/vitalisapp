@@ -1,0 +1,540 @@
+- generic [ref=f41e339]:
+  - complementary "Primary" [ref=f41e340]:
+    - generic [ref=f41e341]:
+      - link "Vitalis dashboard" [ref=f41e342] [cursor=pointer]:
+        - /url: /dashboard
+        - generic [ref=f41e344]: Vitalis
+      - button "Collapse sidebar" [expanded] [ref=f41e345] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f41e346]: left_panel_close
+    - navigation "Primary navigation" [ref=f41e348]:
+      - group "Overview" [ref=f41e349]:
+        - generic [ref=f41e351]: Overview
+        - link "Dashboard" [ref=f41e352] [cursor=pointer]:
+          - /url: /dashboard
+          - generic [aria-hidden] [ref=f41e354]: dashboard
+      - group "Fitness" [ref=f41e356]:
+        - generic [ref=f41e358]: Fitness
+        - link "Nutrition" [ref=f41e359] [cursor=pointer]:
+          - /url: /meal-tracker
+          - generic [aria-hidden] [ref=f41e361]: restaurant
+        - link "Training" [ref=f41e363] [cursor=pointer]:
+          - /url: /workouts
+          - generic [aria-hidden] [ref=f41e365]: exercise
+        - link "Plans" [ref=f41e367] [cursor=pointer]:
+          - /url: /plans
+          - generic [aria-hidden] [ref=f41e369]: book
+        - link "Activity" [ref=f41e371] [cursor=pointer]:
+          - /url: /activity-map
+          - generic [aria-hidden] [ref=f41e373]: directions_run
+        - link "Progress" [ref=f41e375] [cursor=pointer]:
+          - /url: /logs
+          - generic [aria-hidden] [ref=f41e377]: history
+      - group "Social" [ref=f41e379]:
+        - generic [ref=f41e381]: Social
+        - link "Community" [ref=f41e382] [cursor=pointer]:
+          - /url: /community
+          - generic [aria-hidden] [ref=f41e384]: groups
+    - generic [ref=f41e386]:
+      - button "Feedback" [ref=f41e387] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f41e389]: rate_review
+      - button "Log out" [ref=f41e391] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f41e393]: logout
+      - link "User5 — profile & settings" [ref=f41e395] [cursor=pointer]:
+        - /url: /profile
+        - generic [ref=f41e396]: U
+        - generic [aria-hidden] [ref=f41e398]:
+          - generic [ref=f41e399]: User5
+          - generic [ref=f41e400]: Member
+        - generic [aria-hidden] [ref=f41e401]: chevron_right
+  - banner [ref=f41e402]:
+    - generic [ref=f41e406]:
+      - generic [aria-hidden] [ref=f41e407]: search
+      - combobox "Jump to a page" [ref=f41e408]
+      - generic [aria-hidden] [ref=f41e409]: Ctrl K
+    - generic [ref=f41e410]:
+      - button "Notifications (2 unread)" [ref=f41e680] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f41e413]: notifications
+        - generic [aria-hidden]: "2"
+      - button "Switch to light mode" [pressed] [ref=f41e415] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f41e416]:
+          - generic [aria-hidden] [ref=f41e418]: light_mode
+          - generic [aria-hidden] [ref=f41e420]: dark_mode
+      - button "Account menu" [ref=f41e421] [cursor=pointer]:
+        - generic [ref=f41e422]:
+          - generic [ref=f41e423]: User5
+          - generic [ref=f41e424]: Member
+        - generic [ref=f41e425]:
+          - generic [ref=f41e426]: U
+          - img "Your password is weak — open Profile" [ref=f41e427]: "!"
+        - generic [aria-hidden] [ref=f41e428]: expand_more
+  - main [ref=f41e429]:
+    - generic [ref=f41e431]:
+      - generic [ref=f41e432]:
+        - generic [ref=f41e433]: Today's dashboard
+        - heading [level=1] [ref=f41e434]:
+          - text: Good morning,
+          - emphasis [ref=f41e435]: user5
+          - text: .
+        - paragraph [ref=f41e436]: 1,452 kcal left today and 2 sessions logged so far.
+        - generic [ref=f41e437]:
+          - button "add Quick Log" [ref=f41e438]:
+            - generic [ref=f41e439]: add
+            - text: Quick Log
+          - generic [ref=f41e440]: Sun, Nov 29 • 09:47 AM
+          - button "Refresh" [ref=f41e441] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f41e442]: refresh
+            - text: Refresh
+      - region "Today's activity summary" [ref=f41e443]:
+        - generic [ref=f41e445]:
+          - generic [ref=f41e446]:
+            - generic [ref=f41e447]:
+              - generic [aria-hidden] [ref=f41e448]: bolt
+              - text: Today · Lose Weight / Fat
+            - paragraph [ref=f41e449]:
+              - text: 1,452
+              - generic [ref=f41e450]: kcal remaining today
+            - generic [ref=f41e451]:
+              - generic [ref=f41e452]:
+                - generic [aria-hidden] [ref=f41e453]: restaurant
+                - text: 810 kcal eaten
+              - generic "101 kcal added back to your budget — burn estimates run high, so only part counts toward your goal." [ref=f41e681]:
+                - generic [aria-hidden] [ref=f41e455]: local_fire_department
+                - text: 202 kcal burned · +101 back
+              - generic [ref=f41e456]:
+                - generic [aria-hidden] [ref=f41e457]: timer
+                - text: 11 / 45 min
+          - generic [ref=f41e458]:
+            - button "Log activity" [ref=f41e459] [cursor=pointer]:
+              - text: Log activity
+              - generic [aria-hidden] [ref=f41e461]: arrow_forward
+            - button "Start workout" [ref=f41e462] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f41e463]: fitness_center
+              - text: Start workout
+      - region "Your coach" [ref=f41e464]:
+        - generic [ref=f41e465]:
+          - generic [aria-hidden] [ref=f41e683]: sports
+          - generic [ref=f41e684]:
+            - heading "Your coach" [level=2] [ref=f41e685]
+            - paragraph [ref=f41e686]: Pick an active training plan and I'll plan your week, keep you on track when life gets busy, and suggest what to eat.
+        - button "Choose a plan" [ref=f41e687] [cursor=pointer]
+      - region "Day one starts now." [ref=f41e688]:
+        - generic [ref=f41e467]:
+          - generic [ref=f41e689]:
+            - generic [ref=f41e690]:
+              - generic [aria-hidden] [ref=f41e691]: local_fire_department
+              - text: Daily streak
+            - generic [ref=f41e692]: Today counts
+          - generic [ref=f41e702]:
+            - paragraph [ref=f41e703]:
+              - generic [ref=f41e704]: "1"
+              - generic [ref=f41e705]: day streak
+            - heading "Day one starts now." [level=2] [ref=f41e706]
+            - paragraph [ref=f41e707]: The first day is the hardest. Come back tomorrow to build on it.
+          - generic [ref=f41e708]:
+            - generic [ref=f41e709]:
+              - strong [ref=f41e710]: "16"
+              - generic [ref=f41e711]: Best run
+            - generic [ref=f41e712]:
+              - strong [ref=f41e713]: 4/7
+              - generic [ref=f41e714]: This week
+            - generic [ref=f41e715]:
+              - strong [ref=f41e716]: "18"
+              - generic [ref=f41e717]: Last 90 days
+          - paragraph [ref=f41e718]:
+            - generic [aria-hidden] [ref=f41e719]: info
+            - text: Workouts and meals each count once per day.
+        - generic [ref=f41e468]:
+          - generic [ref=f41e720]:
+            - generic [ref=f41e721]:
+              - heading "This week" [level=3] [ref=f41e722]
+              - paragraph [ref=f41e723]: Nov 23 – 29 · Mon–Sun
+            - generic [ref=f41e724]: 4/7 days
+          - list "This week's streak progress" [ref=f41e725]:
+            - listitem "Monday, November 23 — completed" [ref=f41e726]:
+              - generic [aria-hidden] [ref=f41e727]: Mon
+              - generic [aria-hidden] [ref=f41e729]: check
+              - generic [aria-hidden] [ref=f41e730]: Done
+            - listitem "Tuesday, November 24 — completed" [ref=f41e731]:
+              - generic [aria-hidden] [ref=f41e732]: Tue
+              - generic [aria-hidden] [ref=f41e734]: check
+              - generic [aria-hidden] [ref=f41e735]: Done
+            - listitem "Wednesday, November 25 — no activity" [ref=f41e736]:
+              - generic [aria-hidden] [ref=f41e737]: Wed
+              - generic [ref=f41e739]: "25"
+              - generic [aria-hidden] [ref=f41e740]: —
+            - listitem "Thursday, November 26 — completed" [ref=f41e741]:
+              - generic [aria-hidden] [ref=f41e742]: Thu
+              - generic [aria-hidden] [ref=f41e744]: check
+              - generic [aria-hidden] [ref=f41e745]: Done
+            - listitem "Friday, November 27 — no activity" [ref=f41e746]:
+              - generic [aria-hidden] [ref=f41e747]: Fri
+              - generic [ref=f41e749]: "27"
+              - generic [aria-hidden] [ref=f41e750]: —
+            - listitem "Saturday, November 28 — no activity" [ref=f41e751]:
+              - generic [aria-hidden] [ref=f41e752]: Sat
+              - generic [ref=f41e754]: "28"
+              - generic [aria-hidden] [ref=f41e755]: —
+            - listitem "Sunday, November 29 — completed" [ref=f41e756]:
+              - generic [aria-hidden] [ref=f41e757]: Sun
+              - generic [aria-hidden] [ref=f41e759]: check
+              - generic [aria-hidden] [ref=f41e760]: Today
+        - generic [ref=f41e761]:
+          - generic [ref=f41e762]:
+            - generic [ref=f41e763]:
+              - heading "Today's progress" [level=3] [ref=f41e764]
+              - paragraph [ref=f41e765]: Any one keeps the streak alive.
+            - generic [ref=f41e766]: 2/2 done
+          - list [ref=f41e767]:
+            - listitem [ref=f41e768]:
+              - generic [aria-hidden] [ref=f41e770]: check
+              - generic [ref=f41e771]:
+                - generic [ref=f41e772]: Workout
+                - generic [ref=f41e773]: 2 sessions logged today
+              - button "View" [ref=f41e774] [cursor=pointer]:
+                - text: View
+                - generic [aria-hidden] [ref=f41e775]: chevron_right
+            - listitem [ref=f41e776]:
+              - generic [aria-hidden] [ref=f41e778]: check
+              - generic [ref=f41e779]:
+                - generic [ref=f41e780]: Meal
+                - generic [ref=f41e781]: 1 meal logged today
+              - button "View" [ref=f41e782] [cursor=pointer]:
+                - text: View
+                - generic [aria-hidden] [ref=f41e783]: chevron_right
+        - generic [ref=f41e784]:
+          - generic [ref=f41e785]:
+            - generic [ref=f41e786]:
+              - heading "Milestones" [level=3] [ref=f41e787]
+              - paragraph [ref=f41e788]: 2 days to the next
+            - generic [ref=f41e789]: Next 3d
+          - list "Streak milestones" [ref=f41e792]:
+            - listitem "3-day milestone next" [ref=f41e793]:
+              - generic [aria-hidden] [ref=f41e794]: "3"
+              - generic [aria-hidden] [ref=f41e795]: 3d
+            - listitem "7-day milestone not reached yet" [ref=f41e796]:
+              - generic [aria-hidden] [ref=f41e797]: "7"
+              - generic [aria-hidden] [ref=f41e798]: 7d
+            - listitem "14-day milestone not reached yet" [ref=f41e799]:
+              - generic [aria-hidden] [ref=f41e800]: "14"
+              - generic [aria-hidden] [ref=f41e801]: 14d
+            - listitem "30-day milestone not reached yet" [ref=f41e802]:
+              - generic [aria-hidden] [ref=f41e803]: "30"
+              - generic [aria-hidden] [ref=f41e804]: 30d
+            - listitem "60-day milestone not reached yet" [ref=f41e805]:
+              - generic [aria-hidden] [ref=f41e806]: "60"
+              - generic [aria-hidden] [ref=f41e807]: 60d
+            - listitem "90-day milestone not reached yet" [ref=f41e808]:
+              - generic [aria-hidden] [ref=f41e809]: "90"
+              - generic [aria-hidden] [ref=f41e810]: 90d
+        - generic [ref=f41e811]:
+          - generic [ref=f41e812]:
+            - generic [ref=f41e814]:
+              - heading "Consistency" [level=3] [ref=f41e815]
+              - paragraph [ref=f41e816]: Last 90 days · 18 active
+            - generic [aria-hidden] [ref=f41e817]:
+              - generic [ref=f41e818]: Less
+              - generic [ref=f41e823]: More
+          - img "18 active days in the last 90 days" [ref=f41e824]
+      - generic [ref=f41e472]:
+        - generic [ref=f41e473]:
+          - generic [ref=f41e474]:
+            - generic [ref=f41e475]:
+              - heading "Your Week" [level=2] [ref=f41e476]
+              - paragraph [ref=f41e477]: Nov 23 – 29 · Mon–Sun
+            - generic [ref=f41e916]: 0 min
+          - group "This week" [ref=f41e478]:
+            - button "Monday, November 23 · view dashboard (meals)" [ref=f41e917] [cursor=pointer]:
+              - generic [ref=f41e918]: Mon
+              - generic [ref=f41e919]: "23"
+            - button "Tuesday, November 24 · view dashboard (workout, meals)" [ref=f41e923] [cursor=pointer]:
+              - generic [ref=f41e924]: Tue
+              - generic [ref=f41e925]: "24"
+            - button "Wednesday, November 25 · view dashboard" [ref=f41e929] [cursor=pointer]:
+              - generic [ref=f41e930]: Wed
+              - generic [ref=f41e931]: "25"
+            - button "Thursday, November 26 · view dashboard (meals)" [ref=f41e935] [cursor=pointer]:
+              - generic [ref=f41e936]: Thu
+              - generic [ref=f41e937]: "26"
+            - button "Friday, November 27 · view dashboard" [ref=f41e941] [cursor=pointer]:
+              - generic [ref=f41e942]: Fri
+              - generic [ref=f41e943]: "27"
+            - button "Saturday, November 28 · view dashboard" [ref=f41e947] [cursor=pointer]:
+              - generic [ref=f41e948]: Sat
+              - generic [ref=f41e949]: "28"
+            - button "Sunday, November 29 · view dashboard (workout, meals)" [pressed] [ref=f41e953] [cursor=pointer]:
+              - generic [ref=f41e954]: Sun
+              - generic [ref=f41e955]: "29"
+          - generic [ref=f41e479]:
+            - generic [ref=f41e480]:
+              - generic [aria-hidden] [ref=f41e481]: touch_app
+              - text: Tap a day to review it
+            - generic [aria-hidden] [ref=f41e482]:
+              - generic [ref=f41e483]: Workout
+              - generic [ref=f41e485]: Meals
+        - button "In progress Squat Camera session running 12:20 AM" [ref=f41e959] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f41e489]: exercise
+          - generic [ref=f41e490]:
+            - generic [ref=f41e491]: In progress
+            - generic [ref=f41e492]: Squat
+            - generic [ref=f41e493]: Camera session running
+          - generic [ref=f41e494]:
+            - generic [ref=f41e960]:
+              - generic [aria-hidden] [ref=f41e961]: schedule
+              - text: 12:20 AM
+            - generic [aria-hidden] [ref=f41e496]: arrow_forward
+      - generic [ref=f41e498]:
+        - generic [ref=f41e499]:
+          - generic [ref=f41e501]:
+            - heading "Today's Plan" [level=2] [ref=f41e502]
+            - paragraph [ref=f41e503]: Your targets for today
+          - generic [ref=f41e962]: Strength
+        - generic [ref=f41e504]:
+          - generic [aria-hidden] [ref=f41e506]: local_fire_department
+          - generic [ref=f41e507]:
+            - text: "202"
+            - generic [ref=f41e508]: Active calories burned
+        - generic [ref=f41e509]:
+          - generic [ref=f41e510]:
+            - generic [aria-hidden] [ref=f41e512]: fitness_center
+            - generic [ref=f41e514]:
+              - generic [ref=f41e515]: Workout
+              - generic [ref=f41e516]:
+                - strong [ref=f41e517]: 11/45
+                - text: min
+            - generic [aria-hidden] [ref=f41e519]: radio_button_unchecked
+          - generic [ref=f41e520]:
+            - generic [aria-hidden] [ref=f41e522]: footprint
+            - generic [ref=f41e524]:
+              - generic [ref=f41e525]: Steps
+              - generic [ref=f41e526]:
+                - strong [ref=f41e527]: "11"
+                - text: / 8,000
+            - generic [aria-hidden] [ref=f41e529]: radio_button_unchecked
+          - generic [ref=f41e964]:
+            - generic [aria-hidden] [ref=f41e966]: egg_alt
+            - generic [ref=f41e968]:
+              - generic [ref=f41e969]: Protein
+              - generic [ref=f41e970]:
+                - strong [ref=f41e971]: 24g
+                - text: / 154g
+            - generic [aria-hidden] [ref=f41e974]: radio_button_unchecked
+        - button "Log Activity" [ref=f41e531] [cursor=pointer]:
+          - text: Log Activity
+          - generic [aria-hidden] [ref=f41e533]: add
+        - generic [ref=f41e534]:
+          - generic [ref=f41e535]:
+            - generic [ref=f41e536]: Foundations of Strength
+            - generic [ref=f41e537]: Strength · Beginner
+          - button "Open plan" [ref=f41e975] [cursor=pointer]
+      - generic [ref=f41e540]:
+        - generic [ref=f41e541]:
+          - generic [ref=f41e542]:
+            - generic [ref=f41e543]: Steps
+            - generic [aria-hidden] [ref=f41e545]: footprint
+          - generic [ref=f41e546]:
+            - paragraph [ref=f41e547]: "11"
+            - paragraph [ref=f41e548]: of 8,000 step goal
+          - generic [ref=f41e551]:
+            - generic [ref=f41e552]: Progress
+            - strong [ref=f41e553]: 0%
+        - generic [ref=f41e554]:
+          - generic [ref=f41e555]:
+            - generic [ref=f41e556]: Calories
+            - generic [aria-hidden] [ref=f41e558]: local_fire_department
+          - generic [ref=f41e559]:
+            - paragraph [ref=f41e560]: 810kcal
+            - paragraph [ref=f41e561]: eaten of 2,161 kcal target
+          - generic [ref=f41e564]:
+            - generic [ref=f41e565]: Burned
+            - strong [ref=f41e566]: 202 kcal
+        - generic [ref=f41e567]:
+          - generic [ref=f41e568]:
+            - generic [ref=f41e569]: Workout
+            - generic [aria-hidden] [ref=f41e571]: timer
+          - generic [ref=f41e572]:
+            - paragraph [ref=f41e573]: 11min
+            - paragraph [ref=f41e574]: of 45 min goal
+          - generic [ref=f41e577]:
+            - generic [ref=f41e578]: Sessions
+            - strong [ref=f41e579]: "2"
+        - generic [ref=f41e580]:
+          - generic [ref=f41e581]:
+            - generic [ref=f41e583]:
+              - heading "Macro Focus" [level=2] [ref=f41e584]
+              - paragraph [ref=f41e585]: Today's intake vs targets
+            - button "Add food" [ref=f41e586] [cursor=pointer]:
+              - text: Add food
+              - generic [aria-hidden] [ref=f41e587]: arrow_forward
+          - generic [ref=f41e978]:
+            - generic [ref=f41e983]:
+              - generic [ref=f41e984]: 39%
+              - generic [ref=f41e985]: of daily goal
+            - generic [ref=f41e986]:
+              - generic [ref=f41e988]:
+                - generic [ref=f41e989]: Carbs
+                - generic [ref=f41e991]:
+                  - strong [ref=f41e992]: 84g
+                  - text: / 275g
+              - generic [ref=f41e996]:
+                - generic [ref=f41e997]: Fat
+                - generic [ref=f41e999]:
+                  - strong [ref=f41e1000]: 42g
+                  - text: / 60g
+              - generic [ref=f41e1004]:
+                - generic [ref=f41e1005]: Protein
+                - generic [ref=f41e1007]:
+                  - strong [ref=f41e1008]: 24g
+                  - text: / 140g
+      - generic [ref=f41e593]:
+        - generic [ref=f41e594]:
+          - generic [ref=f41e595]:
+            - generic [ref=f41e597]:
+              - heading "Workout Progress" [level=2] [ref=f41e598]
+              - paragraph [ref=f41e599]: Today vs your goal
+            - button "Open" [ref=f41e600] [cursor=pointer]:
+              - text: Open
+              - generic [aria-hidden] [ref=f41e601]: arrow_forward
+          - generic [ref=f41e602]:
+            - generic [ref=f41e607]:
+              - generic [ref=f41e608]: 24%
+              - generic [ref=f41e609]: Complete
+            - generic [ref=f41e610]:
+              - generic [ref=f41e611]:
+                - generic [ref=f41e612]: Today
+                - strong [ref=f41e613]: 11/45 min
+              - generic [ref=f41e614]:
+                - generic [ref=f41e615]: Sessions
+                - strong [ref=f41e616]: "2"
+              - generic [ref=f41e617]:
+                - generic [ref=f41e618]: This week
+                - strong [ref=f41e619]: 11 min
+        - generic [ref=f41e620]:
+          - generic [ref=f41e622]:
+            - generic [aria-hidden] [ref=f41e623]: bolt
+            - text: Motivation
+          - heading "Keep pushing your limits." [level=2] [ref=f41e624]
+          - paragraph [ref=f41e625]: A focused session today is how progress compounds.
+          - button "Start a workout" [ref=f41e626] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f41e627]: fitness_center
+            - text: Start a workout
+        - generic [ref=f41e628]:
+          - generic [ref=f41e631]:
+            - heading "This Week" [level=2] [ref=f41e632]
+            - paragraph [ref=f41e633]: Last 7 days at a glance
+          - generic [ref=f41e634]:
+            - generic [ref=f41e635]:
+              - generic [aria-hidden] [ref=f41e637]: calendar_month
+              - generic [ref=f41e638]:
+                - generic [ref=f41e639]: Workouts logged
+                - generic [ref=f41e640]: "3"
+            - generic [ref=f41e641]:
+              - generic [aria-hidden] [ref=f41e643]: schedule
+              - generic [ref=f41e644]:
+                - generic [ref=f41e645]: Active minutes
+                - generic [ref=f41e646]: 11 min
+          - button "Goal 70 → 66 kg 0%" [ref=f41e1011] [cursor=pointer]:
+            - generic [ref=f41e648]:
+              - generic [ref=f41e649]: Goal
+              - generic [ref=f41e650]: 70 → 66 kg
+            - generic [ref=f41e651]: 0%
+      - generic [ref=f41e653]:
+        - generic [ref=f41e654]:
+          - generic [ref=f41e655]:
+            - generic [ref=f41e657]:
+              - heading "Recent Workouts" [level=2] [ref=f41e658]
+              - paragraph [ref=f41e659]: 2 logged today
+            - button "View all" [ref=f41e660] [cursor=pointer]:
+              - text: View all
+              - generic [aria-hidden] [ref=f41e661]: arrow_forward
+          - generic [ref=f41e1014]:
+            - button "Squat In progress · 12:20 AM Live" [ref=f41e1015] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f41e1017]: sensors
+              - generic [ref=f41e1018]:
+                - generic [ref=f41e1019]: Squat
+                - generic [ref=f41e1020]: In progress · 12:20 AM
+              - generic [ref=f41e1021]:
+                - text: Live
+                - generic [aria-hidden] [ref=f41e1022]: arrow_forward
+            - button "Burpee 1 min · 2 reps · 12:19 AM 1 min" [ref=f41e1023] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f41e1025]: fitness_center
+              - generic [ref=f41e1026]:
+                - generic [ref=f41e1027]: Burpee
+                - generic [ref=f41e1028]: 1 min · 2 reps · 12:19 AM
+              - generic [ref=f41e1029]:
+                - text: 1 min
+                - generic [aria-hidden] [ref=f41e1030]: arrow_forward
+            - button "Push-up In progress · Nov 24 Live" [ref=f41e1031] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f41e1033]: sensors
+              - generic [ref=f41e1034]:
+                - generic [ref=f41e1035]: Push-up
+                - generic [ref=f41e1036]: In progress · Nov 24
+              - generic [ref=f41e1037]:
+                - text: Live
+                - generic [aria-hidden] [ref=f41e1038]: arrow_forward
+            - button "Squat 30 min · 30 reps · Nov 22 30 min" [ref=f41e1039] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f41e1041]: fitness_center
+              - generic [ref=f41e1042]:
+                - generic [ref=f41e1043]: Squat
+                - generic [ref=f41e1044]: 30 min · 30 reps · Nov 22
+              - generic [ref=f41e1045]:
+                - text: 30 min
+                - generic [aria-hidden] [ref=f41e1046]: arrow_forward
+        - generic [ref=f41e666]:
+          - generic [ref=f41e667]:
+            - generic [ref=f41e668]:
+              - generic [aria-hidden] [ref=f41e670]: auto_awesome
+              - generic [ref=f41e671]:
+                - heading "AI Coach" [level=2] [ref=f41e672]
+                - paragraph [ref=f41e673]: Adapts to your data daily
+            - button "Refresh AI coaching" [ref=f41e674] [cursor=pointer]:
+              - text: Refresh
+              - generic [aria-hidden] [ref=f41e675]: refresh
+          - generic [ref=f41e1047]:
+            - generic [ref=f41e1048]:
+              - generic [ref=f41e1049]:
+                - generic [aria-hidden] [ref=f41e1050]: target
+                - text: Today's Focus
+              - paragraph [ref=f41e1051]: user5, here is your daily summary
+              - list [ref=f41e1052]:
+                - listitem [ref=f41e1053]: Eat 2 chicken breasts to hit your remaining 130g protein gap.
+                - listitem [ref=f41e1054]: You are on pace to reach your 66 kg goal over time.
+                - listitem [ref=f41e1055]: Add a 45-min workout today to boost consistency.
+            - generic [ref=f41e1056]:
+              - generic [ref=f41e1057]:
+                - generic [aria-hidden] [ref=f41e1058]: restaurant
+                - text: What to Eat
+              - generic [ref=f41e1059]:
+                - generic [ref=f41e1060]:
+                  - strong [ref=f41e1061]: "1351"
+                  - generic [ref=f41e1062]: kcal left
+                - generic [ref=f41e1063]:
+                  - strong [ref=f41e1064]: 130g
+                  - generic [ref=f41e1065]: protein
+                - generic [ref=f41e1066]:
+                  - strong [ref=f41e1067]: 167g
+                  - generic [ref=f41e1068]: carbs
+                - generic [ref=f41e1069]:
+                  - strong [ref=f41e1070]: 18g
+                  - generic [ref=f41e1071]: fat
+              - generic [ref=f41e1072]:
+                - generic [ref=f41e1073]:
+                  - generic [aria-hidden] [ref=f41e1075]: restaurant_menu
+                  - generic [ref=f41e1076]:
+                    - generic [ref=f41e1077]: Chicken breast
+                    - generic [ref=f41e1078]: 100 g · 165 kcal
+                - generic [ref=f41e1079]:
+                  - generic [aria-hidden] [ref=f41e1081]: restaurant_menu
+                  - generic [ref=f41e1082]:
+                    - generic [ref=f41e1083]: Greek yogurt (0%)
+                    - generic [ref=f41e1084]: 170 g · 100 kcal
+                - generic [ref=f41e1085]:
+                  - generic [aria-hidden] [ref=f41e1087]: restaurant_menu
+                  - generic [ref=f41e1088]:
+                    - generic [ref=f41e1089]: Eggs
+                    - generic [ref=f41e1090]: 1 large · 78 kcal
+              - paragraph [ref=f41e1091]: You have 1351 kcal left — prioritize protein to stay full.
+          - generic [ref=f41e1092]:
+            - generic [ref=f41e1093]: ~15 weeks
+            - generic [ref=f41e1095]:
+              - strong [ref=f41e1096]: To lose 4 kg
+              - generic [ref=f41e1097]: "-0.28 kg/week · More frequent training (target 45 min) would help you lose weight faster."

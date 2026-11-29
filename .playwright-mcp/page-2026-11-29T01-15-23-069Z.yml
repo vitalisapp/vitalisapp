@@ -1,0 +1,373 @@
+- generic [ref=f11e12]:
+  - complementary "Primary" [ref=f11e13]:
+    - generic [ref=f11e14]:
+      - link "Vitalis dashboard" [ref=f11e15] [cursor=pointer]:
+        - /url: /dashboard
+        - generic [ref=f11e17]: Vitalis
+      - button "Collapse sidebar" [expanded] [ref=f11e18] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f11e19]: left_panel_close
+    - navigation "Primary navigation" [ref=f11e21]:
+      - group "Overview" [ref=f11e22]:
+        - generic [ref=f11e24]: Overview
+        - link "Dashboard" [ref=f11e25] [cursor=pointer]:
+          - /url: /dashboard
+          - generic [aria-hidden] [ref=f11e27]: dashboard
+      - group "Fitness" [ref=f11e29]:
+        - generic [ref=f11e31]: Fitness
+        - link "Nutrition" [ref=f11e32] [cursor=pointer]:
+          - /url: /meal-tracker
+          - generic [aria-hidden] [ref=f11e34]: restaurant
+        - link "Training" [ref=f11e36] [cursor=pointer]:
+          - /url: /workouts
+          - generic [aria-hidden] [ref=f11e38]: exercise
+        - link "Plans" [ref=f11e40] [cursor=pointer]:
+          - /url: /plans
+          - generic [aria-hidden] [ref=f11e42]: book
+        - link "Activity" [ref=f11e44] [cursor=pointer]:
+          - /url: /activity-map
+          - generic [aria-hidden] [ref=f11e46]: directions_run
+        - link "Progress" [ref=f11e48] [cursor=pointer]:
+          - /url: /logs
+          - generic [aria-hidden] [ref=f11e50]: history
+      - group "Social" [ref=f11e52]:
+        - generic [ref=f11e54]: Social
+        - link "Community" [ref=f11e55] [cursor=pointer]:
+          - /url: /community
+          - generic [aria-hidden] [ref=f11e57]: groups
+    - generic [ref=f11e59]:
+      - button "Feedback" [ref=f11e60] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f11e62]: rate_review
+      - button "Log out" [ref=f11e64] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f11e66]: logout
+      - link "User5 — profile & settings" [ref=f11e68] [cursor=pointer]:
+        - /url: /profile
+        - generic [ref=f11e69]: U
+        - generic [aria-hidden] [ref=f11e71]:
+          - generic [ref=f11e72]: User5
+          - generic [ref=f11e73]: Member
+        - generic [aria-hidden] [ref=f11e74]: chevron_right
+  - banner [ref=f11e75]:
+    - generic [ref=f11e79]:
+      - generic [aria-hidden] [ref=f11e80]: search
+      - combobox "Jump to a page" [ref=f11e81]
+      - generic [aria-hidden] [ref=f11e82]: Ctrl K
+    - generic [ref=f11e83]:
+      - button "Notifications (1 unread)" [ref=f11e85] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f11e86]: notifications
+        - generic [aria-hidden]: "1"
+      - button "Switch to light mode" [pressed] [ref=f11e88] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f11e89]:
+          - generic [aria-hidden] [ref=f11e91]: light_mode
+          - generic [aria-hidden] [ref=f11e93]: dark_mode
+      - button "Account menu" [ref=f11e94] [cursor=pointer]:
+        - generic [ref=f11e95]:
+          - generic [ref=f11e96]: User5
+          - generic [ref=f11e97]: Member
+        - generic [ref=f11e98]:
+          - generic [ref=f11e99]: U
+          - img "Your password is weak — open Profile" [ref=f11e100]: "!"
+        - generic [aria-hidden] [ref=f11e101]: expand_more
+  - main [ref=f11e102]:
+    - generic [ref=f11e104]:
+      - generic [ref=f11e105]:
+        - generic [ref=f11e106]:
+          - generic [ref=f11e107]: Community
+          - heading "Community" [level=1] [ref=f11e108]
+          - paragraph [ref=f11e109]: Connect, share progress, and stay motivated.
+        - navigation "Community sections" [ref=f11e111]:
+          - link "Feed" [ref=f11e112] [cursor=pointer]:
+            - /url: /community
+            - generic [aria-hidden] [ref=f11e113]: dynamic_feed
+            - text: Feed
+          - link "Messages" [ref=f11e114] [cursor=pointer]:
+            - /url: /community/messages
+            - generic [aria-hidden] [ref=f11e115]: forum
+            - text: Messages
+      - generic [ref=f11e116]:
+        - complementary "Feed views" [ref=f11e117]:
+          - navigation [ref=f11e118]:
+            - paragraph [ref=f11e119]: Feed
+            - button "All posts 9" [pressed] [ref=f11e120]:
+              - generic [aria-hidden] [ref=f11e121]: dynamic_feed
+              - text: All posts
+              - generic [ref=f11e122]: "9"
+            - button "My posts 3" [ref=f11e123]:
+              - generic [aria-hidden] [ref=f11e124]: person
+              - text: My posts
+              - generic [ref=f11e125]: "3"
+            - button "Liked by me 2" [ref=f11e126]:
+              - generic [aria-hidden] [ref=f11e127]: favorite
+              - text: Liked by me
+              - generic [ref=f11e128]: "2"
+        - region "Community feed" [ref=f11e129]:
+          - generic [ref=f11e130]:
+            - generic [ref=f11e131]:
+              - generic [aria-hidden] [ref=f11e132]: U
+              - textbox "Write a community post" [ref=f11e133]:
+                - /placeholder: Share your fitness journey…
+            - generic [ref=f11e134]:
+              - group "Post topic" [ref=f11e135]:
+                - button "General" [pressed] [ref=f11e136]:
+                  - generic [aria-hidden] [ref=f11e137]: groups
+                  - text: General
+                - button "Training" [ref=f11e138]:
+                  - generic [aria-hidden] [ref=f11e139]: fitness_center
+                  - text: Training
+                - button "Nutrition" [ref=f11e140]:
+                  - generic [aria-hidden] [ref=f11e141]: restaurant
+                  - text: Nutrition
+                - button "Recovery" [ref=f11e142]:
+                  - generic [aria-hidden] [ref=f11e143]: bedtime
+                  - text: Recovery
+              - generic [ref=f11e144]:
+                - generic [ref=f11e145]: 0/1000
+                - button "Create Post" [disabled] [ref=f11e146]:
+                  - generic [aria-hidden] [ref=f11e147]: send
+                  - text: Create Post
+          - group "Feed views" [ref=f11e148]:
+            - button "All posts 9" [pressed] [ref=f11e149]:
+              - generic [aria-hidden] [ref=f11e150]: dynamic_feed
+              - text: All posts
+              - generic [ref=f11e151]: "9"
+            - button "My posts 3" [ref=f11e152]:
+              - generic [aria-hidden] [ref=f11e153]: person
+              - text: My posts
+              - generic [ref=f11e154]: "3"
+            - button "Liked by me 2" [ref=f11e155]:
+              - generic [aria-hidden] [ref=f11e156]: favorite
+              - text: Liked by me
+              - generic [ref=f11e157]: "2"
+          - group "Filter feed by topic" [ref=f11e158]:
+            - button "All 9" [pressed] [ref=f11e159]:
+              - text: All
+              - generic [ref=f11e160]: "9"
+            - button "General 9" [ref=f11e161]:
+              - text: General
+              - generic [ref=f11e162]: "9"
+            - button "Training 0" [ref=f11e163]:
+              - text: Training
+              - generic [ref=f11e164]: "0"
+            - button "Nutrition 0" [ref=f11e165]:
+              - text: Nutrition
+              - generic [ref=f11e166]: "0"
+            - button "Recovery 0" [ref=f11e167]:
+              - text: Recovery
+              - generic [ref=f11e168]: "0"
+          - generic [ref=f11e169]:
+            - article [ref=f11e170]:
+              - generic [ref=f11e171]:
+                - generic [aria-hidden] [ref=f11e172]: J
+                - generic [ref=f11e173]:
+                  - paragraph [ref=f11e174]: John
+                  - paragraph [ref=f11e175]:
+                    - time [ref=f11e176]: 1d ago
+                    - generic [aria-hidden] [ref=f11e177]: ·
+                    - generic [ref=f11e178]:
+                      - generic [aria-hidden] [ref=f11e179]: groups
+                      - text: General
+              - paragraph [ref=f11e180]: Hoy
+              - generic [ref=f11e181]:
+                - generic [ref=f11e182]: No likes yet
+                - generic [ref=f11e183]: No comments
+              - generic [ref=f11e184]:
+                - button "Like post" [ref=f11e185]:
+                  - generic [aria-hidden] [ref=f11e186]: favorite
+                  - text: Like
+                - button "Comment" [ref=f11e187]:
+                  - generic [aria-hidden] [ref=f11e188]: chat_bubble
+                  - text: Comment
+            - article [ref=f11e189]:
+              - generic [ref=f11e190]:
+                - generic [aria-hidden] [ref=f11e191]: U
+                - generic [ref=f11e192]:
+                  - paragraph [ref=f11e193]: user5 · You
+                  - paragraph [ref=f11e194]:
+                    - time [ref=f11e195]: 2d ago
+                    - generic [aria-hidden] [ref=f11e196]: ·
+                    - generic [ref=f11e197]:
+                      - generic [aria-hidden] [ref=f11e198]: groups
+                      - text: General
+                - button "Post options" [ref=f11e200]:
+                  - generic [aria-hidden] [ref=f11e201]: more_horiz
+              - paragraph [ref=f11e202]: hahahahah
+              - generic [ref=f11e203]:
+                - generic [ref=f11e204]: No likes yet
+                - generic [ref=f11e205]: No comments
+              - generic [ref=f11e206]:
+                - button "Like post" [ref=f11e207]:
+                  - generic [aria-hidden] [ref=f11e208]: favorite
+                  - text: Like
+                - button "Comment" [ref=f11e209]:
+                  - generic [aria-hidden] [ref=f11e210]: chat_bubble
+                  - text: Comment
+            - article [ref=f11e211]:
+              - generic [ref=f11e212]:
+                - generic [aria-hidden] [ref=f11e213]: U
+                - generic [ref=f11e214]:
+                  - paragraph [ref=f11e215]: user5 · You
+                  - paragraph [ref=f11e216]:
+                    - time [ref=f11e217]: 3d ago
+                    - generic [aria-hidden] [ref=f11e218]: ·
+                    - generic [ref=f11e219]:
+                      - generic [aria-hidden] [ref=f11e220]: groups
+                      - text: General
+                - button "Post options" [ref=f11e222]:
+                  - generic [aria-hidden] [ref=f11e223]: more_horiz
+              - paragraph [ref=f11e224]: hahahahhahahha
+              - generic [ref=f11e225]:
+                - generic [ref=f11e226]:
+                  - generic [ref=f11e228]: favorite
+                  - text: 2 likes
+                - button "2 comments" [ref=f11e229]
+              - generic [ref=f11e230]:
+                - button "Unlike post" [pressed] [ref=f11e231]:
+                  - generic [aria-hidden] [ref=f11e232]: favorite
+                  - text: Liked
+                - button "Comment" [ref=f11e233]:
+                  - generic [aria-hidden] [ref=f11e234]: chat_bubble
+                  - text: Comment
+            - article [ref=f11e235]:
+              - generic [ref=f11e236]:
+                - generic [aria-hidden] [ref=f11e237]: A
+                - generic [ref=f11e238]:
+                  - paragraph [ref=f11e239]: Allanicel
+                  - paragraph [ref=f11e240]:
+                    - time [ref=f11e241]: 4d ago
+                    - generic [aria-hidden] [ref=f11e242]: ·
+                    - generic [ref=f11e243]:
+                      - generic [aria-hidden] [ref=f11e244]: groups
+                      - text: General
+              - paragraph [ref=f11e245]: new user here
+              - generic [ref=f11e246]:
+                - generic [ref=f11e247]: No likes yet
+                - generic [ref=f11e248]: No comments
+              - generic [ref=f11e249]:
+                - button "Like post" [ref=f11e250]:
+                  - generic [aria-hidden] [ref=f11e251]: favorite
+                  - text: Like
+                - button "Comment" [ref=f11e252]:
+                  - generic [aria-hidden] [ref=f11e253]: chat_bubble
+                  - text: Comment
+            - article [ref=f11e254]:
+              - generic [ref=f11e255]:
+                - generic [aria-hidden] [ref=f11e256]: U
+                - generic [ref=f11e257]:
+                  - paragraph [ref=f11e258]: user5 · You
+                  - paragraph [ref=f11e259]:
+                    - time [ref=f11e260]: 11/21/2026
+                    - generic [aria-hidden] [ref=f11e261]: ·
+                    - generic [ref=f11e262]:
+                      - generic [aria-hidden] [ref=f11e263]: groups
+                      - text: General
+                - button "Post options" [ref=f11e265]:
+                  - generic [aria-hidden] [ref=f11e266]: more_horiz
+              - paragraph [ref=f11e267]: Finished my weekly workout goal! — user5 (demo)
+              - generic [ref=f11e268]:
+                - generic [ref=f11e269]:
+                  - generic [ref=f11e271]: favorite
+                  - text: 1 like
+                - button "1 comment" [ref=f11e272]
+              - generic [ref=f11e273]:
+                - button "Like post" [ref=f11e274]:
+                  - generic [aria-hidden] [ref=f11e275]: favorite
+                  - text: Like
+                - button "Comment" [ref=f11e276]:
+                  - generic [aria-hidden] [ref=f11e277]: chat_bubble
+                  - text: Comment
+            - article [ref=f11e278]:
+              - generic [ref=f11e279]:
+                - generic [aria-hidden] [ref=f11e280]: U
+                - generic [ref=f11e281]:
+                  - paragraph [ref=f11e282]: user6
+                  - paragraph [ref=f11e283]:
+                    - time [ref=f11e284]: 11/21/2026
+                    - generic [aria-hidden] [ref=f11e285]: ·
+                    - generic [ref=f11e286]:
+                      - generic [aria-hidden] [ref=f11e287]: groups
+                      - text: General
+              - paragraph [ref=f11e288]: Finished my weekly workout goal! — user6 (demo)
+              - generic [ref=f11e289]:
+                - generic [ref=f11e290]:
+                  - generic [ref=f11e292]: favorite
+                  - text: 2 likes
+                - button "2 comments" [ref=f11e293]
+              - generic [ref=f11e294]:
+                - button "Like post" [ref=f11e295]:
+                  - generic [aria-hidden] [ref=f11e296]: favorite
+                  - text: Like
+                - button "Comment" [ref=f11e297]:
+                  - generic [aria-hidden] [ref=f11e298]: chat_bubble
+                  - text: Comment
+            - article [ref=f11e299]:
+              - generic [ref=f11e300]:
+                - generic [aria-hidden] [ref=f11e301]: U
+                - generic [ref=f11e302]:
+                  - paragraph [ref=f11e303]: user7
+                  - paragraph [ref=f11e304]:
+                    - time [ref=f11e305]: 11/21/2026
+                    - generic [aria-hidden] [ref=f11e306]: ·
+                    - generic [ref=f11e307]:
+                      - generic [aria-hidden] [ref=f11e308]: groups
+                      - text: General
+              - paragraph [ref=f11e309]: Finished my weekly workout goal! — user7 (demo)
+              - generic [ref=f11e310]:
+                - generic [ref=f11e311]:
+                  - generic [ref=f11e313]: favorite
+                  - text: 1 like
+                - button "1 comment" [ref=f11e314]
+              - generic [ref=f11e315]:
+                - button "Like post" [ref=f11e316]:
+                  - generic [aria-hidden] [ref=f11e317]: favorite
+                  - text: Like
+                - button "Comment" [ref=f11e318]:
+                  - generic [aria-hidden] [ref=f11e319]: chat_bubble
+                  - text: Comment
+            - article [ref=f11e320]:
+              - generic [ref=f11e321]:
+                - generic [aria-hidden] [ref=f11e322]: U
+                - generic [ref=f11e323]:
+                  - paragraph [ref=f11e324]: user8
+                  - paragraph [ref=f11e325]:
+                    - time [ref=f11e326]: 11/21/2026
+                    - generic [aria-hidden] [ref=f11e327]: ·
+                    - generic [ref=f11e328]:
+                      - generic [aria-hidden] [ref=f11e329]: groups
+                      - text: General
+              - paragraph [ref=f11e330]: Finished my weekly workout goal! — user8 (demo)
+              - generic [ref=f11e331]:
+                - generic [ref=f11e332]:
+                  - generic [ref=f11e334]: favorite
+                  - text: 1 like
+                - button "1 comment" [ref=f11e335]
+              - generic [ref=f11e336]:
+                - button "Like post" [ref=f11e337]:
+                  - generic [aria-hidden] [ref=f11e338]: favorite
+                  - text: Like
+                - button "Comment" [ref=f11e339]:
+                  - generic [aria-hidden] [ref=f11e340]: chat_bubble
+                  - text: Comment
+            - article [ref=f11e341]:
+              - generic [ref=f11e342]:
+                - generic [aria-hidden] [ref=f11e343]: U
+                - generic [ref=f11e344]:
+                  - paragraph [ref=f11e345]: user9
+                  - paragraph [ref=f11e346]:
+                    - time [ref=f11e347]: 11/21/2026
+                    - generic [aria-hidden] [ref=f11e348]: ·
+                    - generic [ref=f11e349]:
+                      - generic [aria-hidden] [ref=f11e350]: groups
+                      - text: General
+              - paragraph [ref=f11e351]: Finished my weekly workout goal! — user9 (demo)
+              - generic [ref=f11e352]:
+                - generic [ref=f11e353]:
+                  - generic [ref=f11e355]: favorite
+                  - text: 1 like
+                - button "1 comment" [ref=f11e356]
+              - generic [ref=f11e357]:
+                - button "Unlike post" [pressed] [ref=f11e358]:
+                  - generic [aria-hidden] [ref=f11e359]: favorite
+                  - text: Liked
+                - button "Comment" [ref=f11e360]:
+                  - generic [aria-hidden] [ref=f11e361]: chat_bubble
+                  - text: Comment
+          - paragraph [ref=f11e362]: You’re all caught up.

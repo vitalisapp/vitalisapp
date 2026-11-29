@@ -79,4 +79,24 @@ describe('macro coach suggestPlan', () => {
     assert.equal(out.recommended_plan.id, 41, 'falls back to an enrolled plan');
     assert.equal(out.reasoning, 'AI returned plain text.');
   });
+
+  // Regression: the client-supplied day total was wrapped one array too deep, so
+  // the destructure read `undefined` and the coach always saw 0 kcal so far.
+  it('uses the client-supplied caloriesSoFar when it is valid', async () => {
+    let seenSoFar;
+    gemini.suggestPlanForMeal = async (meal, plans, dailyContext) => {
+      seenSoFar = dailyContext.caloriesSoFar;
+      return JSON.stringify({ message: 'ok', reasoning: 'ok', recommended_plan_id: 41, estimated_minutes: 30 });
+    };
+    // The service destructures the function at import time, so reload it.
+    const servicePath = require.resolve('../../src/services/foodLogs.service');
+    delete require.cache[servicePath];
+    const svc = require(servicePath);
+
+    await svc.suggestPlan(1, { food_name: 'Pancit', calories: 320, caloriesSoFar: 640 });
+    assert.equal(seenSoFar, 640, 'client day total must reach the AI context, not fall back to 0');
+
+    await svc.suggestPlan(1, { food_name: 'Pancit', calories: 320 });
+    assert.equal(seenSoFar, 800, 'without a client value the DB sum is used');
+  });
 });

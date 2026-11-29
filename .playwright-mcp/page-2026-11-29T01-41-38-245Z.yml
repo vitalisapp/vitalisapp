@@ -1,0 +1,166 @@
+- generic [ref=f38e11]:
+  - link "Skip to console content" [ref=f38e12] [cursor=pointer]:
+    - /url: "#admin-main"
+  - complementary "Admin console navigation" [ref=f38e13]:
+    - generic [ref=f38e14]:
+      - link "Vitalis admin home" [ref=f38e15] [cursor=pointer]:
+        - /url: /admin
+        - generic [ref=f38e17]:
+          - generic [ref=f38e18]: Vitalis
+          - generic [ref=f38e19]: Admin console
+      - button "Collapse admin sidebar" [expanded] [ref=f38e20] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f38e21]: left_panel_close
+    - navigation "Admin sections" [ref=f38e23]:
+      - group "Console" [ref=f38e24]:
+        - generic [ref=f38e26]: Console
+        - link "Overview" [ref=f38e27] [cursor=pointer]:
+          - /url: /admin
+          - generic [aria-hidden] [ref=f38e29]: space_dashboard
+        - link "Users" [ref=f38e31] [cursor=pointer]:
+          - /url: /admin/users
+          - generic [aria-hidden] [ref=f38e33]: group
+        - link "Monitoring" [ref=f38e35] [cursor=pointer]:
+          - /url: /admin/monitoring
+          - generic [aria-hidden] [ref=f38e37]: monitor_heart
+      - group "Content" [ref=f38e39]:
+        - generic [ref=f38e41]: Content
+        - link "Content" [ref=f38e42] [cursor=pointer]:
+          - /url: /admin/content
+          - generic [aria-hidden] [ref=f38e44]: library_books
+        - link "AI Usage" [ref=f38e46] [cursor=pointer]:
+          - /url: /admin/ai-usage
+          - generic [aria-hidden] [ref=f38e48]: monitoring
+      - group "Security" [ref=f38e50]:
+        - generic [ref=f38e52]: Security
+        - link "Access QR" [ref=f38e53] [cursor=pointer]:
+          - /url: /admin/access
+          - generic [aria-hidden] [ref=f38e55]: qr_code_2
+        - link "Audit Trail" [ref=f38e57] [cursor=pointer]:
+          - /url: /admin/audit
+          - generic [aria-hidden] [ref=f38e59]: history_edu
+    - generic [ref=f38e61]:
+      - button "Sign out" [ref=f38e62] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f38e64]: logout
+      - link "Admin — profile & settings" [ref=f38e66] [cursor=pointer]:
+        - /url: /admin/profile
+        - generic [ref=f38e67]: A
+        - generic [aria-hidden] [ref=f38e69]:
+          - generic [ref=f38e70]: Admin
+          - generic [ref=f38e71]: Administrator · Elevated access
+        - generic [aria-hidden] [ref=f38e72]: chevron_right
+  - generic [ref=f38e73]:
+    - banner [ref=f38e74]:
+      - search [ref=f38e76]:
+        - generic [aria-hidden] [ref=f38e77]: search
+        - searchbox "Search members by name or email" [ref=f38e78]
+        - generic [aria-hidden] [ref=f38e79]: ↵
+      - generic [ref=f38e80]:
+        - button "Notifications (4 unread)" [ref=f38e82] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f38e83]: notifications
+          - generic [aria-hidden]: "4"
+        - button "Switch to light mode" [pressed] [ref=f38e85] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f38e86]:
+            - generic [aria-hidden] [ref=f38e88]: light_mode
+            - generic [aria-hidden] [ref=f38e90]: dark_mode
+        - button "Account menu" [ref=f38e91] [cursor=pointer]:
+          - generic [ref=f38e92]:
+            - generic [ref=f38e93]: Admin
+            - generic [ref=f38e94]: Administrator
+          - generic [ref=f38e95]:
+            - generic [ref=f38e96]: A
+            - img "Your password is weak — open Profile" [ref=f38e97]: "!"
+          - generic [aria-hidden] [ref=f38e98]: expand_more
+    - main [ref=f38e99]:
+      - generic [ref=f38e100]:
+        - generic [ref=f38e102]:
+          - generic [ref=f38e103]:
+            - generic [ref=f38e104]: Access
+            - heading [level=1] [ref=f38e105]:
+              - text: Access
+              - emphasis [ref=f38e106]: QR codes.
+            - paragraph [ref=f38e107]: Create a QR for a designated group, such as IT evaluators, the panel or Day 1 testers. Sign-up QRs show how many people joined through each code. Link QRs open a meeting or any other page.
+            - generic [ref=f38e108]:
+              - generic [ref=f38e109]:
+                - generic [aria-hidden] [ref=f38e110]: qr_code_2
+                - text: 1 QR codes
+              - generic [ref=f38e111]:
+                - generic [aria-hidden] [ref=f38e112]: person_add
+                - text: 5 sign-ups via QR
+          - button "New QR" [ref=f38e114] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f38e115]: add
+            - text: New QR
+        - generic [ref=f38e117]:
+          - article [ref=f38e118]:
+            - generic [ref=f38e119]:
+              - generic [ref=f38e120]: Active QRs
+              - generic [aria-hidden] [ref=f38e122]: qr_code_2
+            - generic [ref=f38e123]: "1"
+            - paragraph [ref=f38e124]: Not expired or turned off
+          - article [ref=f38e125]:
+            - generic [ref=f38e126]:
+              - generic [ref=f38e127]: Scans
+              - generic [aria-hidden] [ref=f38e129]: qr_code_scanner
+            - generic [ref=f38e130]: "6"
+            - paragraph [ref=f38e131]: One per browser session
+          - article [ref=f38e132]:
+            - generic [ref=f38e133]:
+              - generic [ref=f38e134]: Sign-ups
+              - generic [aria-hidden] [ref=f38e136]: person_add
+            - generic [ref=f38e137]: "5"
+            - paragraph [ref=f38e138]: New accounts created via a QR
+          - article [ref=f38e139]:
+            - generic [ref=f38e140]:
+              - generic [ref=f38e141]: Verified
+              - generic [aria-hidden] [ref=f38e143]: verified
+            - generic [ref=f38e144]: "5"
+            - paragraph [ref=f38e145]: Of those, confirmed email/phone
+        - generic [ref=f38e146]:
+          - generic [ref=f38e147]:
+            - generic [ref=f38e148]:
+              - heading "Your QR codes" [level=2] [ref=f38e149]:
+                - generic [aria-hidden] [ref=f38e150]: qr_code_2
+                - text: Your QR codes
+              - paragraph [ref=f38e151]: Newest first. Download a PNG to print or share in a slide.
+            - button "Refresh" [ref=f38e153] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f38e154]: refresh
+              - text: Refresh
+          - article [ref=f38e157]:
+            - img "QR for Demo members" [ref=f38e159]
+            - generic [ref=f38e160]:
+              - generic [ref=f38e161]:
+                - heading "Demo members" [level=3] [ref=f38e162]
+                - generic [ref=f38e163]: Active
+              - paragraph [ref=f38e164]:
+                - generic [aria-hidden] [ref=f38e165]: person_add
+                - text: Sign-up QR ·
+                - code [ref=f38e166]: VITALISDEMO
+              - paragraph [ref=f38e167]: Five fictional accounts for local demonstrations.
+              - generic [ref=f38e168]:
+                - generic [ref=f38e169]:
+                  - term [ref=f38e170]: Scans
+                  - definition [ref=f38e171]: "6"
+                - generic [ref=f38e172]:
+                  - term [ref=f38e173]: Sign-ups
+                  - definition [ref=f38e174]: "5"
+                - generic [ref=f38e175]:
+                  - term [ref=f38e176]: Verified
+                  - definition [ref=f38e177]: "5"
+                - generic [ref=f38e178]:
+                  - term [ref=f38e179]: Set up
+                  - definition [ref=f38e180]: "5"
+              - generic [ref=f38e181]:
+                - button "PNG" [ref=f38e182] [cursor=pointer]:
+                  - generic [aria-hidden] [ref=f38e183]: download
+                  - text: PNG
+                - button "Copy link" [ref=f38e184] [cursor=pointer]:
+                  - generic [aria-hidden] [ref=f38e185]: content_copy
+                  - text: Copy link
+                - button "Members" [ref=f38e186] [cursor=pointer]:
+                  - generic [aria-hidden] [ref=f38e187]: group
+                  - text: Members
+                - button "Edit Demo members" [ref=f38e188] [cursor=pointer]:
+                  - generic [aria-hidden] [ref=f38e189]: edit
+                - button "Turn off Demo members" [ref=f38e190] [cursor=pointer]:
+                  - generic [aria-hidden] [ref=f38e191]: toggle_on
+                - button "Delete Demo members" [ref=f38e192] [cursor=pointer]:
+                  - generic [aria-hidden] [ref=f38e193]: delete

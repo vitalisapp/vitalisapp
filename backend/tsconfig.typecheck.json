@@ -1,0 +1,8 @@
+{
+  "extends": "./jsconfig.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["server.js", "start-prod.js", "src/**/*.js"],
+  "exclude": ["node_modules", "tests"]
+}

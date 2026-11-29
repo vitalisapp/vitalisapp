@@ -33,7 +33,7 @@ async function getmessagesUserIdContactId(req, res, next) {
     let beforeValid = false;
     if (beforeRaw !== undefined && beforeRaw !== null && beforeRaw !== '') {
       before = new Date(beforeRaw);
-      beforeValid = before instanceof Date && !isNaN(before);
+      beforeValid = before instanceof Date && !Number.isNaN(before.getTime());
       if (!beforeValid)
         return res.status(400).json({ error: 'Invalid before date (must be ISO datetime)' });
     }

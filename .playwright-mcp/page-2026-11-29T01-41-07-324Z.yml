@@ -1,0 +1,263 @@
+- generic [ref=f37e11]:
+  - link "Skip to console content" [ref=f37e12] [cursor=pointer]:
+    - /url: "#admin-main"
+  - complementary "Admin console navigation" [ref=f37e13]:
+    - generic [ref=f37e14]:
+      - link "Vitalis admin home" [ref=f37e15] [cursor=pointer]:
+        - /url: /admin
+        - generic [ref=f37e17]:
+          - generic [ref=f37e18]: Vitalis
+          - generic [ref=f37e19]: Admin console
+      - button "Collapse admin sidebar" [expanded] [ref=f37e20] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f37e21]: left_panel_close
+    - navigation "Admin sections" [ref=f37e23]:
+      - group "Console" [ref=f37e24]:
+        - generic [ref=f37e26]: Console
+        - link "Overview" [ref=f37e27] [cursor=pointer]:
+          - /url: /admin
+          - generic [aria-hidden] [ref=f37e29]: space_dashboard
+        - link "Users" [ref=f37e31] [cursor=pointer]:
+          - /url: /admin/users
+          - generic [aria-hidden] [ref=f37e33]: group
+        - link "Monitoring" [ref=f37e35] [cursor=pointer]:
+          - /url: /admin/monitoring
+          - generic [aria-hidden] [ref=f37e37]: monitor_heart
+      - group "Content" [ref=f37e39]:
+        - generic [ref=f37e41]: Content
+        - link "Content" [ref=f37e42] [cursor=pointer]:
+          - /url: /admin/content
+          - generic [aria-hidden] [ref=f37e44]: library_books
+        - link "AI Usage" [ref=f37e46] [cursor=pointer]:
+          - /url: /admin/ai-usage
+          - generic [aria-hidden] [ref=f37e48]: monitoring
+      - group "Security" [ref=f37e50]:
+        - generic [ref=f37e52]: Security
+        - link "Access QR" [ref=f37e53] [cursor=pointer]:
+          - /url: /admin/access
+          - generic [aria-hidden] [ref=f37e55]: qr_code_2
+        - link "Audit Trail" [ref=f37e57] [cursor=pointer]:
+          - /url: /admin/audit
+          - generic [aria-hidden] [ref=f37e59]: history_edu
+    - generic [ref=f37e61]:
+      - button "Sign out" [ref=f37e62] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f37e64]: logout
+      - link "Admin — profile & settings" [ref=f37e66] [cursor=pointer]:
+        - /url: /admin/profile
+        - generic [ref=f37e67]: A
+        - generic [aria-hidden] [ref=f37e69]:
+          - generic [ref=f37e70]: Admin
+          - generic [ref=f37e71]: Administrator · Elevated access
+        - generic [aria-hidden] [ref=f37e72]: chevron_right
+  - generic [ref=f37e73]:
+    - banner [ref=f37e74]:
+      - search [ref=f37e76]:
+        - generic [aria-hidden] [ref=f37e77]: search
+        - searchbox "Search members by name or email" [ref=f37e78]
+        - generic [aria-hidden] [ref=f37e79]: ↵
+      - generic [ref=f37e80]:
+        - button "Notifications (4 unread)" [ref=f37e82] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f37e83]: notifications
+          - generic [aria-hidden]: "4"
+        - button "Switch to light mode" [pressed] [ref=f37e85] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f37e86]:
+            - generic [aria-hidden] [ref=f37e88]: light_mode
+            - generic [aria-hidden] [ref=f37e90]: dark_mode
+        - button "Account menu" [ref=f37e91] [cursor=pointer]:
+          - generic [ref=f37e92]:
+            - generic [ref=f37e93]: Admin
+            - generic [ref=f37e94]: Administrator
+          - generic [ref=f37e95]:
+            - generic [ref=f37e96]: A
+            - img "Your password is weak — open Profile" [ref=f37e97]: "!"
+          - generic [aria-hidden] [ref=f37e98]: expand_more
+    - main [ref=f37e99]:
+      - generic [ref=f37e100]:
+        - generic [ref=f37e103]:
+          - generic [ref=f37e104]: Accountability
+          - heading [level=1] [ref=f37e105]:
+            - text: Audit
+            - emphasis [ref=f37e106]: trail.
+          - paragraph [ref=f37e107]: Chronological record of every mutating admin action. Written fail-soft by the backend so a missing audit table never blocks moderation — but the trail is the source of truth.
+          - generic [ref=f37e108]:
+            - generic [ref=f37e109]:
+              - generic [aria-hidden] [ref=f37e110]: history_edu
+              - text: 11 recorded actions
+            - generic [ref=f37e111]:
+              - generic [aria-hidden] [ref=f37e112]: lock
+              - text: Immutable append-only
+        - generic [ref=f37e114]:
+          - article [ref=f37e115]:
+            - generic [ref=f37e116]:
+              - generic [ref=f37e117]: Total actions
+              - generic [aria-hidden] [ref=f37e119]: history_edu
+            - generic [ref=f37e120]: "11"
+            - paragraph [ref=f37e121]: Every admin mutation ever recorded
+          - article [ref=f37e122]:
+            - generic [ref=f37e123]:
+              - generic [ref=f37e124]: This page
+              - generic [aria-hidden] [ref=f37e126]: receipt_long
+            - generic [ref=f37e127]: "11"
+            - paragraph [ref=f37e128]: Rows 1–11
+          - article [ref=f37e129]:
+            - generic [ref=f37e130]:
+              - generic [ref=f37e131]: Retention
+              - generic [aria-hidden] [ref=f37e133]: all_inclusive
+            - generic [ref=f37e134]: ∞
+            - paragraph [ref=f37e135]: Rows survive user deletion (FK SET NULL)
+          - article [ref=f37e136]:
+            - generic [ref=f37e137]:
+              - generic [ref=f37e138]: Failure mode
+              - generic [aria-hidden] [ref=f37e140]: health_and_safety
+            - generic [ref=f37e141]: Fail-soft
+            - paragraph [ref=f37e142]: Missing table logs to console, never blocks
+        - generic [ref=f37e143]:
+          - generic [ref=f37e144]:
+            - generic [ref=f37e145]:
+              - heading "Recent actions" [level=2] [ref=f37e146]:
+                - generic [aria-hidden] [ref=f37e147]: history_edu
+                - text: Recent actions
+              - paragraph [ref=f37e148]: Newest first. Admin identity is snapshotted at write time.
+            - button "Refresh" [ref=f37e150] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f37e151]: refresh
+              - text: Refresh
+          - generic [ref=f37e153]:
+            - table [ref=f37e154]:
+              - rowgroup [ref=f37e155]:
+                - row [ref=f37e156]:
+                  - columnheader "Action" [ref=f37e157]
+                  - columnheader "Admin" [ref=f37e158]
+                  - columnheader "Target" [ref=f37e159]
+                  - columnheader "Details" [ref=f37e160]
+                  - columnheader "When" [ref=f37e161]
+              - rowgroup [ref=f37e162]:
+                - row [ref=f37e163]:
+                  - cell [ref=f37e164]:
+                    - generic [ref=f37e165]:
+                      - generic [aria-hidden] [ref=f37e166]: qr_code_2
+                      - text: Access QR turned on
+                  - cell "Admin admin@gmail.com" [ref=f37e167]:
+                    - generic [ref=f37e168]: Admin
+                    - generic [ref=f37e169]: admin@gmail.com
+                  - cell "—" [ref=f37e170]
+                  - cell "Demo members (VITALISDEMO)" [ref=f37e171]
+                  - cell "Nov 29, 2026, 12:37 AM" [ref=f37e172]
+                - row [ref=f37e173]:
+                  - cell [ref=f37e174]:
+                    - generic [ref=f37e175]:
+                      - generic [aria-hidden] [ref=f37e176]: qr_code_2
+                      - text: Access QR turned off
+                  - cell "Admin admin@gmail.com" [ref=f37e177]:
+                    - generic [ref=f37e178]: Admin
+                    - generic [ref=f37e179]: admin@gmail.com
+                  - cell "—" [ref=f37e180]
+                  - cell "Demo members (VITALISDEMO)" [ref=f37e181]
+                  - cell "Nov 29, 2026, 12:37 AM" [ref=f37e182]
+                - row [ref=f37e183]:
+                  - cell [ref=f37e184]:
+                    - generic [ref=f37e185]:
+                      - generic [aria-hidden] [ref=f37e186]: qr_code_2
+                      - text: Access QR turned on
+                  - cell "Admin admin@gmail.com" [ref=f37e187]:
+                    - generic [ref=f37e188]: Admin
+                    - generic [ref=f37e189]: admin@gmail.com
+                  - cell "—" [ref=f37e190]
+                  - cell "Demo members (VITALISDEMO)" [ref=f37e191]
+                  - cell "Nov 29, 2026, 12:37 AM" [ref=f37e192]
+                - row [ref=f37e193]:
+                  - cell [ref=f37e194]:
+                    - generic [ref=f37e195]:
+                      - generic [aria-hidden] [ref=f37e196]: qr_code_2
+                      - text: Access QR turned off
+                  - cell "Admin admin@gmail.com" [ref=f37e197]:
+                    - generic [ref=f37e198]: Admin
+                    - generic [ref=f37e199]: admin@gmail.com
+                  - cell "—" [ref=f37e200]
+                  - cell "Demo members (VITALISDEMO)" [ref=f37e201]
+                  - cell "Nov 29, 2026, 12:37 AM" [ref=f37e202]
+                - row [ref=f37e203]:
+                  - cell [ref=f37e204]:
+                    - generic [ref=f37e205]:
+                      - generic [aria-hidden] [ref=f37e206]: bolt
+                      - text: demo_seed
+                  - cell "Admin admin@gmail.com" [ref=f37e207]:
+                    - generic [ref=f37e208]: Admin
+                    - generic [ref=f37e209]: admin@gmail.com
+                  - cell "user5 user5@gmail.com" [ref=f37e210]:
+                    - generic [ref=f37e211]: user5
+                    - generic [ref=f37e212]: user5@gmail.com
+                  - cell "Created five fictional demo members and linked sample records." [ref=f37e213]
+                  - cell "Nov 22, 2026, 09:19 AM" [ref=f37e214]
+                - row [ref=f37e215]:
+                  - cell [ref=f37e216]:
+                    - generic [ref=f37e217]:
+                      - generic [aria-hidden] [ref=f37e218]: qr_code_2
+                      - text: Access QR turned on
+                  - cell "Admin admin@gmail.com" [ref=f37e219]:
+                    - generic [ref=f37e220]: Admin
+                    - generic [ref=f37e221]: admin@gmail.com
+                  - cell "—" [ref=f37e222]
+                  - cell "Demo members (VITALISDEMO)" [ref=f37e223]
+                  - cell "Nov 22, 2026, 03:21 AM" [ref=f37e224]
+                - row [ref=f37e225]:
+                  - cell [ref=f37e226]:
+                    - generic [ref=f37e227]:
+                      - generic [aria-hidden] [ref=f37e228]: qr_code_2
+                      - text: Access QR turned off
+                  - cell "Admin admin@gmail.com" [ref=f37e229]:
+                    - generic [ref=f37e230]: Admin
+                    - generic [ref=f37e231]: admin@gmail.com
+                  - cell "—" [ref=f37e232]
+                  - cell "Demo members (VITALISDEMO)" [ref=f37e233]
+                  - cell "Nov 22, 2026, 03:20 AM" [ref=f37e234]
+                - row [ref=f37e235]:
+                  - cell [ref=f37e236]:
+                    - generic [ref=f37e237]:
+                      - generic [aria-hidden] [ref=f37e238]: delete_forever
+                      - text: Account deleted
+                  - cell "Admin admin@gmail.com" [ref=f37e239]:
+                    - generic [ref=f37e240]: Admin
+                    - generic [ref=f37e241]: admin@gmail.com
+                  - cell "—" [ref=f37e242]
+                  - 'cell "vitalisapp1@gmail.com (name: Vitalis App) — account and all data permanently deleted" [ref=f37e243]'
+                  - cell "Nov 22, 2026, 02:18 AM" [ref=f37e244]
+                - row [ref=f37e245]:
+                  - cell [ref=f37e246]:
+                    - generic [ref=f37e247]:
+                      - generic [aria-hidden] [ref=f37e248]: delete_forever
+                      - text: Account deleted
+                  - cell "Admin admin@gmail.com" [ref=f37e249]:
+                    - generic [ref=f37e250]: Admin
+                    - generic [ref=f37e251]: admin@gmail.com
+                  - cell "—" [ref=f37e252]
+                  - 'cell "vitalisapp1@gmail.com (name: Vitalis App) — account and all data permanently deleted" [ref=f37e253]'
+                  - cell "Nov 22, 2026, 02:06 AM" [ref=f37e254]
+                - row [ref=f37e255]:
+                  - cell [ref=f37e256]:
+                    - generic [ref=f37e257]:
+                      - generic [aria-hidden] [ref=f37e258]: delete_forever
+                      - text: Account deleted
+                  - cell "Admin admin@gmail.com" [ref=f37e259]:
+                    - generic [ref=f37e260]: Admin
+                    - generic [ref=f37e261]: admin@gmail.com
+                  - cell "—" [ref=f37e262]
+                  - 'cell "vitalisapp1@gmail.com (name: Vitalis App) — account and all data permanently deleted" [ref=f37e263]'
+                  - cell "Nov 22, 2026, 02:03 AM" [ref=f37e264]
+                - row [ref=f37e265]:
+                  - cell [ref=f37e266]:
+                    - generic [ref=f37e267]:
+                      - generic [aria-hidden] [ref=f37e268]: delete_forever
+                      - text: Account deleted
+                  - cell "Admin admin@gmail.com" [ref=f37e269]:
+                    - generic [ref=f37e270]: Admin
+                    - generic [ref=f37e271]: admin@gmail.com
+                  - cell "—" [ref=f37e272]
+                  - 'cell "vitalisapp1@gmail.com (name: Vitalis App) — account and all data permanently deleted" [ref=f37e273]'
+                  - cell "Nov 22, 2026, 01:53 AM" [ref=f37e274]
+            - generic [ref=f37e275]:
+              - generic [ref=f37e276]: 1–11 of 11
+              - generic [ref=f37e277]:
+                - button "Previous page" [disabled] [ref=f37e278]:
+                  - generic [aria-hidden] [ref=f37e279]: chevron_left
+                - button "1" [ref=f37e280] [cursor=pointer]
+                - button "Next page" [disabled] [ref=f37e281]:
+                  - generic [aria-hidden] [ref=f37e282]: chevron_right

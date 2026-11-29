@@ -147,6 +147,9 @@ async function getOverview() {
 }
 
 // ─── 2. USER MANAGEMENT ────────────────────────────────────────────────
+/**
+ * @param {{ q?: string, role?: string, status?: string, limit?: number, offset?: number }} [filters]
+ */
 async function listUsers({ q, role, status, limit = 30, offset = 0 } = {}) {
   const cap = Math.min(Math.max(Number(limit) || 30, 1), 100);
   const off = Math.max(Number(offset) || 0, 0);
@@ -370,6 +373,9 @@ async function listPlans({ limit = 30, offset = 0 } = {}) {
   return { records: rows, total: countRow?.total ?? 0, limit: cap, offset: off };
 }
 
+/**
+ * @param {{ limit?: number, offset?: number, tag?: string }} [filters]
+ */
 async function listCommunityPosts({ limit = 30, offset = 0, tag } = {}) {
   const cap = Math.min(Math.max(Number(limit) || 30, 1), 100);
   const off = Math.max(Number(offset) || 0, 0);

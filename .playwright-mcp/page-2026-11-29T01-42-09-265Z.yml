@@ -1,0 +1,161 @@
+- generic [ref=f39e11]:
+  - link "Skip to console content" [ref=f39e12] [cursor=pointer]:
+    - /url: "#admin-main"
+  - complementary "Admin console navigation" [ref=f39e13]:
+    - generic [ref=f39e14]:
+      - link "Vitalis admin home" [ref=f39e15] [cursor=pointer]:
+        - /url: /admin
+        - generic [ref=f39e17]:
+          - generic [ref=f39e18]: Vitalis
+          - generic [ref=f39e19]: Admin console
+      - button "Collapse admin sidebar" [expanded] [ref=f39e20] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f39e21]: left_panel_close
+    - navigation "Admin sections" [ref=f39e23]:
+      - group "Console" [ref=f39e24]:
+        - generic [ref=f39e26]: Console
+        - link "Overview" [ref=f39e27] [cursor=pointer]:
+          - /url: /admin
+          - generic [aria-hidden] [ref=f39e29]: space_dashboard
+        - link "Users" [ref=f39e31] [cursor=pointer]:
+          - /url: /admin/users
+          - generic [aria-hidden] [ref=f39e33]: group
+        - link "Monitoring" [ref=f39e35] [cursor=pointer]:
+          - /url: /admin/monitoring
+          - generic [aria-hidden] [ref=f39e37]: monitor_heart
+      - group "Content" [ref=f39e39]:
+        - generic [ref=f39e41]: Content
+        - link "Content" [ref=f39e42] [cursor=pointer]:
+          - /url: /admin/content
+          - generic [aria-hidden] [ref=f39e44]: library_books
+        - link "AI Usage" [ref=f39e46] [cursor=pointer]:
+          - /url: /admin/ai-usage
+          - generic [aria-hidden] [ref=f39e48]: monitoring
+      - group "Security" [ref=f39e50]:
+        - generic [ref=f39e52]: Security
+        - link "Access QR" [ref=f39e53] [cursor=pointer]:
+          - /url: /admin/access
+          - generic [aria-hidden] [ref=f39e55]: qr_code_2
+        - link "Audit Trail" [ref=f39e57] [cursor=pointer]:
+          - /url: /admin/audit
+          - generic [aria-hidden] [ref=f39e59]: history_edu
+    - generic [ref=f39e61]:
+      - button "Sign out" [ref=f39e62] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f39e64]: logout
+      - link "Admin — profile & settings" [ref=f39e66] [cursor=pointer]:
+        - /url: /admin/profile
+        - generic [ref=f39e67]: A
+        - generic [aria-hidden] [ref=f39e69]:
+          - generic [ref=f39e70]: Admin
+          - generic [ref=f39e71]: Administrator · Elevated access
+        - generic [aria-hidden] [ref=f39e72]: chevron_right
+  - generic [ref=f39e73]:
+    - banner [ref=f39e74]:
+      - search [ref=f39e76]:
+        - generic [aria-hidden] [ref=f39e77]: search
+        - searchbox "Search members by name or email" [ref=f39e78]
+        - generic [aria-hidden] [ref=f39e79]: ↵
+      - generic [ref=f39e80]:
+        - button "Notifications (4 unread)" [ref=f39e82] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f39e83]: notifications
+          - generic [aria-hidden]: "4"
+        - button "Switch to light mode" [pressed] [ref=f39e85] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f39e86]:
+            - generic [aria-hidden] [ref=f39e88]: light_mode
+            - generic [aria-hidden] [ref=f39e90]: dark_mode
+        - button "Account menu" [ref=f39e91] [cursor=pointer]:
+          - generic [ref=f39e92]:
+            - generic [ref=f39e93]: Admin
+            - generic [ref=f39e94]: Administrator
+          - generic [ref=f39e95]:
+            - generic [ref=f39e96]: A
+            - img "Your password is weak — open Profile" [ref=f39e97]: "!"
+          - generic [aria-hidden] [ref=f39e98]: expand_more
+    - main [ref=f39e99]:
+      - generic [ref=f39e102]:
+        - status:
+          - generic: check_circle
+        - generic [ref=f39e103]:
+          - generic [ref=f39e104]:
+            - generic [ref=f39e105]: Account
+            - heading [level=1] [ref=f39e106]:
+              - text: Your
+              - emphasis [ref=f39e107]: Profile
+            - paragraph [ref=f39e108]: Manage your account details, security and active sessions.
+          - button "Edit profile" [ref=f39e110] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f39e111]: edit
+        - generic [ref=f39e113]:
+          - complementary "Profile identity" [ref=f39e114]:
+            - generic [ref=f39e117]:
+              - generic [ref=f39e118]:
+                - generic [ref=f39e119]:
+                  - generic [ref=f39e120]: A
+                  - button "Change photo" [ref=f39e122] [cursor=pointer]:
+                    - generic [aria-hidden]: photo_camera
+                - generic [ref=f39e123]:
+                  - heading "Admin" [level=2] [ref=f39e124]
+                  - paragraph [ref=f39e125]: admin@gmail.com
+              - generic [ref=f39e126]:
+                - heading "About me" [level=3] [ref=f39e127]
+                - paragraph [ref=f39e128]: Fictional Vitalis demo account.
+          - generic [ref=f39e129]:
+            - region "Profile details" [ref=f39e130]:
+              - generic [ref=f39e131]:
+                - generic [ref=f39e132]:
+                  - generic [ref=f39e133]: Account
+                  - heading "Profile details" [level=2] [ref=f39e134]
+                - paragraph [ref=f39e135]: Personal information and preferences
+              - generic [ref=f39e136]:
+                - button "person My Account Name, mobile, contact & bio" [ref=f39e138] [cursor=pointer]:
+                  - generic [ref=f39e139]: person
+                  - generic [ref=f39e141]:
+                    - generic [ref=f39e142]: My Account
+                    - generic [ref=f39e143]: Name, mobile, contact & bio
+                  - generic [ref=f39e145]: expand_more
+                - button "devices Devices & Sessions Manage where you're signed in" [ref=f39e147] [cursor=pointer]:
+                  - generic [ref=f39e148]: devices
+                  - generic [ref=f39e150]:
+                    - generic [ref=f39e151]: Devices & Sessions
+                    - generic [ref=f39e152]: Manage where you're signed in
+                  - generic [ref=f39e154]: expand_more
+            - region "Security" [ref=f39e155]:
+              - generic [ref=f39e156]:
+                - generic [ref=f39e157]:
+                  - generic [ref=f39e158]: Account
+                  - heading "Security" [level=2] [ref=f39e159]
+                - paragraph [ref=f39e160]: Access and account controls
+              - generic [ref=f39e161]:
+                - generic [ref=f39e162]:
+                  - button "key Your password is weak Change Password Needs attention — your password is weak" [ref=f39e163] [cursor=pointer]:
+                    - generic [ref=f39e164]:
+                      - generic [ref=f39e165]: key
+                      - img "Your password is weak" [ref=f39e166]: "!"
+                    - generic [ref=f39e167]:
+                      - generic [ref=f39e168]: Change Password
+                      - generic [ref=f39e169]: Needs attention — your password is weak
+                    - generic [ref=f39e171]: chevron_right
+                  - status [ref=f39e172]:
+                    - generic [aria-hidden] [ref=f39e173]: warning
+                    - generic [ref=f39e174]:
+                      - strong [ref=f39e175]: Your password is weak
+                      - paragraph [ref=f39e176]: Update it to 12+ characters with mixed case, a number and a symbol.
+                    - button "Update" [ref=f39e177] [cursor=pointer]
+                    - button "Dismiss password warning" [ref=f39e178] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=f39e179]: close
+                - button "verified_user Terms & Privacy Accepted Oct 18, 2026 · v1.0" [ref=f39e181] [cursor=pointer]:
+                  - generic [ref=f39e182]: verified_user
+                  - generic [ref=f39e184]:
+                    - generic [ref=f39e185]: Terms & Privacy
+                    - generic [ref=f39e186]: Accepted Oct 18, 2026 · v1.0
+                  - generic [ref=f39e188]: chevron_right
+                - button "logout Log Out Sign out of this device" [ref=f39e190] [cursor=pointer]:
+                  - generic [ref=f39e191]: logout
+                  - generic [ref=f39e193]:
+                    - generic [ref=f39e194]: Log Out
+                    - generic [ref=f39e195]: Sign out of this device
+                  - generic [ref=f39e197]: chevron_right
+                - button "pause_circle Deactivate Account Reversible · ends all sessions" [ref=f39e199] [cursor=pointer]:
+                  - generic [ref=f39e200]: pause_circle
+                  - generic [ref=f39e202]:
+                    - generic [ref=f39e203]: Deactivate Account
+                    - generic [ref=f39e204]: Reversible · ends all sessions
+                  - generic [ref=f39e206]: chevron_right

@@ -35,6 +35,7 @@ async function getDashboard(userId, clientToday) {
   ]);
   const [stats] = statsRes;
   const [user] = userRes;
+  /** @type {import('../config/db').DbRow} */
   const s = { ...(stats[0] || { calories_burned: 0, steps: 0, workout_duration_mins: 0 }) };
   if (burn) {
     // Total burn for the day (manual + finished workouts + runs), with the

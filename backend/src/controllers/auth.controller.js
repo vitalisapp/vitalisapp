@@ -1,6 +1,6 @@
 // Auth — thin controller. Logic + DB live in services/auth.service.js.
 const jwt = require("jsonwebtoken");
-const rateLimit = require("express-rate-limit");
+const { rateLimit } = require("express-rate-limit");
 const { z } = require("zod");
 const { checkPassword, strongPassword } = require("../utils/passwordPolicy");
 const { COOKIE_NAME, getCookieOptions, getClearCookieOptions } = require("../utils/cookies");
@@ -224,7 +224,7 @@ async function postregister(req, res, next) {
         await service.logUserSession(req, user.id);
       }
 
-      /** @type {{ success: boolean, message: string, id: number, name: string, email: string, avatar: string|null, goal: string, isVerified: boolean, onboardingCompleted: boolean, role: string, status: string, acceptedTermsAt: string|null, acceptedTermsVersion: number|null, passwordNeedsAttention: boolean, needsVerification: boolean, verificationMethod: string, phoneMasked?: string, devVerificationLink?: string }} */
+      /** @type {{ success: boolean, message: string, id: number, name: string, email: string, avatar: string|null, goal: string, isVerified: boolean, onboardingCompleted: boolean, role: string, status: string, acceptedTermsAt: string|null, acceptedTermsVersion: number|null, passwordNeedsAttention: boolean, needsVerification: boolean, verificationMethod: string, deliveryToken?: string, deliveryStatus: string, deliveryError?: { code: string, message: string }, phoneMasked?: string, retryAfter?: number, expiresIn?: number, smsMocked?: boolean, devVerificationLink?: string }} */
       const payload = {
         success: true,
         message: autoVerified
@@ -472,7 +472,7 @@ async function postsendVerification(req, res, next) {
     const result = await service.resendVerification(normalized);
     if (!result) return res.json(generic);
 
-    /** @type {{ success: boolean, message: string, email: string, devVerificationLink?: string }} */
+    /** @type {{ success: boolean, message: string, email: string, deliveryToken?: string, deliveryStatus: string, devVerificationLink?: string }} */
     const payload = { ...generic, deliveryToken: result.deliveryToken, deliveryStatus: result.emailed ? 'accepted' : 'failed' };
     if (!result.emailed && DEV_VERIFY_FALLBACK) payload.devVerificationLink = result.link;
     res.json(payload);
@@ -601,7 +601,7 @@ async function patchchangeEmail(req, res, next) {
         password,
         newEmail,
       });
-      /** @type {{ success: boolean, message: string, email: string, devVerificationLink?: string }} */
+      /** @type {{ success: boolean, message: string, email: string, deliveryToken?: string, deliveryStatus: string, devVerificationLink?: string }} */
       const payload = {
         success: true,
         message: "Email updated. Check your new inbox to verify.",

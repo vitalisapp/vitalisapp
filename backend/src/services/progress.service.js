@@ -21,6 +21,7 @@ const { computeBmi } = require("./bmi.service");
 const { bmiCategory: getBmiCategory } = require("../utils/planEngine");
 const overview = require("../utils/progressOverview");
 const { buildProgressSummary } = require("../utils/progressInsights");
+const { applyTargetOverrides } = require("./nutrientGoals.service");
 const { buildSampleDataset } = require("../utils/sampleProgress");
 
 const POSES = ["front", "side", "back"];
@@ -95,6 +96,7 @@ async function getActivity(userId) {
   for (let d = 1; d <= daysInMonth; d++) {
     const key = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
     const hit = byDay.get(key);
+    /** @type {import('../config/db').DbRow} */
     const row = hit || {};
     dayRows.push({
       day: key,
@@ -277,10 +279,11 @@ async function getSummary(userId, { sample = false } = {}) {
   // Lazy require: goals.service is a sibling domain; keeps load order simple.
   const goals = require("./goals.service");
   const goalRow = await goals.getActiveGoalRow(userId);
-  const goal = goalRow ? goals.toRecord(goalRow) : null;
+  const baseGoal = goalRow ? goals.toRecord(goalRow) : null;
+  const goal = await applyTargetOverrides(userId, baseGoal);
   let currentWeightKg = null;
   let progressPct = null;
-  if (goal) ({ currentWeightKg, progressPct } = await goals.computeProgress(userId, goal));
+  if (baseGoal) ({ currentWeightKg, progressPct } = await goals.computeProgress(userId, baseGoal));
 
   const since14 = `${overview.addDays(today, -13)} 00:00:00`;
   const goalStart = goal?.createdAt ? new Date(goal.createdAt) : null;
@@ -479,6 +482,7 @@ async function savePhoto(userId, { pose, image_data }) {
 
 // Metadata only — images are fetched lazily via getPhotoImage (MEDIUMTEXT can
 // be a few hundred KB each; never ship a gallery's worth in one JSON).
+/** @returns {Promise<(import('../config/db').DbRow & { ai_rating: number | null })[]>} */
 async function listPhotos(userId) {
   const [rows] = await db.execute(
     `SELECT id, pose, ai_rating, ai_quality, ai_summary, captured_at
@@ -673,6 +677,7 @@ async function compareLatest(userId, pose) {
     [userId],
   );
   const first = measRows[measRows.length - 1] || {};
+  /** @type {import('../config/db').DbRow} */
   const last = measRows[0] || {};
   const delta = (k) => {
     const a = Number(first[k]); const b = Number(last[k]);
@@ -680,7 +685,7 @@ async function compareLatest(userId, pose) {
     return Number((b - a).toFixed(1));
   };
   const ctx = [
-    `Time between photos: ${Math.round((new Date(newer.captured_at) - new Date(older.captured_at)) / 86400000)} days.`,
+    `Time between photos: ${Math.round((new Date(newer.captured_at).getTime() - new Date(older.captured_at).getTime()) / 86400000)} days.`,
     delta("weight_kg") != null ? `Logged weight change: ${delta("weight_kg") > 0 ? "+" : ""}${delta("weight_kg")} kg (user-entered).` : null,
     delta("waist_cm") != null ? `Logged waist change: ${delta("waist_cm") > 0 ? "+" : ""}${delta("waist_cm")} cm (user-entered).` : null,
     delta("chest_cm") != null ? `Logged chest change: ${delta("chest_cm") > 0 ? "+" : ""}${delta("chest_cm")} cm (user-entered).` : null,
@@ -712,6 +717,7 @@ async function compareLatest(userId, pose) {
 }
 
 // ─── 3. BODY MEASUREMENTS ──────────────────────────────────────────────
+/** @type {[string, number, number][]} [column, min, max] */
 const MEASUREMENT_FIELDS = [
   ["weight_kg", 20, 500],
   ["body_fat_pct", 1, 70],
@@ -926,6 +932,7 @@ async function buildDiary(userId) {
   const totalSessions = activity.weeks.reduce((s, w) => s + w.sessions, 0);
   const totalMins = activity.weeks.reduce((s, w) => s + w.minutes, 0);
   const thisWeek = activity.weeks[activity.weeks.length - 1];
+  /** @type {{ sessions?: number, minutes?: number }} */
   const prevWeek = activity.weeks[activity.weeks.length - 2] || {};
   const w0 = meas[meas.length - 1]; const wN = meas[0];
   const weightDelta = w0?.weight_kg != null && wN?.weight_kg != null && wN !== w0

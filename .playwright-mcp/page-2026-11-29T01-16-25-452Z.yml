@@ -1,0 +1,230 @@
+- generic [ref=f13e12]:
+  - complementary "Primary" [ref=f13e13]:
+    - generic [ref=f13e14]:
+      - link "Vitalis dashboard" [ref=f13e15] [cursor=pointer]:
+        - /url: /dashboard
+        - generic [ref=f13e17]: Vitalis
+      - button "Collapse sidebar" [expanded] [ref=f13e18] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f13e19]: left_panel_close
+    - navigation "Primary navigation" [ref=f13e21]:
+      - group "Overview" [ref=f13e22]:
+        - generic [ref=f13e24]: Overview
+        - link "Dashboard" [ref=f13e25] [cursor=pointer]:
+          - /url: /dashboard
+          - generic [aria-hidden] [ref=f13e27]: dashboard
+      - group "Fitness" [ref=f13e29]:
+        - generic [ref=f13e31]: Fitness
+        - link "Nutrition" [ref=f13e32] [cursor=pointer]:
+          - /url: /meal-tracker
+          - generic [aria-hidden] [ref=f13e34]: restaurant
+        - link "Training" [ref=f13e36] [cursor=pointer]:
+          - /url: /workouts
+          - generic [aria-hidden] [ref=f13e38]: exercise
+        - link "Plans" [ref=f13e40] [cursor=pointer]:
+          - /url: /plans
+          - generic [aria-hidden] [ref=f13e42]: book
+        - link "Activity" [ref=f13e44] [cursor=pointer]:
+          - /url: /activity-map
+          - generic [aria-hidden] [ref=f13e46]: directions_run
+        - link "Progress" [ref=f13e48] [cursor=pointer]:
+          - /url: /logs
+          - generic [aria-hidden] [ref=f13e50]: history
+      - group "Social" [ref=f13e52]:
+        - generic [ref=f13e54]: Social
+        - link "Community" [ref=f13e55] [cursor=pointer]:
+          - /url: /community
+          - generic [aria-hidden] [ref=f13e57]: groups
+    - generic [ref=f13e59]:
+      - button "Feedback" [ref=f13e60] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f13e62]: rate_review
+      - button "Log out" [ref=f13e64] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f13e66]: logout
+      - link "User5 — profile & settings" [ref=f13e68] [cursor=pointer]:
+        - /url: /profile
+        - generic [ref=f13e69]: U
+        - generic [aria-hidden] [ref=f13e71]:
+          - generic [ref=f13e72]: User5
+          - generic [ref=f13e73]: Member
+        - generic [aria-hidden] [ref=f13e74]: chevron_right
+  - banner [ref=f13e75]:
+    - generic [ref=f13e79]:
+      - generic [aria-hidden] [ref=f13e80]: search
+      - combobox "Jump to a page" [ref=f13e81]
+      - generic [aria-hidden] [ref=f13e82]: Ctrl K
+    - generic [ref=f13e83]:
+      - button "Notifications (1 unread)" [ref=f13e85] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f13e86]: notifications
+        - generic [aria-hidden]: "1"
+      - button "Switch to light mode" [pressed] [ref=f13e88] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f13e89]:
+          - generic [aria-hidden] [ref=f13e91]: light_mode
+          - generic [aria-hidden] [ref=f13e93]: dark_mode
+      - button "Account menu" [ref=f13e94] [cursor=pointer]:
+        - generic [ref=f13e95]:
+          - generic [ref=f13e96]: User5
+          - generic [ref=f13e97]: Member
+        - generic [ref=f13e98]:
+          - generic [ref=f13e99]: U
+          - img "Your password is weak — open Profile" [ref=f13e100]: "!"
+        - generic [aria-hidden] [ref=f13e101]: expand_more
+  - main [ref=f13e102]:
+    - generic [ref=f13e104]:
+      - generic [ref=f13e105]:
+        - generic [ref=f13e106]:
+          - generic [ref=f13e107]: Settings
+          - heading "Preferences" [level=1] [ref=f13e108]
+          - paragraph [ref=f13e109]: Choose how Vitalis looks, measures your activity and tracks your daily target.
+        - status [ref=f13e111]:
+          - generic [aria-hidden] [ref=f13e112]: cloud_done
+          - generic [ref=f13e113]: Auto-saved
+      - generic [ref=f13e114]:
+        - region "Appearance" [ref=f13e115]:
+          - generic [ref=f13e116]:
+            - generic [aria-hidden] [ref=f13e118]: palette
+            - generic [ref=f13e119]:
+              - heading "Appearance" [level=2] [ref=f13e120]
+              - paragraph [ref=f13e121]: Choose how Vitalis looks. System follows your device automatically.
+          - generic [ref=f13e122]:
+            - group "Theme" [ref=f13e123]:
+              - generic [ref=f13e125]:
+                - generic [ref=f13e126] [cursor=pointer]:
+                  - radio "Light theme" [ref=f13e127]
+                  - generic [ref=f13e128]:
+                    - generic [aria-hidden] [ref=f13e138]: check
+                    - generic [ref=f13e139]:
+                      - generic [aria-hidden] [ref=f13e140]: light_mode
+                      - generic [ref=f13e141]: Light
+                - generic [ref=f13e142] [cursor=pointer]:
+                  - radio "Match system theme" [ref=f13e143]
+                  - generic [ref=f13e144]:
+                    - generic [aria-hidden] [ref=f13e154]: check
+                    - generic [ref=f13e155]:
+                      - generic [aria-hidden] [ref=f13e156]: brightness_auto
+                      - generic [ref=f13e157]: System
+                - generic [ref=f13e158] [cursor=pointer]:
+                  - radio "Dark theme" [checked] [ref=f13e159]
+                  - generic [ref=f13e160]:
+                    - generic [aria-hidden] [ref=f13e170]: check
+                    - generic [ref=f13e171]:
+                      - generic [aria-hidden] [ref=f13e172]: dark_mode
+                      - generic [ref=f13e173]: Dark
+            - generic [ref=f13e174]:
+              - generic [ref=f13e175]:
+                - generic [ref=f13e176]: Quick switch
+                - generic [ref=f13e177]: Flip straight between light and dark.
+              - button "Switch to light mode" [pressed] [ref=f13e179] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f13e180]:
+                  - generic [aria-hidden] [ref=f13e182]: light_mode
+                  - generic [aria-hidden] [ref=f13e184]: dark_mode
+        - region "Units & step goal" [ref=f13e185]:
+          - generic [ref=f13e186]:
+            - generic [aria-hidden] [ref=f13e188]: straighten
+            - generic [ref=f13e189]:
+              - heading "Units & step goal" [level=2] [ref=f13e190]
+              - paragraph [ref=f13e191]: Choose your measurements and the target that drives your dashboard progress.
+          - generic [ref=f13e192]:
+            - group "Units" [ref=f13e193]:
+              - generic [ref=f13e195]:
+                - generic [ref=f13e196] [cursor=pointer]:
+                  - radio "Metric units" [checked] [ref=f13e197]
+                  - generic [ref=f13e198]:
+                    - generic [ref=f13e199]:
+                      - generic [aria-hidden] [ref=f13e201]: straighten
+                      - generic [aria-hidden] [ref=f13e203]: check
+                    - generic [ref=f13e204]: Metric
+                    - generic [ref=f13e205]: kg · cm · km
+                - generic [ref=f13e206] [cursor=pointer]:
+                  - radio "Imperial units" [ref=f13e207]
+                  - generic [ref=f13e208]:
+                    - generic [ref=f13e209]:
+                      - generic [aria-hidden] [ref=f13e211]: monitor_weight
+                      - generic [aria-hidden] [ref=f13e213]: check
+                    - generic [ref=f13e214]: Imperial
+                    - generic [ref=f13e215]: lb · ft · mi
+            - generic [ref=f13e216]:
+              - generic [ref=f13e217]:
+                - heading "Daily step goal" [level=3] [ref=f13e218]
+                - generic [ref=f13e219]:
+                  - generic [ref=f13e220]: "Current daily target:"
+                  - strong [ref=f13e221]: 8,000
+                  - generic [ref=f13e222]: steps/day
+              - group "Daily step goal" [ref=f13e223]:
+                - generic [ref=f13e224]:
+                  - button "Set daily goal to 5,000 steps" [ref=f13e225] [cursor=pointer]: 5k
+                  - button "Set daily goal to 8,000 steps" [pressed] [ref=f13e226] [cursor=pointer]: 8k
+                  - button "Set daily goal to 10,000 steps" [ref=f13e227] [cursor=pointer]: 10k
+                  - button "Set daily goal to 12,000 steps" [ref=f13e228] [cursor=pointer]: 12k
+                - generic [ref=f13e229]:
+                  - generic [ref=f13e230]: Custom goal
+                  - generic [ref=f13e231]:
+                    - spinbutton "Custom goal" [ref=f13e232]: "8000"
+                    - generic [aria-hidden] [ref=f13e233]: steps
+              - paragraph [ref=f13e234]: 1,000–30,000 steps. Saves when you leave the field.
+        - region "Reminders" [ref=f13e235]:
+          - generic [ref=f13e236]:
+            - generic [aria-hidden] [ref=f13e238]: notifications_active
+            - generic [ref=f13e239]:
+              - heading "Reminders" [level=2] [ref=f13e240]
+              - paragraph [ref=f13e241]: Friendly nudges, never more than 2 a day and never between 9 PM and 7 AM (Asia/Manila time).
+          - generic [ref=f13e242]:
+            - list [ref=f13e243]:
+              - listitem [ref=f13e244]:
+                - generic [ref=f13e245]:
+                  - generic [ref=f13e246]: Forgot to log
+                  - generic [ref=f13e247]: Around 7 PM if nothing was logged today.
+                - generic [ref=f13e248]:
+                  - button "Test" [ref=f13e249] [cursor=pointer]
+                  - switch "Forgot to log" [checked] [ref=f13e250] [cursor=pointer]
+              - listitem [ref=f13e252]:
+                - generic [ref=f13e253]:
+                  - generic [ref=f13e254]: Missed workout
+                  - generic [ref=f13e255]: Around 8 PM if a planned workout was not done.
+                - generic [ref=f13e256]:
+                  - button "Test" [ref=f13e257] [cursor=pointer]
+                  - switch "Missed workout" [checked] [ref=f13e258] [cursor=pointer]
+              - listitem [ref=f13e260]:
+                - generic [ref=f13e261]:
+                  - generic [ref=f13e262]: Motivation
+                  - generic [ref=f13e263]: Morning encouragement, at most every few days.
+                - generic [ref=f13e264]:
+                  - button "Test" [ref=f13e265] [cursor=pointer]
+                  - switch "Motivation" [checked] [ref=f13e266] [cursor=pointer]
+              - listitem [ref=f13e268]:
+                - generic [ref=f13e269]:
+                  - generic [ref=f13e270]: Weekly progress
+                  - generic [ref=f13e271]: Sunday 6 PM check-in.
+                - generic [ref=f13e272]:
+                  - button "Test" [ref=f13e273] [cursor=pointer]
+                  - switch "Weekly progress" [checked] [ref=f13e274] [cursor=pointer]
+              - listitem [ref=f13e276]:
+                - generic [ref=f13e277]:
+                  - generic [ref=f13e278]: Weekly progress email
+                  - generic [ref=f13e279]: One short summary email every Sunday. Needs a verified email.
+                - switch "Weekly progress email" [ref=f13e281] [cursor=pointer]
+            - paragraph [ref=f13e283]: "Times: log check 7 PM, missed workout 8 PM, motivation 8 AM, weekly check-in Sunday 6 PM."
+        - region "Goal setup" [ref=f13e284]:
+          - generic [ref=f13e285]:
+            - generic [aria-hidden] [ref=f13e287]: flag
+            - generic [ref=f13e288]:
+              - heading "Goal setup" [level=2] [ref=f13e289]
+              - paragraph [ref=f13e290]: Your plan and target are managed from your Profile.
+          - generic [ref=f13e292]:
+            - generic [ref=f13e293]:
+              - generic [ref=f13e294]: Goal and plan
+              - generic [ref=f13e295]: Review or edit the setup created during onboarding.
+            - button "Open Profile" [ref=f13e296] [cursor=pointer]:
+              - text: Open Profile
+              - generic [aria-hidden] [ref=f13e297]: arrow_forward
+        - region "Reset preferences" [ref=f13e298]:
+          - generic [ref=f13e299]:
+            - generic [aria-hidden] [ref=f13e301]: restart_alt
+            - generic [ref=f13e302]:
+              - heading "Reset preferences" [level=2] [ref=f13e303]
+              - paragraph [ref=f13e304]: Restore defaults without touching your activity, meals, or plans.
+          - generic [ref=f13e306]:
+            - generic [ref=f13e307]:
+              - generic [ref=f13e308]: Restore defaults
+              - generic [ref=f13e309]: Metric units, 8,000 steps per day and the system theme.
+            - button "Reset to defaults" [ref=f13e310] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f13e311]: restart_alt
+              - text: Reset to defaults

@@ -3,6 +3,7 @@ const { generatePlan } = require("../utils/planEngine");
 const { AppError } = require("../utils/errors");
 const { checkDob } = require("../utils/age");
 const { parseSleepHours } = require("../utils/health");
+const { clearPlanOverrides } = require("./nutrientGoals.service");
 
 const GOAL_TYPES = ['LOSE_WEIGHT', 'MAINTAIN_WEIGHT', 'GAIN_WEIGHT', 'BUILD_MUSCLE', 'PERFORMANCE'];
 const SEXES = ['male', 'female', 'other'];
@@ -56,7 +57,7 @@ function numOrNull(v, { min, max, name, integer = false }) {
 function validDob(v) {
   if (v === undefined || v === null || v === '') return { value: null };
   const check = checkDob(v);
-  if (!check.ok) return { error: check.message, code: check.code, friendly: true };
+  if (check.ok === false) return { error: check.message, code: check.code, friendly: true };
   return { value: check.value };
 }
 
@@ -151,6 +152,9 @@ async function createGoal(userId, fields) {
       `UPDATE fitness_goals SET status = 'archived' WHERE user_id = ? AND status = 'active'`,
       [userId]
     );
+    // A new goal brings a new plan: retire calorie/macro overrides of the old one
+    // so they cannot silently hide the new targets.
+    await clearPlanOverrides(conn, userId);
 
     // sleep_hours arrived in migration 049. If that has not run yet, insert
     // without it rather than failing onboarding (a failed statement does not
@@ -381,6 +385,9 @@ async function recalibrateGoal(userId, { force = false } = {}) {
     `UPDATE fitness_goals SET ${setCols.join(', ')} WHERE id = ?`,
     [...params, prev.id]
   );
+  // The targets just adapted to the user's real body — an older custom override
+  // would hide them, so retire it (the user can set a new one afterwards).
+  await clearPlanOverrides(db, userId);
 
   const [[row]] = await db.execute('SELECT * FROM fitness_goals WHERE id = ?', [prev.id]);
   return {

@@ -1,0 +1,146 @@
+- generic [ref=f9e12]:
+  - complementary "Primary" [ref=f9e13]:
+    - generic [ref=f9e14]:
+      - link "Vitalis dashboard" [ref=f9e15] [cursor=pointer]:
+        - /url: /dashboard
+        - generic [ref=f9e17]: Vitalis
+      - button "Collapse sidebar" [expanded] [ref=f9e18] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f9e19]: left_panel_close
+    - navigation "Primary navigation" [ref=f9e21]:
+      - group "Overview" [ref=f9e22]:
+        - generic [ref=f9e24]: Overview
+        - link "Dashboard" [ref=f9e25] [cursor=pointer]:
+          - /url: /dashboard
+          - generic [aria-hidden] [ref=f9e27]: dashboard
+      - group "Fitness" [ref=f9e29]:
+        - generic [ref=f9e31]: Fitness
+        - link "Nutrition" [ref=f9e32] [cursor=pointer]:
+          - /url: /meal-tracker
+          - generic [aria-hidden] [ref=f9e34]: restaurant
+        - link "Training" [ref=f9e36] [cursor=pointer]:
+          - /url: /workouts
+          - generic [aria-hidden] [ref=f9e38]: exercise
+        - link "Plans" [ref=f9e40] [cursor=pointer]:
+          - /url: /plans
+          - generic [aria-hidden] [ref=f9e42]: book
+        - link "Activity" [ref=f9e44] [cursor=pointer]:
+          - /url: /activity-map
+          - generic [aria-hidden] [ref=f9e46]: directions_run
+        - link "Progress" [ref=f9e48] [cursor=pointer]:
+          - /url: /logs
+          - generic [aria-hidden] [ref=f9e50]: history
+      - group "Social" [ref=f9e52]:
+        - generic [ref=f9e54]: Social
+        - link "Community" [ref=f9e55] [cursor=pointer]:
+          - /url: /community
+          - generic [aria-hidden] [ref=f9e57]: groups
+    - generic [ref=f9e59]:
+      - button "Feedback" [ref=f9e60] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f9e62]: rate_review
+      - button "Log out" [ref=f9e64] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f9e66]: logout
+      - link "User5 — profile & settings" [ref=f9e68] [cursor=pointer]:
+        - /url: /profile
+        - generic [ref=f9e69]: U
+        - generic [aria-hidden] [ref=f9e71]:
+          - generic [ref=f9e72]: User5
+          - generic [ref=f9e73]: Member
+        - generic [aria-hidden] [ref=f9e74]: chevron_right
+  - banner [ref=f9e75]:
+    - generic [ref=f9e79]:
+      - generic [aria-hidden] [ref=f9e80]: search
+      - combobox "Jump to a page" [ref=f9e81]
+      - generic [aria-hidden] [ref=f9e82]: Ctrl K
+    - generic [ref=f9e83]:
+      - button "Notifications (1 unread)" [ref=f9e85] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f9e86]: notifications
+        - generic [aria-hidden]: "1"
+      - button "Switch to light mode" [pressed] [ref=f9e88] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f9e89]:
+          - generic [aria-hidden] [ref=f9e91]: light_mode
+          - generic [aria-hidden] [ref=f9e93]: dark_mode
+      - button "Account menu" [ref=f9e94] [cursor=pointer]:
+        - generic [ref=f9e95]:
+          - generic [ref=f9e96]: User5
+          - generic [ref=f9e97]: Member
+        - generic [ref=f9e98]:
+          - generic [ref=f9e99]: U
+          - img "Your password is weak — open Profile" [ref=f9e100]: "!"
+        - generic [aria-hidden] [ref=f9e101]: expand_more
+  - main [ref=f9e102]:
+    - generic [ref=f9e104]:
+      - generic [ref=f9e105]:
+        - generic [ref=f9e106]:
+          - generic [aria-hidden] [ref=f9e108]: route
+          - generic [ref=f9e109]:
+            - paragraph [ref=f9e110]: Movement
+            - heading [level=1] [ref=f9e111]:
+              - text: Activity
+              - emphasis [ref=f9e112]: map
+            - paragraph [ref=f9e113]: Record routes. Watch the progress add up.
+        - tablist "Activity views" [ref=f9e114]:
+          - tab "Run" [selected] [ref=f9e115] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f9e116]: route
+            - text: Run
+          - tab "History" [ref=f9e117] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f9e118]: history
+            - text: History
+          - tab "Progress" [ref=f9e119] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f9e120]: insights
+            - text: Progress
+        - generic [ref=f9e121]:
+          - generic [aria-hidden] [ref=f9e122]: calendar_today
+          - text: Sun, Nov 29
+      - main [ref=f9e123]:
+        - generic [ref=f9e124]:
+          - generic [ref=f9e125]:
+            - generic [ref=f9e127]:
+              - region "Map" [ref=f9e128]
+              - group [ref=f9e129]:
+                - generic "Toggle attribution" [ref=f9e130] [cursor=pointer]
+                - generic [ref=f9e131]:
+                  - link "OpenFreeMap" [ref=f9e132] [cursor=pointer]:
+                    - /url: https://openfreemap.org
+                  - link "© OpenMapTiles" [ref=f9e133] [cursor=pointer]:
+                    - /url: https://www.openmaptiles.org/
+                  - text: Data from
+                  - link "OpenStreetMap" [ref=f9e134] [cursor=pointer]:
+                    - /url: https://www.openstreetmap.org/copyright
+            - generic [ref=f9e135]: Locating…
+          - complementary "Live run stats" [ref=f9e139]:
+            - generic [ref=f9e140]:
+              - generic [ref=f9e141]:
+                - paragraph [ref=f9e142]: Live session
+                - paragraph [ref=f9e143]: Ready when you are.
+              - generic [ref=f9e144]: Waiting for GPS
+            - generic [ref=f9e146]:
+              - generic [ref=f9e147]:
+                - paragraph [ref=f9e148]: Distance
+                - generic [ref=f9e149]: 0.00km
+              - generic [ref=f9e150]:
+                - generic [ref=f9e151]:
+                  - generic [ref=f9e152]: Time
+                  - generic [ref=f9e153]: 00:00
+                - generic [ref=f9e154]:
+                  - generic [ref=f9e155]: Avg pace
+                  - generic [ref=f9e156]: –
+                - generic [ref=f9e157]:
+                  - generic [ref=f9e158]: Calories
+                  - generic [ref=f9e159]: 0kcal
+              - generic [ref=f9e160]:
+                - generic [ref=f9e161]:
+                  - paragraph [ref=f9e162]: Splits
+                  - generic [ref=f9e163]: 0 km
+                - generic [ref=f9e164]:
+                  - generic [aria-hidden] [ref=f9e165]: route
+                  - generic [ref=f9e166]: Your first kilometre split will land here.
+            - generic [ref=f9e167]:
+              - button "Start run" [ref=f9e168] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f9e169]: directions_run
+                - text: Start run
+              - paragraph [ref=f9e170]:
+                - generic [aria-hidden] [ref=f9e171]: location_off
+                - text: GPS required — enable location to start
+              - paragraph [ref=f9e172]:
+                - generic [aria-hidden] [ref=f9e173]: location_off
+                - text: Enable location to record a route

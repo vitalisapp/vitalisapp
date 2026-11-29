@@ -1,0 +1,467 @@
+- generic [ref=f3e11]:
+  - banner [ref=f3e12]:
+    - generic [ref=f3e13]:
+      - link "Vitalis home" [ref=f3e14] [cursor=pointer]:
+        - /url: "#top"
+        - generic [ref=f3e17]: ITALIS
+      - navigation "Primary" [ref=f3e18]:
+        - link "Home" [ref=f3e19] [cursor=pointer]:
+          - /url: "#top"
+        - link "About" [ref=f3e20] [cursor=pointer]:
+          - /url: "#about"
+        - link "Features" [ref=f3e21] [cursor=pointer]:
+          - /url: "#features"
+        - link "Download" [ref=f3e22] [cursor=pointer]:
+          - /url: "#download"
+        - link "Pricing" [ref=f3e23] [cursor=pointer]:
+          - /url: "#pricing"
+      - generic [ref=f3e24]:
+        - button "Switch to light mode" [pressed] [ref=f3e25] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f3e26]:
+            - generic [aria-hidden] [ref=f3e28]: light_mode
+            - generic [aria-hidden] [ref=f3e30]: dark_mode
+        - button "Get Started" [ref=f3e31] [cursor=pointer]
+  - main [ref=f3e32]:
+    - region "Your Health, Our App" [ref=f3e33]:
+      - generic [ref=f3e35]:
+        - generic [ref=f3e36]:
+          - heading "Your Health, Our App" [level=1] [ref=f3e38]:
+            - generic [ref=f3e39]: Your Health,
+            - generic [ref=f3e40]: Our App
+          - paragraph [ref=f3e43]: Training, nutrition, and activity in one place. Vitalis turns the workouts, meals, and runs you log into clear trends and plans — free and manual-first.
+          - button "Join Us Now" [ref=f3e46] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f3e49]: arrow_forward
+          - generic [ref=f3e51]:
+            - link "Open the Vitalis registration page" [ref=f3e52] [cursor=pointer]:
+              - /url: http://localhost:5173/register
+              - img "QR code linking to the Vitalis app" [ref=f3e53]
+            - generic [ref=f3e54]:
+              - heading "Install Our App" [level=3] [ref=f3e55]
+              - button "Create an account" [ref=f3e56] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f3e57]: arrow_forward
+            - generic [ref=f3e58]:
+              - paragraph [ref=f3e59]: Scan the code to create a free account and add Vitalis to your home screen.
+              - generic [ref=f3e60]:
+                - generic [ref=f3e61]:
+                  - strong [ref=f3e62]: "8"
+                  - generic [ref=f3e63]: Appmodules
+                - generic [ref=f3e64]:
+                  - strong [ref=f3e65]: Free
+                  - generic [ref=f3e66]: To getstarted
+        - generic [ref=f3e71]:
+          - generic [aria-hidden]:
+            - generic:
+              - generic:
+                - generic:
+                  - generic: 9:41
+                  - generic: ▮▮▮
+                - generic:
+                  - generic:
+                    - generic: Morning
+                    - strong: Welcome back
+                  - generic:
+                    - generic [aria-hidden]: notifications
+                - generic:
+                  - generic:
+                    - generic: Today · Goal
+                    - strong:
+                      - text: 1,960
+                      - generic: kcal remaining today
+                    - generic:
+                      - generic:
+                        - generic [aria-hidden]: restaurant
+                        - text: 450 eaten
+                      - generic:
+                        - generic [aria-hidden]: local_fire_department
+                        - text: 310 burned
+                    - generic:
+                      - text: Log activity
+                      - generic [aria-hidden]: arrow_forward
+                - generic:
+                  - generic:
+                    - strong: Weekly Activity
+                    - emphasis: 155 min
+                  - generic:
+                    - generic: M
+                    - generic: T
+                    - generic: W
+                    - generic: T
+                    - generic: F
+                    - generic: S
+                    - generic: S
+            - generic:
+              - generic:
+                - generic:
+                  - generic: 9:41
+                  - generic: ▮▮▮
+                - generic:
+                  - generic: Nutrition
+                  - generic:
+                    - generic [aria-hidden]: photo_camera
+                - generic:
+                  - generic:
+                    - generic: M
+                    - strong: "22"
+                  - generic:
+                    - generic: T
+                    - strong: "23"
+                  - generic:
+                    - generic: W
+                    - strong: "24"
+                  - generic:
+                    - generic: T
+                    - strong: "25"
+                  - generic:
+                    - generic: F
+                    - strong: "26"
+                  - generic:
+                    - generic: S
+                    - strong: "27"
+                  - generic:
+                    - generic: S
+                    - strong: "28"
+                - generic:
+                  - generic:
+                    - strong: "450"
+                    - generic: of 1,960 kcal
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: Protein
+                        - strong: 45 / 140g
+                    - generic:
+                      - generic:
+                        - generic: Carbs
+                        - strong: 52 / 220g
+                    - generic:
+                      - generic:
+                        - generic: Fat
+                        - strong: 14 / 65g
+                - generic:
+                  - generic:
+                    - generic [aria-hidden]: photo_camera
+                  - generic:
+                    - strong: Log a meal
+                    - generic: Scan or add by hand
+                  - generic:
+                    - generic [aria-hidden]: arrow_forward
+                - generic:
+                  - generic:
+                    - strong: Today's meals
+                    - emphasis: See all
+                  - generic:
+                    - generic:
+                      - strong: Breakfast
+                      - generic: Oats · berries · yogurt
+                    - strong: "420"
+          - button "See How It Works" [ref=f3e73] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f3e75]: play_arrow
+          - paragraph [ref=f3e77]: Real-time reps and form feedback, right in your browser.
+          - generic [ref=f3e78]:
+            - paragraph [ref=f3e79]: Your health plan, on every device.
+            - link "Open Vitalis" [ref=f3e80] [cursor=pointer]:
+              - /url: "#download"
+              - text: Open Vitalis
+              - generic [aria-hidden] [ref=f3e82]: arrow_forward
+      - generic "Vitalis at a glance" [ref=f3e86]:
+        - generic [ref=f3e87]:
+          - strong [ref=f3e88]: "22"
+          - generic [ref=f3e89]: Site visits
+        - generic [ref=f3e90]:
+          - strong [ref=f3e91]: "17"
+          - generic [ref=f3e92]: Active members
+        - generic [ref=f3e93]:
+          - strong [ref=f3e94]: "8"
+          - generic [ref=f3e95]: Integrated modules
+        - generic [ref=f3e96]:
+          - strong [ref=f3e97]: 100%
+          - generic [ref=f3e98]: Manual-first logging
+    - region "Everything You Need To Keep Moving" [ref=f3e99]:
+      - generic [ref=f3e100]:
+        - generic [ref=f3e101]:
+          - heading "Everything You Need To Keep Moving" [level=2] [ref=f3e103]: Everything You NeedTo Keep Moving
+          - generic [ref=f3e104]:
+            - paragraph [ref=f3e106]: Four modules work as one system. Each reads from and writes to the same daily log, so nothing you track is ever wasted.
+            - generic [ref=f3e108]:
+              - button "Previous features" [ref=f3e109] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f3e110]: arrow_back
+              - button "Next features" [disabled] [ref=f3e111]:
+                - generic [aria-hidden] [ref=f3e112]: arrow_forward
+        - region "Vitalis features" [ref=f3e113]:
+          - article [ref=f3e114]:
+            - generic [aria-hidden] [ref=f3e116]: directions_run
+            - heading "GPS activity" [level=3] [ref=f3e118]
+            - paragraph [ref=f3e119]: Record runs and walks with a GPS route, distance, and pace, then share them on the feed for kudos.
+          - article [ref=f3e120]:
+            - generic [aria-hidden] [ref=f3e122]: fitness_center
+            - heading "Training plans" [level=3] [ref=f3e124]
+            - paragraph [ref=f3e125]: Follow structured plans day by day, enroll with one tap, and watch each completed session move you forward.
+          - article [ref=f3e126]:
+            - generic [aria-hidden] [ref=f3e128]: query_stats
+            - heading "Progress analytics" [level=3] [ref=f3e130]
+            - paragraph [ref=f3e131]: Weight, BMI, and training-volume trends drawn live from the workouts and meals you have already logged.
+            - button "Discover More" [ref=f3e132] [cursor=pointer]
+          - article [ref=f3e133]:
+            - generic [aria-hidden] [ref=f3e135]: forum
+            - heading "Community & chat" [level=3] [ref=f3e137]
+            - paragraph [ref=f3e138]: Share milestones on the community feed and keep your training partners close with private messages.
+    - region "The Whole Toolkit Inside Vitalis" [ref=f3e139]:
+      - generic [ref=f3e140]:
+        - generic [ref=f3e141]:
+          - heading "The Whole Toolkit Inside Vitalis" [level=2] [ref=f3e143]: The Whole ToolkitInside Vitalis
+          - paragraph [ref=f3e145]: Nutrition, movement, and training are treated as one routine. Every screen is built around the data you actually log, not a generic dashboard.
+        - generic [ref=f3e146]:
+          - link "Meal tracking — open in Vitalis" [ref=f3e148] [cursor=pointer]:
+            - /url: /meal-tracker
+            - img "Athlete holding a green apple after a workout" [ref=f3e150]
+            - generic [ref=f3e151]:
+              - heading "Meal tracking" [level=3] [ref=f3e152]
+              - generic [aria-hidden] [ref=f3e154]: arrow_forward
+            - paragraph [ref=f3e155]: Log meals by hand or scan a plate for an AI macro estimate. Calories, protein, carbs, and fats stay in one daily view.
+          - link "Activity tracking — open in Vitalis" [ref=f3e157] [cursor=pointer]:
+            - /url: /activity-map
+            - img "Athlete drinking water during a training session" [ref=f3e159]
+            - generic [ref=f3e160]:
+              - heading "Activity tracking" [level=3] [ref=f3e161]
+              - generic [aria-hidden] [ref=f3e163]: arrow_forward
+            - paragraph [ref=f3e164]: Capture GPS runs and daily movement. Your timeline keeps every entry together.
+          - link "Camera workouts — open in Vitalis" [ref=f3e166] [cursor=pointer]:
+            - /url: /workouts
+            - img "Athlete training with a dumbbell in a bright studio" [ref=f3e168]
+            - generic [ref=f3e169]:
+              - heading "Camera workouts" [level=3] [ref=f3e170]
+              - generic [aria-hidden] [ref=f3e172]: arrow_forward
+            - paragraph [ref=f3e173]: Move with on-screen guidance, automatic rep counting, and live form feedback. No extra equipment required.
+    - region "One Simple Plan Free For Everyone" [ref=f3e174]:
+      - generic [ref=f3e175]:
+        - generic [ref=f3e176]:
+          - heading "One Simple Plan Free For Everyone" [level=2] [ref=f3e178]: One Simple PlanFree For Everyone
+          - paragraph [ref=f3e180]: No trial timer, no credit card, and no locked features. Start with everything Vitalis offers and keep every insight you earn.
+        - generic [ref=f3e181]:
+          - link "01 FREE FOREVER Every tracking module, plan, and insight. No trial timer and no paywall. Start from Free" [ref=f3e183] [cursor=pointer]:
+            - /url: /register
+            - generic [ref=f3e184]:
+              - generic [ref=f3e185]: "01"
+              - heading "FREE FOREVER" [level=3] [ref=f3e186]
+              - paragraph [ref=f3e187]: Every tracking module, plan, and insight. No trial timer and no paywall.
+            - generic [ref=f3e188]:
+              - generic [ref=f3e189]:
+                - generic [ref=f3e190]: Start from
+                - generic [ref=f3e191]: Free
+              - generic [aria-hidden] [ref=f3e193]: arrow_forward
+          - link "02 NO CARD NEEDED Create an account in under a minute with just your name and email. Always Free" [ref=f3e195] [cursor=pointer]:
+            - /url: /register
+            - generic [ref=f3e196]:
+              - generic [ref=f3e197]: "02"
+              - heading "NO CARD NEEDED" [level=3] [ref=f3e198]
+              - paragraph [ref=f3e199]: Create an account in under a minute with just your name and email.
+            - generic [ref=f3e200]:
+              - generic [ref=f3e201]:
+                - generic [ref=f3e202]: Always
+                - generic [ref=f3e203]: Free
+              - generic [aria-hidden] [ref=f3e205]: arrow_forward
+          - link "03 YOUR DATA Export your complete log history whenever you want. Nothing is locked in. Included Always" [ref=f3e207] [cursor=pointer]:
+            - /url: /logs
+            - generic [ref=f3e208]:
+              - generic [ref=f3e209]: "03"
+              - heading "YOUR DATA" [level=3] [ref=f3e210]
+              - paragraph [ref=f3e211]: Export your complete log history whenever you want. Nothing is locked in.
+            - generic [ref=f3e212]:
+              - generic [ref=f3e213]:
+                - generic [ref=f3e214]: Included
+                - generic [ref=f3e215]: Always
+              - generic [aria-hidden] [ref=f3e217]: arrow_forward
+    - region "Available Wherever You Train" [ref=f3e218]:
+      - generic [ref=f3e221]:
+        - generic [ref=f3e222]:
+          - heading "Available Wherever You Train" [level=2] [ref=f3e223]: Available WhereverYou Train
+          - generic [ref=f3e224]:
+            - button "Download Vitalis app" [ref=f3e225] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f3e226]: download
+              - generic [ref=f3e227]:
+                - generic [ref=f3e228]: Download
+                - strong [ref=f3e229]: Vitalis app
+            - button "Works on Any browser" [ref=f3e230] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f3e231]: language
+              - generic [ref=f3e232]:
+                - generic [ref=f3e233]: Works on
+                - strong [ref=f3e234]: Any browser
+        - generic [aria-hidden] [ref=f3e236]:
+          - generic [ref=f3e238]:
+            - generic [ref=f3e239]:
+              - generic [ref=f3e240]: 9:41
+              - generic [ref=f3e241]: ▮▮▮
+            - generic [ref=f3e242]:
+              - generic [aria-hidden] [ref=f3e244]: arrow_back
+              - generic [ref=f3e245]: Meal Tracker
+              - generic [aria-hidden] [ref=f3e247]: notifications
+            - paragraph [ref=f3e248]: Nutrition
+            - generic [ref=f3e249]:
+              - generic [ref=f3e250]:
+                - generic [ref=f3e251]: M
+                - strong [ref=f3e252]: "22"
+              - generic [ref=f3e253]:
+                - generic [ref=f3e254]: T
+                - strong [ref=f3e255]: "23"
+              - generic [ref=f3e256]:
+                - generic [ref=f3e257]: W
+                - strong [ref=f3e258]: "24"
+              - generic [ref=f3e259]:
+                - generic [ref=f3e260]: T
+                - strong [ref=f3e261]: "25"
+              - generic [ref=f3e262]:
+                - generic [ref=f3e263]: F
+                - strong [ref=f3e264]: "26"
+              - generic [ref=f3e265]:
+                - generic [ref=f3e266]: S
+                - strong [ref=f3e267]: "27"
+              - generic [ref=f3e268]:
+                - generic [ref=f3e269]: S
+                - strong [ref=f3e270]: "28"
+            - generic [ref=f3e271]:
+              - generic [ref=f3e272]:
+                - strong [ref=f3e273]: "450"
+                - generic [ref=f3e274]: of 1,960 kcal
+              - generic [ref=f3e275]:
+                - generic [ref=f3e276]:
+                  - generic [ref=f3e277]: Protein
+                  - strong [ref=f3e278]: 45/140g
+                - generic [ref=f3e281]:
+                  - generic [ref=f3e282]: Carbs
+                  - strong [ref=f3e283]: 52/220g
+                - generic [ref=f3e286]:
+                  - generic [ref=f3e287]: Fat
+                  - strong [ref=f3e288]: 14/65g
+            - generic [ref=f3e291]:
+              - generic [aria-hidden] [ref=f3e293]: photo_camera
+              - generic [ref=f3e294]:
+                - strong [ref=f3e295]: Log a meal
+                - generic [ref=f3e296]: Camera scan or manual entry
+              - generic [aria-hidden] [ref=f3e298]: arrow_forward
+            - generic [ref=f3e299]:
+              - generic [ref=f3e300]: Today's meals
+              - generic [ref=f3e301]: See all
+            - generic [ref=f3e302]:
+              - generic [ref=f3e304]:
+                - strong [ref=f3e305]: Breakfast
+                - generic [ref=f3e306]: Oats · berries · yogurt
+              - strong [ref=f3e307]: "420"
+            - generic [ref=f3e308]:
+              - generic [ref=f3e310]:
+                - strong [ref=f3e311]: Lunch
+                - generic [ref=f3e312]: Chicken · rice · greens
+              - strong [ref=f3e313]: "610"
+          - generic [ref=f3e315]:
+            - generic [ref=f3e316]:
+              - generic [ref=f3e317]: 9:41
+              - generic [ref=f3e318]: ▮▮▮
+            - generic [ref=f3e319]:
+              - generic [ref=f3e321]:
+                - generic [ref=f3e322]: Morning
+                - strong [ref=f3e323]: Welcome back
+              - generic [aria-hidden] [ref=f3e325]: notifications
+            - generic [ref=f3e328]:
+              - generic [ref=f3e329]: Today · Goal
+              - strong [ref=f3e330]:
+                - text: 1,960
+                - generic [ref=f3e331]: kcal remaining today
+              - generic [ref=f3e332]:
+                - generic [ref=f3e333]:
+                  - generic [aria-hidden] [ref=f3e334]: restaurant
+                  - text: 450 eaten
+                - generic [ref=f3e335]:
+                  - generic [aria-hidden] [ref=f3e336]: local_fire_department
+                  - text: 310 burned
+                - generic [ref=f3e337]:
+                  - generic [aria-hidden] [ref=f3e338]: timer
+                  - text: 25 / 45 min
+              - generic [ref=f3e339]:
+                - generic [ref=f3e340]:
+                  - text: Log activity
+                  - generic [aria-hidden] [ref=f3e341]: arrow_forward
+                - generic [ref=f3e342]:
+                  - generic [aria-hidden] [ref=f3e343]: fitness_center
+                  - text: Start workout
+            - generic [ref=f3e344]:
+              - generic [ref=f3e345]:
+                - strong [ref=f3e346]: Weekly Activity
+                - emphasis [ref=f3e347]: 155 min
+              - generic [ref=f3e356]:
+                - generic [ref=f3e357]: M
+                - generic [ref=f3e358]: T
+                - generic [ref=f3e359]: W
+                - generic [ref=f3e360]: T
+                - generic [ref=f3e361]: F
+                - generic [ref=f3e362]: S
+                - generic [ref=f3e363]: S
+            - generic [ref=f3e364]:
+              - generic [ref=f3e365]: Today's Plan
+              - generic [ref=f3e366]: Goal
+            - generic [ref=f3e367]:
+              - generic [ref=f3e368]:
+                - generic [aria-hidden] [ref=f3e370]: restaurant
+                - generic [ref=f3e372]:
+                  - generic [ref=f3e373]: Calories
+                  - strong [ref=f3e374]: 450 / 2,410
+              - generic [ref=f3e377]:
+                - generic [aria-hidden] [ref=f3e379]: fitness_center
+                - generic [ref=f3e381]:
+                  - generic [ref=f3e382]: Workout
+                  - strong [ref=f3e383]: 25 / 45 min
+              - generic [ref=f3e386]:
+                - generic [aria-hidden] [ref=f3e388]: water_drop
+                - generic [ref=f3e390]:
+                  - generic [ref=f3e391]: Water
+                  - strong [ref=f3e392]: 1.8 / 2.5 L
+  - contentinfo [ref=f3e395]:
+    - generic [ref=f3e396]:
+      - generic [ref=f3e397]:
+        - generic [ref=f3e398]:
+          - link "Vitalis home" [ref=f3e399] [cursor=pointer]:
+            - /url: "#top"
+            - generic [ref=f3e402]: ITALIS
+          - paragraph [ref=f3e403]: A student-built fitness companion for training, nutrition, and activity. Every insight traces back to something you logged.
+        - navigation "Product" [ref=f3e404]:
+          - heading "Product" [level=3] [ref=f3e405]
+          - generic [ref=f3e406]:
+            - button "Overview" [ref=f3e407] [cursor=pointer]
+            - button "Features" [ref=f3e408] [cursor=pointer]
+            - button "Download" [ref=f3e409] [cursor=pointer]
+            - button "Pricing" [ref=f3e410] [cursor=pointer]
+        - navigation "Track" [ref=f3e411]:
+          - heading "Track" [level=3] [ref=f3e412]
+          - generic [ref=f3e413]:
+            - button "Nutrition" [ref=f3e414] [cursor=pointer]
+            - button "Workouts" [ref=f3e415] [cursor=pointer]
+            - button "Activity" [ref=f3e416] [cursor=pointer]
+            - button "Progress" [ref=f3e417] [cursor=pointer]
+        - navigation "Community" [ref=f3e418]:
+          - heading "Community" [level=3] [ref=f3e419]
+          - generic [ref=f3e420]:
+            - button "Feed" [ref=f3e421] [cursor=pointer]
+            - button "Messages" [ref=f3e422] [cursor=pointer]
+            - button "Plans" [ref=f3e423] [cursor=pointer]
+            - button "Notifications" [ref=f3e424] [cursor=pointer]
+        - navigation "Account" [ref=f3e425]:
+          - heading "Account" [level=3] [ref=f3e426]
+          - generic [ref=f3e427]:
+            - button "Profile" [ref=f3e428] [cursor=pointer]
+            - button "Preferences" [ref=f3e429] [cursor=pointer]
+            - button "Help & support" [ref=f3e430] [cursor=pointer]
+            - button "Sign in" [ref=f3e431] [cursor=pointer]
+        - generic [ref=f3e432]:
+          - button "Join Us Now" [ref=f3e433] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f3e436]: arrow_forward
+          - generic [ref=f3e437]:
+            - button "Contact customer service" [ref=f3e438] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f3e439]: support_agent
+            - button "Terms of Use" [ref=f3e440] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f3e441]: description
+            - button "Privacy Policy" [ref=f3e442] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f3e443]: shield
+      - generic [ref=f3e444]:
+        - generic [ref=f3e445]:
+          - generic [ref=f3e446]: © 2026 Vitalis Labs
+          - button "Terms of Use" [ref=f3e447] [cursor=pointer]
+          - button "Privacy Policy" [ref=f3e448] [cursor=pointer]
+        - generic "Live backend status" [ref=f3e450]: All systems operational

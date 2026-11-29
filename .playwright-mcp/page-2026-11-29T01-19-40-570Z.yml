@@ -1,0 +1,7 @@
+- main [ref=f19e4]:
+  - status [ref=f19e5]:
+    - generic [aria-hidden] [ref=f19e6]: link_off
+    - heading "QR code not found" [level=1] [ref=f19e9]
+    - paragraph [ref=f19e8]: Check that you scanned the right code.
+    - link "Go to Vitalis" [ref=f19e10] [cursor=pointer]:
+      - /url: /

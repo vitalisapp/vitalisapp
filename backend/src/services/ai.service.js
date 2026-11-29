@@ -13,6 +13,8 @@ const {
   aiConfigured,
 } = require("../config/gemini");
 const { getGoalProfile, DEFAULT_GOAL_PROFILE } = require("../utils/goalProfile");
+const { applyTargetOverridesToRow } = require("./nutrientGoals.service");
+const { getBurnForDay } = require("./energy.service");
 
 // AI POSE ANALYSIS
 async function analyzePose(base64, metadata) {
@@ -421,7 +423,8 @@ async function getActiveGoalForSummary(userId) {
       ORDER BY id DESC LIMIT 1`,
     [userId]
   );
-  return rows[0] || null;
+  // Explicit calorie/macro overrides win — same targets the screens show.
+  return applyTargetOverridesToRow(userId, rows[0] || null);
 }
 
 async function getSummaryMetrics(userId, goal) {
@@ -434,6 +437,7 @@ async function getSummaryMetrics(userId, goal) {
       WHERE user_id = ? AND DATE(logged_at) = CURDATE()`,
     [userId]
   );
+  /** @type {import('../config/db').DbRow} */
   const food = foodRows[0] || {};
 
   const [workRows] = await db.execute(
@@ -442,6 +446,7 @@ async function getSummaryMetrics(userId, goal) {
       WHERE user_id = ? AND DATE(start_time) = CURDATE() AND status <> 'cancelled'`,
     [userId]
   );
+  /** @type {import('../config/db').DbRow} */
   const work = workRows[0] || {};
 
   // 7-day workout consistency — powers the projection engine.
@@ -453,6 +458,7 @@ async function getSummaryMetrics(userId, goal) {
         AND status <> 'cancelled'`,
     [userId]
   );
+  /** @type {import('../config/db').DbRow} */
   const work7 = work7Rows[0] || {};
 
 
@@ -470,10 +476,21 @@ async function getSummaryMetrics(userId, goal) {
     `SELECT weight_kg FROM bmi_records WHERE user_id = ? ORDER BY recorded_at DESC LIMIT 1`,
     [userId]
   );
+  /** @type {import('../config/db').DbRow} */
   const bmi = bmiRows[0] || {};
 
+  // Exercise burn credited back to today's calorie budget (goal-aware factor) —
+  // the same figure the Dashboard and Meal Tracker add. Same day basis as the
+  // food query above (DB CURDATE). Never fails the summary.
+  let burnCreditedKcal = 0;
+  try {
+    const [[dayRow]] = await db.execute(`SELECT DATE_FORMAT(CURDATE(), '%Y-%m-%d') AS today`);
+    const burn = await getBurnForDay(userId, dayRow.today);
+    burnCreditedKcal = Math.max(0, Math.round(Number(/** @type {any} */ (burn)?.credited) || 0));
+  } catch { burnCreditedKcal = 0; }
 
   return {
+    burnCreditedKcal,
     kcalToday: Number(food.kcal) || 0,
     proteinToday: Number(food.protein) || 0,
     carbsToday: Number(food.carbs) || 0,
@@ -492,8 +509,14 @@ async function getSummaryMetrics(userId, goal) {
 }
 
 /** Deterministic headline from goal + today's numbers (no AI needed). */
+/** Today's calorie budget: base target + credited exercise burn (null without a target). */
+function kcalBudget(goal, metrics) {
+  const base = goal.daily_kcal != null ? Number(goal.daily_kcal) : null;
+  return base != null ? base + (Number(metrics?.burnCreditedKcal) || 0) : null;
+}
+
 function ruleHeadline(goal, metrics) {
-  const kcalTarget = goal.daily_kcal != null ? Number(goal.daily_kcal) : null;
+  const kcalTarget = kcalBudget(goal, metrics);
   const over = kcalTarget != null && metrics.kcalToday > kcalTarget * 1.05;
   const trained = metrics.workoutMinsToday > 0;
   switch (goal.goal_type) {
@@ -517,14 +540,15 @@ function ruleHeadline(goal, metrics) {
 /** Deterministic 3–4 bullet summary built purely from data. */
 function buildRuleSummary(profile, goal, metrics, firstName, nutrition, projection) {
   const bullets = [];
-  const kcalTarget = goal.daily_kcal != null ? Number(goal.daily_kcal) : null;
+  const kcalTarget = kcalBudget(goal, metrics);
   const proteinTarget = goal.protein_g != null ? Number(goal.protein_g) : null;
 
   if (kcalTarget) {
     const prot = proteinTarget
       ? ` · protein ${Math.round(metrics.proteinToday)}/${proteinTarget} g`
       : '';
-    bullets.push(`Nutrition: ${Math.round(metrics.kcalToday).toLocaleString()} of ${kcalTarget.toLocaleString()} kcal today${prot}.`);
+    const credit = metrics.burnCreditedKcal > 0 ? ` (incl. ${metrics.burnCreditedKcal} from exercise)` : '';
+    bullets.push(`Nutrition: ${Math.round(metrics.kcalToday).toLocaleString()} of ${kcalTarget.toLocaleString()} kcal today${credit}${prot}.`);
   } else {
     bullets.push('Nutrition: log meals to track against your goal.');
   }
@@ -588,7 +612,7 @@ const FOOD_POOL = {
  * that close the biggest remaining macro gap.
  */
 function buildNutritionSection(goal, metrics) {
-  const kcalTarget = goal.daily_kcal != null ? Number(goal.daily_kcal) : null;
+  const kcalTarget = kcalBudget(goal, metrics); // base target + credited exercise burn
   const proteinTarget = goal.protein_g != null ? Number(goal.protein_g) : null;
   const carbTarget = goal.carbs_g != null ? Number(goal.carbs_g) : null;
   const fatTarget = goal.fat_g != null ? Number(goal.fat_g) : null;
@@ -664,7 +688,7 @@ function buildProjection(goal, metrics, profile = null) {
   if (Array.isArray(weightTrend) && weightTrend.length >= 2) {
     const first = weightTrend[0];
     const last = weightTrend[weightTrend.length - 1];
-    const days = (new Date(last.date) - new Date(first.date)) / 86_400_000;
+    const days = (new Date(last.date).getTime() - new Date(first.date).getTime()) / 86_400_000;
     if (days >= 5) {
       weeklyRateKg = ((last.weight - first.weight) / days) * 7;
     }
@@ -720,7 +744,7 @@ function buildProjection(goal, metrics, profile = null) {
 /** Optional Gemini enrichment. Returns null on any failure so callers fall back. */
 async function aiSummary(firstName, goal, profile, metrics, nutrition, projection) {
   // firstName is NOT put in the prompt — only used to fill {{name}} afterwards.
-  const kcalTarget = goal.daily_kcal != null ? Number(goal.daily_kcal) : null;
+  const kcalTarget = kcalBudget(goal, metrics);
   const proteinTarget = goal.protein_g != null ? Number(goal.protein_g) : null;
   const nutSection = nutrition
     ? `Remaining today: ${nutrition.gaps?.kcal ?? '—'} kcal, ${nutrition.gaps?.protein ?? '—'}g protein, ${nutrition.gaps?.carbs ?? '—'}g carbs, ${nutrition.gaps?.fat ?? '—'}g fat.`
@@ -777,6 +801,8 @@ async function dailySummary(userId) {
   const signature = JSON.stringify({
     g: goal.goal_type,
     k: Math.round(metrics.kcalToday),
+    b: metrics.burnCreditedKcal,
+    t: [goal.daily_kcal, goal.protein_g, goal.carbs_g, goal.fat_g],
     p: Math.round(metrics.proteinToday),
     w: metrics.workoutMinsToday,
     cw: metrics.currentWeightKg,
@@ -849,4 +875,8 @@ module.exports = {
   getLatestLogs,
   runAnalysis,
   dailySummary,
+  // exported for unit tests
+  kcalBudget,
+  buildNutritionSection,
+  buildRuleSummary,
 };

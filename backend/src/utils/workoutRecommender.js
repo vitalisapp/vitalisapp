@@ -122,7 +122,7 @@ function cleanList(list, allowed = null, max = 50) {
 
 /**
  * @param {object} input
- * @param {string} input.goalType
+ * @param {string} [input.goalType]         falls back to MAINTAIN_WEIGHT
  * @param {string} [input.experience]       BEGINNER | INTERMEDIATE | ADVANCED
  * @param {string} [input.activityLevel]
  * @param {number} [input.bmi]

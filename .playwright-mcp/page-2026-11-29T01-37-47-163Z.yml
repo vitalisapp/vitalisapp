@@ -1,0 +1,91 @@
+- generic [ref=f32e815]:
+  - link "Skip to console content" [ref=f32e816] [cursor=pointer]:
+    - /url: "#admin-main"
+  - complementary "Admin console navigation" [ref=f32e817]:
+    - generic [ref=f32e818]:
+      - link "Vitalis admin home" [ref=f32e819] [cursor=pointer]:
+        - /url: /admin
+        - generic [ref=f32e821]:
+          - generic [ref=f32e822]: Vitalis
+          - generic [ref=f32e823]: Admin console
+      - button "Collapse admin sidebar" [expanded] [ref=f32e824] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f32e825]: left_panel_close
+    - navigation "Admin sections" [ref=f32e827]:
+      - group "Console" [ref=f32e828]:
+        - generic [ref=f32e830]: Console
+        - link "Overview" [ref=f32e831] [cursor=pointer]:
+          - /url: /admin
+          - generic [aria-hidden] [ref=f32e833]: space_dashboard
+        - link "Users" [ref=f32e835] [cursor=pointer]:
+          - /url: /admin/users
+          - generic [aria-hidden] [ref=f32e837]: group
+        - link "Monitoring" [ref=f32e839] [cursor=pointer]:
+          - /url: /admin/monitoring
+          - generic [aria-hidden] [ref=f32e841]: monitor_heart
+      - group "Content" [ref=f32e843]:
+        - generic [ref=f32e845]: Content
+        - link "Content" [ref=f32e846] [cursor=pointer]:
+          - /url: /admin/content
+          - generic [aria-hidden] [ref=f32e848]: library_books
+        - link "AI Usage" [ref=f32e850] [cursor=pointer]:
+          - /url: /admin/ai-usage
+          - generic [aria-hidden] [ref=f32e852]: monitoring
+      - group "Security" [ref=f32e854]:
+        - generic [ref=f32e856]: Security
+        - link "Access QR" [ref=f32e857] [cursor=pointer]:
+          - /url: /admin/access
+          - generic [aria-hidden] [ref=f32e859]: qr_code_2
+        - link "Audit Trail" [ref=f32e861] [cursor=pointer]:
+          - /url: /admin/audit
+          - generic [aria-hidden] [ref=f32e863]: history_edu
+    - generic [ref=f32e865]:
+      - button "Sign out" [ref=f32e866] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f32e868]: logout
+      - link "Admin — profile & settings" [ref=f32e870] [cursor=pointer]:
+        - /url: /admin/profile
+        - generic [ref=f32e871]: A
+        - generic [aria-hidden] [ref=f32e873]:
+          - generic [ref=f32e874]: Admin
+          - generic [ref=f32e875]: Administrator · Elevated access
+        - generic [aria-hidden] [ref=f32e876]: chevron_right
+  - generic [ref=f32e877]:
+    - banner [ref=f32e878]:
+      - search [ref=f32e880]:
+        - generic [aria-hidden] [ref=f32e881]: search
+        - searchbox "Search members by name or email" [ref=f32e882]
+        - generic [aria-hidden] [ref=f32e883]: ↵
+      - generic [ref=f32e884]:
+        - button "Notifications" [ref=f32e886] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f32e887]: notifications
+        - button "Switch to light mode" [pressed] [ref=f32e889] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f32e890]:
+            - generic [aria-hidden] [ref=f32e892]: light_mode
+            - generic [aria-hidden] [ref=f32e894]: dark_mode
+        - button "Account menu" [ref=f32e895] [cursor=pointer]:
+          - generic [ref=f32e896]:
+            - generic [ref=f32e897]: Admin
+            - generic [ref=f32e898]: Administrator
+          - generic [ref=f32e899]:
+            - generic [ref=f32e900]: A
+            - img "Your password is weak — open Profile" [ref=f32e901]: "!"
+          - generic [aria-hidden] [ref=f32e902]: expand_more
+    - main [ref=f32e903]:
+      - generic [ref=f32e904]:
+        - generic [ref=f32e906]:
+          - generic [ref=f32e907]:
+            - generic [ref=f32e908]: Sunday, November 29 · Administration
+            - heading [level=1] [ref=f32e909]:
+              - text: Platform
+              - emphasis [ref=f32e910]: overview.
+            - paragraph [ref=f32e911]: Welcome back, Admin. Live platform health, access and content — the numbers below come straight from the database, and every admin action is audited.
+          - generic [ref=f32e913]:
+            - generic [ref=f32e914]: Live data
+            - button "Export" [disabled] [ref=f32e917]:
+              - generic [aria-hidden] [ref=f32e918]: download
+              - text: Export
+              - generic [aria-hidden] [ref=f32e919]: expand_more
+            - button "Refresh" [disabled] [ref=f32e920]:
+              - generic [aria-hidden] [ref=f32e921]: refresh
+              - text: Refresh
+        - generic "Loading platform overview" [ref=f32e923]:
+          - complementary [ref=f32e965]

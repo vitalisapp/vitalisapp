@@ -1,0 +1,9 @@
+- generic [ref=f18e11]:
+  - generic [ref=f18e12]: search_off
+  - heading "Page not found" [level=1] [ref=f18e13]
+  - paragraph [ref=f18e14]: The link you followed doesn't exist. Check the URL or head back to your dashboard.
+  - generic [ref=f18e15]:
+    - link "Dashboard" [ref=f18e16] [cursor=pointer]:
+      - /url: /dashboard
+    - link "Landing" [ref=f18e17] [cursor=pointer]:
+      - /url: /

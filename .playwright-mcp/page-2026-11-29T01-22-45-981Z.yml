@@ -1,0 +1,27 @@
+- main [ref=f25e11]:
+  - region "Email verification" [ref=f25e12]:
+    - generic [aria-hidden] [ref=f25e14]: smartphone
+    - heading "VERIFY YOUR PHONE" [level=1] [ref=f25e15]
+    - paragraph [ref=f25e16]: Confirm your number to receive a 6-digit code.
+    - generic [ref=f25e17]:
+      - generic [ref=f25e18]: Account email
+      - textbox "Account email" [ref=f25e19]:
+        - /placeholder: you@example.com
+    - generic [ref=f25e20]:
+      - paragraph [ref=f25e21]: Enter the 6-digit code
+      - group "Enter the 6-digit code" [ref=f25e23]:
+        - textbox "Digit 1 of 6" [active] [ref=f25e24]
+        - textbox "Digit 2 of 6" [ref=f25e25]
+        - textbox "Digit 3 of 6" [ref=f25e26]
+        - textbox "Digit 4 of 6" [ref=f25e27]
+        - textbox "Digit 5 of 6" [ref=f25e28]
+        - textbox "Digit 6 of 6" [ref=f25e29]
+      - button "Verify Code" [disabled] [ref=f25e30]
+    - generic [ref=f25e31]:
+      - paragraph [ref=f25e32]:
+        - text: Need a code?
+        - button "Send Code" [ref=f25e33] [cursor=pointer]
+      - paragraph [ref=f25e34]:
+        - text: Wrong number?
+        - button "Change Number" [ref=f25e35] [cursor=pointer]
+    - button "Back to Sign In" [ref=f25e36]

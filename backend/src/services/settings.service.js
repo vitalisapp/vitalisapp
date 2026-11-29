@@ -1,6 +1,8 @@
 const db = require('../config/db');
 
+/** @type {[string, ...string[]]} */
 const ALLOWED_UNITS = ['metric', 'imperial'];
+/** @type {[string, ...string[]]} */
 const ALLOWED_THEMES = ['light', 'dark', 'system'];
 const DEFAULTS = { units: 'metric', step_goal: 8000, theme: 'system' };
 

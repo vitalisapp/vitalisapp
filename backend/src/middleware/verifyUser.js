@@ -131,8 +131,11 @@ function requireRole(role) {
     });
 }
 
+// Attach the helpers to the middleware function itself (it is the module export),
+// so both `require(...)` and `require(...).requireAdmin` keep working and the
+// property types are visible to the type checker.
+verifyUser.COOKIE_NAME = COOKIE_NAME;
+verifyUser.requireAdmin = requireAdmin;
+verifyUser.requireMember = requireMember;
+verifyUser.requireRole = requireRole;
 module.exports = verifyUser;
-module.exports.COOKIE_NAME = COOKIE_NAME;
-module.exports.requireAdmin = requireAdmin;
-module.exports.requireMember = requireMember;
-module.exports.requireRole = requireRole;

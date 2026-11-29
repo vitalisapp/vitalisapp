@@ -22,7 +22,7 @@ const LABEL = {
 };
 
 /**
- * @returns {{ value: string[] }} or {{ error, code }}
+ * @returns {{ value?: string[], error?: string, code?: string }} `value` on success, `error` + `code` on failure
  * `raw` may be an array or a comma string. Undefined → { value: undefined }
  * (caller keeps what is stored).
  */
@@ -75,7 +75,7 @@ function safeWeeklyRate(direction, weightKg) {
 
 /**
  * Validate a target date and judge whether the target weight is realistic by then.
- * @returns {{ value: string|null|undefined, feasibility?: object }} or {{ error, code }}
+ * @returns {{ value?: string|null, feasibility?: object|null, error?: string, code?: string }} `value` on success, `error` + `code` on failure
  */
 function checkTargetDate({ targetDate, weightKg, targetWeightKg, now = new Date() }) {
   if (targetDate === undefined) return { value: undefined };

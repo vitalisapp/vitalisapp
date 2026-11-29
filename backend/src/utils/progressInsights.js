@@ -34,7 +34,7 @@ const addDays = (iso, n) => {
   d.setDate(d.getDate() + n);
   return toISO(d);
 };
-const diffDays = (a, b) => Math.round((parseISO(b) - parseISO(a)) / DAY_MS);
+const diffDays = (a, b) => Math.round((parseISO(b).getTime() - parseISO(a).getTime()) / DAY_MS);
 const round1 = (n) => Math.round(n * 10) / 10;
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const isISO = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v);

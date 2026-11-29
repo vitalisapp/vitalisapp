@@ -27,6 +27,7 @@
     "test:endpoints:generate": "node scripts/generate-endpoint-manifest.js",
     "test:endpoints:check": "node scripts/generate-endpoint-manifest.js --check",
     "lint": "node scripts/check-syntax.js",
+    "typecheck": "tsc -p tsconfig.typecheck.json",
     "start": "node server.js",
     "start:prod": "node start-prod.js",
     "dev": "node --watch server.js",
@@ -73,6 +74,7 @@
   "devDependencies": {
     "@types/node": "^26.6.4",
     "jest": "^30.5.2",
-    "supertest": "^6.3.4"
+    "supertest": "^6.3.4",
+    "typescript": "^5.9.3"
   }
 }

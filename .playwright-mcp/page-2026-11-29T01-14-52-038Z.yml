@@ -1,0 +1,325 @@
+- generic [ref=f10e12]:
+  - complementary "Primary" [ref=f10e13]:
+    - generic [ref=f10e14]:
+      - link "Vitalis dashboard" [ref=f10e15] [cursor=pointer]:
+        - /url: /dashboard
+        - generic [ref=f10e17]: Vitalis
+      - button "Collapse sidebar" [expanded] [ref=f10e18] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f10e19]: left_panel_close
+    - navigation "Primary navigation" [ref=f10e21]:
+      - group "Overview" [ref=f10e22]:
+        - generic [ref=f10e24]: Overview
+        - link "Dashboard" [ref=f10e25] [cursor=pointer]:
+          - /url: /dashboard
+          - generic [aria-hidden] [ref=f10e27]: dashboard
+      - group "Fitness" [ref=f10e29]:
+        - generic [ref=f10e31]: Fitness
+        - link "Nutrition" [ref=f10e32] [cursor=pointer]:
+          - /url: /meal-tracker
+          - generic [aria-hidden] [ref=f10e34]: restaurant
+        - link "Training" [ref=f10e36] [cursor=pointer]:
+          - /url: /workouts
+          - generic [aria-hidden] [ref=f10e38]: exercise
+        - link "Plans" [ref=f10e40] [cursor=pointer]:
+          - /url: /plans
+          - generic [aria-hidden] [ref=f10e42]: book
+        - link "Activity" [ref=f10e44] [cursor=pointer]:
+          - /url: /activity-map
+          - generic [aria-hidden] [ref=f10e46]: directions_run
+        - link "Progress" [ref=f10e48] [cursor=pointer]:
+          - /url: /logs
+          - generic [aria-hidden] [ref=f10e50]: history
+      - group "Social" [ref=f10e52]:
+        - generic [ref=f10e54]: Social
+        - link "Community" [ref=f10e55] [cursor=pointer]:
+          - /url: /community
+          - generic [aria-hidden] [ref=f10e57]: groups
+    - generic [ref=f10e59]:
+      - button "Feedback" [ref=f10e60] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f10e62]: rate_review
+      - button "Log out" [ref=f10e64] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f10e66]: logout
+      - link "User5 — profile & settings" [ref=f10e68] [cursor=pointer]:
+        - /url: /profile
+        - generic [ref=f10e69]: U
+        - generic [aria-hidden] [ref=f10e71]:
+          - generic [ref=f10e72]: User5
+          - generic [ref=f10e73]: Member
+        - generic [aria-hidden] [ref=f10e74]: chevron_right
+  - banner [ref=f10e75]:
+    - generic [ref=f10e79]:
+      - generic [aria-hidden] [ref=f10e80]: search
+      - combobox "Jump to a page" [ref=f10e81]
+      - generic [aria-hidden] [ref=f10e82]: Ctrl K
+    - generic [ref=f10e83]:
+      - button "Notifications (1 unread)" [ref=f10e85] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f10e86]: notifications
+        - generic [aria-hidden]: "1"
+      - button "Switch to light mode" [pressed] [ref=f10e88] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f10e89]:
+          - generic [aria-hidden] [ref=f10e91]: light_mode
+          - generic [aria-hidden] [ref=f10e93]: dark_mode
+      - button "Account menu" [ref=f10e94] [cursor=pointer]:
+        - generic [ref=f10e95]:
+          - generic [ref=f10e96]: User5
+          - generic [ref=f10e97]: Member
+        - generic [ref=f10e98]:
+          - generic [ref=f10e99]: U
+          - img "Your password is weak — open Profile" [ref=f10e100]: "!"
+        - generic [aria-hidden] [ref=f10e101]: expand_more
+  - main [ref=f10e102]:
+    - generic [ref=f10e103]:
+      - generic [ref=f10e104]:
+        - generic [ref=f10e105]:
+          - heading "Progress" [level=1] [ref=f10e106]
+          - paragraph [ref=f10e107]: Your workouts, meals and body measurements over time.
+        - button "Log workout" [ref=f10e110] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f10e111]: add
+          - text: Log workout
+      - generic [ref=f10e112]:
+        - generic [ref=f10e113]:
+          - generic [ref=f10e114]:
+            - generic [ref=f10e115]: Active days
+            - generic [ref=f10e116]: 2 / 7
+            - generic [ref=f10e117]:
+              - generic [aria-hidden] [ref=f10e118]: arrow_downward
+              - text: 2 vs last week
+          - generic [ref=f10e119]:
+            - generic [ref=f10e120]: Active minutes
+            - generic [ref=f10e121]: 0 min
+            - generic [ref=f10e122]:
+              - generic [aria-hidden] [ref=f10e123]: arrow_downward
+              - text: 120 min vs last week
+          - generic [ref=f10e124]:
+            - generic [ref=f10e125]: Days with meals logged
+            - generic [ref=f10e126]: 4 / 7
+            - generic [ref=f10e127]:
+              - generic [aria-hidden] [ref=f10e128]: arrow_downward
+              - text: 3 vs last week
+          - generic [ref=f10e129]:
+            - generic [ref=f10e130]: Weight, 30 days
+            - generic [ref=f10e131]: −0.6 kg
+            - generic [ref=f10e132]: Now 70 kg
+        - region "Trends" [ref=f10e133]:
+          - generic [ref=f10e134]:
+            - generic [ref=f10e135]:
+              - heading "Trends" [level=2] [ref=f10e136]
+              - paragraph [ref=f10e137]: Daily view · last 90 days
+            - generic [ref=f10e138]:
+              - group "Chart range" [ref=f10e139]:
+                - button "Last 30 days" [ref=f10e140] [cursor=pointer]: 30D
+                - button "Last 90 days" [pressed] [ref=f10e141] [cursor=pointer]: 90D
+                - button "Last year" [ref=f10e142] [cursor=pointer]: 1Y
+                - button "All time" [ref=f10e143] [cursor=pointer]: All
+              - button "Refresh chart" [ref=f10e144] [cursor=pointer]:
+                - generic [aria-hidden] [ref=f10e145]: refresh
+          - tablist "Choose a metric" [ref=f10e146]:
+            - tab "Active minutes 210 min" [selected] [ref=f10e147] [cursor=pointer]:
+              - generic [ref=f10e148]: Active minutes
+              - generic [ref=f10e149]: 210 min
+            - tab "Weight 70.0 kg" [ref=f10e150] [cursor=pointer]:
+              - generic [ref=f10e151]: Weight
+              - generic [ref=f10e152]: 70.0 kg
+            - tab "Calories 1,410 kcal" [ref=f10e153] [cursor=pointer]:
+              - generic [ref=f10e154]: Calories
+              - generic [ref=f10e155]: 1,410 kcal
+            - tab "Protein 80 g" [ref=f10e156] [cursor=pointer]:
+              - generic [ref=f10e157]: Protein
+              - generic [ref=f10e158]: 80 g
+            - tab "Waist 80.0 cm" [ref=f10e159] [cursor=pointer]:
+              - generic [ref=f10e160]: Waist
+              - generic [ref=f10e161]: 80.0 cm
+          - generic [ref=f10e162]:
+            - generic [ref=f10e164]:
+              - text: "210"
+              - generic [ref=f10e165]: min
+            - paragraph [ref=f10e166]: "10 sessions in this range · Best day: 30 min"
+          - img "Active minutes over last 90 days" [ref=f10e169]
+        - region "Insights" [ref=f10e170]:
+          - generic [ref=f10e171]:
+            - generic [ref=f10e172]:
+              - heading "Insights" [level=2] [ref=f10e173]
+              - paragraph [ref=f10e174]: Steady progress. Keep building on what is working and close the gaps below.
+            - generic [ref=f10e175]: Steady progress
+          - list [ref=f10e176]:
+            - listitem [ref=f10e177]:
+              - generic [ref=f10e179]:
+                - strong [ref=f10e180]: Training consistency
+                - generic [ref=f10e181]: You trained on 2 of the last 7 days, down from 4 the week before. Aim for at least 3 active days a week.
+            - listitem [ref=f10e182]:
+              - generic [ref=f10e184]:
+                - strong [ref=f10e185]: Active minutes
+                - generic [ref=f10e186]: 0 active minutes this week, 150 short of the 150-minute weekly guideline.
+            - listitem [ref=f10e187]:
+              - generic [ref=f10e189]:
+                - strong [ref=f10e190]: Steady food logging
+                - generic [ref=f10e191]: Meals were logged on 4 of the last 7 days. Good tracking makes your plan more accurate.
+          - generic [ref=f10e192]:
+            - generic [ref=f10e193]: Last 7 days compared with the 7 before, based on your logs.
+            - button "Show all 6" [ref=f10e194] [cursor=pointer]
+        - navigation "Progress sections" [ref=f10e195]:
+          - button "Workouts" [ref=f10e196] [cursor=pointer]
+          - button "Nutrition" [ref=f10e197] [cursor=pointer]
+          - button "Body" [ref=f10e198] [cursor=pointer]
+          - button "Goal" [ref=f10e199] [cursor=pointer]
+          - button "Photos" [ref=f10e200] [cursor=pointer]
+          - button "Export" [ref=f10e201] [cursor=pointer]
+        - generic [ref=f10e203]:
+          - region "Workout calendar" [ref=f10e204]:
+            - generic [ref=f10e205]:
+              - generic [ref=f10e206]:
+                - button "Previous month" [ref=f10e207] [cursor=pointer]:
+                  - generic [aria-hidden] [ref=f10e208]: chevron_left
+                - generic [ref=f10e209]: November 2026
+                - button "Next month" [ref=f10e210] [cursor=pointer]:
+                  - generic [aria-hidden] [ref=f10e211]: chevron_right
+              - generic [ref=f10e212]:
+                - generic [ref=f10e213]: Su
+                - generic [ref=f10e214]: Mo
+                - generic [ref=f10e215]: Tu
+                - generic [ref=f10e216]: We
+                - generic [ref=f10e217]: Th
+                - generic [ref=f10e218]: Fr
+                - generic [ref=f10e219]: Sa
+                - button "2026-11-01" [disabled] [ref=f10e220]: "1"
+                - button "2026-11-02" [disabled] [ref=f10e221]: "2"
+                - button "2026-11-03" [disabled] [ref=f10e222]: "3"
+                - button "2026-11-04" [disabled] [ref=f10e223]: "4"
+                - button "2026-11-05" [disabled] [ref=f10e224]: "5"
+                - button "2026-11-06" [disabled] [ref=f10e225]: "6"
+                - button "2026-11-07" [disabled] [ref=f10e226]: "7"
+                - button "2026-11-08" [disabled] [ref=f10e227]: "8"
+                - button "2026-11-09" [disabled] [ref=f10e228]: "9"
+                - button "2026-11-10, has workouts" [ref=f10e229] [cursor=pointer]: "10"
+                - button "2026-11-11" [disabled] [ref=f10e230]: "11"
+                - button "2026-11-12, has workouts" [ref=f10e231] [cursor=pointer]: "12"
+                - button "2026-11-13" [disabled] [ref=f10e232]: "13"
+                - button "2026-11-14, has workouts" [ref=f10e233] [cursor=pointer]: "14"
+                - button "2026-11-15" [disabled] [ref=f10e234]: "15"
+                - button "2026-11-16, has workouts" [ref=f10e235] [cursor=pointer]: "16"
+                - button "2026-11-17" [disabled] [ref=f10e236]: "17"
+                - button "2026-11-18, has workouts" [ref=f10e237] [cursor=pointer]: "18"
+                - button "2026-11-19" [disabled] [ref=f10e238]: "19"
+                - button "2026-11-20, has workouts" [ref=f10e239] [cursor=pointer]: "20"
+                - button "2026-11-21" [disabled] [ref=f10e240]: "21"
+                - button "2026-11-22, has workouts" [ref=f10e241] [cursor=pointer]: "22"
+                - button "2026-11-23" [disabled] [ref=f10e242]: "23"
+                - button "2026-11-24, has workouts" [ref=f10e243] [cursor=pointer]: "24"
+                - button "2026-11-25" [disabled] [ref=f10e244]: "25"
+                - button "2026-11-26" [disabled] [ref=f10e245]: "26"
+                - button "2026-11-27" [disabled] [ref=f10e246]: "27"
+                - button "2026-11-28" [disabled] [ref=f10e247]: "28"
+                - button "2026-11-29, has workouts" [ref=f10e248] [cursor=pointer]: "29"
+                - button "2026-11-30" [disabled] [ref=f10e249]: "30"
+            - generic [ref=f10e250]:
+              - generic [ref=f10e251]:
+                - generic [ref=f10e252]: "10"
+                - text: Sessions
+              - generic [ref=f10e253]:
+                - generic [ref=f10e254]: "212"
+                - text: Reps
+              - generic [ref=f10e255]:
+                - generic [ref=f10e256]: "8"
+                - text: Completed
+          - region "Workout history" [ref=f10e257]:
+            - generic [ref=f10e259]:
+              - heading "Workout history" [level=2] [ref=f10e260]
+              - paragraph [ref=f10e261]: All time · 10 sessions
+            - list [ref=f10e262]:
+              - listitem [aria-hidden] [ref=f10e263]:
+                - generic [ref=f10e264]: Workout
+                - generic [ref=f10e265]:
+                  - generic [ref=f10e266]: Date
+                  - generic [ref=f10e267]: Reps
+                  - generic [ref=f10e268]: Duration
+                - generic [ref=f10e269]: Status
+              - listitem [ref=f10e270]:
+                - generic [ref=f10e271]:
+                  - strong [ref=f10e272]: squat
+                  - generic [ref=f10e273]: "#VTL-0067"
+                - generic [ref=f10e274]:
+                  - generic [ref=f10e275]: Today, 12:20 AM
+                  - generic [ref=f10e276]: "0"
+                  - generic [ref=f10e277]: —
+                - generic [ref=f10e278]: active
+              - listitem [ref=f10e279]:
+                - generic [ref=f10e280]:
+                  - strong [ref=f10e281]: burpee
+                  - generic [ref=f10e282]: "#VTL-0066"
+                - generic [ref=f10e283]:
+                  - generic [ref=f10e284]: Today, 12:19 AM
+                  - generic [ref=f10e285]: "2"
+                  - generic [ref=f10e286]: 14s
+                - generic [ref=f10e287]: completed
+              - listitem [ref=f10e288]:
+                - generic [ref=f10e289]:
+                  - strong [ref=f10e290]: push-up
+                  - generic [ref=f10e291]: "#VTL-0052"
+                - generic [ref=f10e292]:
+                  - generic [ref=f10e293]: Nov 24, 12:23 AM
+                  - generic [ref=f10e294]: "0"
+                  - generic [ref=f10e295]: —
+                - generic [ref=f10e296]: active
+              - listitem [ref=f10e297]:
+                - generic [ref=f10e298]:
+                  - strong [ref=f10e299]: Squat
+                  - generic [ref=f10e300]: 1 exercise · 3 sets
+                - generic [ref=f10e301]:
+                  - generic [ref=f10e302]: Nov 22, 6:00 AM
+                  - generic [ref=f10e303]: "30"
+                  - generic [ref=f10e304]: 30 min
+                - generic [ref=f10e305]: completed
+              - listitem [ref=f10e306]:
+                - generic [ref=f10e307]:
+                  - strong [ref=f10e308]: Squat
+                  - generic [ref=f10e309]: 1 exercise · 3 sets
+                - generic [ref=f10e310]:
+                  - generic [ref=f10e311]: Nov 20, 6:00 AM
+                  - generic [ref=f10e312]: "30"
+                  - generic [ref=f10e313]: 30 min
+                - generic [ref=f10e314]: completed
+              - listitem [ref=f10e315]:
+                - generic [ref=f10e316]:
+                  - strong [ref=f10e317]: Squat
+                  - generic [ref=f10e318]: 1 exercise · 3 sets
+                - generic [ref=f10e319]:
+                  - generic [ref=f10e320]: Nov 18, 6:00 AM
+                  - generic [ref=f10e321]: "30"
+                  - generic [ref=f10e322]: 30 min
+                - generic [ref=f10e323]: completed
+              - listitem [ref=f10e324]:
+                - generic [ref=f10e325]:
+                  - strong [ref=f10e326]: Squat
+                  - generic [ref=f10e327]: 1 exercise · 3 sets
+                - generic [ref=f10e328]:
+                  - generic [ref=f10e329]: Nov 16, 6:00 AM
+                  - generic [ref=f10e330]: "30"
+                  - generic [ref=f10e331]: 30 min
+                - generic [ref=f10e332]: completed
+              - listitem [ref=f10e333]:
+                - generic [ref=f10e334]:
+                  - strong [ref=f10e335]: Squat
+                  - generic [ref=f10e336]: 1 exercise · 3 sets
+                - generic [ref=f10e337]:
+                  - generic [ref=f10e338]: Nov 14, 6:00 AM
+                  - generic [ref=f10e339]: "30"
+                  - generic [ref=f10e340]: 30 min
+                - generic [ref=f10e341]: completed
+              - listitem [ref=f10e342]:
+                - generic [ref=f10e343]:
+                  - strong [ref=f10e344]: Squat
+                  - generic [ref=f10e345]: 1 exercise · 3 sets
+                - generic [ref=f10e346]:
+                  - generic [ref=f10e347]: Nov 12, 6:00 AM
+                  - generic [ref=f10e348]: "30"
+                  - generic [ref=f10e349]: 30 min
+                - generic [ref=f10e350]: completed
+              - listitem [ref=f10e351]:
+                - generic [ref=f10e352]:
+                  - strong [ref=f10e353]: Squat
+                  - generic [ref=f10e354]: 1 exercise · 3 sets
+                - generic [ref=f10e355]:
+                  - generic [ref=f10e356]: Nov 10, 6:00 AM
+                  - generic [ref=f10e357]: "30"
+                  - generic [ref=f10e358]: 30 min
+                - generic [ref=f10e359]: completed

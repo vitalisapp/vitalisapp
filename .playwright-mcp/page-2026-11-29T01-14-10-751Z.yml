@@ -1,0 +1,670 @@
+- generic [ref=f8e12]:
+  - complementary "Primary" [ref=f8e13]:
+    - generic [ref=f8e14]:
+      - link "Vitalis dashboard" [ref=f8e15] [cursor=pointer]:
+        - /url: /dashboard
+        - generic [ref=f8e17]: Vitalis
+      - button "Collapse sidebar" [expanded] [ref=f8e18] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f8e19]: left_panel_close
+    - navigation "Primary navigation" [ref=f8e21]:
+      - group "Overview" [ref=f8e22]:
+        - generic [ref=f8e24]: Overview
+        - link "Dashboard" [ref=f8e25] [cursor=pointer]:
+          - /url: /dashboard
+          - generic [aria-hidden] [ref=f8e27]: dashboard
+      - group "Fitness" [ref=f8e29]:
+        - generic [ref=f8e31]: Fitness
+        - link "Nutrition" [ref=f8e32] [cursor=pointer]:
+          - /url: /meal-tracker
+          - generic [aria-hidden] [ref=f8e34]: restaurant
+        - link "Training" [ref=f8e36] [cursor=pointer]:
+          - /url: /workouts
+          - generic [aria-hidden] [ref=f8e38]: exercise
+        - link "Plans" [ref=f8e40] [cursor=pointer]:
+          - /url: /plans
+          - generic [aria-hidden] [ref=f8e42]: book
+        - link "Activity" [ref=f8e44] [cursor=pointer]:
+          - /url: /activity-map
+          - generic [aria-hidden] [ref=f8e46]: directions_run
+        - link "Progress" [ref=f8e48] [cursor=pointer]:
+          - /url: /logs
+          - generic [aria-hidden] [ref=f8e50]: history
+      - group "Social" [ref=f8e52]:
+        - generic [ref=f8e54]: Social
+        - link "Community" [ref=f8e55] [cursor=pointer]:
+          - /url: /community
+          - generic [aria-hidden] [ref=f8e57]: groups
+    - generic [ref=f8e59]:
+      - button "Feedback" [ref=f8e60] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f8e62]: rate_review
+      - button "Log out" [ref=f8e64] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f8e66]: logout
+      - link "User5 — profile & settings" [ref=f8e68] [cursor=pointer]:
+        - /url: /profile
+        - generic [ref=f8e69]: U
+        - generic [aria-hidden] [ref=f8e71]:
+          - generic [ref=f8e72]: User5
+          - generic [ref=f8e73]: Member
+        - generic [aria-hidden] [ref=f8e74]: chevron_right
+  - banner [ref=f8e75]:
+    - generic [ref=f8e79]:
+      - generic [aria-hidden] [ref=f8e80]: search
+      - combobox "Jump to a page" [ref=f8e81]
+      - generic [aria-hidden] [ref=f8e82]: Ctrl K
+    - generic [ref=f8e83]:
+      - button "Notifications" [ref=f8e85] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f8e86]: notifications
+      - button "Switch to light mode" [pressed] [ref=f8e88] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f8e89]:
+          - generic [aria-hidden] [ref=f8e91]: light_mode
+          - generic [aria-hidden] [ref=f8e93]: dark_mode
+      - button "Account menu" [ref=f8e94] [cursor=pointer]:
+        - generic [ref=f8e95]:
+          - generic [ref=f8e96]: User5
+          - generic [ref=f8e97]: Member
+        - generic [ref=f8e98]:
+          - generic [ref=f8e99]: U
+          - img "Your password is weak — open Profile" [ref=f8e100]: "!"
+        - generic [aria-hidden] [ref=f8e101]: expand_more
+  - main [ref=f8e102]:
+    - generic [ref=f8e104]:
+      - generic [ref=f8e105]:
+        - generic [ref=f8e106]:
+          - generic [ref=f8e107]: Training plans
+          - heading [level=1] [ref=f8e108]:
+            - text: Find your
+            - emphasis [ref=f8e109]: fitness plan
+          - paragraph [ref=f8e110]: Discover programs built around your goal, equipment and schedule.
+        - generic [ref=f8e111]:
+          - generic [ref=f8e112]:
+            - generic [aria-hidden] [ref=f8e113]: trophy
+            - generic [ref=f8e114]: 11 plans active
+          - button "Preferences" [ref=f8e115]:
+            - generic [aria-hidden] [ref=f8e116]: tune
+          - button "+ New plan" [ref=f8e118] [cursor=pointer]
+      - tablist "Plans sections" [ref=f8e119]:
+        - tab "My Plans 11" [ref=f8e120]:
+          - generic [aria-hidden] [ref=f8e121]: bookmarks
+          - generic [ref=f8e122]: My Plans
+          - generic [ref=f8e123]: "11"
+        - tab "Explore" [selected] [ref=f8e124]:
+          - generic [aria-hidden] [ref=f8e125]: explore
+        - tab "Library" [ref=f8e127]:
+          - generic [aria-hidden] [ref=f8e128]: fitness_center
+        - tab "Levels" [ref=f8e130]:
+          - generic [aria-hidden] [ref=f8e131]: military_tech
+        - tab "History" [ref=f8e133]:
+          - generic [aria-hidden] [ref=f8e134]: history
+      - generic [ref=f8e136]:
+        - generic [ref=f8e137]:
+          - generic [ref=f8e138]:
+            - generic [aria-hidden]: search
+            - searchbox "Search workout plans" [ref=f8e139]
+          - group "Plan categories" [ref=f8e140]:
+            - button "All" [pressed] [ref=f8e141]:
+              - generic [aria-hidden] [ref=f8e142]: grid_view
+              - text: All
+            - button "Strength" [ref=f8e143]:
+              - generic [aria-hidden] [ref=f8e144]: fitness_center
+              - text: Strength
+            - button "Fat Loss" [ref=f8e145]:
+              - generic [aria-hidden] [ref=f8e146]: local_fire_department
+              - text: Fat Loss
+            - button "Recovery" [ref=f8e147]:
+              - generic [aria-hidden] [ref=f8e148]: spa
+              - text: Recovery
+            - button "Cardio" [ref=f8e149]:
+              - generic [aria-hidden] [ref=f8e150]: directions_run
+              - text: Cardio
+            - button "Flexibility" [ref=f8e151]:
+              - generic [aria-hidden] [ref=f8e152]: self_improvement
+              - text: Flexibility
+          - button "Filters" [ref=f8e153]:
+            - generic [aria-hidden] [ref=f8e154]: tune
+            - text: Filters
+        - generic [ref=f8e155]:
+          - generic [ref=f8e158]:
+            - paragraph [ref=f8e159]:
+              - generic [aria-hidden] [ref=f8e160]: play_circle
+              - text: Continue training
+            - paragraph [ref=f8e161]: Foundations of Strength
+            - paragraph [ref=f8e162]: 4 Weeks · Beginner
+          - button "Continue" [ref=f8e163]:
+            - text: Continue
+            - generic [aria-hidden] [ref=f8e164]: arrow_forward
+        - generic [ref=f8e165]:
+          - generic [ref=f8e166]:
+            - heading "Workout plans" [level=3] [ref=f8e167]
+            - paragraph [ref=f8e168]: Programs built around your training focus.
+          - generic [ref=f8e169]: 26 plans
+        - generic [ref=f8e170]:
+          - 'button "Open plan: Foundations of Strength" [ref=f8e171] [cursor=pointer]':
+            - generic [ref=f8e172]:
+              - generic:
+                - generic: Strength
+                - generic: Enrolled
+              - generic: Free
+            - generic [ref=f8e174]:
+              - heading "Foundations of Strength" [level=3] [ref=f8e175]
+              - paragraph [ref=f8e176]: Beginner progressive program
+              - generic [ref=f8e177]:
+                - generic [ref=f8e178]:
+                  - generic [aria-hidden] [ref=f8e179]: schedule
+                  - generic [ref=f8e180]: 4 Weeks
+                - generic [ref=f8e181]:
+                  - generic [aria-hidden] [ref=f8e182]: bolt
+                  - generic [ref=f8e183]: Beginner
+                - generic [ref=f8e184]:
+                  - generic [aria-hidden] [ref=f8e185]: track_changes
+                  - generic [ref=f8e186]: Full-Body Strength & Power
+              - button "Continue training" [ref=f8e188]
+          - 'button "Open plan: Iron Forge Protocol" [ref=f8e189] [cursor=pointer]':
+            - generic [ref=f8e190]:
+              - generic: Strength
+              - generic:
+                - generic:
+                  - generic [aria-hidden]: lock
+                  - text: Level 2
+                - generic: Free
+            - generic [ref=f8e192]:
+              - heading "Iron Forge Protocol" [level=3] [ref=f8e193]
+              - paragraph [ref=f8e194]: Advanced 8-week hypertrophy block
+              - generic [ref=f8e195]:
+                - generic [ref=f8e196]:
+                  - generic [aria-hidden] [ref=f8e197]: schedule
+                  - generic [ref=f8e198]: 8 Weeks
+                - generic [ref=f8e199]:
+                  - generic [aria-hidden] [ref=f8e200]: bolt
+                  - generic [ref=f8e201]: Advanced
+                - generic [ref=f8e202]:
+                  - generic [aria-hidden] [ref=f8e203]: track_changes
+                  - generic [ref=f8e204]: Hypertrophy & Max Strength
+              - button "Iron Forge Protocol is locked. See how to unlock Level 2" [ref=f8e206]:
+                - generic [aria-hidden] [ref=f8e207]: lock
+                - text: Unlock at Level 2
+          - 'button "Open plan: Fat Loss Sprint" [ref=f8e208] [cursor=pointer]':
+            - generic [ref=f8e209]:
+              - generic:
+                - generic: Fat Loss
+                - generic: Enrolled
+              - generic: Free
+            - generic [ref=f8e211]:
+              - heading "Fat Loss Sprint" [level=3] [ref=f8e212]
+              - paragraph [ref=f8e213]: High-intensity 2-week block
+              - generic [ref=f8e214]:
+                - generic [ref=f8e215]:
+                  - generic [aria-hidden] [ref=f8e216]: schedule
+                  - generic [ref=f8e217]: 2 Weeks
+                - generic [ref=f8e218]:
+                  - generic [aria-hidden] [ref=f8e219]: bolt
+                  - generic [ref=f8e220]: Moderate
+                - generic [ref=f8e221]:
+                  - generic [aria-hidden] [ref=f8e222]: track_changes
+                  - generic [ref=f8e223]: Fat Loss
+              - button "Continue training" [ref=f8e225]
+          - 'button "Open plan: Cardio Surge" [ref=f8e226] [cursor=pointer]':
+            - generic [ref=f8e227]:
+              - generic:
+                - generic: Cardio
+                - generic: Enrolled
+              - generic: Free
+            - generic [ref=f8e229]:
+              - heading "Cardio Surge" [level=3] [ref=f8e230]
+              - paragraph [ref=f8e231]: 4-week aerobic base
+              - generic [ref=f8e232]:
+                - generic [ref=f8e233]:
+                  - generic [aria-hidden] [ref=f8e234]: schedule
+                  - generic [ref=f8e235]: 4 Weeks
+                - generic [ref=f8e236]:
+                  - generic [aria-hidden] [ref=f8e237]: bolt
+                  - generic [ref=f8e238]: Moderate
+                - generic [ref=f8e239]:
+                  - generic [aria-hidden] [ref=f8e240]: track_changes
+                  - generic [ref=f8e241]: Cardio Endurance
+              - button "Continue training" [ref=f8e243]
+          - 'button "Open plan: Mobility Reset" [ref=f8e244] [cursor=pointer]':
+            - generic [ref=f8e245]:
+              - generic: Recovery
+              - generic: Free
+            - generic [ref=f8e247]:
+              - heading "Mobility Reset" [level=3] [ref=f8e248]
+              - paragraph [ref=f8e249]: 7-day mobility reset
+              - generic [ref=f8e250]:
+                - generic [ref=f8e251]:
+                  - generic [aria-hidden] [ref=f8e252]: schedule
+                  - generic [ref=f8e253]: 1 Week
+                - generic [ref=f8e254]:
+                  - generic [aria-hidden] [ref=f8e255]: bolt
+                  - generic [ref=f8e256]: Beginner
+                - generic [ref=f8e257]:
+                  - generic [aria-hidden] [ref=f8e258]: track_changes
+                  - generic [ref=f8e259]: Recovery
+              - button "Get access" [ref=f8e261]
+          - 'button "Open plan: Total Flexibility Flow" [ref=f8e262] [cursor=pointer]':
+            - generic [ref=f8e263]:
+              - generic:
+                - generic: Flexibility
+                - generic: Enrolled
+              - generic: Free
+            - generic [ref=f8e265]:
+              - heading "Total Flexibility Flow" [level=3] [ref=f8e266]
+              - paragraph [ref=f8e267]: 2-week flexibility routine
+              - generic [ref=f8e268]:
+                - generic [ref=f8e269]:
+                  - generic [aria-hidden] [ref=f8e270]: schedule
+                  - generic [ref=f8e271]: 2 Weeks
+                - generic [ref=f8e272]:
+                  - generic [aria-hidden] [ref=f8e273]: bolt
+                  - generic [ref=f8e274]: Beginner
+                - generic [ref=f8e275]:
+                  - generic [aria-hidden] [ref=f8e276]: track_changes
+                  - generic [ref=f8e277]: Flexibility
+              - button "Continue training" [ref=f8e279]
+          - 'button "Open plan: Bodyweight Basics" [ref=f8e280] [cursor=pointer]':
+            - generic [ref=f8e281]:
+              - generic:
+                - generic: Strength
+                - generic: Enrolled
+              - generic: Free
+            - generic [ref=f8e283]:
+              - heading "Bodyweight Basics" [level=3] [ref=f8e284]
+              - paragraph [ref=f8e285]: Build a bodyweight routine with squats, scaled push-ups, bridges and core work. Three training days, two mobility days and two rest days per week.
+              - generic [ref=f8e286]:
+                - generic [ref=f8e287]:
+                  - generic [aria-hidden] [ref=f8e288]: schedule
+                  - generic [ref=f8e289]: 4 Weeks
+                - generic [ref=f8e290]:
+                  - generic [aria-hidden] [ref=f8e291]: bolt
+                  - generic [ref=f8e292]: Beginner
+                - generic [ref=f8e293]:
+                  - generic [aria-hidden] [ref=f8e294]: track_changes
+                  - generic [ref=f8e295]: Full Body
+              - generic "11% complete" [ref=f8e296]: 11%
+              - button "Continue training" [ref=f8e301]
+          - 'button "Open plan: Upper Body Foundations" [ref=f8e302] [cursor=pointer]':
+            - generic [ref=f8e303]:
+              - generic:
+                - generic: Strength
+                - generic: Enrolled
+              - generic: Free
+            - generic [ref=f8e305]:
+              - heading "Upper Body Foundations" [level=3] [ref=f8e306]
+              - paragraph [ref=f8e307]: Practice pushing and trunk control without weights. Use knee push-ups as needed and keep every repetition controlled.
+              - generic [ref=f8e308]:
+                - generic [ref=f8e309]:
+                  - generic [aria-hidden] [ref=f8e310]: schedule
+                  - generic [ref=f8e311]: 4 Weeks
+                - generic [ref=f8e312]:
+                  - generic [aria-hidden] [ref=f8e313]: bolt
+                  - generic [ref=f8e314]: Beginner
+                - generic [ref=f8e315]:
+                  - generic [aria-hidden] [ref=f8e316]: track_changes
+                  - generic [ref=f8e317]: Upper Body
+              - button "Continue training" [ref=f8e319]
+          - 'button "Open plan: Lower Body Builder" [ref=f8e320] [cursor=pointer]':
+            - generic [ref=f8e321]:
+              - generic: Strength
+              - generic: Free
+            - generic [ref=f8e323]:
+              - heading "Lower Body Builder" [level=3] [ref=f8e324]
+              - paragraph [ref=f8e325]: Develop leg strength with squats, reverse lunges, glute bridges and calf raises. Alternate training with mobility and rest.
+              - generic [ref=f8e326]:
+                - generic [ref=f8e327]:
+                  - generic [aria-hidden] [ref=f8e328]: schedule
+                  - generic [ref=f8e329]: 4 Weeks
+                - generic [ref=f8e330]:
+                  - generic [aria-hidden] [ref=f8e331]: bolt
+                  - generic [ref=f8e332]: Moderate
+                - generic [ref=f8e333]:
+                  - generic [aria-hidden] [ref=f8e334]: track_changes
+                  - generic [ref=f8e335]: Lower Body
+              - button "Get access" [ref=f8e337]
+          - 'button "Open plan: Core Control" [ref=f8e338] [cursor=pointer]':
+            - generic [ref=f8e339]:
+              - generic: Strength
+              - generic: Free
+            - generic [ref=f8e341]:
+              - heading "Core Control" [level=3] [ref=f8e342]
+              - paragraph [ref=f8e343]: Build trunk stability with dead bugs, bird dogs, planks and side planks. Short sessions emphasize steady breathing and control.
+              - generic [ref=f8e344]:
+                - generic [ref=f8e345]:
+                  - generic [aria-hidden] [ref=f8e346]: schedule
+                  - generic [ref=f8e347]: 2 Weeks
+                - generic [ref=f8e348]:
+                  - generic [aria-hidden] [ref=f8e349]: bolt
+                  - generic [ref=f8e350]: Beginner
+                - generic [ref=f8e351]:
+                  - generic [aria-hidden] [ref=f8e352]: track_changes
+                  - generic [ref=f8e353]: Core
+              - button "Get access" [ref=f8e355]
+          - 'button "Open plan: Everyday Strength Circuit" [ref=f8e356] [cursor=pointer]':
+            - generic [ref=f8e357]:
+              - generic: Strength
+              - generic: Free
+            - generic [ref=f8e359]:
+              - heading "Everyday Strength Circuit" [level=3] [ref=f8e360]
+              - paragraph [ref=f8e361]: Repeat a balanced bodyweight circuit three times weekly, with dedicated mobility and rest days between sessions.
+              - generic [ref=f8e362]:
+                - generic [ref=f8e363]:
+                  - generic [aria-hidden] [ref=f8e364]: schedule
+                  - generic [ref=f8e365]: 4 Weeks
+                - generic [ref=f8e366]:
+                  - generic [aria-hidden] [ref=f8e367]: bolt
+                  - generic [ref=f8e368]: Moderate
+                - generic [ref=f8e369]:
+                  - generic [aria-hidden] [ref=f8e370]: track_changes
+                  - generic [ref=f8e371]: Full Body
+              - button "Get access" [ref=f8e373]
+          - 'button "Open plan: Low Impact Cardio Start" [ref=f8e374] [cursor=pointer]':
+            - generic [ref=f8e375]:
+              - generic: Cardio
+              - generic: Free
+            - generic [ref=f8e377]:
+              - heading "Low Impact Cardio Start" [level=3] [ref=f8e378]
+              - paragraph [ref=f8e379]: Build an aerobic habit with marching, step jacks, side steps and standing knee lifts. No jumping or equipment required.
+              - generic [ref=f8e380]:
+                - generic [ref=f8e381]:
+                  - generic [aria-hidden] [ref=f8e382]: schedule
+                  - generic [ref=f8e383]: 2 Weeks
+                - generic [ref=f8e384]:
+                  - generic [aria-hidden] [ref=f8e385]: bolt
+                  - generic [ref=f8e386]: Beginner
+                - generic [ref=f8e387]:
+                  - generic [aria-hidden] [ref=f8e388]: track_changes
+                  - generic [ref=f8e389]: Cardio Endurance
+              - button "Get access" [ref=f8e391]
+          - 'button "Open plan: Cardio Rhythm" [ref=f8e392] [cursor=pointer]':
+            - generic [ref=f8e393]:
+              - generic: Cardio
+              - generic: Free
+            - generic [ref=f8e395]:
+              - heading "Cardio Rhythm" [level=3] [ref=f8e396]
+              - paragraph [ref=f8e397]: Practice timed bodyweight cardio intervals with recovery between sets. Keep a pace you can maintain throughout the session.
+              - generic [ref=f8e398]:
+                - generic [ref=f8e399]:
+                  - generic [aria-hidden] [ref=f8e400]: schedule
+                  - generic [ref=f8e401]: 4 Weeks
+                - generic [ref=f8e402]:
+                  - generic [aria-hidden] [ref=f8e403]: bolt
+                  - generic [ref=f8e404]: Moderate
+                - generic [ref=f8e405]:
+                  - generic [aria-hidden] [ref=f8e406]: track_changes
+                  - generic [ref=f8e407]: Cardio Endurance
+              - button "Get access" [ref=f8e409]
+          - 'button "Open plan: Steady Movement Habit" [ref=f8e410] [cursor=pointer]':
+            - generic [ref=f8e411]:
+              - generic:
+                - generic: Cardio
+                - generic: Enrolled
+              - generic: Free
+            - generic [ref=f8e413]:
+              - heading "Steady Movement Habit" [level=3] [ref=f8e414]
+              - paragraph [ref=f8e415]: Establish a regular movement routine with low-impact intervals, gentle mobility and scheduled rest days.
+              - generic [ref=f8e416]:
+                - generic [ref=f8e417]:
+                  - generic [aria-hidden] [ref=f8e418]: schedule
+                  - generic [ref=f8e419]: 4 Weeks
+                - generic [ref=f8e420]:
+                  - generic [aria-hidden] [ref=f8e421]: bolt
+                  - generic [ref=f8e422]: Beginner
+                - generic [ref=f8e423]:
+                  - generic [aria-hidden] [ref=f8e424]: track_changes
+                  - generic [ref=f8e425]: Full Body
+              - button "Continue training" [ref=f8e427]
+          - 'button "Open plan: Full Body Conditioning" [ref=f8e428] [cursor=pointer]':
+            - generic [ref=f8e429]:
+              - generic:
+                - generic: Fat Loss
+                - generic: Enrolled
+              - generic: Free
+            - generic [ref=f8e431]:
+              - heading "Full Body Conditioning" [level=3] [ref=f8e432]
+              - paragraph [ref=f8e433]: Combine bodyweight strength and timed cardio to support general conditioning. Includes mobility sessions and rest days.
+              - generic [ref=f8e434]:
+                - generic [ref=f8e435]:
+                  - generic [aria-hidden] [ref=f8e436]: schedule
+                  - generic [ref=f8e437]: 4 Weeks
+                - generic [ref=f8e438]:
+                  - generic [aria-hidden] [ref=f8e439]: bolt
+                  - generic [ref=f8e440]: Moderate
+                - generic [ref=f8e441]:
+                  - generic [aria-hidden] [ref=f8e442]: track_changes
+                  - generic [ref=f8e443]: Full Body
+              - button "Continue training" [ref=f8e445]
+          - 'button "Open plan: Quick Conditioning Circuit" [ref=f8e446] [cursor=pointer]':
+            - generic [ref=f8e447]:
+              - generic:
+                - generic: Fat Loss
+                - generic: Enrolled
+              - generic: Free
+            - generic [ref=f8e449]:
+              - heading "Quick Conditioning Circuit" [level=3] [ref=f8e450]
+              - paragraph [ref=f8e451]: Short strength-and-cardio sessions for a busy schedule. Use controlled repetitions and take the prescribed rest between sets.
+              - generic [ref=f8e452]:
+                - generic [ref=f8e453]:
+                  - generic [aria-hidden] [ref=f8e454]: schedule
+                  - generic [ref=f8e455]: 2 Weeks
+                - generic [ref=f8e456]:
+                  - generic [aria-hidden] [ref=f8e457]: bolt
+                  - generic [ref=f8e458]: Moderate
+                - generic [ref=f8e459]:
+                  - generic [aria-hidden] [ref=f8e460]: track_changes
+                  - generic [ref=f8e461]: Full Body
+              - button "Continue training" [ref=f8e463]
+          - 'button "Open plan: Desk Break Mobility" [ref=f8e464] [cursor=pointer]':
+            - generic [ref=f8e465]:
+              - generic: Recovery
+              - generic: Free
+            - generic [ref=f8e467]:
+              - heading "Desk Break Mobility" [level=3] [ref=f8e468]
+              - paragraph [ref=f8e469]: Gentle cat-cow, hip circles, child pose and breathing sessions for breaks from sitting. Stay within a comfortable range.
+              - generic [ref=f8e470]:
+                - generic [ref=f8e471]:
+                  - generic [aria-hidden] [ref=f8e472]: schedule
+                  - generic [ref=f8e473]: 1 Week
+                - generic [ref=f8e474]:
+                  - generic [aria-hidden] [ref=f8e475]: bolt
+                  - generic [ref=f8e476]: Beginner
+                - generic [ref=f8e477]:
+                  - generic [aria-hidden] [ref=f8e478]: track_changes
+                  - generic [ref=f8e479]: Mobility
+              - button "Get access" [ref=f8e481]
+          - 'button "Open plan: Gentle Recovery Week" [ref=f8e482] [cursor=pointer]':
+            - generic [ref=f8e483]:
+              - generic: Recovery
+              - generic: Free
+            - generic [ref=f8e485]:
+              - heading "Gentle Recovery Week" [level=3] [ref=f8e486]
+              - paragraph [ref=f8e487]: A week of easy mobility and breathing with two full rest days. Keep the sessions relaxed rather than strenuous.
+              - generic [ref=f8e488]:
+                - generic [ref=f8e489]:
+                  - generic [aria-hidden] [ref=f8e490]: schedule
+                  - generic [ref=f8e491]: 1 Week
+                - generic [ref=f8e492]:
+                  - generic [aria-hidden] [ref=f8e493]: bolt
+                  - generic [ref=f8e494]: Beginner
+                - generic [ref=f8e495]:
+                  - generic [aria-hidden] [ref=f8e496]: track_changes
+                  - generic [ref=f8e497]: Recovery
+              - button "Get access" [ref=f8e499]
+          - 'button "Open plan: Hip Mobility Practice" [ref=f8e500] [cursor=pointer]':
+            - generic [ref=f8e501]:
+              - generic: Flexibility
+              - generic: Free
+            - generic [ref=f8e503]:
+              - heading "Hip Mobility Practice" [level=3] [ref=f8e504]
+              - paragraph [ref=f8e505]: Practice comfortable hip and lower-body mobility with controlled stretches. Avoid bouncing and never force the range.
+              - generic [ref=f8e506]:
+                - generic [ref=f8e507]:
+                  - generic [aria-hidden] [ref=f8e508]: schedule
+                  - generic [ref=f8e509]: 2 Weeks
+                - generic [ref=f8e510]:
+                  - generic [aria-hidden] [ref=f8e511]: bolt
+                  - generic [ref=f8e512]: Beginner
+                - generic [ref=f8e513]:
+                  - generic [aria-hidden] [ref=f8e514]: track_changes
+                  - generic [ref=f8e515]: Lower Body
+              - button "Get access" [ref=f8e517]
+          - 'button "Open plan: Evening Stretch Routine" [ref=f8e518] [cursor=pointer]':
+            - generic [ref=f8e519]:
+              - generic: Flexibility
+              - generic: Free
+            - generic [ref=f8e521]:
+              - heading "Evening Stretch Routine" [level=3] [ref=f8e522]
+              - paragraph [ref=f8e523]: Wind down with gentle hamstring, calf, hip-flexor and child-pose holds. Includes two rest days per week.
+              - generic [ref=f8e524]:
+                - generic [ref=f8e525]:
+                  - generic [aria-hidden] [ref=f8e526]: schedule
+                  - generic [ref=f8e527]: 2 Weeks
+                - generic [ref=f8e528]:
+                  - generic [aria-hidden] [ref=f8e529]: bolt
+                  - generic [ref=f8e530]: Beginner
+                - generic [ref=f8e531]:
+                  - generic [aria-hidden] [ref=f8e532]: track_changes
+                  - generic [ref=f8e533]: Flexibility
+              - button "Get access" [ref=f8e535]
+          - 'button "Open plan: Athletic Bodyweight Prep" [ref=f8e536] [cursor=pointer]':
+            - generic [ref=f8e537]:
+              - generic: Strength
+              - generic: Free
+            - generic [ref=f8e539]:
+              - heading "Athletic Bodyweight Prep" [level=3] [ref=f8e540]
+              - paragraph [ref=f8e541]: Build a base of leg strength and trunk control using reverse lunges, squats, shoulder taps and bird dogs.
+              - generic [ref=f8e542]:
+                - generic [ref=f8e543]:
+                  - generic [aria-hidden] [ref=f8e544]: schedule
+                  - generic [ref=f8e545]: 4 Weeks
+                - generic [ref=f8e546]:
+                  - generic [aria-hidden] [ref=f8e547]: bolt
+                  - generic [ref=f8e548]: Moderate
+                - generic [ref=f8e549]:
+                  - generic [aria-hidden] [ref=f8e550]: track_changes
+                  - generic [ref=f8e551]: Full Body
+              - button "Get access" [ref=f8e553]
+          - 'button "Open plan: Advanced Strength Builder" [ref=f8e554] [cursor=pointer]':
+            - generic [ref=f8e555]:
+              - generic [ref=f8e557]:
+                - generic [aria-hidden] [ref=f8e558]: A
+                - generic [aria-hidden] [ref=f8e559]: fitness_center
+              - generic: Strength
+              - generic:
+                - generic:
+                  - generic [aria-hidden]: lock
+                  - text: Level 2
+                - generic: Free
+            - generic [ref=f8e560]:
+              - heading "Advanced Strength Builder" [level=3] [ref=f8e561]
+              - paragraph [ref=f8e562]: Unlocked at Level 2. Higher-volume bodyweight strength with tempo work and longer holds. Warm up fully and keep perfect form on every rep.
+              - generic [ref=f8e563]:
+                - generic [ref=f8e564]:
+                  - generic [aria-hidden] [ref=f8e565]: schedule
+                  - generic [ref=f8e566]: 4 Weeks
+                - generic [ref=f8e567]:
+                  - generic [aria-hidden] [ref=f8e568]: bolt
+                  - generic [ref=f8e569]: Advanced
+                - generic [ref=f8e570]:
+                  - generic [aria-hidden] [ref=f8e571]: track_changes
+                  - generic [ref=f8e572]: Strength
+              - button "Advanced Strength Builder is locked. See how to unlock Level 2" [ref=f8e574]:
+                - generic [aria-hidden] [ref=f8e575]: lock
+                - text: Unlock at Level 2
+          - 'button "Open plan: Elite Strength Block" [ref=f8e576] [cursor=pointer]':
+            - generic [ref=f8e577]:
+              - generic [ref=f8e579]:
+                - generic [aria-hidden] [ref=f8e580]: E
+                - generic [aria-hidden] [ref=f8e581]: fitness_center
+              - generic: Strength
+              - generic:
+                - generic:
+                  - generic [aria-hidden]: lock
+                  - text: Level 3
+                - generic: Free
+            - generic [ref=f8e582]:
+              - heading "Elite Strength Block" [level=3] [ref=f8e583]
+              - paragraph [ref=f8e584]: Unlocked at Level 3. Demanding strength sessions with high volume and slow eccentrics. Stop a set early if your form breaks down.
+              - generic [ref=f8e585]:
+                - generic [ref=f8e586]:
+                  - generic [aria-hidden] [ref=f8e587]: schedule
+                  - generic [ref=f8e588]: 4 Weeks
+                - generic [ref=f8e589]:
+                  - generic [aria-hidden] [ref=f8e590]: bolt
+                  - generic [ref=f8e591]: Extreme
+                - generic [ref=f8e592]:
+                  - generic [aria-hidden] [ref=f8e593]: track_changes
+                  - generic [ref=f8e594]: Strength
+              - button "Elite Strength Block is locked. See how to unlock Level 3" [ref=f8e596]:
+                - generic [aria-hidden] [ref=f8e597]: lock
+                - text: Unlock at Level 3
+          - 'button "Open plan: Elite Conditioning" [ref=f8e598] [cursor=pointer]':
+            - generic [ref=f8e599]:
+              - generic [ref=f8e601]:
+                - generic [aria-hidden] [ref=f8e602]: E
+                - generic [aria-hidden] [ref=f8e603]: bolt
+              - generic: Performance
+              - generic:
+                - generic:
+                  - generic [aria-hidden]: lock
+                  - text: Level 3
+                - generic: Free
+            - generic [ref=f8e604]:
+              - heading "Elite Conditioning" [level=3] [ref=f8e605]
+              - paragraph [ref=f8e606]: Unlocked at Level 3. Hard conditioning intervals for experienced trainees. Includes jumping; swap in step-based versions if impact bothers your joints.
+              - generic [ref=f8e607]:
+                - generic [ref=f8e608]:
+                  - generic [aria-hidden] [ref=f8e609]: schedule
+                  - generic [ref=f8e610]: 2 Weeks
+                - generic [ref=f8e611]:
+                  - generic [aria-hidden] [ref=f8e612]: bolt
+                  - generic [ref=f8e613]: Extreme
+                - generic [ref=f8e614]:
+                  - generic [aria-hidden] [ref=f8e615]: track_changes
+                  - generic [ref=f8e616]: Performance
+              - button "Elite Conditioning is locked. See how to unlock Level 3" [ref=f8e618]:
+                - generic [aria-hidden] [ref=f8e619]: lock
+                - text: Unlock at Level 3
+          - 'button "Open plan: Sheshsh" [ref=f8e620] [cursor=pointer]':
+            - generic [ref=f8e621]:
+              - generic [ref=f8e623]:
+                - generic [aria-hidden] [ref=f8e624]: S
+                - generic [aria-hidden] [ref=f8e625]: fitness_center
+              - generic:
+                - generic: General
+                - generic: Mine
+              - generic: Free
+            - generic [ref=f8e626]:
+              - heading "Sheshsh" [level=3] [ref=f8e627]
+              - paragraph [ref=f8e628]: bbs
+              - generic [ref=f8e629]:
+                - generic [ref=f8e630]:
+                  - generic [aria-hidden] [ref=f8e631]: schedule
+                  - generic [ref=f8e632]: 7 days
+                - generic [ref=f8e633]:
+                  - generic [aria-hidden] [ref=f8e634]: bolt
+                  - generic [ref=f8e635]: Moderate
+                - generic [ref=f8e636]:
+                  - generic [aria-hidden] [ref=f8e637]: track_changes
+                  - generic [ref=f8e638]: General
+              - button "Continue training" [ref=f8e640]
+          - 'button "Open plan: jahahahha" [ref=f8e641] [cursor=pointer]':
+            - generic [ref=f8e642]:
+              - generic [ref=f8e644]:
+                - generic [aria-hidden] [ref=f8e645]: J
+                - generic [aria-hidden] [ref=f8e646]: fitness_center
+              - generic:
+                - generic: General
+                - generic: Mine
+              - generic: Free
+            - generic [ref=f8e647]:
+              - heading "jahahahha" [level=3] [ref=f8e648]
+              - paragraph [ref=f8e649]: hahahah
+              - generic [ref=f8e650]:
+                - generic [ref=f8e651]:
+                  - generic [aria-hidden] [ref=f8e652]: schedule
+                  - generic [ref=f8e653]: 7 days
+                - generic [ref=f8e654]:
+                  - generic [aria-hidden] [ref=f8e655]: bolt
+                  - generic [ref=f8e656]: Moderate
+                - generic [ref=f8e657]:
+                  - generic [aria-hidden] [ref=f8e658]: track_changes
+                  - generic [ref=f8e659]: General
+              - button "Continue training" [ref=f8e661]
