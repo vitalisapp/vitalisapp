@@ -21,6 +21,9 @@ const { CATEGORIES, describeFood } = require("../utils/foodTraits");
 const { findDish, referenceOf } = require("../utils/filipinoDishes");
 const { REVIEW_REASONS } = require("../utils/dishReview");
 const foodImages = require("./foodImage.service");
+const { applyTargetOverridesToRow } = require("./nutrientGoals.service");
+const { getBurnForDay } = require("./energy.service");
+const { remainingToday } = require("../utils/taskNotifications");
 
 // Module 4 — persisted meal slot. The manual form used to stuff the meal type
 // into `serving` and the diary reverse-engineered it by string-matching; now
@@ -556,20 +559,31 @@ async function getMealContext(userId) {
   return { email: user?.email || null, summary };
 }
 
-function buildMealNotification(summary) {
-  return `Meal logged! Today: ${Math.round(summary.calories)} kcal | P: ${Math.round(summary.protein)}g | C: ${Math.round(summary.carbs)}g | F: ${Math.round(summary.fat)}g | Sat:${Number(summary.saturated_fat || 0).toFixed(1)}g Trans:${Number(summary.trans_fat || 0).toFixed(1)}g`;
-}
-
-async function insertNotification(userId, message) {
-  // NUTRITION category so the meal notification gets its own color.
+/**
+ * What is left of today after the meals logged so far, on the SAME basis as the
+ * Meal Tracker / Dashboard: effective targets (a saved override beats the plan
+ * value) and the exercise burn credited back to the budget. Fail-soft: null when
+ * there is no goal or anything is unavailable — the notification then simply
+ * omits the "left today" part.
+ */
+async function getRemainingToday(userId, summary) {
   try {
-    await db.execute(
-      "INSERT INTO notifications (user_id, message, type, category) VALUES (?, ?, 'success', 'NUTRITION')",
-      [userId, message],
+    const [[g]] = await db.execute(
+      `SELECT daily_kcal, protein_g, carbs_g, fat_g FROM fitness_goals
+        WHERE user_id = ? AND status = 'active' ORDER BY id DESC LIMIT 1`,
+      [userId],
     );
-  } catch (e) {
-    if (e.code !== "ER_BAD_FIELD_ERROR") throw e; // pre-category schema
-    await db.execute("INSERT INTO notifications (user_id, message) VALUES (?, ?)", [userId, message]);
+    if (!g) return null;
+    const goal = await applyTargetOverridesToRow(userId, g);
+    let creditedKcal = 0;
+    try {
+      const [[day]] = await db.execute(`SELECT DATE_FORMAT(CURDATE(), '%Y-%m-%d') AS today`);
+      const burn = await getBurnForDay(userId, day.today);
+      creditedKcal = Math.round(Number(/** @type {any} */ (burn)?.credited) || 0);
+    } catch { creditedKcal = 0; }
+    return remainingToday({ goal, summary, creditedKcal });
+  } catch {
+    return null;
   }
 }
 
@@ -708,8 +722,7 @@ module.exports = {
   suggestPlan,
   saveFoodLog,
   getMealContext,
-  buildMealNotification,
-  insertNotification,
+  getRemainingToday,
   listFoodLogs,
   deleteFoodLog,
   searchFoodCatalog,

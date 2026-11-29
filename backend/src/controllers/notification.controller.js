@@ -99,9 +99,10 @@ async function post(req, res, next) {
     if (/\b0 reps?\b/i.test(text) && !/goal|target/i.test(text)) {
       return res.status(422).json({ error: 'Empty workout — notification suppressed' });
     }
-    const { category: cat } = await notificationService.createNotification(user_id, text, type, category);
+    const { category: cat, id } = await notificationService.createNotification(user_id, text, type, category);
     const clientKey = String(user_id);
-    broadcast(clientKey, { message: text, type, category: cat });
+    // source 'client': created by the user's own request (never sounds an alert).
+    broadcast(clientKey, { id, message: text, type, category: cat, source: 'client' });
     res.json({ success: true });
   } catch (err) { next(err); }
 }
@@ -137,10 +138,13 @@ async function notifyUser(userId, { message, type = 'info', category = 'SYSTEM',
   const text = String(message || '').trim();
   if (!text) return false;
   try {
-    const { category: cat } = await notificationService.createNotification(
+    const { category: cat, id } = await notificationService.createNotification(
       userId, text, type, category, source
     );
-    broadcast(String(userId), { message: text, type, category: cat });
+    // id + source are additive: older clients simply ignore them. The frontend
+    // uses id to dedupe the alert sound across tabs and source to stay silent
+    // for self-logged confirmations ('task').
+    broadcast(String(userId), { id, message: text, type, category: cat, source: source || null });
     return true;
   } catch (err) {
     if (process.env.NODE_ENV !== 'production') {

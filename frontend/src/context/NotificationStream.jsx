@@ -2,6 +2,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef } from 'react';
 import { API_BASE_URL } from '../app/config/env.js';
 import { useAuth } from '../hooks/useAuth.jsx';
+import { notificationSound } from '../lib/notificationSound.js';
+import { clearAppBadge } from '../lib/appBadge.js';
 
 const NotificationStreamContext = createContext({
   subscribe: /** @type {(fn: (notification: any) => void) => () => void} */ (() => () => {}),
@@ -26,7 +28,13 @@ export const NotificationStreamProvider = ({ children = undefined }) => {
     let retryDelay = 3000;
     let destroyed = false;
 
+    // Alert sound: once per live event, here at the single source of truth (one
+    // EventSource per tab), so it can't double up with however many components
+    // subscribe. Best-effort — play() never throws and never blocks delivery.
+    notificationSound.arm();
+
     const emit = (payload) => {
+      notificationSound.play(payload, userId).catch(() => {});
       for (const fn of [...listeners.current]) {
         try {
           fn(payload);
@@ -90,6 +98,10 @@ export const NotificationStreamProvider = ({ children = undefined }) => {
       destroyed = true;
       clearTimeout(retryTimer);
       es?.close();
+      // Logout / account switch: forget per-session sound state (mute setting stays per user).
+      notificationSound.disarm();
+      notificationSound.reset();
+      clearAppBadge(); // the previous user's unread count must not linger on the icon
     };
   }, [userId]);
 

@@ -342,9 +342,9 @@
     "semantic_hash": ""
   },
   "backend/src/controllers/foodLogs.controller.js": {
-    "mtime": 1795311205.2791724,
-    "seen": 1795311886.0894766,
-    "ast_hash": "97d6c7588526e44b946375e1b0f81b39",
+    "mtime": 1795939840.4015644,
+    "seen": 1795939940.1355815,
+    "ast_hash": "868e0af47f7deb003e2e9979762d87d9",
     "semantic_hash": ""
   },
   "backend/src/controllers/forgotpassword.controller.js": {
@@ -372,9 +372,9 @@
     "semantic_hash": ""
   },
   "backend/src/controllers/notification.controller.js": {
-    "mtime": 1795932480.8939888,
-    "seen": 1795932681.1897664,
-    "ast_hash": "07e3cfc07b28655309bc6d5d4accac3c",
+    "mtime": 1795936129.0874977,
+    "seen": 1795936567.999675,
+    "ast_hash": "38e8c7e4c72dfda4469a9e9f937aaa9c",
     "semantic_hash": ""
   },
   "backend/src/controllers/nutrientGoals.controller.js": {
@@ -822,9 +822,9 @@
     "semantic_hash": ""
   },
   "backend/src/services/foodLogs.service.js": {
-    "mtime": 1795932481.0207207,
-    "seen": 1795932681.2270794,
-    "ast_hash": "2da46354435f11e4f8fcf20c5216095d",
+    "mtime": 1795938572.761298,
+    "seen": 1795938786.5803754,
+    "ast_hash": "1f9f78f6796127a30c9cfe7e4c491e74",
     "semantic_hash": ""
   },
   "backend/src/services/forgotpassword.service.js": {
@@ -852,9 +852,9 @@
     "semantic_hash": ""
   },
   "backend/src/services/notification.service.js": {
-    "mtime": 1795311205.397144,
-    "seen": 1795311886.0954423,
-    "ast_hash": "b1202e374a9feacfe749d5ff106d4574",
+    "mtime": 1795937426.5007646,
+    "seen": 1795937615.2632575,
+    "ast_hash": "35c75b05ca6e23237ccd5d48aaf5cd61",
     "semantic_hash": ""
   },
   "backend/src/services/nutrientGoals.service.js": {
@@ -1278,9 +1278,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/Topbar.jsx": {
-    "mtime": 1795655780.1321526,
-    "seen": 1795655922.801519,
-    "ast_hash": "b6490e8f615546f1390eda5f5d08ecb5",
+    "mtime": 1795937981.1347492,
+    "seen": 1795938024.063876,
+    "ast_hash": "173572aa1bf571a8f5d66e9b8331c70b",
     "semantic_hash": ""
   },
   "frontend/src/components/app/AccountPageShell.jsx": {
@@ -1386,9 +1386,9 @@
     "semantic_hash": ""
   },
   "frontend/src/context/NotificationStream.jsx": {
-    "mtime": 1795311205.6790605,
-    "seen": 1795311886.1033256,
-    "ast_hash": "99c26dd8957231963f2d551059dcd45a",
+    "mtime": 1795937456.8260424,
+    "seen": 1795937615.2943726,
+    "ast_hash": "b502cf4eedbb3a45d31ac1e46fa66597",
     "semantic_hash": ""
   },
   "frontend/src/context/NotificationSystem.jsx": {
@@ -3102,9 +3102,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/user/Preferences/components/ReminderSettings.jsx": {
-    "mtime": 1795311206.1070075,
-    "seen": 1795311886.1096888,
-    "ast_hash": "16b02d861b4d7d0b1a1e5b90e0f2dda4",
+    "mtime": 1795936193.4675856,
+    "seen": 1795936568.178926,
+    "ast_hash": "7026c4f905176e21f06b95db3f77a997",
     "semantic_hash": ""
   },
   "backend/scripts/fillFoodImages.js": {
@@ -3264,9 +3264,9 @@
     "semantic_hash": ""
   },
   "backend/src/utils/taskNotifications.js": {
-    "mtime": 1795932481.0475736,
-    "seen": 1795932681.2476811,
-    "ast_hash": "05a471c5743d3b049122e56f8c2ec4d4",
+    "mtime": 1795939840.4005623,
+    "seen": 1795939940.2035322,
+    "ast_hash": "d20f2f0e2f01d29a8eb6b3bfae44a507",
     "semantic_hash": ""
   },
   "backend/tests/unit/task-notifications-wiring.test.js": {
@@ -3324,9 +3324,9 @@
     "semantic_hash": ""
   },
   "frontend/vercel.json": {
-    "mtime": 1795681641.7632618,
-    "seen": 1795770914.5672667,
-    "ast_hash": "a46c8f752a712778727320c37eef2d0a",
+    "mtime": 1795936204.6174214,
+    "seen": 1795936568.2003853,
+    "ast_hash": "c3ad2332c3e4817f733489fc55762770",
     "semantic_hash": ""
   },
   "frontend/public/plans/athletic-bodyweight-prep.jpg": {
@@ -6735,6 +6735,360 @@
     "mtime": 1795934085.3777368,
     "seen": 1795934179.124197,
     "ast_hash": "ebabc5e81b615d2763e60e145447e205",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-36-03-678Z.yml": {
+    "mtime": 1795934163.6850913,
+    "seen": 1795936567.9716187,
+    "ast_hash": "52105b93dd2006db85509f09adb700cc",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-36-05-730Z.yml": {
+    "mtime": 1795934165.7368302,
+    "seen": 1795936567.9716265,
+    "ast_hash": "9534198c7f56306b620f77c2e8b58b2d",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-39-12-847Z.yml": {
+    "mtime": 1795934352.86088,
+    "seen": 1795936567.971631,
+    "ast_hash": "3830d61b6d9cc4f6a0e803450114f95a",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-39-14-976Z.yml": {
+    "mtime": 1795934354.9875011,
+    "seen": 1795936567.9716353,
+    "ast_hash": "1e26828ce8060bcd410f681ae995fe95",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-39-23-181Z.yml": {
+    "mtime": 1795934363.18488,
+    "seen": 1795936567.9716394,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-39-27-395Z.yml": {
+    "mtime": 1795934367.4022474,
+    "seen": 1795936567.971644,
+    "ast_hash": "e75ce17edf8e0f15a87a47c63047920c",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-39-39-575Z.yml": {
+    "mtime": 1795934379.5793195,
+    "seen": 1795936567.9716475,
+    "ast_hash": "25318cfd3e8826bde4d1bd359d744a81",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-39-43-662Z.yml": {
+    "mtime": 1795934383.6678832,
+    "seen": 1795936567.9716516,
+    "ast_hash": "a22285d11dc0b2cb9f7fdbded843faa1",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-40-17-696Z.yml": {
+    "mtime": 1795934417.8236272,
+    "seen": 1795936567.9716554,
+    "ast_hash": "6ec62cbc22d0e1731808622611b4a7a0",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-40-23-048Z.yml": {
+    "mtime": 1795934423.0656233,
+    "seen": 1795936567.9716597,
+    "ast_hash": "b47a2dd0192c598fa8d5a7ce1b169040",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-40-42-241Z.yml": {
+    "mtime": 1795934442.2499094,
+    "seen": 1795936567.9716635,
+    "ast_hash": "453eaf5bc257b20c727972b140c869ee",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-40-43-298Z.yml": {
+    "mtime": 1795934443.3051753,
+    "seen": 1795936567.9716666,
+    "ast_hash": "453eaf5bc257b20c727972b140c869ee",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-41-07-413Z.yml": {
+    "mtime": 1795934467.4267247,
+    "seen": 1795936567.9716709,
+    "ast_hash": "bafe0455c262fb8fc9bd3328e094b59d",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-41-10-467Z.yml": {
+    "mtime": 1795934470.4764974,
+    "seen": 1795936567.9716752,
+    "ast_hash": "bafe0455c262fb8fc9bd3328e094b59d",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-41-24-449Z.yml": {
+    "mtime": 1795934484.477203,
+    "seen": 1795936567.971679,
+    "ast_hash": "d0a99bd02f1b5d343884f4f677d09b86",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-41-28-999Z.yml": {
+    "mtime": 1795934489.0144975,
+    "seen": 1795936567.9716825,
+    "ast_hash": "e1144c058c4ef59b7b944299641818c6",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-42-06-854Z.yml": {
+    "mtime": 1795934526.8543713,
+    "seen": 1795936567.9716864,
+    "ast_hash": "7bc09d7b052123b210e4bbc7b769f596",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-42-07-922Z.yml": {
+    "mtime": 1795934527.9250467,
+    "seen": 1795936567.9716907,
+    "ast_hash": "7bc09d7b052123b210e4bbc7b769f596",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-42-15-213Z.yml": {
+    "mtime": 1795934535.24054,
+    "seen": 1795936567.971695,
+    "ast_hash": "8b302a8cb39d2c25560681d72b0d494b",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-42-16-358Z.yml": {
+    "mtime": 1795934536.3653598,
+    "seen": 1795936567.9716985,
+    "ast_hash": "8b302a8cb39d2c25560681d72b0d494b",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-42-29-872Z.yml": {
+    "mtime": 1795934549.8900554,
+    "seen": 1795936567.9717016,
+    "ast_hash": "e17395f4d9e4eec087249d71871e4710",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-42-34-030Z.yml": {
+    "mtime": 1795934554.0334375,
+    "seen": 1795936567.9717052,
+    "ast_hash": "e17395f4d9e4eec087249d71871e4710",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-42-49-364Z.yml": {
+    "mtime": 1795934569.3694248,
+    "seen": 1795936567.971709,
+    "ast_hash": "25e0e4b6f751d235a207a081b2ea956e",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-42-53-458Z.yml": {
+    "mtime": 1795934573.461623,
+    "seen": 1795936567.971713,
+    "ast_hash": "defcd37400f07a2ed530d9e9894ef499",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-42-54-282Z.yml": {
+    "mtime": 1795934574.286607,
+    "seen": 1795936567.9717171,
+    "ast_hash": "54972584f06820c8b23e42424b73efae",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-42-58-342Z.yml": {
+    "mtime": 1795934578.344543,
+    "seen": 1795936567.9717283,
+    "ast_hash": "50d208bc7b8522821fb0fde686ea14f4",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-43-14-339Z.yml": {
+    "mtime": 1795934594.3419516,
+    "seen": 1795936567.9717317,
+    "ast_hash": "3d33d079b8ab5648e8bf5dd8b3ab0b9e",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-43-16-373Z.yml": {
+    "mtime": 1795934596.375255,
+    "seen": 1795936567.971736,
+    "ast_hash": "3d33d079b8ab5648e8bf5dd8b3ab0b9e",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-43-22-232Z.yml": {
+    "mtime": 1795934602.285477,
+    "seen": 1795936567.9717395,
+    "ast_hash": "e7a309590524b899839c586882ec1ec0",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-43-26-471Z.yml": {
+    "mtime": 1795934606.4747493,
+    "seen": 1795936567.9717436,
+    "ast_hash": "b28a44c087b44940e5f3f142aa1a344c",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-43-39-542Z.yml": {
+    "mtime": 1795934619.542406,
+    "seen": 1795936567.9717472,
+    "ast_hash": "1d4f819699f16ab48aa52f21880f2388",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-43-40-606Z.yml": {
+    "mtime": 1795934620.6134672,
+    "seen": 1795936567.9717505,
+    "ast_hash": "1d4f819699f16ab48aa52f21880f2388",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-43-46-968Z.yml": {
+    "mtime": 1795934626.9941528,
+    "seen": 1795936567.9717534,
+    "ast_hash": "86432eb70b8e9067db01acc9f6344486",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-43-50-304Z.yml": {
+    "mtime": 1795934630.3161125,
+    "seen": 1795936567.9717572,
+    "ast_hash": "86432eb70b8e9067db01acc9f6344486",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-44-23-002Z.yml": {
+    "mtime": 1795934663.0096588,
+    "seen": 1795936567.9717603,
+    "ast_hash": "b62413c1e263b6b020f31d3a0b4b0001",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-44-26-119Z.yml": {
+    "mtime": 1795934666.1227002,
+    "seen": 1795936567.9717643,
+    "ast_hash": "b62413c1e263b6b020f31d3a0b4b0001",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-45-26-898Z.yml": {
+    "mtime": 1795934726.91025,
+    "seen": 1795936567.9717677,
+    "ast_hash": "45d0f2ffb80c59e546205cc2bc928f81",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-45-30-970Z.yml": {
+    "mtime": 1795934730.9754114,
+    "seen": 1795936567.9717708,
+    "ast_hash": "8014ac991c153c089dd2ad3a803f6075",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-45-44-828Z.yml": {
+    "mtime": 1795934744.877814,
+    "seen": 1795936567.9717748,
+    "ast_hash": "d206344f465e865407b298d1f87dae7c",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-45-47-058Z.yml": {
+    "mtime": 1795934747.0681343,
+    "seen": 1795936567.9717796,
+    "ast_hash": "c764ed077cdb5e7cc2a0e597e94c4038",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-45-56-942Z.yml": {
+    "mtime": 1795934756.986822,
+    "seen": 1795936567.9717836,
+    "ast_hash": "a8e2756dae335a9b2b0a255c5dd1e3fd",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-46-00-110Z.yml": {
+    "mtime": 1795934760.175714,
+    "seen": 1795936567.9717875,
+    "ast_hash": "30d7ce06af0ecae510b2351af34fc486",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-46-15-424Z.yml": {
+    "mtime": 1795934775.4242587,
+    "seen": 1795936567.9717908,
+    "ast_hash": "35997643293af9b8dfc4328619b7d744",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-46-18-483Z.yml": {
+    "mtime": 1795934778.4862251,
+    "seen": 1795936567.9717941,
+    "ast_hash": "35997643293af9b8dfc4328619b7d744",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-46-31-414Z.yml": {
+    "mtime": 1795934791.419572,
+    "seen": 1795936567.9717975,
+    "ast_hash": "54ef4a20a3e95a57ddc9b428fada6871",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-46-33-460Z.yml": {
+    "mtime": 1795934793.4644642,
+    "seen": 1795936567.971801,
+    "ast_hash": "54ef4a20a3e95a57ddc9b428fada6871",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-46-47-501Z.yml": {
+    "mtime": 1795934807.507763,
+    "seen": 1795936567.9718046,
+    "ast_hash": "f0469397432bfd42cf4941fb9c4e46af",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-46-49-582Z.yml": {
+    "mtime": 1795934809.5844793,
+    "seen": 1795936567.9718082,
+    "ast_hash": "f0469397432bfd42cf4941fb9c4e46af",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-47-05-672Z.yml": {
+    "mtime": 1795934825.677437,
+    "seen": 1795936567.9718115,
+    "ast_hash": "6a52df334455277bb5bfe66706e37f7b",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-11-29T06-47-08-721Z.yml": {
+    "mtime": 1795934828.7259254,
+    "seen": 1795936567.9718158,
+    "ast_hash": "6a52df334455277bb5bfe66706e37f7b",
+    "semantic_hash": ""
+  },
+  "backend/tests/unit/notification-payload.test.js": {
+    "mtime": 1795937504.975078,
+    "seen": 1795937615.2805924,
+    "ast_hash": "a611d5194c8af3294f56658af8c10b81",
+    "semantic_hash": ""
+  },
+  "frontend/src/lib/notificationSound.js": {
+    "mtime": 1795938662.8241203,
+    "seen": 1795938786.6914477,
+    "ast_hash": "d9be015ec9ac6e2ed0a8d4a393e59568",
+    "semantic_hash": ""
+  },
+  "frontend/tests/unit/notificationSound.test.js": {
+    "mtime": 1795939840.6077185,
+    "seen": 1795939940.3290954,
+    "ast_hash": "7e9b9613fe7cb69cc492bf24c5b4c72b",
+    "semantic_hash": ""
+  },
+  "frontend/public/sounds/notification.wav": {
+    "mtime": 1795935732.7795038,
+    "seen": 1795936568.3178086,
+    "ast_hash": "a6bd4d413623b3509faaf314be20703a",
+    "semantic_hash": ""
+  },
+  "frontend/src/lib/appBadge.js": {
+    "mtime": 1795937456.551478,
+    "seen": 1795937615.3313236,
+    "ast_hash": "5055c40d4451b3a4ba83a73c7fe853fb",
+    "semantic_hash": ""
+  },
+  "frontend/tests/unit/appBadge.test.js": {
+    "mtime": 1795937496.5200398,
+    "seen": 1795937615.3367836,
+    "ast_hash": "e7d629b9fdead78e02540bfefd1087fb",
+    "semantic_hash": ""
+  },
+  "frontend/src/lib/authedUserId.js": {
+    "mtime": 1795937981.0688438,
+    "seen": 1795938024.1154354,
+    "ast_hash": "2d65d40689400d0d09da494d53b2c92e",
+    "semantic_hash": ""
+  },
+  "frontend/tests/unit/authedUserId.test.js": {
+    "mtime": 1795937981.3145301,
+    "seen": 1795938024.121545,
+    "ast_hash": "7f62d4a183f28e627cfbd6e46c182cd4",
+    "semantic_hash": ""
+  },
+  "backend/tests/unit/meal-notification.test.js": {
+    "mtime": 1795939840.4025648,
+    "seen": 1795939940.213477,
+    "ast_hash": "617a56c13882c1f6099dd6dd6fc83f3c",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {

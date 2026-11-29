@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/((?!assets/|mediapipe/).*)",
+      "source": "/((?!assets/|mediapipe/|sounds/).*)",
       "destination": "/index.html"
     }
   ],
@@ -16,6 +16,15 @@
       ]
     },
     {
+      "source": "/sounds/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
       "source": "/mediapipe/(.*)",
       "headers": [
         {
@@ -25,7 +34,7 @@
       ]
     },
     {
-      "source": "/((?!assets/|mediapipe/).*)",
+      "source": "/((?!assets/|mediapipe/|sounds/).*)",
       "headers": [
         {
           "key": "Cache-Control",

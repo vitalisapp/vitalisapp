@@ -79,14 +79,53 @@ function photoMessage(pose) {
   return `Progress photo saved (${view}). Compare it with your next check-in to see the change.`;
 }
 
+const fmtKcal = (n) => Math.round(Number(n) || 0).toLocaleString('en-US');
+
+/**
+ * What is left of today's budget after the meals logged so far (pure).
+ * Same formula as the Meal Tracker and Dashboard: (calorie target + credited
+ * exercise burn) − eaten. `goal` carries the EFFECTIVE targets (overrides applied).
+ * Returns null when there is no calorie target to compare against.
+ * @param {{ goal?: { daily_kcal?: any, protein_g?: any } | null, summary?: { calories?: any, protein?: any } | null, creditedKcal?: number }} input
+ * @returns {{ kcalLeft: number, proteinLeft: number | null } | null}
+ */
+function remainingToday({ goal, summary, creditedKcal = 0 } = {}) {
+  const target = Number(goal?.daily_kcal);
+  if (!Number.isFinite(target) || target <= 0) return null;
+  const budget = target + Math.max(0, Math.round(Number(creditedKcal) || 0));
+  const kcalLeft = Math.round(budget - (Number(summary?.calories) || 0));
+  const proteinTarget = Number(goal?.protein_g);
+  const proteinLeft = Number.isFinite(proteinTarget) && proteinTarget > 0
+    ? Math.max(0, Math.round(proteinTarget - (Number(summary?.protein) || 0)))
+    : null;
+  return { kcalLeft, proteinLeft };
+}
+
+/**
+ * Meal saved (scanned or typed): this meal's macros + what is left today.
+ * @param {{ name?: string | null, calories?: any, protein?: any, carbs?: any, fat?: any }} meal
+ * @param {{ kcalLeft: number, proteinLeft: number | null } | null} [remaining]
+ */
+function mealMessage({ name, calories, protein, carbs, fat } = {}, remaining = null) {
+  const label = String(name || '').trim().slice(0, 40) || 'Meal';
+  const g = (v) => Math.round(Number(v) || 0);
+  let text = `${label} logged: ${fmtKcal(calories)} kcal | P ${g(protein)} g | C ${g(carbs)} g | F ${g(fat)} g.`;
+  if (remaining) {
+    text += remaining.kcalLeft >= 0
+      ? ` Left today: ${fmtKcal(remaining.kcalLeft)} kcal${remaining.proteinLeft != null ? `, ${remaining.proteinLeft} g protein` : ''}.`
+      : ` Over today's target by ${fmtKcal(-remaining.kcalLeft)} kcal.`;
+  }
+  return text;
+}
+
 /** Fire-and-forget delivery through the shared notifier (DB row + live push). */
-function notifyTask(userId, { category, message, type = 'success' }) {
+function notifyTask(userId, { category, message, type = 'success', source = 'task' }) {
   if (!userId || !message) return;
   try {
     // Lazy require: controllers depend on services, not the other way round
     // at load time (avoids a require cycle).
     const { notifyUser } = require('../controllers/notification.controller');
-    Promise.resolve(notifyUser(userId, { message, type, category, source: 'task' })).catch(() => {});
+    Promise.resolve(notifyUser(userId, { message, type, category, source })).catch(() => {});
   } catch (_) { /* notifications are best-effort */ }
 }
 
@@ -97,5 +136,7 @@ module.exports = {
   weighInMessage,
   measurementMessage,
   photoMessage,
+  remainingToday,
+  mealMessage,
   notifyTask,
 };

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import Icon from '../../../../components/Icon.jsx';
 import { apiFetch, apiGet, apiPost } from '../../../../lib/apiClient.js';
+import { useAuth } from '../../../../hooks/useAuth.jsx';
+import { notificationSound } from '../../../../lib/notificationSound.js';
 
 // Section 5 — smart reminder switches. Saves each switch immediately.
 const ROWS = [
@@ -17,6 +19,9 @@ function hourLabel(h) {
 }
 
 export default function ReminderSettings() {
+  const { user } = useAuth();
+  // Alert sound is a per-device setting (localStorage, keyed by user): no server round trip.
+  const [soundOn, setSoundOn] = useState(() => !notificationSound.isMuted(user?.id ?? null) && user?.id != null);
   const [prefs, setPrefs] = useState(null);
   const [tz, setTz] = useState('Asia/Manila');
   const [busyKey, setBusyKey] = useState('');
@@ -46,6 +51,15 @@ export default function ReminderSettings() {
     } finally {
       setBusyKey('');
     }
+  };
+
+  const toggleSound = () => {
+    if (user?.id == null) return;
+    const next = !soundOn;
+    setSoundOn(next);
+    notificationSound.setMuted(user.id, !next);
+    // Turning it on plays a short preview (also counts as the gesture browsers require).
+    if (next) notificationSound.preview().catch(() => {});
   };
 
   const sendTest = async (kind) => {
@@ -102,6 +116,21 @@ export default function ReminderSettings() {
             })}
           </ul>
         )}
+        <ul className="pref-reminder-list">
+          <li className="pref-action-row">
+            <div className="pref-action-copy">
+              <span className="pref-action-title" id="rem-notification-sound">Notification sound</span>
+              <span className="pref-action-desc">Play a short sound when a new notification arrives. Saved on this device only.</span>
+            </div>
+            <div className="pref-reminder-controls">
+              <button type="button" role="switch" aria-checked={soundOn} aria-labelledby="rem-notification-sound"
+                disabled={user?.id == null}
+                className={`pref-switch${soundOn ? ' is-on' : ''}`} onClick={toggleSound}>
+                <span className="pref-switch-thumb" />
+              </button>
+            </div>
+          </li>
+        </ul>
         {note && <p className="pref-field-help" role="status">{note}</p>}
         {error && <p className="pref-field-help pref-reminder-error" role="alert">{error}</p>}
         <p className="pref-field-help">Times: log check {hourLabel(19)}, missed workout {hourLabel(20)}, motivation {hourLabel(8)}, weekly check-in Sunday {hourLabel(18)}.</p>

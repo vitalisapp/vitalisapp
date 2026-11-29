@@ -1,5 +1,5 @@
 // Food logs — thin controller. Logic + DB live in services/foodLogs.service.js.
-const notificationController = require("./notification.controller");
+const tasks = require("../utils/taskNotifications");
 const service = require("../services/foodLogs.service");
 const allergiesService = require("../services/allergies.service");
 const { sendMealSummaryEmail } = require("../services/email.service");
@@ -221,10 +221,16 @@ async function postUserId(req, res, next) {
       });
     }
 
+    // Scanned or typed, the saved meal notifies once: this meal's macros + what is
+    // left today. Goes through the shared notifier (row + live push with id /
+    // category). Tagged 'meal' (not 'task') so it DOES play the alert sound. Fail-soft.
     try {
-      const msg = service.buildMealNotification(summary);
-      await service.insertNotification(userId, msg);
-      notificationController.broadcast(String(userId), { message: msg, type: "success" });
+      const remaining = await service.getRemainingToday(userId, summary);
+      tasks.notifyTask(userId, {
+        category: "NUTRITION",
+        source: "meal",
+        message: tasks.mealMessage({ name: food_name, calories, protein, carbs, fat }, remaining),
+      });
     } catch (err) {
       console.error("❌ NOTIFICATION FAILED:", err.message);
     }

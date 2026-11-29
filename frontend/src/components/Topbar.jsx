@@ -8,6 +8,9 @@ import { useAuth } from '../hooks/useAuth.jsx';
 import { useProfileWarnings } from '../hooks/useProfileWarnings.js';
 import { useNotification } from '../stores/toastStore.js';
 import { useNotificationStream } from '../context/NotificationStream.jsx';
+import { notificationSound } from '../lib/notificationSound.js';
+import { updateAppBadge } from '../lib/appBadge.js';
+import { resolveAuthedUserId } from '../lib/authedUserId.js';
 import { getSettingsItems } from '../constants/nav.js';
 import { createPortal } from 'react-dom';
 import ThemeToggle from './ThemeToggle.jsx';
@@ -191,7 +194,8 @@ const Topbar = ({ sidebarExpanded = false, userId = undefined, leftSlot = null, 
   const { logout, user, sessionValid } = useAuth();
   // Only fire authed polls when the session cookie is proven — pages pass
   // a (possibly stale) userId prop, which alone 401-spams on dead sessions.
-  const authedUserId = sessionValid === true ? userId : null;
+  // Falls back to the signed-in user when a page (e.g. Plans) doesn't pass userId.
+  const authedUserId = resolveAuthedUserId({ userId, user, sessionValid });
   // Yellow "needs attention" warning shared by the avatar and the account
   // menu. `issues` names the exact Profile section (security, metrics, goal…)
   // so the menu item can say *what* is wrong instead of a generic dot.
@@ -246,10 +250,19 @@ const Topbar = ({ sidebarExpanded = false, userId = undefined, leftSlot = null, 
       const data = await apiGet(`/api/notifications/${authedUserId}`);
       setNotifCount(data.count || 0);
       setNotifications(data.notifications || []);
+      // Unread that were already waiting (e.g. arrived while the app was closed):
+      // one sound each, once per device. Fire-and-forget, never throws.
+      notificationSound.announceUnread(data.notifications, authedUserId).catch(() => {});
     } catch (err) {
       if (import.meta.env.DEV) console.error('Notif fetch error:', err);
     }
   }, [authedUserId]);
+
+  // Installed PWA: show the unread count on the app icon (no-op where unsupported).
+  useEffect(() => {
+    if (!authedUserId) return;
+    updateAppBadge(notifCount);
+  }, [notifCount, authedUserId]);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
