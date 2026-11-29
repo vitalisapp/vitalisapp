@@ -17,9 +17,9 @@
   --nn-panel: #eaeae7;
   --nn-soft: #efefef;
   --nn-white: #ffffff;
-  /* The V mark sits on the light canvas in this theme, so it needs a deeper
-     green than the accent lime to stay legible. */
-  --nn-brand-mark: #557000;
+  /* The V mark uses the app's accent (light theme: #2f7127; dark theme
+     overrides it to #c7f464 below). */
+  --nn-brand-mark: #2f7127;
 
   /* Fixed tokens that don't flip with the theme. "surface-strong" is the
      near-black panel colour used by dark cards (stats bar, feature cards,

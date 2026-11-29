@@ -20,6 +20,19 @@ const CHOOSER_GROUPS = [
   { key: 'muscle', label: 'Muscle', options: CHOOSER_OPTS.muscles.map(v => ({ value: v, label: v })) },
 ];
 
+// Exercise artwork with a visible fallback icon when there is no image or it
+// fails to load (offline, CDN hiccup) — never an empty dark square.
+function CardArt({ src = null }) {
+  const [failedSrc, setFailedSrc] = useState(null);
+  if (!src || failedSrc === src) {
+    return <span className="w-full h-full flex items-center justify-center material-symbols-outlined text-[length:var(--fs-28)] text-white/70">fitness_center</span>;
+  }
+  return (
+    <img src={src} alt="" loading="lazy" className="w-full h-full object-contain p-3 transition-transform duration-300 group-hover:scale-[1.04]"
+      onError={() => setFailedSrc(src)} />
+  );
+}
+
 function WorkoutChooser({ onPick = undefined, onBack = undefined }) {
   const { values, setFilters, clearFilters } = useUrlFilters(CHOOSER_FILTERS);
   const { q: query, equipment, muscle, type } = values;
@@ -151,10 +164,8 @@ function WorkoutChooser({ onPick = undefined, onBack = undefined }) {
               <button key={slug} type="button" onClick={() => onPick(opt)}
                 className="group text-left rounded-2xl border border-[var(--border-light)] hover:border-[var(--accent-border)] focus-visible:outline-2 focus-visible:outline-[var(--accent)] transition-colors overflow-hidden h-full flex flex-col">
                 <span className="relative block aspect-square overflow-hidden" style={{ background: '#1E1E1E' }}>
-                  {img
-                    ? <img src={img} alt="" loading="lazy" className="w-full h-full object-contain p-3 transition-transform duration-300 group-hover:scale-[1.04]"
-                        onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-                    : <span className="w-full h-full flex items-center justify-center material-symbols-outlined text-[length:var(--fs-28)] text-white/70">fitness_center</span>}
+                  <CardArt src={img} />
+
                   <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/55 backdrop-blur-sm text-white text-[length:var(--fs-10)] font-semibold">
                     {isHold ? 'Hold' : 'Reps'}
                   </span>

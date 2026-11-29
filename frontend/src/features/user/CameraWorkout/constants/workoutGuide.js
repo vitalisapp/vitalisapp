@@ -47,9 +47,23 @@ export function counterTypeFor(slug) {
   return 'generic';
 }
 
+// Legacy internal ids (deep links, plan activityTypes, picker extras) that have
+// no catalog slug of their own -> the catalog exercise whose artwork they use.
+// 'boxjump' has no box-jump illustration in the catalog; jump-squat is the
+// closest plyometric movement.
+const LEGACY_IMAGE_SLUG = {
+  pushup: 'push-up', lunge: 'walking-lunge', overhead: 'overhead-press',
+  jumpingjack: 'jumping-jack', mountainclimb: 'mountain-climber', highknee: 'high-knees',
+  glute_bridge: 'glute-bridge', situp: 'decline-sit-up', bicep_curl: 'bicep-curl',
+  tricep_ext: 'overhead-tricep-extension', lateral_raise: 'lateral-raise',
+  hip_thrust: 'hip-thrust', sideplank: 'side-plank', boxjump: 'jump-squat',
+  pullup: 'pull-up', calfraise: 'calf-raise',
+};
+
 export function frameUrl(slug, frame = 1) {
+  const resolved = LEGACY_IMAGE_SLUG[slug] || slug;
   try {
-    return getAssetUrl(slug, /** @type {1 | 2 | 3} */ (frame)) || null;
+    return getAssetUrl(resolved, /** @type {1 | 2 | 3} */ (frame)) || null;
   } catch {
     return null;
   }

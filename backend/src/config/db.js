@@ -6,13 +6,13 @@ if (!process.env.DB_NAME) {
 }
 
 // ─── Managed-MySQL TLS (Aiven etc.) ───
-// NODE_ENV=production, or an Aiven DB_HOST, turns TLS on automatically
+// NODE_ENV=production turns TLS on automatically and requires the CA; in
+// development TLS is off and no certificate is needed
 // (DB_SSL=1 forces it on anywhere; DB_SSL=0 forces it off). The CA comes from
 // DB_SSL_CA — a path to ca.pem, or the raw PEM pasted inline, which is how
 // deploy platforms inject secrets (set DB_SSL_CA to the ca.pem contents).
 const host = process.env.DB_HOST || '127.0.0.1';
 const isProduction = String(process.env.NODE_ENV || '').toLowerCase() === 'production';
-const isAivenHost = /\.aivencloud\.com$|\.aiven\.io$/i.test(host.trim());
 const isLocalHost = /^(localhost|127\.0\.0\.1|::1)$/i.test(host.trim());
 const sslFlag = String(process.env.DB_SSL || '').toLowerCase();
 
@@ -21,7 +21,7 @@ const useSsl =
     ? true
     : sslFlag === '0' || sslFlag === 'false'
       ? false
-      : (isProduction && !isLocalHost) || isAivenHost;
+      : isProduction && !isLocalHost;
 
 let sslOpt;
 if (useSsl) {
@@ -34,11 +34,11 @@ if (useSsl) {
   } catch { /* fall through to default secure */
   }
 
-  if (!ca && (isProduction || isAivenHost) && !isLocalHost && sslFlag !== '0' && sslFlag !== 'false') {
+  if (!ca && isProduction && !isLocalHost && sslFlag !== '0' && sslFlag !== 'false') {
     // Fail fast: Aiven rejects unverified TLS, so a missing CA would only
     // surface later as a cryptic handshake error on the first query.
     throw new Error(
-      '[db] TLS is required (NODE_ENV=production / Aiven host) but DB_SSL_CA is not set — ' +
+      '[db] TLS is required (NODE_ENV=production) but DB_SSL_CA is not set — ' +
       'add the DB_SSL_CA secret with the contents (or path) of your provider ca.pem.',
     );
   }
