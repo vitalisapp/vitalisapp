@@ -1,0 +1,14 @@
+- main [ref=e87]:
+  - region "Email verification" [ref=e88]:
+    - generic [ref=e89]: mark_email_unread
+    - heading "CHECK YOUR EMAIL" [level=1] [ref=e91]
+    - paragraph [ref=e92]: "Verification email address:"
+    - paragraph [ref=e93]: qa-fresh-20261129@example.test
+    - button "Back to Sign In" [ref=e94]
+    - generic [ref=e95]:
+      - paragraph [ref=e96]:
+        - text: Didn't receive it?
+        - button "Resend in 27s" [disabled] [ref=e100]
+      - paragraph [ref=e98]:
+        - text: Wrong email?
+        - button "Change Email Address" [ref=e99] [cursor=pointer]

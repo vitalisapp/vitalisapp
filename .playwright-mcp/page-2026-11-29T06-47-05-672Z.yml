@@ -1,0 +1,371 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e60]:
+    - link "Skip to console content" [ref=e61] [cursor=pointer]:
+      - /url: "#admin-main"
+    - complementary "Admin console navigation" [ref=e62]:
+      - generic [ref=e63]:
+        - link "Vitalis admin home" [ref=e64] [cursor=pointer]:
+          - /url: /admin
+          - generic [ref=e66]:
+            - generic [ref=e67]: Vitalis
+            - generic [ref=e68]: Admin console
+        - button "Collapse admin sidebar" [expanded] [ref=e69] [cursor=pointer]:
+          - generic [aria-hidden] [ref=e70]: left_panel_close
+      - navigation "Admin sections" [ref=e72]:
+        - group "Console" [ref=e73]:
+          - generic [ref=e75]: Console
+          - link "Overview" [ref=e76] [cursor=pointer]:
+            - /url: /admin
+            - generic [aria-hidden] [ref=e78]: space_dashboard
+          - link "Users" [ref=e80] [cursor=pointer]:
+            - /url: /admin/users
+            - generic [aria-hidden] [ref=e82]: group
+          - link "Monitoring" [ref=e84] [cursor=pointer]:
+            - /url: /admin/monitoring
+            - generic [aria-hidden] [ref=e86]: monitor_heart
+        - group "Content" [ref=e88]:
+          - generic [ref=e90]: Content
+          - link "Content" [ref=e91] [cursor=pointer]:
+            - /url: /admin/content
+            - generic [aria-hidden] [ref=e93]: library_books
+          - link "AI Usage" [ref=e95] [cursor=pointer]:
+            - /url: /admin/ai-usage
+            - generic [aria-hidden] [ref=e97]: monitoring
+        - group "Security" [ref=e99]:
+          - generic [ref=e101]: Security
+          - link "Access QR" [ref=e102] [cursor=pointer]:
+            - /url: /admin/access
+            - generic [aria-hidden] [ref=e104]: qr_code_2
+          - link "Audit Trail" [ref=e106] [cursor=pointer]:
+            - /url: /admin/audit
+            - generic [aria-hidden] [ref=e108]: history_edu
+      - generic [ref=e110]:
+        - button "Sign out" [ref=e111] [cursor=pointer]:
+          - generic [aria-hidden] [ref=e113]: logout
+        - link "Admin — profile & settings" [ref=e115] [cursor=pointer]:
+          - /url: /admin/profile
+          - generic [ref=e116]: A
+          - generic [aria-hidden] [ref=e118]:
+            - generic [ref=e119]: Admin
+            - generic [ref=e120]: Administrator · Elevated access
+          - generic [aria-hidden] [ref=e121]: chevron_right
+    - generic [ref=e122]:
+      - banner [ref=e123]:
+        - search [ref=e125]:
+          - generic [aria-hidden] [ref=e126]: search
+          - searchbox "Search members by name or email" [ref=e127]
+          - generic [aria-hidden] [ref=e128]: ↵
+        - generic [ref=e129]:
+          - button "Notifications (6 unread)" [ref=e222] [cursor=pointer]:
+            - generic [aria-hidden] [ref=e132]: notifications
+            - generic [aria-hidden]: "6"
+          - button "Switch to dark mode" [ref=e134] [cursor=pointer]:
+            - generic [aria-hidden] [ref=e135]:
+              - generic [aria-hidden] [ref=e137]: light_mode
+              - generic [aria-hidden] [ref=e139]: dark_mode
+          - button "Account menu" [ref=e140] [cursor=pointer]:
+            - generic [ref=e141]:
+              - generic [ref=e142]: Admin
+              - generic [ref=e143]: Administrator
+            - generic [ref=e144]:
+              - generic [ref=e145]: A
+              - img "Your password is weak — open Profile" [ref=e146]: "!"
+            - generic [aria-hidden] [ref=e147]: expand_more
+      - main [ref=e148]:
+        - generic [ref=e543]:
+          - generic [ref=e546]:
+            - generic [ref=e547]: Access control
+            - heading [level=1] [ref=e548]:
+              - text: Member
+              - emphasis [ref=e549]: directory.
+            - paragraph [ref=e550]: Every account on Vitalis. Promote trustworthy members, deactivate abuse, force sign-outs and inspect activity before you act.
+            - generic [ref=e551]:
+              - generic [ref=e985]:
+                - generic [aria-hidden] [ref=e986]: group
+                - text: 17 matching accounts
+              - generic [ref=e554]:
+                - generic [aria-hidden] [ref=e555]: lock
+                - text: Self-actions blocked
+          - generic [ref=e557]:
+            - generic [ref=e558]:
+              - generic [ref=e559]:
+                - heading "Accounts" [level=2] [ref=e560]:
+                  - generic [aria-hidden] [ref=e561]: manage_accounts
+                  - text: Accounts
+                - paragraph [ref=e562]: Search by name or email. Mutating actions are recorded in the audit trail.
+              - generic [ref=e563]:
+                - button "Export" [ref=e565] [cursor=pointer]:
+                  - generic [aria-hidden] [ref=e566]: download
+                  - text: Export
+                  - generic [aria-hidden] [ref=e567]: expand_more
+                - button "Refresh" [ref=e568] [cursor=pointer]:
+                  - generic [aria-hidden] [ref=e569]: refresh
+                  - text: Refresh
+            - generic [ref=e570]:
+              - generic [ref=e571]:
+                - generic [ref=e572]:
+                  - generic [aria-hidden]: search
+                  - searchbox "Search name or email…" [ref=e573]
+                - button "Search" [ref=e574] [cursor=pointer]:
+                  - generic [aria-hidden] [ref=e575]: search
+                  - text: Search
+                - combobox "Filter by role" [ref=e576] [cursor=pointer]:
+                  - option "All roles" [selected]
+                  - option "Members"
+                  - option "Admins"
+                - combobox "Filter by status" [ref=e577] [cursor=pointer]:
+                  - option "All statuses" [selected]
+                  - option "Active"
+                  - option "Deactivated"
+              - generic [ref=e578]:
+                - table [ref=e579]:
+                  - rowgroup [ref=e580]:
+                    - row [ref=e581]:
+                      - columnheader "Member" [ref=e582]
+                      - columnheader "Role" [ref=e583]
+                      - columnheader "Status" [ref=e584]
+                      - columnheader "Activity" [ref=e585]
+                      - columnheader "Verification" [ref=e586]
+                      - columnheader "Joined" [ref=e587]
+                      - columnheader "Actions" [ref=e588]
+                  - rowgroup [ref=e589]:
+                    - row [ref=e612] [cursor=pointer]:
+                      - cell "P Philip dalangin.johnphilipvoi@stcbauan.edu.ph" [ref=e613]:
+                        - generic [ref=e614]:
+                          - generic [ref=e615]: P
+                          - generic [ref=e616]:
+                            - generic [ref=e617]: Philip
+                            - generic [ref=e618]: dalangin.johnphilipvoi@stcbauan.edu.ph
+                      - cell "member" [ref=e619]
+                      - cell "active" [ref=e621]
+                      - cell "Needs attention" [ref=e623]
+                      - cell [ref=e626]:
+                        - generic [ref=e627]:
+                          - generic [aria-hidden] [ref=e628]: mail
+                          - text: Email
+                      - cell "Nov 26, 2026, 09:21 AM" [ref=e629]
+                      - cell [ref=e630]:
+                        - button "Manage" [ref=e632]:
+                          - generic [aria-hidden] [ref=e633]: tune
+                          - text: Manage
+                    - row [ref=e634] [cursor=pointer]:
+                      - cell "G Gerard Landicho gerardlandicho@gmail.com" [ref=e635]:
+                        - generic [ref=e636]:
+                          - generic [ref=e637]: G
+                          - generic [ref=e638]:
+                            - generic [ref=e639]: Gerard Landicho
+                            - generic [ref=e640]: gerardlandicho@gmail.com
+                      - cell "member" [ref=e641]
+                      - cell "active" [ref=e643]
+                      - cell "Needs attention" [ref=e645]
+                      - cell [ref=e648]:
+                        - generic [ref=e649]:
+                          - generic [aria-hidden] [ref=e650]: mail
+                          - text: Email
+                      - cell "Nov 24, 2026, 01:03 PM" [ref=e651]
+                      - cell [ref=e652]:
+                        - button "Manage" [ref=e654]:
+                          - generic [aria-hidden] [ref=e655]: tune
+                          - text: Manage
+                    - row [ref=e656] [cursor=pointer]:
+                      - cell "S Ser Naj sernaj@gmail.com" [ref=e657]:
+                        - generic [ref=e658]:
+                          - generic [ref=e659]: S
+                          - generic [ref=e660]:
+                            - generic [ref=e661]: Ser Naj
+                            - generic [ref=e662]: sernaj@gmail.com
+                      - cell "member" [ref=e663]
+                      - cell "active" [ref=e665]
+                      - cell "Needs attention" [ref=e667]
+                      - cell [ref=e670]:
+                        - generic [ref=e671]:
+                          - generic [aria-hidden] [ref=e672]: smartphone
+                          - text: Phone
+                      - cell "Nov 24, 2026, 04:26 AM" [ref=e673]
+                      - cell [ref=e674]:
+                        - button "Manage" [ref=e676]:
+                          - generic [aria-hidden] [ref=e677]: tune
+                          - text: Manage
+                    - row [ref=e678] [cursor=pointer]:
+                      - cell "A Allanicel Marquez allanicelmarquez06@gmail.com" [ref=e679]:
+                        - generic [ref=e680]:
+                          - generic [ref=e681]: A
+                          - generic [ref=e682]:
+                            - generic [ref=e683]: Allanicel Marquez
+                            - generic [ref=e684]: allanicelmarquez06@gmail.com
+                      - cell "member" [ref=e685]
+                      - cell "active" [ref=e687]
+                      - cell "Needs attention" [ref=e689]
+                      - cell [ref=e692]:
+                        - generic [ref=e693]:
+                          - generic [aria-hidden] [ref=e694]: mail
+                          - text: Email
+                      - cell "Nov 23, 2026, 12:15 PM" [ref=e695]
+                      - cell [ref=e696]:
+                        - button "Manage" [ref=e698]:
+                          - generic [aria-hidden] [ref=e699]: tune
+                          - text: Manage
+                    - row [ref=e700] [cursor=pointer]:
+                      - cell "R ryan ryanchristiancastillo0@gmail.com" [ref=e701]:
+                        - generic [ref=e702]:
+                          - generic [ref=e703]: R
+                          - generic [ref=e704]:
+                            - generic [ref=e705]: ryan
+                            - generic [ref=e706]: ryanchristiancastillo0@gmail.com
+                      - cell "member" [ref=e707]
+                      - cell "active" [ref=e709]
+                      - cell "Needs attention" [ref=e711]
+                      - cell [ref=e714]:
+                        - generic [ref=e715]:
+                          - generic [aria-hidden] [ref=e716]: mail
+                          - text: Email
+                      - cell "Nov 23, 2026, 06:56 AM" [ref=e717]
+                      - cell [ref=e718]:
+                        - button "Manage" [ref=e720]:
+                          - generic [aria-hidden] [ref=e721]: tune
+                          - text: Manage
+                    - row [ref=e722] [cursor=pointer]:
+                      - cell "D Darren Abrenica abrenicadarren@gmail.com" [ref=e723]:
+                        - generic [ref=e724]:
+                          - generic [ref=e725]: D
+                          - generic [ref=e726]:
+                            - generic [ref=e727]: Darren Abrenica
+                            - generic [ref=e728]: abrenicadarren@gmail.com
+                      - cell "member" [ref=e729]
+                      - cell "active" [ref=e731]
+                      - cell "Needs attention" [ref=e733]
+                      - cell [ref=e736]:
+                        - generic [ref=e737]:
+                          - generic [aria-hidden] [ref=e738]: mail
+                          - text: Email
+                      - cell "Nov 23, 2026, 06:56 AM" [ref=e739]
+                      - cell [ref=e740]:
+                        - button "Manage" [ref=e742]:
+                          - generic [aria-hidden] [ref=e743]: tune
+                          - text: Manage
+                    - row [ref=e744] [cursor=pointer]:
+                      - cell "R Ryan Castillo ryancastillogarcia256@gmail.com" [ref=e745]:
+                        - generic [ref=e746]:
+                          - generic [ref=e747]: R
+                          - generic [ref=e748]:
+                            - generic [ref=e749]: Ryan Castillo
+                            - generic [ref=e750]: ryancastillogarcia256@gmail.com
+                      - cell "member" [ref=e751]
+                      - cell "active" [ref=e753]
+                      - cell "Needs attention" [ref=e755]
+                      - cell [ref=e758]:
+                        - generic [ref=e759]:
+                          - generic [aria-hidden] [ref=e760]: mail
+                          - text: Email
+                      - cell "Nov 22, 2026, 10:53 AM" [ref=e761]
+                      - cell [ref=e762]:
+                        - button "Manage" [ref=e764]:
+                          - generic [aria-hidden] [ref=e765]: tune
+                          - text: Manage
+                    - row [ref=e766] [cursor=pointer]:
+                      - cell "D DarrenAbrenica abrenicadaniel72@gmail.com" [ref=e767]:
+                        - generic [ref=e768]:
+                          - generic [ref=e769]: D
+                          - generic [ref=e770]:
+                            - generic [ref=e771]: DarrenAbrenica
+                            - generic [ref=e772]: abrenicadaniel72@gmail.com
+                      - cell "member" [ref=e773]
+                      - cell "active" [ref=e775]
+                      - cell "Needs attention" [ref=e777]
+                      - cell [ref=e780]:
+                        - generic [ref=e781]:
+                          - generic [aria-hidden] [ref=e782]: smartphone
+                          - text: Phone
+                      - cell "Nov 22, 2026, 03:36 AM" [ref=e783]
+                      - cell [ref=e784]:
+                        - button "Manage" [ref=e786]:
+                          - generic [aria-hidden] [ref=e787]: tune
+                          - text: Manage
+                    - row [ref=e788] [cursor=pointer]:
+                      - cell "U Uno johnphilipvoi@gmail.com" [ref=e789]:
+                        - generic [ref=e790]:
+                          - generic [ref=e791]: U
+                          - generic [ref=e792]:
+                            - generic [ref=e793]: Uno
+                            - generic [ref=e794]: johnphilipvoi@gmail.com
+                      - cell "member" [ref=e795]
+                      - cell "active" [ref=e797]
+                      - cell "Needs attention" [ref=e799]
+                      - cell [ref=e802]:
+                        - generic [ref=e803]:
+                          - generic [aria-hidden] [ref=e804]: smartphone
+                          - text: Phone
+                      - cell "Nov 22, 2026, 03:16 AM" [ref=e805]
+                      - cell [ref=e806]:
+                        - button "Manage" [ref=e808]:
+                          - generic [aria-hidden] [ref=e809]: tune
+                          - text: Manage
+                    - row [ref=e810] [cursor=pointer]:
+                      - cell "J John Philip dalanginphilip23@gmail.com" [ref=e811]:
+                        - generic [ref=e812]:
+                          - generic [ref=e813]: J
+                          - generic [ref=e814]:
+                            - generic [ref=e815]: John Philip
+                            - generic [ref=e816]: dalanginphilip23@gmail.com
+                      - cell "member" [ref=e817]
+                      - cell "active" [ref=e819]
+                      - cell "Needs attention" [ref=e821]
+                      - cell [ref=e824]:
+                        - generic [ref=e825]:
+                          - generic [aria-hidden] [ref=e826]: mail
+                          - text: Email
+                      - cell "Nov 22, 2026, 02:49 AM" [ref=e827]
+                      - cell [ref=e828]:
+                        - button "Manage" [ref=e830]:
+                          - generic [aria-hidden] [ref=e831]: tune
+                          - text: Manage
+                    - row [ref=e832] [cursor=pointer]:
+                      - cell "V Vitalis App vitalisapp1@gmail.com" [ref=e833]:
+                        - generic [ref=e834]:
+                          - generic [ref=e835]: V
+                          - generic [ref=e836]:
+                            - generic [ref=e837]: Vitalis App
+                            - generic [ref=e838]: vitalisapp1@gmail.com
+                      - cell "member" [ref=e839]
+                      - cell "active" [ref=e841]
+                      - cell "Needs attention" [ref=e843]
+                      - cell [ref=e846]:
+                        - generic [ref=e847]:
+                          - generic [aria-hidden] [ref=e848]: mail
+                          - text: Email
+                      - cell "Nov 22, 2026, 02:18 AM" [ref=e849]
+                      - cell [ref=e850]:
+                        - button "Manage" [ref=e852]:
+                          - generic [aria-hidden] [ref=e853]: tune
+                          - text: Manage
+                    - row [ref=e987] [cursor=pointer]:
+                      - cell "U user9 user9@gmail.com" [ref=e988]:
+                        - generic [ref=e989]:
+                          - generic [ref=e990]: U
+                          - generic [ref=e991]:
+                            - generic [ref=e992]: user9
+                            - generic [ref=e993]: user9@gmail.com
+                      - cell "member" [ref=e994]
+                      - cell "active" [ref=e996]
+                      - cell "Needs attention" [ref=e998]
+                      - cell [ref=e1001]:
+                        - generic [ref=e1002]:
+                          - generic [aria-hidden] [ref=e1003]: smartphone
+                          - text: Phone
+                      - cell "Oct 23, 2026, 09:00 AM" [ref=e1004]
+                      - cell [ref=e1005]:
+                        - button "Manage" [ref=e1007]:
+                          - generic [aria-hidden] [ref=e1008]: tune
+                          - text: Manage
+                - generic [ref=e854]:
+                  - generic [ref=e855]: 1–12 of 17
+                  - generic [ref=e856]:
+                    - button "Previous page" [disabled] [ref=e857]:
+                      - generic [aria-hidden] [ref=e858]: chevron_left
+                    - button "1" [ref=e859] [cursor=pointer]
+                    - button "2" [ref=e860] [cursor=pointer]
+                    - button "Next page" [ref=e861] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=e862]: chevron_right
+  - status [ref=e1009]:
+    - generic [aria-hidden] [ref=e1010]: check_circle
+    - text: QA Fresh Test's account was permanently deleted.

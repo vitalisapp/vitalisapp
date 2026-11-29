@@ -97,3 +97,14 @@ export function toInputValue(value) {
 export function formatAmount(value) {
   return toInputValue(value);
 }
+
+/**
+ * Today's calorie budget = base goal + exercise burn credited back (goal-aware,
+ * computed by the server). Every "kcal left" / "X of Y kcal" must use this so
+ * all Meal Tracker cards agree with the main summary.
+ */
+export function calorieBudget(goal, credited = 0) {
+  const base = Math.max(0, Number(goal) || 0);
+  const extra = Math.max(0, Math.round(Number(credited) || 0));
+  return base + extra;
+}

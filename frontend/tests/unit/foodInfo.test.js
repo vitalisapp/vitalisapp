@@ -41,3 +41,22 @@ describe('goal-based intake note', () => {
     assert.match(goalIntakeNote({ entries: 0 }), /Log a meal/);
   });
 });
+
+describe('calorie budget consistency (Sugar & sodium card, diary, summary)', () => {
+  it('base goal + credited burn, never negative or NaN', async () => {
+    const { calorieBudget } = await import('../../src/lib/nutrition.js');
+    assert.equal(calorieBudget(2161, 101), 2262);
+    assert.equal(calorieBudget(2161), 2161);
+    assert.equal(calorieBudget(2161, -50), 2161);
+    assert.equal(calorieBudget(undefined, 'x'), 0);
+  });
+
+  it('"kcal left" matches the summary card once the credit is included', async () => {
+    const { calorieBudget } = await import('../../src/lib/nutrition.js');
+    const eaten = 810; // 2,262 - 810 = 1,452 (summary card)
+    const withCredit = goalIntakeNote({ goalType: 'LOSE_WEIGHT', calories: eaten, calorieGoal: calorieBudget(2161, 101), protein: 24, proteinGoal: 140, entries: 1 });
+    assert.match(withCredit, /1452 kcal left/);
+    const baseOnly = goalIntakeNote({ goalType: 'LOSE_WEIGHT', calories: eaten, calorieGoal: 2161, protein: 24, proteinGoal: 140, entries: 1 });
+    assert.match(baseOnly, /1351 kcal left/, 'the old buggy value, kept as the regression contrast');
+  });
+});

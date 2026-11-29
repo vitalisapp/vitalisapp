@@ -20,6 +20,7 @@ import {
 import { useAuth } from "../../../../hooks/useAuth.jsx";
 import { useNutritionTracker } from "../hooks/useNutritionTracker.js";
 import { apiGet } from "../../../../lib/apiClient.js";
+import { calorieBudget } from "../../../../lib/nutrition.js";
 import { useQuery } from "@tanstack/react-query";
 import { qk, queryFns, swr } from "../../../../lib/queries.js";
 import { useActiveGoal } from "../../Onboarding/hooks/useActiveGoal.js";
@@ -957,7 +958,7 @@ export default function MealTracker() {
               entries={dayHistory}
               goalType={goalType}
               calories={caloriesToday}
-              calorieGoal={calorieGoal}
+              calorieGoal={calorieBudget(calorieGoal, caloriesCreditedOnDay)}
               protein={proteinToday}
               proteinGoal={macroTargets.protein}
               dateLabel={dateLabel}
@@ -1041,7 +1042,7 @@ export default function MealTracker() {
             deletingId={deletingId}
             dateLabel={dateLabel}
             caloriesToday={caloriesToday}
-            calorieGoal={calorieGoal}
+            calorieGoal={calorieBudget(calorieGoal, caloriesCreditedOnDay)}
           />
         </div>
       </div>

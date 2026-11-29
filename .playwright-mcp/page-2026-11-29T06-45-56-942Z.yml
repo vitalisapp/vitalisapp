@@ -1,0 +1,91 @@
+- generic [ref=e60]:
+  - link "Skip to console content" [ref=e61] [cursor=pointer]:
+    - /url: "#admin-main"
+  - complementary "Admin console navigation" [ref=e62]:
+    - generic [ref=e63]:
+      - link "Vitalis admin home" [ref=e64] [cursor=pointer]:
+        - /url: /admin
+        - generic [ref=e66]:
+          - generic [ref=e67]: Vitalis
+          - generic [ref=e68]: Admin console
+      - button "Collapse admin sidebar" [expanded] [ref=e69] [cursor=pointer]:
+        - generic [aria-hidden] [ref=e70]: left_panel_close
+    - navigation "Admin sections" [ref=e72]:
+      - group "Console" [ref=e73]:
+        - generic [ref=e75]: Console
+        - link "Overview" [ref=e76] [cursor=pointer]:
+          - /url: /admin
+          - generic [aria-hidden] [ref=e78]: space_dashboard
+        - link "Users" [ref=e80] [cursor=pointer]:
+          - /url: /admin/users
+          - generic [aria-hidden] [ref=e82]: group
+        - link "Monitoring" [ref=e84] [cursor=pointer]:
+          - /url: /admin/monitoring
+          - generic [aria-hidden] [ref=e86]: monitor_heart
+      - group "Content" [ref=e88]:
+        - generic [ref=e90]: Content
+        - link "Content" [ref=e91] [cursor=pointer]:
+          - /url: /admin/content
+          - generic [aria-hidden] [ref=e93]: library_books
+        - link "AI Usage" [ref=e95] [cursor=pointer]:
+          - /url: /admin/ai-usage
+          - generic [aria-hidden] [ref=e97]: monitoring
+      - group "Security" [ref=e99]:
+        - generic [ref=e101]: Security
+        - link "Access QR" [ref=e102] [cursor=pointer]:
+          - /url: /admin/access
+          - generic [aria-hidden] [ref=e104]: qr_code_2
+        - link "Audit Trail" [ref=e106] [cursor=pointer]:
+          - /url: /admin/audit
+          - generic [aria-hidden] [ref=e108]: history_edu
+    - generic [ref=e110]:
+      - button "Sign out" [ref=e111] [cursor=pointer]:
+        - generic [aria-hidden] [ref=e113]: logout
+      - link "Admin — profile & settings" [ref=e115] [cursor=pointer]:
+        - /url: /admin/profile
+        - generic [ref=e116]: A
+        - generic [aria-hidden] [ref=e118]:
+          - generic [ref=e119]: Admin
+          - generic [ref=e120]: Administrator · Elevated access
+        - generic [aria-hidden] [ref=e121]: chevron_right
+  - generic [ref=e122]:
+    - banner [ref=e123]:
+      - search [ref=e125]:
+        - generic [aria-hidden] [ref=e126]: search
+        - searchbox "Search members by name or email" [ref=e127]
+        - generic [aria-hidden] [ref=e128]: ↵
+      - generic [ref=e129]:
+        - button "Notifications" [ref=e131] [cursor=pointer]:
+          - generic [aria-hidden] [ref=e132]: notifications
+        - button "Switch to dark mode" [ref=e134] [cursor=pointer]:
+          - generic [aria-hidden] [ref=e135]:
+            - generic [aria-hidden] [ref=e137]: light_mode
+            - generic [aria-hidden] [ref=e139]: dark_mode
+        - button "Account menu" [ref=e140] [cursor=pointer]:
+          - generic [ref=e141]:
+            - generic [ref=e142]: Admin
+            - generic [ref=e143]: Administrator
+          - generic [ref=e144]:
+            - generic [ref=e145]: A
+            - img "Your password is weak — open Profile" [ref=e146]: "!"
+          - generic [aria-hidden] [ref=e147]: expand_more
+    - main [ref=e148]:
+      - generic [ref=e149]:
+        - generic [ref=e151]:
+          - generic [ref=e152]:
+            - generic [ref=e153]: Sunday, November 29 · Administration
+            - heading [level=1] [ref=e154]:
+              - text: Platform
+              - emphasis [ref=e155]: overview.
+            - paragraph [ref=e156]: Welcome back, Admin. Live platform health, access and content — the numbers below come straight from the database, and every admin action is audited.
+          - generic [ref=e158]:
+            - generic [ref=e159]: Live data
+            - button "Export" [disabled] [ref=e162]:
+              - generic [aria-hidden] [ref=e163]: download
+              - text: Export
+              - generic [aria-hidden] [ref=e164]: expand_more
+            - button "Refresh" [disabled] [ref=e165]:
+              - generic [aria-hidden] [ref=e166]: refresh
+              - text: Refresh
+        - generic "Loading platform overview" [ref=e168]:
+          - complementary [ref=e210]

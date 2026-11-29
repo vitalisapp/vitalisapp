@@ -1,0 +1,394 @@
+- generic [ref=e60]:
+  - link "Skip to console content" [ref=e61] [cursor=pointer]:
+    - /url: "#admin-main"
+  - complementary "Admin console navigation" [ref=e62]:
+    - generic [ref=e63]:
+      - link "Vitalis admin home" [ref=e64] [cursor=pointer]:
+        - /url: /admin
+        - generic [ref=e66]:
+          - generic [ref=e67]: Vitalis
+          - generic [ref=e68]: Admin console
+      - button "Collapse admin sidebar" [expanded] [ref=e69] [cursor=pointer]:
+        - generic [aria-hidden] [ref=e70]: left_panel_close
+    - navigation "Admin sections" [ref=e72]:
+      - group "Console" [ref=e73]:
+        - generic [ref=e75]: Console
+        - link "Overview" [ref=e76] [cursor=pointer]:
+          - /url: /admin
+          - generic [aria-hidden] [ref=e78]: space_dashboard
+        - link "Users" [ref=e80] [cursor=pointer]:
+          - /url: /admin/users
+          - generic [aria-hidden] [ref=e82]: group
+        - link "Monitoring" [ref=e84] [cursor=pointer]:
+          - /url: /admin/monitoring
+          - generic [aria-hidden] [ref=e86]: monitor_heart
+      - group "Content" [ref=e88]:
+        - generic [ref=e90]: Content
+        - link "Content" [ref=e91] [cursor=pointer]:
+          - /url: /admin/content
+          - generic [aria-hidden] [ref=e93]: library_books
+        - link "AI Usage" [ref=e95] [cursor=pointer]:
+          - /url: /admin/ai-usage
+          - generic [aria-hidden] [ref=e97]: monitoring
+      - group "Security" [ref=e99]:
+        - generic [ref=e101]: Security
+        - link "Access QR" [ref=e102] [cursor=pointer]:
+          - /url: /admin/access
+          - generic [aria-hidden] [ref=e104]: qr_code_2
+        - link "Audit Trail" [ref=e106] [cursor=pointer]:
+          - /url: /admin/audit
+          - generic [aria-hidden] [ref=e108]: history_edu
+    - generic [ref=e110]:
+      - button "Sign out" [ref=e111] [cursor=pointer]:
+        - generic [aria-hidden] [ref=e113]: logout
+      - link "Admin — profile & settings" [ref=e115] [cursor=pointer]:
+        - /url: /admin/profile
+        - generic [ref=e116]: A
+        - generic [aria-hidden] [ref=e118]:
+          - generic [ref=e119]: Admin
+          - generic [ref=e120]: Administrator · Elevated access
+        - generic [aria-hidden] [ref=e121]: chevron_right
+  - generic [ref=e122]:
+    - banner [ref=e123]:
+      - search [ref=e125]:
+        - generic [aria-hidden] [ref=e126]: search
+        - searchbox "Search members by name or email" [ref=e127]
+        - generic [aria-hidden] [ref=e128]: ↵
+      - generic [ref=e129]:
+        - button "Notifications (6 unread)" [ref=e222] [cursor=pointer]:
+          - generic [aria-hidden] [ref=e132]: notifications
+          - generic [aria-hidden]: "6"
+        - button "Switch to dark mode" [ref=e134] [cursor=pointer]:
+          - generic [aria-hidden] [ref=e135]:
+            - generic [aria-hidden] [ref=e137]: light_mode
+            - generic [aria-hidden] [ref=e139]: dark_mode
+        - button "Account menu" [ref=e140] [cursor=pointer]:
+          - generic [ref=e141]:
+            - generic [ref=e142]: Admin
+            - generic [ref=e143]: Administrator
+          - generic [ref=e144]:
+            - generic [ref=e145]: A
+            - img "Your password is weak — open Profile" [ref=e146]: "!"
+          - generic [aria-hidden] [ref=e147]: expand_more
+    - main [ref=e148]:
+      - generic [ref=e149]:
+        - generic [ref=e151]:
+          - generic [ref=e152]:
+            - generic [ref=e153]: Sunday, November 29 · Administration
+            - heading [level=1] [ref=e154]:
+              - text: Platform
+              - emphasis [ref=e155]: overview.
+            - paragraph [ref=e156]: Welcome back, Admin. Live platform health, access and content — the numbers below come straight from the database, and every admin action is audited.
+          - generic [ref=e158]:
+            - generic [ref=e159]: Live data
+            - button "Export" [ref=e162] [cursor=pointer]:
+              - generic [aria-hidden] [ref=e163]: download
+              - text: Export
+              - generic [aria-hidden] [ref=e164]: expand_more
+            - button "Refresh" [ref=e165] [cursor=pointer]:
+              - generic [aria-hidden] [ref=e166]: refresh
+              - text: Refresh
+        - generic [ref=e223]:
+          - generic [ref=e224]:
+            - region "Statistics" [ref=e225]:
+              - generic [ref=e226]:
+                - generic [ref=e227]:
+                  - heading "Statistics" [level=2] [ref=e228]
+                  - paragraph [ref=e229]: Member growth, sessions and AI activity across the platform.
+                - group "Analytics window" [ref=e230]:
+                  - button "7 days" [ref=e231] [cursor=pointer]
+                  - button "14 days" [pressed] [ref=e232] [cursor=pointer]
+                  - button "30 days" [ref=e233] [cursor=pointer]
+              - generic [ref=e234]:
+                - article [ref=e235]:
+                  - generic [ref=e236]:
+                    - generic [ref=e237]: Total members
+                    - generic [aria-hidden] [ref=e239]: group
+                  - generic [ref=e240]: "18"
+                  - paragraph [ref=e241]:
+                    - generic [aria-hidden] [ref=e242]: trending_up
+                    - text: 8 joined this week
+                - article [ref=e243]:
+                  - generic [ref=e244]:
+                    - generic [ref=e245]: Active sessions
+                    - generic [aria-hidden] [ref=e247]: devices
+                  - generic [ref=e248]: "70"
+                  - paragraph [ref=e249]: Known devices in the last 30 days
+                - article [ref=e250]:
+                  - generic [ref=e251]:
+                    - generic [ref=e252]: AI calls today
+                    - generic [aria-hidden] [ref=e254]: neurology
+                  - generic [ref=e255]: "3"
+                  - paragraph [ref=e256]: 170 lifetime calls
+                - article [ref=e257]:
+                  - generic [ref=e258]:
+                    - generic [ref=e259]: Community posts
+                    - generic [aria-hidden] [ref=e261]: forum
+                  - generic [ref=e262]: "9"
+                  - paragraph [ref=e263]: Public feed content
+              - generic [ref=e264]:
+                - generic [ref=e265]:
+                  - generic [ref=e266]:
+                    - heading "AI activity" [level=3] [ref=e267]
+                    - paragraph [ref=e268]: Daily calls versus distinct active members · last 14 days
+                  - generic [ref=e269]:
+                    - generic [ref=e270]: AI calls
+                    - generic [ref=e272]: Active members
+                - img "AI calls versus active members over the last 14 days trend chart" [ref=e275]
+                - generic [ref=e276]:
+                  - generic [ref=e277]: 170 calls in 14 days
+                  - generic [ref=e278]: Peak 91 calls in a day
+                  - generic [ref=e279]: 12 new members in 30 days
+              - generic [ref=e280]:
+                - generic [ref=e281]:
+                  - generic [ref=e282]:
+                    - heading "SMS verification" [level=3] [ref=e283]
+                    - paragraph [ref=e284]: UniSMS credits and verification codes sent · last 14 days
+                  - generic [ref=e285]:
+                    - generic [ref=e286]: SMS sent
+                    - generic [ref=e288]: Phones verified
+                - status [ref=e290]:
+                  - generic [aria-hidden] [ref=e292]: sms
+                  - generic [ref=e293]:
+                    - generic [ref=e294]: UniSMS credits left
+                    - generic [ref=e295]: "9"
+                    - generic [ref=e298]: Warning below 20 · critical at 5 · checked Just now
+                  - generic [ref=e299]:
+                    - generic [ref=e300]:
+                      - generic [aria-hidden] [ref=e301]: warning
+                      - text: Running low
+                    - generic [ref=e302]: Sender ID Unisoft
+                    - button "Refresh" [ref=e303] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=e304]: refresh
+                      - text: Refresh
+                - img "Verification SMS sent versus phones verified over the last 14 days trend chart" [ref=e306]
+                - generic [ref=e307]:
+                  - generic [ref=e308]: 3 SMS sent in 14 days
+                  - generic [ref=e309]: 3 phones verified
+                  - generic [ref=e310]: 0 sent today
+                  - generic [ref=e311]: 3 members verified by phone
+            - generic [ref=e312]:
+              - generic [ref=e313]:
+                - generic [ref=e314]:
+                  - heading "Member engagement" [level=2] [ref=e315]:
+                    - generic [aria-hidden] [ref=e316]: monitor_heart
+                    - text: Member engagement
+                  - paragraph [ref=e317]: Last 7 days, from members' own workout, meal and weight logs.
+                - link "Open monitoring" [ref=e319] [cursor=pointer]:
+                  - /url: /admin/monitoring
+                  - text: Open monitoring
+                  - generic [aria-hidden] [ref=e320]: arrow_forward
+              - generic [ref=e321]:
+                - paragraph [ref=e322]: 41% of members logged activity in the last 7 days. 16 of 17 need attention (0 inactive). The most common gap is "no meals logged this week" (13 members).
+                - img "1 green, 16 yellow, 0 red" [ref=e323]
+                - generic [ref=e326]:
+                  - link "Active 1" [ref=e327] [cursor=pointer]:
+                    - /url: /admin/monitoring?status=green
+                    - text: Active
+                    - generic [ref=e329]: "1"
+                  - link "Needs attention 16" [ref=e330] [cursor=pointer]:
+                    - /url: /admin/monitoring?status=yellow
+                    - text: Needs attention
+                    - generic [ref=e332]: "16"
+                  - link "Inactive 0" [ref=e333] [cursor=pointer]:
+                    - /url: /admin/monitoring?status=red
+                    - text: Inactive
+                    - generic [ref=e335]: "0"
+                - generic [ref=e336]:
+                  - generic [ref=e337]:
+                    - generic [ref=e338]:
+                      - text: "7"
+                      - generic [ref=e339]: / 17
+                    - generic [ref=e340]: Members active
+                  - generic [ref=e341]:
+                    - generic [ref=e342]: "31"
+                    - generic [ref=e343]: Workouts logged
+                  - generic [ref=e344]:
+                    - generic [ref=e345]: "13"
+                    - generic [ref=e346]: Meals logged
+            - generic [ref=e347]:
+              - generic [ref=e348]:
+                - generic [ref=e350]:
+                  - heading "Platform breakdown" [level=2] [ref=e351]:
+                    - generic [aria-hidden] [ref=e352]: category
+                    - text: Platform breakdown
+                  - paragraph [ref=e353]: Explore the live counters behind each workspace.
+                - generic [ref=e354]:
+                  - group "Metric category" [ref=e355]:
+                    - button "Members" [pressed] [ref=e356] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=e357]: group
+                      - text: Members
+                    - button "Training" [ref=e358] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=e359]: exercise
+                      - text: Training
+                    - button "Nutrition" [ref=e360] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=e361]: restaurant
+                      - text: Nutrition
+                    - button "Content" [ref=e362] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=e363]: auto_stories
+                      - text: Content
+                  - generic [ref=e364]:
+                    - generic [ref=e365]:
+                      - generic [aria-hidden] [ref=e367]: how_to_reg
+                      - generic [ref=e368]:
+                        - generic [ref=e369]: "18"
+                        - generic [ref=e370]: Active accounts
+                    - generic [ref=e371]:
+                      - generic [aria-hidden] [ref=e373]: person_off
+                      - generic [ref=e374]:
+                        - generic [ref=e375]: "0"
+                        - generic [ref=e376]: Deactivated
+                    - generic [ref=e377]:
+                      - generic [aria-hidden] [ref=e379]: shield_person
+                      - generic [ref=e380]:
+                        - generic [ref=e381]: "1"
+                        - generic [ref=e382]: Admin accounts
+                    - generic [ref=e383]:
+                      - generic [aria-hidden] [ref=e385]: person_add
+                      - generic [ref=e386]:
+                        - generic [ref=e387]: "12"
+                        - generic [ref=e388]: New in 30 days
+              - generic [ref=e389]:
+                - generic [ref=e390]:
+                  - generic [ref=e391]:
+                    - heading "Needs attention" [level=2] [ref=e392]:
+                      - generic [aria-hidden] [ref=e393]: notification_important
+                      - text: Needs attention
+                    - paragraph [ref=e394]: Accounts that may need a nudge or a review.
+                  - generic [ref=e395]: 3 to review
+                - generic [ref=e397]:
+                  - generic [ref=e398]:
+                    - generic [ref=e399]:
+                      - generic [aria-hidden] [ref=e401]: mark_email_unread
+                      - generic [ref=e402]:
+                        - generic [ref=e403]: Unverified emails
+                        - generic [ref=e404]: Never confirmed their address
+                      - generic [ref=e405]: "1"
+                    - generic [ref=e406]:
+                      - generic [aria-hidden] [ref=e408]: pending_actions
+                      - generic [ref=e409]:
+                        - generic [ref=e410]: Onboarding incomplete
+                        - generic [ref=e411]: Profile setup not finished
+                      - generic [ref=e412]: "2"
+                    - generic [ref=e413]:
+                      - generic [aria-hidden] [ref=e415]: person_off
+                      - generic [ref=e416]:
+                        - generic [ref=e417]: Deactivated accounts
+                        - generic [ref=e418]: Access currently suspended
+                      - generic [ref=e419]: "0"
+                    - generic [ref=e420]:
+                      - generic [aria-hidden] [ref=e422]: person_add
+                      - generic [ref=e423]:
+                        - generic [ref=e424]: New in 30 days
+                        - generic [ref=e425]: Recently joined members
+                      - generic [ref=e426]: "12"
+                  - link "Review members" [ref=e428] [cursor=pointer]:
+                    - /url: /admin/users
+                    - generic [aria-hidden] [ref=e429]: group
+                    - text: Review members
+          - complementary "Calendar and admin activity" [ref=e430]:
+            - generic [ref=e431]:
+              - generic [ref=e433]:
+                - heading "Calendar" [level=2] [ref=e434]:
+                  - generic [aria-hidden] [ref=e435]: calendar_month
+                  - text: Calendar
+                - paragraph [ref=e436]: Pick a day to inspect the actions recorded on it.
+              - generic [ref=e438]:
+                - generic [ref=e439]:
+                  - generic [ref=e440]: November 2026
+                  - generic [ref=e441]:
+                    - button "Previous month" [ref=e442] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=e443]: chevron_left
+                    - button "Today" [ref=e444] [cursor=pointer]
+                    - button "Next month" [ref=e445] [cursor=pointer]:
+                      - generic [aria-hidden] [ref=e446]: chevron_right
+                - group "November 2026 calendar" [ref=e447]:
+                  - generic [aria-hidden] [ref=e448]: M
+                  - generic [aria-hidden] [ref=e449]: T
+                  - generic [aria-hidden] [ref=e450]: W
+                  - generic [aria-hidden] [ref=e451]: T
+                  - generic [aria-hidden] [ref=e452]: F
+                  - generic [aria-hidden] [ref=e453]: S
+                  - generic [aria-hidden] [ref=e454]: S
+                  - button "Monday, October 26, 2026" [ref=e455] [cursor=pointer]: "26"
+                  - button "Tuesday, October 27, 2026" [ref=e456] [cursor=pointer]: "27"
+                  - button "Wednesday, October 28, 2026" [ref=e457] [cursor=pointer]: "28"
+                  - button "Thursday, October 29, 2026" [ref=e458] [cursor=pointer]: "29"
+                  - button "Friday, October 30, 2026" [ref=e459] [cursor=pointer]: "30"
+                  - button "Saturday, October 31, 2026" [ref=e460] [cursor=pointer]: "31"
+                  - button "Sunday, November 1, 2026" [ref=e461] [cursor=pointer]: "1"
+                  - button "Monday, November 2, 2026" [ref=e462] [cursor=pointer]: "2"
+                  - button "Tuesday, November 3, 2026" [ref=e463] [cursor=pointer]: "3"
+                  - button "Wednesday, November 4, 2026" [ref=e464] [cursor=pointer]: "4"
+                  - button "Thursday, November 5, 2026" [ref=e465] [cursor=pointer]: "5"
+                  - button "Friday, November 6, 2026" [ref=e466] [cursor=pointer]: "6"
+                  - button "Saturday, November 7, 2026" [ref=e467] [cursor=pointer]: "7"
+                  - button "Sunday, November 8, 2026" [ref=e468] [cursor=pointer]: "8"
+                  - button "Monday, November 9, 2026" [ref=e469] [cursor=pointer]: "9"
+                  - button "Tuesday, November 10, 2026" [ref=e470] [cursor=pointer]: "10"
+                  - button "Wednesday, November 11, 2026" [ref=e471] [cursor=pointer]: "11"
+                  - button "Thursday, November 12, 2026" [ref=e472] [cursor=pointer]: "12"
+                  - button "Friday, November 13, 2026" [ref=e473] [cursor=pointer]: "13"
+                  - button "Saturday, November 14, 2026" [ref=e474] [cursor=pointer]: "14"
+                  - button "Sunday, November 15, 2026" [ref=e475] [cursor=pointer]: "15"
+                  - button "Monday, November 16, 2026" [ref=e476] [cursor=pointer]: "16"
+                  - button "Tuesday, November 17, 2026" [ref=e477] [cursor=pointer]: "17"
+                  - button "Wednesday, November 18, 2026" [ref=e478] [cursor=pointer]: "18"
+                  - button "Thursday, November 19, 2026" [ref=e479] [cursor=pointer]: "19"
+                  - button "Friday, November 20, 2026" [ref=e480] [cursor=pointer]: "20"
+                  - button "Saturday, November 21, 2026" [ref=e481] [cursor=pointer]: "21"
+                  - button "Sunday, November 22, 2026, 7 admin actions" [ref=e482] [cursor=pointer]: "22"
+                  - button "Monday, November 23, 2026" [ref=e484] [cursor=pointer]: "23"
+                  - button "Tuesday, November 24, 2026" [ref=e485] [cursor=pointer]: "24"
+                  - button "Wednesday, November 25, 2026" [ref=e486] [cursor=pointer]: "25"
+                  - button "Thursday, November 26, 2026" [ref=e487] [cursor=pointer]: "26"
+                  - button "Friday, November 27, 2026" [ref=e488] [cursor=pointer]: "27"
+                  - button "Saturday, November 28, 2026" [ref=e489] [cursor=pointer]: "28"
+                  - button "Sunday, November 29, 2026, 4 admin actions" [ref=e490] [cursor=pointer]: "29"
+                  - button "Monday, November 30, 2026" [ref=e492] [cursor=pointer]: "30"
+                  - button "Tuesday, December 1, 2026" [ref=e493] [cursor=pointer]: "1"
+                  - button "Wednesday, December 2, 2026" [ref=e494] [cursor=pointer]: "2"
+                  - button "Thursday, December 3, 2026" [ref=e495] [cursor=pointer]: "3"
+                  - button "Friday, December 4, 2026" [ref=e496] [cursor=pointer]: "4"
+                  - button "Saturday, December 5, 2026" [ref=e497] [cursor=pointer]: "5"
+                  - button "Sunday, December 6, 2026" [ref=e498] [cursor=pointer]: "6"
+                - generic [ref=e499]:
+                  - generic [ref=e500]: Sun, Nov 29 · today
+                  - generic [ref=e501]: 2 active days
+            - generic [ref=e502]:
+              - generic [ref=e503]:
+                - generic [ref=e504]:
+                  - heading "Recent activity" [level=2] [ref=e505]:
+                    - generic [aria-hidden] [ref=e506]: history
+                    - text: Recent activity
+                  - paragraph [ref=e507]: The latest actions taken inside the console.
+                - link "View trail" [ref=e509] [cursor=pointer]:
+                  - /url: /admin/audit
+                  - text: View trail
+                  - generic [aria-hidden] [ref=e510]: arrow_forward
+              - list [ref=e512]:
+                - listitem [ref=e513]:
+                  - generic [aria-hidden] [ref=e515]: qr_code_2
+                  - generic [ref=e516]:
+                    - paragraph [ref=e517]: Admin · Access QR turned on
+                    - paragraph [ref=e518]: Platform · 14h ago
+                - listitem [ref=e519]:
+                  - generic [aria-hidden] [ref=e521]: qr_code_2
+                  - generic [ref=e522]:
+                    - paragraph [ref=e523]: Admin · Access QR turned off
+                    - paragraph [ref=e524]: Platform · 14h ago
+                - listitem [ref=e525]:
+                  - generic [aria-hidden] [ref=e527]: qr_code_2
+                  - generic [ref=e528]:
+                    - paragraph [ref=e529]: Admin · Access QR turned on
+                    - paragraph [ref=e530]: Platform · 14h ago
+                - listitem [ref=e531]:
+                  - generic [aria-hidden] [ref=e533]: qr_code_2
+                  - generic [ref=e534]:
+                    - paragraph [ref=e535]: Admin · Access QR turned off
+                    - paragraph [ref=e536]: Platform · 14h ago
+                - listitem [ref=e537]:
+                  - generic [aria-hidden] [ref=e539]: bolt
+                  - generic [ref=e540]:
+                    - paragraph [ref=e541]: Admin · demo_seed
+                    - paragraph [ref=e542]: user5 · Nov 22
