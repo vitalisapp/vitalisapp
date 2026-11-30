@@ -419,6 +419,7 @@ const ActivityMap = () => {
                 <LocationNotice
                   status={locationStatus}
                   error={locationError}
+                  accuracy={locationAccuracy}
                   onRetry={retryLocation}
                 />
               </div>

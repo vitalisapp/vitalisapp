@@ -22,6 +22,16 @@ const statusFromError = (err) => {
 // add a stale point).
 const ROUTE_FIX_MAX_AGE_MS = 10000;
 
+// A fix this accurate (metres) is trusted as the run's start position.
+const START_FIX_MAX_ACCURACY_M = 50;
+
+// Desktop browsers often deliver one coarse fix from watchPosition and then
+// stay silent while you sit still, so the position never refines. When the
+// fix is coarse (and we're not recording) restart the watcher a few times —
+// exactly what the manual "Try again" does — until a fix is accurate.
+const REFINE_DELAY_MS = 2500;
+const REFINE_MAX_ATTEMPTS = 5;
+
 // One watchPosition feeds everything:
 //  · live dot   — the Kalman-smoothed position of every valid fix, with the
 //    device-reported accuracy (refines as GPS warms up, no jitter);
@@ -51,6 +61,8 @@ export const useGeolocation = (isRecording, { watchWhenIdle = true } = {}) => {
   const trackRef = useRef(null);
   if (trackRef.current === null) trackRef.current = createGpsTrack();
   const hasFixRef = useRef(false);
+  const goodStartRef = useRef(false);
+  const refineAttemptsRef = useRef(0);
   const isRecordingRef = useRef(false);
   // Fixes taken before (re)starting a recording never enter the route.
   const recordingStartedAtRef = useRef(0);
@@ -85,6 +97,8 @@ export const useGeolocation = (isRecording, { watchWhenIdle = true } = {}) => {
     }
     setLocationStatus('pending');
     setLocationError(null);
+    refineAttemptsRef.current = 0;
+    goodStartRef.current = false;
     setWatchKey((k) => k + 1);
   }, [supported]);
 
@@ -95,6 +109,7 @@ export const useGeolocation = (isRecording, { watchWhenIdle = true } = {}) => {
     if (!shouldWatch) return undefined;
 
     let active = true;
+    let refineTimer = null;
     const watchId = navigator.geolocation.watchPosition(
       (pos) => {
         if (!active) return;
@@ -109,10 +124,25 @@ export const useGeolocation = (isRecording, { watchWhenIdle = true } = {}) => {
         setLocationAccuracy(obs.accuracy);
         setLocationError(null);
         setLocationStatus('granted');
-        if (!hasFixRef.current) {
+        // The first fix is often a coarse Wi-Fi/cell/IP guess (hundreds of
+        // metres off). Keep refreshing the start/centre position until a fix
+        // is genuinely accurate, so the run never starts from a wrong spot.
+        const accOk = Number.isFinite(obs.accuracy) && obs.accuracy <= START_FIX_MAX_ACCURACY_M;
+        if (!hasFixRef.current || (!goodStartRef.current && !isRecordingRef.current)) {
           hasFixRef.current = true;
+          if (accOk) goodStartRef.current = true;
           setStartCoords(display);
           setMapCenter(display);
+        }
+
+        // Coarse fix while idle → re-request a fresh one (see REFINE_*).
+        if (accOk) {
+          refineAttemptsRef.current = 0;
+        } else if (!isRecordingRef.current && refineAttemptsRef.current < REFINE_MAX_ATTEMPTS && !refineTimer) {
+          refineTimer = setTimeout(() => {
+            refineAttemptsRef.current += 1;
+            setWatchKey((k) => k + 1);
+          }, REFINE_DELAY_MS);
         }
 
         // Route: recording only, same freshness gate as before.
@@ -154,6 +184,7 @@ export const useGeolocation = (isRecording, { watchWhenIdle = true } = {}) => {
 
     return () => {
       active = false;
+      clearTimeout(refineTimer);
       navigator.geolocation.clearWatch(watchId);
     };
   }, [shouldWatch, watchKey]);

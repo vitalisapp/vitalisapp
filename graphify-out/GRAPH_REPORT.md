@@ -1,24 +1,24 @@
-# Graph Report - vitalisapp  (2026-11-29)
+# Graph Report - vitalisapp  (2026-11-30)
 
 ## Corpus Check
-- 934 files · ~743,215 words
+- 934 files · ~743,614 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 33 file(s) not represented in the graph (top: .css 25, (none) 3, .example 2)
 
 ## Summary
-- 3936 nodes · 9956 edges · 182 communities (171 shown, 11 thin omitted)
+- 3955 nodes · 9935 edges · 181 communities (166 shown, 15 thin omitted)
 - Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 749 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5ede9db6`
+- Built from commit: `179a74c9`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- WebcamFeed.jsx
+- useAuth.jsx
 - ForgotPasswordModal.jsx
-- ActivityMap.jsx
+- LocationNotice.jsx
 - escapeHtml
 - gemini.js
 - backend/tests/unit/progression.test.js
@@ -50,24 +50,24 @@
 - ref_node_assert
 - AdminOverview.jsx
 - coachEngine.js
-- AdminMonitoring.jsx
+- AdminUsers.jsx
 - activity.service.js
 - filipinoDishes.js
 - plans.controller.js
-- apiPost
+- react
 - adminMonitoring.service.js
 - upload.js
 - callGeminiWithFallback
 - progressInsights.js
-- config/db.js
+- AdminAccess.jsx
 - workoutRecommender.js
 - owner.js
 - createNotificationSound
-- ThemeContext.jsx
+- NotificationStream.jsx
 - DayTracker.jsx
-- HistoryTab.jsx
+- lib/avatar.js
 - piece-count.test.js
-- ai-privacy.test.js
+- StreakJourney.jsx
 - app.js
 - phoneVerification.service.js
 - progress.controller.js
@@ -100,34 +100,34 @@
 - food-traits.test.js
 - messenger.service.js
 - email.service.js
-- generate-endpoint-manifest.js
-- apiClient.js
+- ref_fs
+- useNutritionTracker.js
 - migrate.js
 - socketHandler.js
 - Icon
 - CommunityFeed.jsx
 - forgotpassword.routes.js
 - password-policy.test.js
-- Button
+- apiClient.js
 - goal-personalization.test.js
 - energy.service.js
-- lib/fuzzyName.js
+- AdminMonitoring.jsx
 - generate-endpoint-manifest.js
 - accessGroups.service.js
 - security.controller.js
-- react
+- css-custom-properties.d.ts
 - workoutLogs.service.js
 - MealTrackerDiary.jsx
 - run-tests.js
 - nutrientGoals.service.js
 - settings.controller.js
 - controllers/README.md
-- Preferences.jsx
+- apiFetch
 - task-notifications-wiring.test.js
 - frontend/.prettierrc.json
 - progression.service.js
 - VITALIS — AI Integration and Technical Justification
-- geo.js
+- ActivityMap.jsx
 - goal-activity-carry.test.js
 - backend/.prettierrc.json
 - Dashboard.jsx
@@ -137,17 +137,17 @@
 - Dashboard Redesign — Visual Specification (References A & B)
 - scripts
 - Vitalis Frontend
-- goalSelection.js
+- AddWorkoutModal.jsx
 - .prettierrc.json
 - lib/progression.js
 - MealTracker.jsx
-- lib/goalSetup.js
+- RightPanel.jsx
 - reminderScheduler.js
 - buildSampleDataset
 - foodLogs.routes.js
 - utils/nutrition.js
 - Migrations — Vitalis (one table per file)
-- react-router-dom
+- WeekCalendarCard.jsx
 - Verification email delivery status
 - account-validation.test.js
 - trainingInsights.service.js
@@ -157,7 +157,7 @@
 - meal-notification.test.js
 - exportTable.js
 - migrations.test.js
-- emailDelivery.service.js
+- bmi.controller.js
 - auth-revocation.test.js
 - plans-personal.test.js
 - public.service.js
@@ -165,39 +165,37 @@
 - fuzzy-name.test.js
 - security.test.js
 - callGeminiWithFallback
-- Frontend Architecture — Vitalis
+- create-migration.js
 - tsconfig.typecheck.json
 - vercel.json
 - email-verification.test.js
 - usePoseEngine.js
 - foodInfo.test.js
-- useUrlFilters
+- community.routes.js
 - react
-- Database Migrations — Vitalis (ALTER-based)
+- WorkoutHistory.jsx
 - filipino/README.md
 - devDependencies
 - endpoint-inventory.test.js
-- StatsTab.jsx
+- reminder.routes.js
 - workoutGuide.js
 - RoutinePlayer.jsx
 - password-login-compat.test.js
 - sql-quotes.test.js
 - utils/urlFilters.js
-- Topbar.jsx
+- CoachCard.jsx
 - src/config/env.js
 - useProfileWarnings.js
-- FoodInfoCard.jsx
-- unit/health.test.js
+- MealTrackerQuickLog.jsx
 - check-syntax.js
-- estimateFoodDensity
 - macro-coach.test.js
 
 ## God Nodes (most connected - your core abstractions)
-1. `Icon()` - 261 edges
+1. `Icon()` - 257 edges
 2. `react` - 159 edges
 3. `AppError` - 95 edges
-4. `apiGet()` - 76 edges
-5. `useAuth()` - 76 edges
+4. `useAuth()` - 76 edges
+5. `apiGet()` - 76 edges
 6. `apiPost()` - 74 edges
 7. `apiFetch()` - 53 edges
 8. `Modal()` - 49 edges
@@ -205,8 +203,6 @@
 10. `Dashboard()` - 43 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Conventions` --references--> `logout()`  [INFERRED]
-  frontend/docs/architecture.md → backend/src/services/auth.service.js
 - `4.3 Safety and data minimization` --references--> `personalize()`  [INFERRED]
   docs/AI_INTEGRATION.md → backend/src/services/ai.service.js
 - `4.2 Cost controls` --references--> `aiLimiter()`  [INFERRED]
@@ -215,23 +211,25 @@
   docs/AI_INTEGRATION.md → backend/src/config/gemini.js
 - `4.2 Cost controls` --references--> `imageHash()`  [INFERRED]
   docs/AI_INTEGRATION.md → backend/src/services/foodLogs.service.js
+- `1. What the AI does in VITALIS` --references--> `analyzeFoodImage()`  [INFERRED]
+  docs/AI_INTEGRATION.md → backend/src/config/gemini.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (182 total, 11 thin omitted)
+## Communities (181 total, 15 thin omitted)
 
-### Community 0 - "WebcamFeed.jsx"
-Cohesion: 0.19
-Nodes (12): CameraOffPlaceholder(), CoachFeedbackOverlay(), BONES, isFaceLandmark(), PoseSkeletonOverlay(), PoseStatusBadge(), RepCounterOverlay(), ScanLineOverlay() (+4 more)
+### Community 0 - "useAuth.jsx"
+Cohesion: 0.09
+Nodes (32): applyRootTheme(), fetchServerTheme(), persistServerTheme(), resolveEffective(), ThemeProvider(), clearOfflineQueue(), CameraOffPlaceholder(), CoachFeedbackOverlay() (+24 more)
 
 ### Community 1 - "ForgotPasswordModal.jsx"
-Cohesion: 0.12
-Nodes (28): PasswordChecklist(), ErrorBox(), ForgotPassword(), OtpInput(), post(), StepBar(), STEPS, SubmitBtn() (+20 more)
+Cohesion: 0.11
+Nodes (29): PasswordChecklist(), ErrorBox(), ForgotPassword(), OtpInput(), post(), StepBar(), STEPS, SubmitBtn() (+21 more)
 
-### Community 2 - "ActivityMap.jsx"
-Cohesion: 0.14
-Nodes (23): GpsBadge(), LocationNotice(), RouteReplay(), formatTime(), useActivityApi(), useRunControls(), useWindowWidth(), ACTIVITY_TABS (+15 more)
+### Community 2 - "LocationNotice.jsx"
+Cohesion: 0.40
+Nodes (3): COARSE_ACCURACY_M, COARSE_COPY, COPY
 
 ### Community 3 - "escapeHtml"
 Cohesion: 0.08
@@ -247,11 +245,11 @@ Nodes (17): activeWeeks(), avg(), evaluate(), INTENSITY_LEVEL, LEVELS, requireme
 
 ### Community 6 - "Log.jsx"
 Cohesion: 0.07
-Nodes (52): YearlyBmi(), BUCKET_CAPTION, BUCKET_WORD, FALLBACK_PALETTE, fmtAxis(), fmtChange(), fmtNum(), fmtShortDate() (+44 more)
+Nodes (54): YearlyBmi(), downloadTextFile(), ExportTab(), BUCKET_CAPTION, BUCKET_WORD, FALLBACK_PALETTE, fmtAxis(), fmtChange() (+46 more)
 
 ### Community 7 - "auth-api.test.js"
-Cohesion: 0.11
-Nodes (32): app, bcrypt, jwt, registered, request, app, request, app (+24 more)
+Cohesion: 0.10
+Nodes (33): app, bcrypt, jwt, registered, request, app, request, app (+25 more)
 
 ### Community 8 - "backend/package.json"
 Cohesion: 0.06
@@ -266,12 +264,12 @@ Cohesion: 0.13
 Nodes (33): clearInstallEvent(), detectInstallPlatform(), getInstallEvent(), subscribers, subscribeToInstall(), Brand(), DownloadPhoneSet(), DownloadPhoneStatus() (+25 more)
 
 ### Community 11 - "CameraWorkout.jsx"
-Cohesion: 0.12
-Nodes (24): CorrectionBanner(), EarlyExitDialog(), ExerciseChoiceModal(), formStatus(), FormStatusPill(), RepProgressRing(), WorkoutFeedbackSheet(), scoreChip() (+16 more)
+Cohesion: 0.14
+Nodes (20): CorrectionBanner(), DesktopWorkoutSelector(), PICKER_OPTIONS, statusOf(), EarlyExitDialog(), ExerciseChoiceModal(), formStatus(), MobileWorkoutPills() (+12 more)
 
 ### Community 12 - "ExerciseBriefing.jsx"
-Cohesion: 0.23
-Nodes (12): ExerciseBriefing(), loadGuide(), METHOD, norm(), briefingFor(), COUNTER_GUIDES, GENERIC_GUIDE, HOLD_GUIDE (+4 more)
+Cohesion: 0.15
+Nodes (21): ExerciseBriefing(), loadGuide(), METHOD, norm(), briefingFor(), COUNTER_GUIDES, GENERIC_GUIDE, HOLD_GUIDE (+13 more)
 
 ### Community 13 - "main.jsx"
 Cohesion: 0.12
@@ -283,15 +281,15 @@ Nodes (10): getAccount(), isConfigured(), isMock(), isUnsupportedNetwork(), prov
 
 ### Community 15 - "AppRoutes.jsx"
 Cohesion: 0.09
-Nodes (40): AccessRedirect, ActivityMap, AdminAccess, AdminAiUsage, AdminAudit, AdminContent, AdminMonitoring, AdminOverview (+32 more)
+Nodes (42): AccessRedirect, ActivityMap, AdminAccess, AdminAiUsage, AdminAudit, AdminContent, AdminMonitoring, AdminOverview (+34 more)
 
 ### Community 16 - "foodLogs.routes.js"
-Cohesion: 0.15
-Nodes (12): aiQuota(), aiRouteLimiter, aiSummaryLimiter, express, router, coachRouteLimiter, express, router (+4 more)
+Cohesion: 0.11
+Nodes (17): aiQuota(), aiRouteLimiter, aiSummaryLimiter, express, router, coachRouteLimiter, express, router (+9 more)
 
 ### Community 17 - "progress.service.js"
 Cohesion: 0.10
-Nodes (32): computeBmi(), activeMinutesExpr(), analyzePhoto(), assembleOverview(), buildDiary(), buildExportCsv(), cadenceLabel(), CADENCES (+24 more)
+Nodes (31): computeBmi(), activeMinutesExpr(), analyzePhoto(), assembleOverview(), buildDiary(), buildExportCsv(), cadenceLabel(), CADENCES (+23 more)
 
 ### Community 18 - "auth.controller.js"
 Cohesion: 0.10
@@ -299,7 +297,7 @@ Nodes (20): changeEmailSchema, changePasswordSchema, getverifyEmail(), googleLog
 
 ### Community 19 - "auth.service.js"
 Cohesion: 0.12
-Nodes (30): bcrypt, changePassword(), checkRateLimit(), clearAttempts(), crypto, deactivateAccount(), getMe(), getRateLimit() (+22 more)
+Nodes (32): bcrypt, changePassword(), checkRateLimit(), clearAttempts(), createVerificationToken(), crypto, deactivateAccount(), getMe() (+24 more)
 
 ### Community 20 - "vite.config.js"
 Cohesion: 0.11
@@ -326,8 +324,8 @@ Cohesion: 0.14
 Nodes (17): devDependencies, eslint@^9.39.4, @eslint/js@^9.39.4, eslint-plugin-react-hooks@^7.0.1, eslint-plugin-react-refresh@^0.5.2, globals@^17.4.0, @types/node@^26.6.5, @types/react@^19.2.14 (+9 more)
 
 ### Community 26 - "Profile.jsx"
-Cohesion: 0.09
-Nodes (37): BmiInsight(), TONE, WarningBadge(), activityLabel(), Toast(), VARIANTS, useAvatar(), activityFactors (+29 more)
+Cohesion: 0.11
+Nodes (30): WarningBadge(), activityLabel(), goalLabel(), Toast(), VARIANTS, useAvatar(), activityFactors, bmiCategory() (+22 more)
 
 ### Community 27 - "project.yml"
 Cohesion: 0.08
@@ -346,24 +344,24 @@ Cohesion: 0.18
 Nodes (22): addDays(), aggregateOverview(), buildBuckets(), chooseBucket(), diffDays(), endOfMonthISO(), findBucket(), fmtShort() (+14 more)
 
 ### Community 31 - "ref_node_assert"
-Cohesion: 0.06
-Nodes (24): assert, { describe, it }, assert, { describe, it }, plan, assert, { test }, assert (+16 more)
+Cohesion: 0.05
+Nodes (27): asyncHandler(), assert, { describe, it }, assert, { describe, it }, plan, assert, { test } (+19 more)
 
 ### Community 32 - "AdminOverview.jsx"
-Cohesion: 0.11
-Nodes (32): AdminCalendar(), DOW, MONTHS, monthStart(), sameDay(), AdminSmsPanel(), LEVEL, AdminUsageChart() (+24 more)
+Cohesion: 0.12
+Nodes (27): AdminCalendar(), DOW, MONTHS, monthStart(), sameDay(), AdminSmsPanel(), LEVEL, AdminUsageChart() (+19 more)
 
 ### Community 33 - "coachEngine.js"
 Cohesion: 0.16
 Nodes (16): bcrypt, { createHash }, addDays(), buildWeek(), cleanTitle(), isoLocal(), parseIso(), proposeAdjust() (+8 more)
 
-### Community 34 - "AdminMonitoring.jsx"
-Cohesion: 0.13
-Nodes (53): Badge(), ConfirmDialog(), Kpi(), MiniStat(), PageHero(), Pager(), Panel(), SearchField() (+45 more)
+### Community 34 - "AdminUsers.jsx"
+Cohesion: 0.20
+Nodes (21): ConfirmDialog(), MiniStat(), StatusDot(), confirmLabel(), confirmMessage(), confirmTitle(), humanize(), UserDrawer() (+13 more)
 
 ### Community 35 - "activity.service.js"
-Cohesion: 0.13
-Nodes (21): downsampleRoute(), getActivityById(), getAllForUser(), getDetail(), getStats(), isPlausibleActivity(), paceFor(), resolveCalories() (+13 more)
+Cohesion: 0.15
+Nodes (18): downsampleRoute(), getActivityById(), getAllForUser(), getDetail(), getStats(), isPlausibleActivity(), paceFor(), resolveCalories() (+10 more)
 
 ### Community 36 - "filipinoDishes.js"
 Cohesion: 0.16
@@ -373,17 +371,17 @@ Nodes (22): DIR, evaluate(), fs, main(), parse(), path, cleanName(), normalizedC
 Cohesion: 0.12
 Nodes (20): createPersonalSchema, deletePlanId(), enrollSchema, FOCUS_OPTIONS, getcontentPlanId(), getDayRoutine(), INTENSITY_OPTIONS, patchPlanId() (+12 more)
 
-### Community 38 - "apiPost"
-Cohesion: 0.11
-Nodes (28): Modal(), SIZES, GroupForm(), toLocalInput(), RunAnalysisOverlay(), useToast(), GoalDetailSheet(), goalIcon() (+20 more)
+### Community 38 - "react"
+Cohesion: 0.10
+Nodes (32): FeedbackModal(), LogActivityModal(), Button(), ConfirmDialog(), Dropdown(), Input(), Modal(), SIZES (+24 more)
 
 ### Community 39 - "adminMonitoring.service.js"
 Cohesion: 0.13
 Nodes (31): listUsers(), byAttention(), FLAG_GROUPS, fmt(), getEngagement(), getMonitoring(), getStatusMap(), getUserActivity() (+23 more)
 
 ### Community 40 - "upload.js"
-Cohesion: 0.12
-Nodes (26): main(), postanalyzePic(), postUserId(), ALLOWED_CATEGORIES, categoryDir(), compressAndStore(), compressBufferAndStore(), compressImageBase64() (+18 more)
+Cohesion: 0.13
+Nodes (24): postanalyzePic(), ALLOWED_CATEGORIES, categoryDir(), compressAndStore(), compressBufferAndStore(), compressImageBase64(), compressImageBuffer(), crypto (+16 more)
 
 ### Community 41 - "callGeminiWithFallback"
 Cohesion: 0.16
@@ -393,9 +391,9 @@ Nodes (18): aiConfigured(), withTimeout(), analyzePose(), applyChoice(), CHOICES
 Cohesion: 0.24
 Nodes (19): addDays(), buildProgressSummary(), buildTimeline(), diffDays(), goalDirection(), isISO(), minutesInsight(), nutritionInsights() (+11 more)
 
-### Community 43 - "config/db.js"
-Cohesion: 0.22
-Nodes (4): isLocalHost, mysql, pool, sslFlag
+### Community 43 - "AdminAccess.jsx"
+Cohesion: 0.19
+Nodes (28): Badge(), Kpi(), PageHero(), Pager(), Panel(), StateBlock(), TableSkeleton(), AdminAccess() (+20 more)
 
 ### Community 44 - "workoutRecommender.js"
 Cohesion: 0.08
@@ -403,39 +401,39 @@ Nodes (25): norm(), PLAN_GUIDES, planExerciseGuides(), getExerciseGuide(), avail
 
 ### Community 45 - "owner.js"
 Cohesion: 0.08
-Nodes (28): writeLimiter(), express, router, write, express, router, write, express (+20 more)
+Nodes (26): writeLimiter(), express, router, write, express, router, write, express (+18 more)
 
 ### Community 46 - "createNotificationSound"
-Cohesion: 0.10
-Nodes (29): createNotificationSound(), announceUnread(), arm(), disarm(), dispose(), drain(), enqueue(), flushQueue() (+21 more)
-
-### Community 47 - "ThemeContext.jsx"
 Cohesion: 0.11
-Nodes (16): App(), AppProviders(), ErrorBoundary, NetworkStatus(), ICONS, NotificationProvider(), Toast(), ToastContainer() (+8 more)
+Nodes (28): createNotificationSound(), announceUnread(), arm(), disarm(), dispose(), drain(), enqueue(), flushQueue() (+20 more)
+
+### Community 47 - "NotificationStream.jsx"
+Cohesion: 0.14
+Nodes (11): App(), API_BASE_URL, ENV_ERROR, AppProviders(), ErrorBoundary, NetworkStatus(), NotificationStreamContext, NotificationStreamProvider() (+3 more)
 
 ### Community 48 - "DayTracker.jsx"
-Cohesion: 0.11
-Nodes (29): names, pkgDir, require, root, slugs, getAllGuideExercises(), DayTracker(), mapPlanSchedule() (+21 more)
+Cohesion: 0.13
+Nodes (26): getAllGuideExercises(), DayTracker(), mapPlanSchedule(), WEEKDAY_LETTERS, ExerciseFrame(), ExerciseGuideModal(), LEVEL, PlanDayRoutine() (+18 more)
 
-### Community 49 - "HistoryTab.jsx"
-Cohesion: 0.23
-Nodes (18): ActivityCard(), formatActivityDate(), HistorySkeleton(), HistoryTab(), KudosButton(), RouteThumbnail(), RunSummaryOverlay(), activityTitle() (+10 more)
+### Community 49 - "lib/avatar.js"
+Cohesion: 0.20
+Nodes (14): GOAL_KEYS, prettyBio(), toE164Phone(), toLocalPhone(), useProfile(), AVATAR_SURFACES, avatarGradient(), avatarSurface() (+6 more)
 
 ### Community 50 - "piece-count.test.js"
 Cohesion: 0.24
 Nodes (9): findStatedCount(), reconcilePieceCount(), replaceCount(), SCALED_FIELDS, scaleTotals(), totalsBasis(), validCount(), assert (+1 more)
 
-### Community 51 - "ai-privacy.test.js"
-Cohesion: 0.22
-Nodes (8): assert, { describe, it }, end, fs, path, personalize, src, start
+### Community 51 - "StreakJourney.jsx"
+Cohesion: 0.26
+Nodes (13): DOW, DOW_SHORT, Flame(), formatLongDate(), HeatGrid(), MILESTONES, monthDay(), parseISO() (+5 more)
 
 ### Community 52 - "app.js"
 Cohesion: 0.11
 Nodes (18): app, http, io, { Server }, cookieParser, cors, createApp(), express (+10 more)
 
 ### Community 53 - "phoneVerification.service.js"
-Cohesion: 0.10
-Nodes (23): crypto, cleanStr(), putupdate(), buildMessage(), crypto, hashValue(), safeEqualHex(), secondsUntil() (+15 more)
+Cohesion: 0.13
+Nodes (22): cleanStr(), putupdate(), buildMessage(), crypto, hashValue(), safeEqualHex(), secondsUntil(), sendCode() (+14 more)
 
 ### Community 54 - "progress.controller.js"
 Cohesion: 0.12
@@ -454,20 +452,20 @@ Cohesion: 0.12
 Nodes (15): author, bugs, url, description, homepage, keywords, license, main (+7 more)
 
 ### Community 58 - "Sidebar.jsx"
-Cohesion: 0.12
-Nodes (22): LANDING_MODULES, normalize(), Sidebar(), SidebarAccount(), SidebarRow(), SidebarSection(), LogoutConfirmDialog(), ACTIVE_NAV_KEY (+14 more)
+Cohesion: 0.11
+Nodes (23): LANDING_MODULES, Sidebar(), SidebarAccount(), SidebarRow(), SidebarSection(), LogoutConfirmDialog(), MAIN_NAV, MOBILE_MAIN_NAV (+15 more)
 
 ### Community 59 - "goals.service.js"
-Cohesion: 0.14
-Nodes (19): ACTIVITY_ALIASES, ACTIVITY_LEVELS, carriedBody(), computeProgress(), createGoal(), getActiveGoalRow(), getLatestBmiWeight(), GOAL_TYPES (+11 more)
+Cohesion: 0.13
+Nodes (20): saveBmi(), ACTIVITY_ALIASES, ACTIVITY_LEVELS, carriedBody(), computeProgress(), createGoal(), getActiveGoalRow(), getLatestBmiWeight() (+12 more)
 
 ### Community 60 - "trainingPrefs.service.js"
 Cohesion: 0.22
 Nodes (14): cleanEquipment(), cleanPreferredDays(), cleanStringList(), DAY_NAMES, EQUIPMENT_OPTIONS, equipmentMatchesCatalog(), get(), LOCATION_OPTIONS (+6 more)
 
 ### Community 61 - "copy-mediapipe.mjs"
-Cohesion: 0.12
-Nodes (12): assert, conn, { describe, it, before }, path, table, files, out, outRoot (+4 more)
+Cohesion: 0.09
+Nodes (17): assert, conn, { describe, it, before }, path, table, files, out, outRoot (+9 more)
 
 ### Community 62 - "scripts"
 Cohesion: 0.06
@@ -478,28 +476,28 @@ Cohesion: 0.25
 Nodes (10): EMPTY, round1(), todayKey(), useTodayMeals(), macroCoachMessage(), MacroCoachCard(), useActiveGoal(), qk (+2 more)
 
 ### Community 64 - "email-delivery.test.js"
-Cohesion: 0.25
-Nodes (5): assert, dbPath, { it }, jwt, rows
+Cohesion: 0.13
+Nodes (10): crypto, jwt, normalizeId(), record(), trackingToken(), assert, dbPath, { it } (+2 more)
 
 ### Community 65 - "validId"
 Cohesion: 0.07
 Nodes (25): deleteOne(), getMembers(), idParam(), patchUpdate(), addComment(), ALLOWED_TAGS, createCommentSchema, createPostSchema (+17 more)
 
 ### Community 66 - "MessengerPanel.jsx"
-Cohesion: 0.13
-Nodes (23): Conventions, EmptyState(), BrandLoader(), SIZES, useDashboardData(), buildThread(), ContactAvatar(), ContactSkeleton() (+15 more)
+Cohesion: 0.09
+Nodes (35): logout(), Build, Conventions, Frontend Architecture — Vitalis, Related, State, Structure, EmptyState() (+27 more)
 
 ### Community 67 - "Onboarding.jsx"
-Cohesion: 0.09
-Nodes (33): ActivityDetail(), SleepNote(), ACTIVITY_LEVELS, EXERCISE_FREQ, EXERCISE_FREQ_LABELS, FOCUSES, humanizeOption(), PACES (+25 more)
+Cohesion: 0.05
+Nodes (74): GoalMultiSelect(), ActivityDetail(), BmiInsight(), SleepNote(), TONE, ACTIVITY_LEVELS, EXERCISE_FREQ, EXERCISE_FREQ_LABELS (+66 more)
 
 ### Community 68 - "allergies.service.js"
 Cohesion: 0.29
 Nodes (11): ALLERGEN_GROUPS, attachMatches(), escapeRegExp(), getAllergies(), groupIndex(), matchAllergies(), norm(), sanitizeList() (+3 more)
 
 ### Community 69 - "planEngine.js"
-Cohesion: 0.11
-Nodes (23): saveBmi(), summarizeYears(), yearlySummary(), BMI_CLASSES, classifyBmi(), healthyWeightRange(), parseSleepHours(), sleepGuidance() (+15 more)
+Cohesion: 0.12
+Nodes (22): summarizeYears(), yearlySummary(), BMI_CLASSES, classifyBmi(), healthyWeightRange(), parseSleepHours(), sleepGuidance(), ACTIVITY_FACTORS (+14 more)
 
 ### Community 70 - "taskNotifications.js"
 Cohesion: 0.22
@@ -507,7 +505,7 @@ Nodes (11): activityMessage(), fmtKcal(), fmtMinutes(), mealMessage(), MEASURE_L
 
 ### Community 71 - "verifyUser.js"
 Cohesion: 0.09
-Nodes (20): router, express, router, router, router, router, router, express (+12 more)
+Nodes (22): express, read, router, router, express, router, express, router (+14 more)
 
 ### Community 72 - "workoutLogs.controller.js"
 Cohesion: 0.27
@@ -526,24 +524,24 @@ Cohesion: 0.24
 Nodes (9): COLORS, fs, GLYPHS, LOGO_SRC, main(), OUT_DIR, path, sharp (+1 more)
 
 ### Community 76 - "Topbar.jsx"
-Cohesion: 0.15
-Nodes (23): PageHeader(), ErrorState(), NotificationCard(), NotificationSkeleton(), CATEGORY_META, dayDiff(), formatFullTime(), formatRelativeTime() (+15 more)
+Cohesion: 0.14
+Nodes (23): getCachedProfile(), NotificationOverlay(), _profileCache, setCachedProfile(), Topbar(), getSettingsItems(), NotificationCard(), NotificationEmpty() (+15 more)
 
 ### Community 77 - "useAuth"
-Cohesion: 0.19
-Nodes (16): AppMobileTitle(), AppQuickJump(), AppTextLink(), AppTopbarLeft(), getPageTitle(), QUICK_LINKS, TITLES, isDismissed() (+8 more)
+Cohesion: 0.11
+Nodes (21): AppMobileTitle(), AppTextLink(), AppTopbarLeft(), getPageTitle(), QUICK_LINKS, TITLES, isDismissed(), VerifyEmailBanner() (+13 more)
 
 ### Community 78 - "reminder.service.js"
 Cohesion: 0.06
 Nodes (39): addClient(), broadcast(), clientCount(), clients, notifyUser(), post(), removeClient(), stream() (+31 more)
 
 ### Community 79 - "react-router-dom"
-Cohesion: 0.08
-Nodes (39): API_BASE_URL, ENV_ERROR, rawApi, rawSocket, SMS_SENDER_ID, SOCKET_URL, AcknowledgeFooter(), DOCS (+31 more)
+Cohesion: 0.12
+Nodes (27): GOOGLE_CLIENT_ID, rawApi, rawSocket, SMS_SENDER_ID, SOCKET_URL, useLogin(), Login(), getAccessCode() (+19 more)
 
 ### Community 80 - "scanReview.js"
-Cohesion: 0.16
-Nodes (23): ManualMealForm(), MEAL_TYPES, MealInput(), WEIGHT_CHIPS, formatAmount(), isPer100(), kcalFromMacros(), MAX_GRAMS (+15 more)
+Cohesion: 0.22
+Nodes (17): isPer100(), kcalFromMacros(), MAX_GRAMS, normalizeGrams(), round1(), roundKcal(), scaleFromPer100(), scalePortion() (+9 more)
 
 ### Community 81 - "food-traits.test.js"
 Cohesion: 0.12
@@ -555,15 +553,15 @@ Nodes (6): createMessage(), FRIEND_STATUSES, getMessagesBetween(), toWireMessage
 
 ### Community 83 - "email.service.js"
 Cohesion: 0.12
-Nodes (17): fromAddress(), fromHeader(), mailConfigured(), nodemailer, settings, transportOptions, post(), deliver() (+9 more)
+Nodes (19): fromAddress(), fromHeader(), mailConfigured(), nodemailer, settings, transportOptions, post(), changeEmail() (+11 more)
 
-### Community 84 - "generate-endpoint-manifest.js"
-Cohesion: 0.09
-Nodes (17): dotenv@^17.4.0, fs, path, assert, bcrypt, fs, mysql, path (+9 more)
+### Community 84 - "ref_fs"
+Cohesion: 0.18
+Nodes (8): fs, main(), path, assert, bcrypt, fs, mysql, path
 
-### Community 85 - "apiClient.js"
-Cohesion: 0.14
-Nodes (25): apiAnalyzeFoodImage(), apiDeleteFoodLog(), apiEstimateFoodDensity(), apiSaveFoodLog(), compressImageToBase64(), dataUrlToBlob(), toScanResult(), uniqueKey() (+17 more)
+### Community 85 - "useNutritionTracker.js"
+Cohesion: 0.42
+Nodes (9): apiAnalyzeFoodImage(), apiDeleteFoodLog(), apiEstimateFoodDensity(), apiSaveFoodLog(), compressImageToBase64(), dataUrlToBlob(), toScanResult(), uniqueKey() (+1 more)
 
 ### Community 86 - "migrate.js"
 Cohesion: 0.23
@@ -574,80 +572,76 @@ Cohesion: 0.26
 Nodes (9): verifySession(), getme(), postDeactivate(), postlogout(), getSessionFromSocket(), getUserIdFromSocket(), jwt, parseCookies() (+1 more)
 
 ### Community 88 - "Icon"
-Cohesion: 0.13
-Nodes (23): Icon(), RunControls(), CameraToggleButton(), NeuralStatusCard(), RightPanel(), SessionBottomBar(), SessionHeader(), SessionLog() (+15 more)
+Cohesion: 0.20
+Nodes (15): Icon(), paceToSeconds(), SplitRows(), StatsPanel(), StatusPill(), formatBestDate(), LoadingState(), ProgressArt() (+7 more)
 
 ### Community 89 - "CommunityFeed.jsx"
-Cohesion: 0.14
-Nodes (19): LoadingState(), Avatar(), CommunityFeed(), PostSkeleton(), previewText(), renderRichText(), SCOPES, TAG_ICONS (+11 more)
+Cohesion: 0.12
+Nodes (21): LoadingState(), BrandLoader(), SIZES, ICONS, NotificationProvider(), Toast(), ToastContainer(), useToast() (+13 more)
 
 ### Community 90 - "forgotpassword.routes.js"
-Cohesion: 0.08
-Nodes (17): zod@^3.23.8, coachSchema, WORKOUT_TYPES, { z }, completeSchema, keySchema, { z }, emailSchema (+9 more)
+Cohesion: 0.14
+Nodes (8): zod@^3.23.8, coachSchema, WORKOUT_TYPES, { z }, completeSchema, keySchema, { z }, zod
 
 ### Community 91 - "password-policy.test.js"
-Cohesion: 0.14
-Nodes (14): postresetPassword(), bcrypt, checkPassword(), COMMON, isWeakPassword(), messageFor(), needsRehash(), normalizeForCommon() (+6 more)
+Cohesion: 0.15
+Nodes (13): postresetPassword(), bcrypt, checkPassword(), COMMON, isWeakPassword(), messageFor(), normalizeForCommon(), RULES (+5 more)
 
-### Community 92 - "Button"
-Cohesion: 0.17
-Nodes (16): FeedbackModal(), LogActivityModal(), Button(), Input(), BodyMeasurementsPanel(), EMPTY(), FIELDS, todayKey() (+8 more)
+### Community 92 - "apiClient.js"
+Cohesion: 0.11
+Nodes (31): Principles, formatTime(), useActivityApi(), VerificationLayout(), CheckEmail(), VerifyEmail(), postVerifyRoute(), useWorkoutSession() (+23 more)
 
 ### Community 93 - "goal-personalization.test.js"
 Cohesion: 0.14
-Nodes (19): patchActiveUserId(), patchchangeUserId(), postUserId(), enumField(), numOrNull(), validDob(), checkTargetDate(), EXPERIENCE_LEVELS (+11 more)
+Nodes (20): getactiveUserId(), patchActiveUserId(), patchchangeUserId(), postUserId(), enumField(), numOrNull(), validDob(), checkTargetDate() (+12 more)
 
 ### Community 94 - "energy.service.js"
-Cohesion: 0.16
-Nodes (19): addDaysISO(), getActiveGoalType(), getBurnByDay(), getBurnForDay(), queryWithLocalDate(), workoutKcal(), getDailyStats(), creditedKcal() (+11 more)
+Cohesion: 0.15
+Nodes (22): activityKcal(), addDaysISO(), getActiveGoalType(), getBurnByDay(), getBurnForDay(), queryWithLocalDate(), workoutKcal(), getDailyStats() (+14 more)
 
-### Community 95 - "lib/fuzzyName.js"
-Cohesion: 0.42
-Nodes (9): allowedTypos(), editDistance(), isTightSubsequence(), normalize(), rankByName(), scoreName(), tokenScore(), names() (+1 more)
+### Community 95 - "AdminMonitoring.jsx"
+Cohesion: 0.27
+Nodes (10): SearchField(), TOAST_ICONS, useAdminToast(), AdminMonitoring(), daysLabel(), EXPORT_COLUMNS, FLAG_GROUPS, FlagList() (+2 more)
 
 ### Community 96 - "generate-endpoint-manifest.js"
 Cohesion: 0.13
 Nodes (12): APP_ENDPOINTS, endpoints, filesByVar, fs, mounts, OUT, path, payload (+4 more)
 
 ### Community 97 - "accessGroups.service.js"
-Cohesion: 0.11
-Nodes (32): cleanText(), create(), crypto, getById(), isMissingSchema(), KINDS, list(), makeCode() (+24 more)
+Cohesion: 0.12
+Nodes (31): cleanText(), create(), crypto, getById(), isMissingSchema(), KINDS, list(), members() (+23 more)
 
 ### Community 98 - "security.controller.js"
 Cohesion: 0.15
 Nodes (11): get(), logUserSession(), baseCookieOptions(), getCookieOptions(), isPlainHttpLoopback(), isSecureRequest(), ensureDeviceCookie(), getDeviceId() (+3 more)
-
-### Community 99 - "react"
-Cohesion: 0.18
-Nodes (10): CSSProperties, react, DOT, LABELS, COPY, paceToSeconds(), SplitRows(), StatsPanel() (+2 more)
 
 ### Community 100 - "workoutLogs.service.js"
 Cohesion: 0.12
 Nodes (17): attachSetSummary(), cleanExerciseName(), cleanWorkoutType(), createManualWorkout(), endWorkout(), listWorkouts(), listWorkoutsPage(), parseHistoryQuery() (+9 more)
 
 ### Community 101 - "MealTrackerDiary.jsx"
-Cohesion: 0.30
-Nodes (10): resolveAssetUrl(), Spinner(), DiarySkeleton(), formatNumber(), loggedTime(), MEAL_META, MealDiary(), MealItem() (+2 more)
+Cohesion: 0.42
+Nodes (8): resolveAssetUrl(), DiarySkeleton(), formatNumber(), loggedTime(), MEAL_META, MealDiary(), MealItem(), MealThumbnail()
 
 ### Community 102 - "run-tests.js"
 Cohesion: 0.19
 Nodes (14): allTestFiles(), BACKEND, childEnv(), fs, globToRegExp(), JEST_BIN, main(), parseArgs() (+6 more)
 
 ### Community 103 - "nutrientGoals.service.js"
-Cohesion: 0.11
-Nodes (10): getactiveUserId(), ALLOWED, applyTargetOverrides(), DEFAULTS, getTargetOverrides(), mergeOverrides(), PLAN_NUTRIENTS, ROW_COLUMNS (+2 more)
+Cohesion: 0.12
+Nodes (9): ALLOWED, applyTargetOverrides(), DEFAULTS, getTargetOverrides(), mergeOverrides(), PLAN_NUTRIENTS, ROW_COLUMNS, getProfile() (+1 more)
 
 ### Community 104 - "settings.controller.js"
-Cohesion: 0.18
-Nodes (5): putSettingsSchema, { z }, ALLOWED_THEMES, ALLOWED_UNITS, DEFAULTS
+Cohesion: 0.10
+Nodes (9): isLocalHost, mysql, pool, sslFlag, putSettingsSchema, { z }, ALLOWED_THEMES, ALLOWED_UNITS (+1 more)
 
 ### Community 105 - "controllers/README.md"
 Cohesion: 0.25
 Nodes (7): const authService = require('../services/authService');, // controllers/authController.js, Controllers — keep route handlers thin, Current routes still contain SQL directly (intentional: no logic changed). Move logic here gradually., Each file should export async (req,res,next) functions and call services., Example:, exports.login = async (req,res,next) => { try { const user = await authService.login(req.body); res.json(user);} catch(e){ next(e);} }
 
-### Community 106 - "Preferences.jsx"
-Cohesion: 0.18
-Nodes (14): AccountPageShell(), ThemeToggle(), VARIANTS, FAQS, HelpSupport(), URL_FILTERS, clampStepGoal(), GOAL_PRESETS (+6 more)
+### Community 106 - "apiFetch"
+Cohesion: 0.11
+Nodes (30): AccountPageShell(), PageHeader(), ErrorState(), ThemeToggle(), VARIANTS, ThemeContext, FAQS, HelpSupport() (+22 more)
 
 ### Community 107 - "task-notifications-wiring.test.js"
 Cohesion: 0.18
@@ -665,9 +659,9 @@ Nodes (17): BY_KEY, CHALLENGES, getChallenge(), assertCanStartPlan(), challengeV
 Cohesion: 0.15
 Nodes (12): 1. What the AI does in VITALIS, 2. Evaluation criteria, 3. Platform comparison, 4.1 Provider fallback chain, 4.2 Cost controls, 4.3 Safety and data minimization, 4. How it is built (reliability and cost controls), 5. Internet connectivity requirements (+4 more)
 
-### Community 111 - "geo.js"
-Cohesion: 0.14
-Nodes (17): DEFAULT_MAP_CENTER, statusFromError(), useGeolocation(), EMPTY_METRICS, useRunTimer(), createGpsTrack(), DEFAULT_GATES, deg2rad() (+9 more)
+### Community 111 - "ActivityMap.jsx"
+Cohesion: 0.06
+Nodes (26): DEFAULT_MAP_CENTER, statusFromError(), useGeolocation(), useRunControls(), EMPTY_METRICS, useRunTimer(), useWindowWidth(), ACTIVITY_TABS (+18 more)
 
 ### Community 112 - "goal-activity-carry.test.js"
 Cohesion: 0.33
@@ -678,20 +672,20 @@ Cohesion: 0.29
 Nodes (6): endOfLine, printWidth, semi, singleQuote, tabWidth, trailingComma
 
 ### Community 114 - "Dashboard.jsx"
-Cohesion: 0.07
-Nodes (62): CoachCard(), optionCopy(), STATUS, AiCoachCard(), CardHead(), DashboardGreeting(), DashboardHero(), EmptyPrompt() (+54 more)
+Cohesion: 0.14
+Nodes (39): AppQuickJump(), AiCoachCard(), CardHead(), DashboardGreeting(), DashboardHero(), EmptyPrompt(), GRID_LINES, IconTile() (+31 more)
 
 ### Community 115 - "foodImage.service.js"
 Cohesion: 0.16
 Nodes (16): createBrevoTransport(), configured(), fetchPhoto(), fillAll(), fillInBackground(), fillOne(), inflight, needsImage() (+8 more)
 
 ### Community 116 - "mapAdapter.js"
-Cohesion: 0.10
-Nodes (41): AccuracyCircle(), FitRoute(), GeoJsonLayer(), createMarkerElement(), MapMarker(), MapZoomControls(), RecenterButton(), RecenterMap() (+33 more)
+Cohesion: 0.06
+Nodes (61): AccuracyCircle(), FitRoute(), GeoJsonLayer(), DOT, LABELS, ActivityCard(), formatActivityDate(), HistorySkeleton() (+53 more)
 
 ### Community 117 - "forgotpassword.routes.js"
-Cohesion: 0.14
-Nodes (14): fieldLabel(), friendlyMessage(), validate(), commentLimiter, createPostLimiter, express, likeLimiter, router (+6 more)
+Cohesion: 0.08
+Nodes (26): Community + Settings endpoints (in baseline), Database Migrations — Vitalis (ALTER-based), Fresh DB vs Existing DB, Frontend, Known drift (resolved — do not re-introduce), Layout, Running, Verification (+18 more)
 
 ### Community 118 - "Dashboard Redesign — Visual Specification (References A & B)"
 Cohesion: 0.29
@@ -705,81 +699,73 @@ Nodes (11): scripts, build, copy:mediapipe, dev, frames, lint, prebuild, predev 
 Cohesion: 0.29
 Nodes (6): Conventions, Env, Requirements, Setup, Structure, Vitalis Frontend
 
-### Community 121 - "goalSelection.js"
-Cohesion: 0.24
-Nodes (16): GoalMultiSelect(), CLASH, clashKey(), conflictFor(), describeGoalMix(), fromList(), makeMain(), MAX_GOALS (+8 more)
+### Community 121 - "AddWorkoutModal.jsx"
+Cohesion: 0.36
+Nodes (7): AddWorkoutModal(), clampReps(), clampSets(), clampWeight(), Field(), performedAtToIso(), TYPE_SUGGESTIONS
 
 ### Community 122 - ".prettierrc.json"
 Cohesion: 0.29
 Nodes (6): endOfLine, printWidth, semi, singleQuote, tabWidth, trailingComma
 
 ### Community 123 - "lib/progression.js"
-Cohesion: 0.33
-Nodes (13): Bar(), ChallengeCard(), LevelsPanel(), Requirement(), challengeBlockReason(), challengeTargetText(), challengeWorkoutState(), LEVEL_ICON (+5 more)
+Cohesion: 0.27
+Nodes (15): ChallengeResultCard(), Bar(), ChallengeCard(), LevelsPanel(), Requirement(), challengeBlockReason(), challengeResultText(), challengeTargetText() (+7 more)
 
 ### Community 124 - "MealTracker.jsx"
 Cohesion: 0.18
-Nodes (16): DailySummaryCard(), formatNumber(), MacroCards(), MACROS, pctOf(), buildMonthGrid(), CalendarPopup(), EMPTY_FORM (+8 more)
+Nodes (16): CameraScanner(), DailySummaryCard(), formatNumber(), MacroCards(), MACROS, pctOf(), buildMonthGrid(), CalendarPopup() (+8 more)
 
-### Community 125 - "lib/goalSetup.js"
-Cohesion: 0.17
-Nodes (16): EQUIPMENT_ICONS, LOCATIONS, MINS_PRESETS, checkTargetDate(), cleanExtraGoals(), EXCLUSION_CATEGORIES, EXPERIENCE_LEVELS, extraGoalBlockReason() (+8 more)
+### Community 125 - "RightPanel.jsx"
+Cohesion: 0.43
+Nodes (4): NeuralStatusCard(), RightPanel(), SessionLog(), SessionLogRow()
 
 ### Community 127 - "buildSampleDataset"
-Cohesion: 0.31
-Nodes (12): addDays(), between(), buildSampleDataset(), daySeed(), MEALS, pad(), parseISO(), pick() (+4 more)
-
-### Community 128 - "foodLogs.routes.js"
-Cohesion: 0.12
-Nodes (6): postUserIdSuggestPlan(), analyzeUpload, express, mealUpload, write, normalizeMulterError()
+Cohesion: 0.27
+Nodes (13): getSampleHistory(), addDays(), between(), buildSampleDataset(), daySeed(), MEALS, pad(), parseISO() (+5 more)
 
 ### Community 129 - "utils/nutrition.js"
-Cohesion: 0.28
-Nodes (14): clamp(), DENSITY_WRAPPERS, kcalFromMacros(), normalizeFoodName(), normalizeGrams(), per100FromServing(), round1(), roundKcal() (+6 more)
+Cohesion: 0.18
+Nodes (19): buildFoodDensityPrompt(), estimateFoodDensity(), isMissingTableError(), readDensityCache(), writeDensityCache(), clamp(), DENSITY_WRAPPERS, kcalFromMacros() (+11 more)
 
 ### Community 130 - "Migrations — Vitalis (one table per file)"
 Cohesion: 0.50
 Nodes (3): History, Migrations — Vitalis (one table per file), Rules
 
-### Community 132 - "react-router-dom"
-Cohesion: 0.25
-Nodes (11): GOOGLE_CLIENT_ID, AdminBottomNav(), ADMIN_NAV, AdminShell(), AdminTopbarSearch(), useLogin(), Login(), readInitialState() (+3 more)
+### Community 132 - "WeekCalendarCard.jsx"
+Cohesion: 0.46
+Nodes (7): dayNumber(), fullDateLabel(), monthShort(), parseISO(), rangeLabel(), WeekCalendarCard(), WEEKDAYS
 
 ### Community 135 - "account-validation.test.js"
-Cohesion: 0.17
-Nodes (7): VALID_GENDERS, ageOn(), checkDob(), assert, { describe, it }, NOW, { z }
+Cohesion: 0.31
+Nodes (7): makeCode(), ageOn(), checkDob(), assert, { describe, it }, NOW, { z }
 
 ### Community 137 - "trainingInsights.service.js"
 Cohesion: 0.24
 Nodes (6): assertMode(), buildTips(), collectStats(), getInsights(), assert, { describe, it }
 
 ### Community 138 - "verifyUser.js"
-Cohesion: 0.18
-Nodes (14): authenticate(), clearSessionCookie(), jwt, requireAdmin(), requireMember(), requireRole(), verifyUser(), withAuthenticatedUser() (+6 more)
+Cohesion: 0.25
+Nodes (12): authenticate(), clearSessionCookie(), jwt, requireAdmin(), requireMember(), requireRole(), verifyUser(), withAuthenticatedUser() (+4 more)
 
 ### Community 139 - "clientDateFromQuery"
-Cohesion: 0.12
+Cohesion: 0.14
 Nodes (17): addDaysISO(), getDashboard(), getDaySnapshot(), getWeekCalendar(), weekdayIndex(), EMPTY_BURN, logDailyStats(), dayKeys() (+9 more)
 
 ### Community 140 - "rateLimits.js"
-Cohesion: 0.10
-Nodes (26): aiLimiter(), coachLimiter(), feedbackLimiter(), loginLimiter(), logoutLimiter(), makeLimiter(), meLimiter(), messageLimiter() (+18 more)
+Cohesion: 0.12
+Nodes (23): aiLimiter(), coachLimiter(), feedbackLimiter(), loginLimiter(), logoutLimiter(), makeLimiter(), meLimiter(), messageLimiter() (+15 more)
 
 ### Community 141 - "meal-notification.test.js"
 Cohesion: 0.16
 Nodes (14): adobo, adoboMeal, assert, { describe, it, before, beforeEach }, fakeDb, path, res(), save() (+6 more)
 
 ### Community 142 - "exportTable.js"
-Cohesion: 0.32
-Nodes (11): ExportMenu(), csvCell(), download(), exportCsv(), exportXlsx(), fmtDateText(), normalize(), pad() (+3 more)
+Cohesion: 0.29
+Nodes (12): ExportMenu(), csvCell(), download(), exportCsv(), exportXlsx(), fmtDateText(), normalize(), pad() (+4 more)
 
 ### Community 143 - "migrations.test.js"
-Cohesion: 0.15
-Nodes (7): assert, { describe, it }, dir, EXPECTED, fs, path, html
-
-### Community 144 - "emailDelivery.service.js"
-Cohesion: 0.29
-Nodes (8): changeEmail(), createVerificationToken(), resendVerification(), sendVerificationEmail(), jwt, normalizeId(), record(), trackingToken()
+Cohesion: 0.09
+Nodes (15): assert, { describe, it }, end, fs, path, personalize, src, start (+7 more)
 
 ### Community 145 - "auth-revocation.test.js"
 Cohesion: 0.14
@@ -809,9 +795,9 @@ Nodes (5): app, request, assertNoSensitiveFields(), assertNoStackTrace(), SENSIT
 Cohesion: 0.24
 Nodes (9): buildSuggestPlanPrompt(), callGeminiWithFallback(), getGroq(), getGroqTextModel(), groq(), suggestPlanForMeal(), coachTip(), getCoachingCue() (+1 more)
 
-### Community 152 - "Frontend Architecture — Vitalis"
+### Community 152 - "create-migration.js"
 Cohesion: 0.29
-Nodes (6): Build, Frontend Architecture — Vitalis, Principles, Related, State, Structure
+Nodes (6): dir, files, fs, next, path, slug
 
 ### Community 153 - "tsconfig.typecheck.json"
 Cohesion: 0.29
@@ -826,20 +812,20 @@ Cohesion: 0.43
 Nodes (7): loadFromFirstSource(), loadMediaPipe(), localCopyAvailable(), pickModelComplexity(), POSE_SOURCES, startScriptLoad(), usePoseEngine()
 
 ### Community 157 - "foodInfo.test.js"
-Cohesion: 0.47
-Nodes (7): SugarSodiumCard(), goalIntakeNote(), LIMITS, limitStatus(), num(), status(), sugarSodiumTotals()
+Cohesion: 0.40
+Nodes (8): SugarSodiumCard(), goalIntakeNote(), LIMITS, limitStatus(), num(), status(), sugarSodiumTotals(), calorieBudget()
 
-### Community 158 - "useUrlFilters"
-Cohesion: 0.47
-Nodes (7): useUrlFilters(), fromSlug(), readFilters(), toSlug(), writeFilters(), CONFIG, EQUIPMENT
+### Community 158 - "community.routes.js"
+Cohesion: 0.29
+Nodes (6): commentLimiter, createPostLimiter, express, likeLimiter, router, write
 
 ### Community 159 - "react"
-Cohesion: 0.08
-Nodes (41): ConfirmDialog(), AdaptiveTipsCard(), TIP_ICONS, TIP_STYLES, ContinueTrainingCard(), Explore(), INTENSITIES, PersonalPlanSheet() (+33 more)
+Cohesion: 0.11
+Nodes (32): AdaptiveTipsCard(), TIP_ICONS, TIP_STYLES, ContinueTrainingCard(), Explore(), GoalPlansPanel(), GoalLinkBanner(), humanizeGoalType() (+24 more)
 
-### Community 160 - "Database Migrations — Vitalis (ALTER-based)"
-Cohesion: 0.20
-Nodes (9): Community + Settings endpoints (in baseline), Database Migrations — Vitalis (ALTER-based), Fresh DB vs Existing DB, Frontend, Known drift (resolved — do not re-introduce), Layout, Running, Verification (+1 more)
+### Community 160 - "WorkoutHistory.jsx"
+Cohesion: 0.48
+Nodes (6): formatDuration(), historyDayKey(), historyDayLabel(), prettyExercise(), STATUS_LABEL, WorkoutHistory()
 
 ### Community 162 - "devDependencies"
 Cohesion: 0.25
@@ -849,33 +835,33 @@ Nodes (8): devDependencies, jest@^30.5.2, supertest@^6.3.4, @types/node@^26.6.4,
 Cohesion: 0.22
 Nodes (8): agent(), app, { execFileSync }, fs, manifest, manifestPath, path, request
 
-### Community 166 - "StatsTab.jsx"
-Cohesion: 0.60
-Nodes (5): formatBestDate(), LoadingState(), ProgressArt(), StatCard(), StatsTab()
+### Community 166 - "reminder.routes.js"
+Cohesion: 0.40
+Nodes (4): express, router, testLimiter, write
 
 ### Community 167 - "workoutGuide.js"
-Cohesion: 0.11
-Nodes (30): DesktopWorkoutSelector(), PICKER_OPTIONS, statusOf(), MobileWorkoutPills(), PICKER_OPTIONS, CardArt(), CHOOSER_FILTERS, CHOOSER_GROUPS (+22 more)
+Cohesion: 0.13
+Nodes (23): CardArt(), CHOOSER_FILTERS, CHOOSER_GROUPS, CHOOSER_OPTS, WorkoutChooser(), BRYL_CREDIT, counterTypeFor(), EXERCISE_TYPE_LABELS (+15 more)
 
 ### Community 168 - "RoutinePlayer.jsx"
-Cohesion: 0.32
-Nodes (11): RoutineCard(), RoutinePlayer(), PlanDayRoutine(), useDayRoutine(), buildSteps(), currentSide(), formatDose(), formatSeconds() (+3 more)
+Cohesion: 0.46
+Nodes (9): RoutineCard(), RoutinePlayer(), buildSteps(), currentSide(), formatDose(), formatSeconds(), playerReducer(), routineSeconds() (+1 more)
 
 ### Community 171 - "password-login-compat.test.js"
 Cohesion: 0.22
 Nodes (5): assert, bcrypt, dbPath, { describe, it, beforeEach }, servicePath
 
 ### Community 172 - "sql-quotes.test.js"
-Cohesion: 0.25
-Nodes (7): assert, { describe, it }, DOUBLE_QUOTED_LITERAL, fs, jsFiles(), path, SRC
+Cohesion: 0.14
+Nodes (11): dotenv@^17.4.0, path, root, assert, { describe, it }, DOUBLE_QUOTED_LITERAL, fs, jsFiles() (+3 more)
 
 ### Community 173 - "utils/urlFilters.js"
-Cohesion: 0.38
-Nodes (7): normalize(), page, readAdminFilters(), windowDays, writeAdminFilters(), change(), read()
+Cohesion: 0.22
+Nodes (15): useAdminFilters(), ADMIN_FILTERS, normalize(), page, readAdminFilters(), windowDays, writeAdminFilters(), fromSlug() (+7 more)
 
-### Community 174 - "Topbar.jsx"
-Cohesion: 0.15
-Nodes (17): getCachedProfile(), NotificationOverlay(), _profileCache, setCachedProfile(), Topbar(), Dropdown(), getSettingsItems(), NotificationStreamContext (+9 more)
+### Community 174 - "CoachCard.jsx"
+Cohesion: 0.67
+Nodes (3): CoachCard(), optionCopy(), STATUS
 
 ### Community 175 - "src/config/env.js"
 Cohesion: 0.50
@@ -885,21 +871,13 @@ Nodes (3): _jwt, missing, required
 Cohesion: 0.36
 Nodes (5): _cache, getCached(), setCached(), useProfileWarnings(), collectProfileIssues()
 
-### Community 177 - "FoodInfoCard.jsx"
-Cohesion: 0.50
-Nodes (6): CatalogNameField(), FIT_LABEL, fmt(), FoodInfoCard(), FoodThumb(), TraitChips()
-
-### Community 178 - "unit/health.test.js"
-Cohesion: 0.50
-Nodes (3): asyncHandler(), assert, { describe, it }
+### Community 177 - "MealTrackerQuickLog.jsx"
+Cohesion: 0.23
+Nodes (14): Spinner(), CatalogNameField(), FIT_LABEL, fmt(), FoodInfoCard(), FoodThumb(), TraitChips(), ManualMealForm() (+6 more)
 
 ### Community 179 - "check-syntax.js"
 Cohesion: 0.29
 Nodes (5): collect(), { execSync }, files, fs, path
-
-### Community 180 - "estimateFoodDensity"
-Cohesion: 0.40
-Nodes (5): buildFoodDensityPrompt(), estimateFoodDensity(), isMissingTableError(), readDensityCache(), writeDensityCache()
 
 ### Community 181 - "macro-coach.test.js"
 Cohesion: 0.33
@@ -907,23 +885,23 @@ Nodes (5): assert, { describe, it, before, after }, gemini, geminiPath, PLANS
 
 ## Knowledge Gaps
 - **1 isolated node(s):** `./jsconfig.json`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1338 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1358 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react-router-dom` connect `react-router-dom` to `ForgotPasswordModal.jsx`, `ActivityMap.jsx`, `Log.jsx`, `Landing.jsx`, `CameraWorkout.jsx`, `main.jsx`, `AppRoutes.jsx`, `Profile.jsx`, `frontend/package.json`, `useUrlFilters`, `react`, `AdminOverview.jsx`, `apiPost`, `workoutGuide.js`, `utils/urlFilters.js`, `Topbar.jsx`, `DayTracker.jsx`, `Sidebar.jsx`, `Onboarding.jsx`, `Topbar.jsx`, `useAuth`, `react-router-dom`, `apiClient.js`, `Preferences.jsx`, `Dashboard.jsx`, `lib/progression.js`, `MealTracker.jsx`?**
-  _High betweenness centrality (0.100) - this node is a cross-community bridge._
+- **Why does `react-router-dom` connect `apiFetch` to `ForgotPasswordModal.jsx`, `Log.jsx`, `Landing.jsx`, `CameraWorkout.jsx`, `main.jsx`, `AppRoutes.jsx`, `Profile.jsx`, `frontend/package.json`, `react`, `AdminOverview.jsx`, `react`, `workoutGuide.js`, `utils/urlFilters.js`, `DayTracker.jsx`, `lib/avatar.js`, `Sidebar.jsx`, `Onboarding.jsx`, `Topbar.jsx`, `useAuth`, `react-router-dom`, `CommunityFeed.jsx`, `apiClient.js`, `ActivityMap.jsx`, `Dashboard.jsx`, `lib/progression.js`, `MealTracker.jsx`?**
+  _High betweenness centrality (0.082) - this node is a cross-community bridge._
 - **What connects `./jsconfig.json` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `useAuth.jsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.09065679925994449 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `react` to `useAuth.jsx`, `ForgotPasswordModal.jsx`, `LocationNotice.jsx`, `WeekCalendarCard.jsx`, `Log.jsx`, `Landing.jsx`, `CameraWorkout.jsx`, `ExerciseBriefing.jsx`, `main.jsx`, `exportTable.js`, `AppRoutes.jsx`, `ScanResult.jsx`, `Profile.jsx`, `frontend/package.json`, `usePoseEngine.js`, `react`, `AdminOverview.jsx`, `WorkoutHistory.jsx`, `AdminUsers.jsx`, `workoutGuide.js`, `RoutinePlayer.jsx`, `AdminAccess.jsx`, `NotificationStream.jsx`, `DayTracker.jsx`, `MealTrackerQuickLog.jsx`, `lib/avatar.js`, `StreakJourney.jsx`, `useProfileWarnings.js`, `Sidebar.jsx`, `MacroCoachCard.jsx`, `MessengerPanel.jsx`, `Onboarding.jsx`, `Topbar.jsx`, `useAuth`, `react-router-dom`, `useNutritionTracker.js`, `Icon`, `CommunityFeed.jsx`, `apiClient.js`, `AdminMonitoring.jsx`, `css-custom-properties.d.ts`, `MealTrackerDiary.jsx`, `apiFetch`, `ActivityMap.jsx`, `Dashboard.jsx`, `mapAdapter.js`, `AddWorkoutModal.jsx`, `MealTracker.jsx`, `RightPanel.jsx`?**
+  _High betweenness centrality (0.071) - this node is a cross-community bridge._
 - **Should `ForgotPasswordModal.jsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.11923076923076924 - nodes in this community are weakly interconnected._
-- **Why does `AppError` connect `accessGroups.service.js` to `foodLogs.routes.js`, `trainingInsights.service.js`, `clientDateFromQuery`, `emailDelivery.service.js`, `progress.service.js`, `auth.service.js`, `foodLogs.service.js`, `AppError`, `forgotpassword.service.js`, `plans.controller.js`, `upload.js`, `callGeminiWithFallback`, `owner.js`, `unit/health.test.js`, `app.js`, `estimateFoodDensity`, `phoneVerification.service.js`, `goals.service.js`, `trainingPrefs.service.js`, `validId`, `reminder.service.js`, `messenger.service.js`, `workoutLogs.service.js`, `nutrientGoals.service.js`, `progression.service.js`, `forgotpassword.routes.js`?**
-  _High betweenness centrality (0.070) - this node is a cross-community bridge._
-- **Should `ActivityMap.jsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.14193548387096774 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `react` to `WebcamFeed.jsx`, `ForgotPasswordModal.jsx`, `ActivityMap.jsx`, `react-router-dom`, `Log.jsx`, `Landing.jsx`, `CameraWorkout.jsx`, `ExerciseBriefing.jsx`, `main.jsx`, `exportTable.js`, `AppRoutes.jsx`, `ScanResult.jsx`, `Profile.jsx`, `frontend/package.json`, `usePoseEngine.js`, `useUrlFilters`, `react`, `AdminOverview.jsx`, `AdminMonitoring.jsx`, `apiPost`, `StatsTab.jsx`, `RoutinePlayer.jsx`, `workoutGuide.js`, `Topbar.jsx`, `ThemeContext.jsx`, `DayTracker.jsx`, `HistoryTab.jsx`, `FoodInfoCard.jsx`, `useProfileWarnings.js`, `Sidebar.jsx`, `MacroCoachCard.jsx`, `MessengerPanel.jsx`, `Onboarding.jsx`, `Topbar.jsx`, `useAuth`, `react-router-dom`, `apiClient.js`, `Icon`, `CommunityFeed.jsx`, `Button`, `MealTrackerDiary.jsx`, `Preferences.jsx`, `geo.js`, `Dashboard.jsx`, `mapAdapter.js`, `goalSelection.js`, `MealTracker.jsx`, `lib/goalSetup.js`?**
-  _High betweenness centrality (0.068) - this node is a cross-community bridge._
+  _Cohesion score 0.11265969802555169 - nodes in this community are weakly interconnected._
+- **Why does `Icon()` connect `Icon` to `useAuth.jsx`, `ForgotPasswordModal.jsx`, `WeekCalendarCard.jsx`, `Log.jsx`, `CameraWorkout.jsx`, `ExerciseBriefing.jsx`, `exportTable.js`, `ScanResult.jsx`, `foodInfo.test.js`, `react`, `AdminOverview.jsx`, `WorkoutHistory.jsx`, `AdminUsers.jsx`, `react`, `workoutGuide.js`, `RoutinePlayer.jsx`, `AdminAccess.jsx`, `CoachCard.jsx`, `NotificationStream.jsx`, `DayTracker.jsx`, `MealTrackerQuickLog.jsx`, `StreakJourney.jsx`, `Sidebar.jsx`, `MacroCoachCard.jsx`, `MessengerPanel.jsx`, `Onboarding.jsx`, `Topbar.jsx`, `useAuth`, `CommunityFeed.jsx`, `apiClient.js`, `AdminMonitoring.jsx`, `MealTrackerDiary.jsx`, `apiFetch`, `Dashboard.jsx`, `mapAdapter.js`, `lib/progression.js`, `MealTracker.jsx`, `RightPanel.jsx`?**
+  _High betweenness centrality (0.038) - this node is a cross-community bridge._
 - **Should `escapeHtml` be split into smaller, more focused modules?**
   _Cohesion score 0.07621326042378673 - nodes in this community are weakly interconnected._

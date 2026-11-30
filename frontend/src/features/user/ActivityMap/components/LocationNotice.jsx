@@ -21,8 +21,19 @@ const COPY = {
   },
 };
 
-const LocationNotice = ({ status = undefined, error = undefined, onRetry = undefined }) => {
-  const copy = COPY[status];
+// Fixes coarser than this are Wi-Fi/IP estimates (typical on laptops with no
+// GPS chip) and can be kilometres from the real position.
+export const COARSE_ACCURACY_M = 500;
+
+const COARSE_COPY = {
+  icon: 'wifi_find',
+  title: 'Approximate location only',
+  body: 'This device has no GPS, so your position is estimated from Wi-Fi/IP and can be kilometres off. Open this page on your phone for an accurate position and route.',
+};
+
+const LocationNotice = ({ status = undefined, error = undefined, accuracy = undefined, onRetry = undefined }) => {
+  const coarse = status === 'granted' && Number.isFinite(accuracy) && accuracy > COARSE_ACCURACY_M;
+  const copy = coarse ? COARSE_COPY : COPY[status];
   if (!copy) return null;
 
   return (
@@ -45,7 +56,7 @@ const LocationNotice = ({ status = undefined, error = undefined, onRetry = undef
               className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 text-[11px] font-bold text-[var(--text-inverse)] transition-all hover:brightness-105 active:scale-95"
             >
               <Icon name="my_location" className="text-[15px]" />
-              Retry location
+              {coarse ? 'Try again' : 'Retry location'}
             </button>
           </div>
         </div>
