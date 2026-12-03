@@ -41,7 +41,7 @@ function install() {
     exports: { execute, query: execute, getConnection: async () => ({ execute, release() {} }) },
   };
   class FakeClient {
-    async getToken() { return { tokens: { id_token: 'x' } }; }
+    async getToken() { return { tokens: { id_token: 'x', access_token: 'at-123' } }; }
     async verifyIdToken() { return { getPayload: () => payload }; }
   }
   require.cache[gauthPath] = {
@@ -90,12 +90,35 @@ describe('googleLogin avatar', () => {
     assert.deepEqual(avatarWrites, []);
   });
 
+  it('falls back to the userinfo endpoint when the ID token has no picture', async () => {
+    delete payload.picture;
+    const realFetch = global.fetch;
+    global.fetch = async (url, opts) => {
+      assert.match(String(url), /googleapis\.com\/oauth2\/v3\/userinfo/);
+      assert.equal(opts.headers.Authorization, 'Bearer at-123');
+      return { ok: true, json: async () => ({ picture: PIC }) };
+    };
+    try {
+      const svc = install();
+      const r = await svc.googleLogin('code');
+      assert.equal(r.latestAvatar, PIC);
+    } finally {
+      global.fetch = realFetch;
+    }
+  });
+
   it('signs in without an avatar when Google sends no picture', async () => {
     delete payload.picture;
-    const svc = install();
-    const r = await svc.googleLogin('code');
-    assert.equal(r.latestAvatar, null);
-    assert.deepEqual(avatarWrites, []);
+    const realFetch = global.fetch;
+    global.fetch = async () => ({ ok: false, json: async () => ({}) });
+    try {
+      const svc = install();
+      const r = await svc.googleLogin('code');
+      assert.equal(r.latestAvatar, null);
+      assert.deepEqual(avatarWrites, []);
+    } finally {
+      global.fetch = realFetch;
+    }
   });
 });
 

@@ -541,6 +541,20 @@ function sanitizeGooglePicture(value) {
   }
 }
 
+async function fetchGooglePicture(accessToken) {
+  try {
+    const res = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!res.ok) return null;
+    const info = await res.json();
+    return typeof info?.picture === "string" ? info.picture : null;
+  } catch {
+    return null;
+  }
+}
+
 async function googleLogin(code) {
   const { tokens } = await googleClient.getToken({ code, redirect_uri: "postmessage" });
   if (!tokens.id_token) {
@@ -607,17 +621,32 @@ async function googleLogin(code) {
   // yet. It never overwrites a photo uploaded in Vitalis, and it is never
   // refreshed on later sign-ins.
   if (!latestAvatar) {
-    const googlePicture = sanitizeGooglePicture(payload.picture);
+    // The ID token usually carries `picture`, but not always — ask Google's
+    // userinfo endpoint (access token) before giving up.
+    let rawPicture = payload.picture;
+    let source = "id_token";
+    if (!rawPicture && tokens.access_token) {
+      rawPicture = await fetchGooglePicture(tokens.access_token);
+      source = "userinfo";
+    }
+    const googlePicture = sanitizeGooglePicture(rawPicture);
     if (googlePicture) {
       try {
         await db.execute("UPDATE users SET avatar_url = ? WHERE id = ?", [googlePicture, user.id]);
         user.avatar_url = googlePicture;
         latestAvatar = googlePicture;
+        console.log(`[google-login] avatar saved for user ${user.id} (from ${source})`);
       } catch (err) {
         // Cosmetic only — never block sign-in over a profile picture.
         console.error("[google-login] avatar save failed:", err.code || err.message);
       }
+    } else {
+      console.warn(
+        `[google-login] no usable Google photo for user ${user.id} (${rawPicture ? "rejected url" : "Google returned no picture"})`,
+      );
     }
+  } else {
+    console.log(`[google-login] user ${user.id} already has an avatar; Google photo not applied`);
   }
 
   return { user, latestAvatar, isNewUser };
