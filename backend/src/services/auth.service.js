@@ -527,6 +527,20 @@ async function login({ email, password }) {
 }
 
 // ─── GOOGLE LOGIN ───
+// Only accept Google's own photo CDN over https (the value comes from a signed
+// ID token, but it is rendered in <img src> across the app, so stay strict).
+function sanitizeGooglePicture(value) {
+  if (typeof value !== "string" || value.length === 0 || value.length > 2048) return null;
+  try {
+    const u = new URL(value);
+    if (u.protocol !== "https:") return null;
+    if (u.hostname !== "googleusercontent.com" && !u.hostname.endsWith(".googleusercontent.com")) return null;
+    return u.toString();
+  } catch {
+    return null;
+  }
+}
+
 async function googleLogin(code) {
   const { tokens } = await googleClient.getToken({ code, redirect_uri: "postmessage" });
   if (!tokens.id_token) {
@@ -587,10 +601,24 @@ async function googleLogin(code) {
     user.id,
   ]);
   const profileAvatar = profileRows[0]?.avatar_url || null;
-  // Avatars are the user's own upload or, by default, a lettered circle. The
-  // Google account photo is deliberately NOT adopted (often Google's generic
-  // placeholder, and never something the user chose inside Vitalis).
-  const latestAvatar = profileAvatar || user.avatar_url || null;
+  let latestAvatar = profileAvatar || user.avatar_url || null;
+
+  // The Google photo is only a default: adopt it when the user has no avatar
+  // yet. It never overwrites a photo uploaded in Vitalis, and it is never
+  // refreshed on later sign-ins.
+  if (!latestAvatar) {
+    const googlePicture = sanitizeGooglePicture(payload.picture);
+    if (googlePicture) {
+      try {
+        await db.execute("UPDATE users SET avatar_url = ? WHERE id = ?", [googlePicture, user.id]);
+        user.avatar_url = googlePicture;
+        latestAvatar = googlePicture;
+      } catch (err) {
+        // Cosmetic only — never block sign-in over a profile picture.
+        console.error("[google-login] avatar save failed:", err.code || err.message);
+      }
+    }
+  }
 
   return { user, latestAvatar, isNewUser };
 }
@@ -788,6 +816,7 @@ module.exports = {
   recordFailedAttempt,
   clearAttempts,
   logUserSession,
+  sanitizeGooglePicture,
   // handlers
   getMe,
   register,

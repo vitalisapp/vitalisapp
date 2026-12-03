@@ -71,10 +71,10 @@ export const getAvatarUrl = (seed) =>
       .replace(/[^a-z0-9]+/g, '') || 'vitalis'
   }`;
 
-// Third-party pictures the app used to adopt automatically (generated
-// avatars, Gravatar, Google account photos). They render as the lettered
-// circle instead; only an image the user uploads in Vitalis is shown.
-const RETIRED_HOSTS = ['dicebear', 'ui-avatars', 'gravatar.com', 'googleusercontent.com'];
+// Generated avatars and Gravatar are retired: they render as the lettered
+// circle. Uploaded images and the Google account photo (saved as the default
+// on Google sign-in) are shown; a failed load falls back to initials.
+const RETIRED_HOSTS = ['dicebear', 'ui-avatars', 'gravatar.com'];
 export const resolveAvatar = (avatarUrl, name, seedFallback = '') => {
   if (typeof avatarUrl === 'string' && avatarUrl.length > 0 && !isPresetToken(avatarUrl)) {
     if (RETIRED_HOSTS.some((h) => avatarUrl.includes(h))) {

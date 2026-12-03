@@ -48,12 +48,17 @@ describe("resolveAvatar", () => {
   });
 });
 
-describe("third-party pictures fall back to the lettered circle", () => {
-  it("ignores Google and Gravatar photos", () => {
-    for (const url of ["https://lh3.googleusercontent.com/a/abc=s96-c", "https://gravatar.com/avatar/x?d=mp&s=256"]) {
-      const r = resolveAvatar(url, "ryan");
-      assert.equal(r.kind, "initials");
-      assert.equal(r.initials, "R");
-    }
+describe("third-party pictures", () => {
+  it("ignores Gravatar photos", () => {
+    const r = resolveAvatar("https://gravatar.com/avatar/x?d=mp&s=256", "ryan");
+    assert.equal(r.kind, "initials");
+    assert.equal(r.initials, "R");
+  });
+  it("shows the Google account photo", () => {
+    const url = "https://lh3.googleusercontent.com/a/abc=s96-c";
+    const r = resolveAvatar(url, "ryan");
+    assert.equal(r.kind, "image");
+    assert.equal(r.src, url);
+    assert.equal(r.initials, "R");
   });
 });
