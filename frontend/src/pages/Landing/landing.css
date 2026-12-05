@@ -17,9 +17,6 @@
   --nn-panel: #eaeae7;
   --nn-soft: #efefef;
   --nn-white: #ffffff;
-  /* The V mark uses the app's accent (light theme: #2f7127; dark theme
-     overrides it to #c7f464 below). */
-  --nn-brand-mark: #2f7127;
 
   /* Fixed tokens that don't flip with the theme. "surface-strong" is the
      near-black panel colour used by dark cards (stats bar, feature cards,
@@ -112,21 +109,22 @@
 .nn-brand {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 10px;
   font-family: var(--nn-font);
-  font-size: 1.75rem;
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  line-height: 1;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
   color: var(--nn-ink);
 }
 
-.nn-brand-mark {
-  width: 1.55rem;
-  height: 1.75rem;
-  overflow: visible;
-  margin-right: -1px;
-  color: var(--nn-brand-mark);
+.nn-brand-logo {
+  display: block;
+  width: 2rem;
+  height: 2rem;
+  object-fit: contain;
+  flex-shrink: 0;
+  transform: translateY(0.02em);
 }
 
 .nn-brand-word {
@@ -4262,13 +4260,9 @@
     gap: 14px;
   }
 
-  .nn-brand {
-    font-size: 1.55rem;
-  }
-
-  .nn-brand-mark {
-    width: 1.32rem;
-    height: 1.5rem;
+  .nn-brand-logo {
+    width: 1.75rem;
+    height: 1.75rem;
   }
 
   .nn-contact {
@@ -4898,8 +4892,6 @@ html.dark-theme .nn-root {
   --nn-surface-strong: #141a12;
   --nn-surface-strong-hover: #1b2318;
   --nn-white: #f1f5ea;
-  /* On the dark canvas the bright lime reads clearly. */
-  --nn-brand-mark: #c7f464;
 
   /* Dashboard's ambient wash — barely-there green light for depth. */
   background:

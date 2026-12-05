@@ -12,16 +12,16 @@ export const Icon = ({ name = undefined, className = "", style = undefined }) =>
 
 export const Brand = ({ href = "#top" }) => (
   <a className="nn-brand" href={href} aria-label="Vitalis home">
-    <svg
-      className="nn-brand-mark"
-      viewBox="0 0 32 36"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
+    <img
+      className="nn-brand-logo"
+      src="/vitalis-logo.png"
+      alt=""
       aria-hidden="true"
-    >
-      <path d="M0 0H10.7L16 21.1L21.3 0H32L20.9 36H11.1L0 0Z" fill="currentColor" />
-    </svg>
-    <span className="nn-brand-word">ITALIS</span>
+      width="160"
+      height="160"
+      decoding="async"
+    />
+    <span className="nn-brand-word">Vitalis</span>
   </a>
 );
 
