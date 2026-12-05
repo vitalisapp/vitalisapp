@@ -191,7 +191,9 @@ async function unclaim(userId, kind, channel, day) {
 
 function notify(userId, r) {
   const { notifyUser } = require('../controllers/notification.controller');
-  return notifyUser(userId, { message: r.message, type: r.type, category: r.category, source: SOURCE });
+  // Push copy is fixed per kind and generic (no streaks, weights or counts on a lock screen).
+  const p = rules.KINDS[r.kind]?.push || {};
+  return notifyUser(userId, { message: r.message, type: r.type, category: r.category, source: SOURCE, title: p.title, pushBody: p.body, url: p.url });
 }
 
 async function weeklyStats(user, today, goalType) {
@@ -294,7 +296,7 @@ async function runOnce(opts = {}) {
       summary.users += 1;
       const prefs = await getPrefs(user.id);
       const facts = await activityFacts(user.id, today);
-      const workout = hour === rules.KINDS.missed_workout.hour ? await todaysWorkout(user.id, zonedNow) : { planned: false, done: false };
+      const workout = [rules.KINDS.plan_day.hour, rules.KINDS.missed_workout.hour].includes(hour) ? await todaysWorkout(user.id, zonedNow) : { planned: false, done: false };
 
       const due = rules.dueReminders({
         hour,
@@ -343,7 +345,7 @@ async function sendTest(userId, kind) {
     name: firstName(user?.name), workout: 'your workout', daysSinceWorkout: 3, streak: 3, workoutsThisWeek: 2,
   });
   const { notifyUser } = require('../controllers/notification.controller');
-  await notifyUser(userId, { message, type: k.type, category: k.category });
+  await notifyUser(userId, { message, type: k.type, category: k.category, source: 'reminder_test', title: k.push?.title, pushBody: k.push?.body, url: k.push?.url });
   return { kind, message };
 }
 

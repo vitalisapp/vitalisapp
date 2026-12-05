@@ -25,6 +25,9 @@ const TEMPLATES = {
   friend:   { group: 'friends',   title: 'Friends',           pushBody: 'You have a new friend update.', url: '/community',          priority: 'normal', ttl: DAY * 3 },
   reminder: { group: 'reminders', title: 'Vitalis reminder',  pushBody: 'You have a new reminder.',      url: '/dashboard',          priority: 'low',    ttl: 60 * 60 * 6 },
   auth:     { group: 'system',    title: 'Security notice',   pushBody: 'There was new activity on your account. Open Vitalis to review it.', url: '/profile', priority: 'high', ttl: DAY },
+  plan:     { group: 'goals',     title: 'Plan complete',     pushBody: 'You finished your plan. Choose your next one.', url: '/plans', priority: 'normal', ttl: DAY * 3 },
+  // Reminder previews from Preferences → "Test" (own switch group, not counted as scheduled reminders).
+  reminder_test: { group: 'reminders', title: 'Vitalis reminder', pushBody: 'You have a new reminder.', url: '/dashboard', priority: 'low', ttl: 60 * 10 },
   test:     { group: 'system',    title: 'Test notification', pushBody: 'Push notifications are working on this device.', url: '/preferences', priority: 'normal', ttl: 60 * 10, force: true },
 };
 
@@ -65,8 +68,8 @@ function cleanPriority(value, fallback) {
 
 /**
  * Describe how one notification is delivered as a push.
- * @param {{ category?: string, source?: string | null, title?: string | null, pushBody?: string | null, url?: string | null, priority?: string | null }} n
- * @returns {{ pushable: boolean, force: boolean, group: string, title: string, body: string, url: string, priority: string, ttl: number }}
+ * @param {{ category?: string, source?: string | null, title?: string | null, pushBody?: string | null, pushTag?: string | null, url?: string | null, priority?: string | null }} n
+ * @returns {{ pushable: boolean, force: boolean, group: string, title: string, body: string, url: string, tag?: string, priority: string, ttl: number }}
  */
 function describePush(n = {}) {
   const source = String(n.source || '').toLowerCase();
@@ -79,6 +82,8 @@ function describePush(n = {}) {
     title: cleanText(n.title || base.title, 60),
     body: cleanText(n.pushBody || base.pushBody, 140),
     url: safeUrl(n.url) || base.url,
+    // Same tag = the newer notification replaces the older one (chat from one person).
+    tag: cleanText(n.pushTag, 64) || undefined,
     priority: cleanPriority(n.priority, base.priority),
     ttl: base.ttl,
   };

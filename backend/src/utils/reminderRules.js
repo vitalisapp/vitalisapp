@@ -17,15 +17,35 @@ const KINDS = {
   // Sample: "Hey Jay! I think you forgot to log your activities today."
   no_log: {
     hour: 19, cooldownDays: 1, category: 'GOAL', type: 'info', pref: 'log_reminders',
+    push: { title: 'Log your day', body: 'Nothing logged yet today. Add a meal or activity, it only takes a minute.', url: '/logs' },
     variants: [
       (c) => `Hey ${c.name}! I think you forgot to log your activities today.`,
       (c) => `${c.name}, quick check-in: nothing logged yet today. A meal or a short walk counts!`,
       (c) => `Hi ${c.name}! Logging today's meals and activity keeps your plan accurate. It only takes a minute.`,
     ],
   },
+  // Morning of a scheduled training day: the plan is ready (before it can be missed).
+  plan_day: {
+    hour: 8, cooldownDays: 1, category: 'TRAINING', type: 'info', pref: 'workout_reminders',
+    push: { title: 'Workout day: your plan is ready', body: 'Today is a training day on your plan. Start whenever you are ready.', url: '/plans' },
+    variants: [
+      (c) => `Today is a workout day${c.workout ? ` (${c.workout})` : ''}, ${c.name}. Your plan is ready!`,
+      (c) => `Good morning, ${c.name}! ${c.workout || 'Your workout'} is on today's plan. Ready when you are.`,
+    ],
+  },
+  // Evening, only with a real streak and no workout yet today.
+  streak_risk: {
+    hour: 19, cooldownDays: 1, category: 'TRAINING', type: 'warning', pref: 'motivation',
+    push: { title: 'Keep your streak alive', body: 'A quick workout today keeps your streak going.', url: '/plans' },
+    variants: [
+      (c) => `Don't lose your ${c.streak}-day streak, ${c.name}! A quick workout today keeps it alive.`,
+      (c) => `${c.name}, your ${c.streak}-day streak is on the line. Even a short session counts today.`,
+    ],
+  },
   // Sample: "You missed today's workout. Let's adjust your routine!"
   missed_workout: {
     hour: 20, cooldownDays: 1, category: 'TRAINING', type: 'warning', pref: 'workout_reminders',
+    push: { title: 'Your workout is waiting', body: "Today's workout is still open. Do it now or move it to another day.", url: '/plans' },
     variants: [
       (c) => `You missed today's workout${c.workout ? ` (${c.workout})` : ''}. Let's adjust your routine! Your coach has options on the dashboard.`,
       (c) => `${c.name}, today's ${c.workout || 'workout'} didn't happen, and that's okay. Open your dashboard and I'll rearrange the week.`,
@@ -35,6 +55,7 @@ const KINDS = {
   // Sample: "Hey! Keep moving. Your fitness journey is still ongoing!"
   inactive: {
     hour: 8, cooldownDays: 3, category: 'TRAINING', type: 'info', pref: 'motivation',
+    push: { title: 'Your plan is ready', body: 'Your workout plan is ready whenever you are. Even a short session counts.', url: '/plans' },
     variants: [
       () => 'Hey! Keep moving. Your fitness journey is still ongoing!',
       (c) => `It's been ${c.daysSinceWorkout} days since your last workout, ${c.name}. Even 15 minutes today gets you back on track.`,
@@ -43,6 +64,7 @@ const KINDS = {
   },
   motivation: {
     hour: 8, cooldownDays: 3, category: 'GOAL', type: 'success', pref: 'motivation',
+    push: { title: 'Keep your momentum', body: 'A short session today keeps your progress going.', url: '/plans' },
     variants: [
       (c) => `${c.streak}-day streak, ${c.name}! Keep it going today.`,
       (c) => `You've worked out ${c.workoutsThisWeek} time${c.workoutsThisWeek === 1 ? '' : 's'} this week. That's real progress, ${c.name}!`,
@@ -52,6 +74,7 @@ const KINDS = {
   // Sample: "Time to check your progress and see how far you've come!"
   progress: {
     hour: 18, weekday: 0, cooldownDays: 6, category: 'GOAL', type: 'info', pref: 'progress',
+    push: { title: 'Your weekly progress is ready', body: 'See how your week went and what to do next.', url: '/dashboard' },
     variants: [
       () => "Time to check your progress and see how far you've come!",
       (c) => `Your week in review is ready, ${c.name}: ${c.workoutsThisWeek} workout${c.workoutsThisWeek === 1 ? '' : 's'} done. See how far you've come!`,
@@ -61,6 +84,7 @@ const KINDS = {
   // Sent at most once a week to users who have been away 30+ days.
   come_back: {
     hour: 18, weekday: 6, cooldownDays: 7, category: 'SYSTEM', type: 'info', pref: 'motivation',
+    push: { title: 'We miss you', body: 'Your plan and goals are saved. Pick up where you left off.', url: '/dashboard' },
     variants: [
       (c) => `We miss you, ${c.name}! Your goals and plan are saved. Come back anytime and pick up where you left off.`,
       () => 'Your fitness journey is still ongoing. Open Vitalis and start with one small step today.',
@@ -127,9 +151,24 @@ function dueReminders(c) {
     return out.slice(0, 1);
   }
 
+  // plan_day / streak_risk carry the same intent as inactive / no_log: when they fire,
+  // those are skipped so one situation never produces two overlapping alerts.
+  let planDay = false;
+  if (c.workoutPlannedToday && !c.workoutDoneToday) {
+    const before = out.length;
+    push('plan_day');
+    planDay = out.length > before;
+  }
+  let streakRisk = false;
+  if ((c.streak || 0) >= 3 && !c.workoutDoneToday) {
+    const before = out.length;
+    push('streak_risk');
+    streakRisk = out.length > before;
+  }
   if (c.workoutPlannedToday && !c.workoutDoneToday) push('missed_workout');
-  if ((c.loggedToday || 0) === 0) push('no_log');
-  if (c.daysSinceWorkout != null && c.daysSinceWorkout >= 3) push('inactive');
+  if (!streakRisk && (c.loggedToday || 0) === 0) push('no_log');
+  if (planDay) { /* the plan-ready alert already covers inactivity / motivation this morning */ }
+  else if (c.daysSinceWorkout != null && c.daysSinceWorkout >= 3) push('inactive');
   else if ((c.streak || 0) >= 3 || (c.workoutsThisWeek || 0) >= 2) {
     const v = nextVariant('motivation', c.lastSent?.motivation?.variant);
     // Only use the streak / weekly-count wording when the numbers support it.

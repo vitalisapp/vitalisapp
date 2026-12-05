@@ -45,7 +45,7 @@ self.addEventListener('push', (event) => {
       icon: '/pwa-192x192.png',
       badge: '/pwa-192x192.png',
       tag,
-      renotify: false,
+      renotify: Boolean(tag), // a replaced notification (same tag) should still alert
       data: { url, id: data.id ?? null },
     });
   })());

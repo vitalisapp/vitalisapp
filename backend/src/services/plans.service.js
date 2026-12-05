@@ -190,6 +190,18 @@ async function completeProgress(userId, planId, dayNumber) {
     );
 }
 
+/** Title and day counts for one user's plan: used to detect a fully completed plan. */
+async function progressSummary(userId, planId) {
+    const [[row]] = await db.execute(
+        `SELECT p.title,
+                (SELECT COUNT(*) FROM plan_contents WHERE plan_id = p.id) AS total,
+                (SELECT COUNT(*) FROM user_plan_progress WHERE user_id = ? AND plan_id = p.id AND is_completed = 1) AS done
+           FROM plans p WHERE p.id = ? LIMIT 1`,
+        [userId, planId]
+    );
+    return row ? { title: row.title, total: Number(row.total) || 0, done: Number(row.done) || 0 } : null;
+}
+
 async function getProgress(userId, planId) {
     const [rows] = await db.execute(
         'SELECT day_number, is_completed FROM user_plan_progress WHERE user_id = ? AND plan_id = ?',
@@ -742,6 +754,7 @@ module.exports = {
     tagForGoal,
     enroll,
     completeProgress,
+    progressSummary,
     getProgress,
     getPlanContent,
     getDayRoutine,

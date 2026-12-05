@@ -84,8 +84,11 @@ async function postmessages(req, res, next) {
             category: 'SOCIAL',
             source: 'message',
             url: '/community/messages',
-            // Lock screen shows who, never the message text.
-            pushBody: `${senderName} sent you a message.`,
+            // Messenger-style alert: who it is from + a short preview. One tag per sender,
+            // so a burst of messages updates one notification instead of stacking many.
+            title: `New chat from ${senderName}`,
+            pushBody: content.length > 80 ? `${content.slice(0, 80).trimEnd()}…` : content,
+            pushTag: `chat-${sender_id}`,
           });
         } catch (notifErr) {
           console.error('Message notification Error:', notifErr.message);

@@ -32,7 +32,7 @@ async function dispatch(userId, n, { now = new Date() } = {}) {
 
     const summary = await push.sendToUser(
       userId,
-      { id: n.id ?? null, title: d.title, body: d.body, url: d.url, category: n.category, always: d.force },
+      { id: n.id ?? null, title: d.title, body: d.body, url: d.url, tag: d.tag, category: n.category, always: d.force },
       { ttl: d.ttl, urgency: d.priority === 'high' ? 'high' : d.priority === 'low' ? 'low' : 'normal' }
     );
     return { pushed: summary.sent > 0, reason: summary.attempted ? 'sent' : 'no-devices', summary };

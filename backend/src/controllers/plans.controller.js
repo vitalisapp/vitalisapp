@@ -36,6 +36,18 @@ async function postprogressComplete(req, res, next) {
     const userId = req.user.id;
     try {
         await plansService.completeProgress(userId, planId, dayNumber);
+        // Finishing the LAST day is a milestone worth a push (once per plan). Best-effort:
+        // a notification problem must never fail the save.
+        try {
+            const s = await plansService.progressSummary(userId, planId);
+            if (s && s.total > 0 && s.done >= s.total) {
+                require('./notification.controller').notifyUser(userId, {
+                    message: `Plan complete: ${s.title}. You finished all ${s.total} days. Choose your next plan!`,
+                    type: 'success', category: 'GOAL', source: 'plan', url: '/plans',
+                    dedupeKey: `plan-done:${planId}`, relatedType: 'plan', relatedId: Number(planId),
+                }).catch(() => {});
+            }
+        } catch (_) { /* notification is optional */ }
         res.json({ success: true });
     } catch (err) {
         if (err instanceof AppError) return sendPlanError(err, res, next);

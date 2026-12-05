@@ -82,3 +82,33 @@ describe('helpers', () => {
     assert.equal(streakFrom(['2026-11-20', '2026-11-19'], '2026-11-21'), 2);
   });
 });
+
+describe('workout-day and streak reminders', () => {
+  const plan = { ...base, hour: 8, workoutPlannedToday: true, workout: 'Lower Body' };
+  it('morning of a training day: plan is ready', () => {
+    const due = r.dueReminders(plan);
+    assert.deepEqual(due.map((d) => d.kind), ['plan_day']);
+    assert.match(due[0].message, /workout day.*Lower Body/);
+  });
+  it('plan-ready replaces the overlapping inactivity nudge', () => {
+    const due = r.dueReminders({ ...plan, daysSinceWorkout: 5 });
+    assert.deepEqual(due.map((d) => d.kind), ['plan_day']);
+  });
+  it('not sent on a rest day or when the workout is already done', () => {
+    assert.deepEqual(r.dueReminders({ ...plan, workoutPlannedToday: false }).map((d) => d.kind), []);
+    assert.deepEqual(r.dueReminders({ ...plan, workoutDoneToday: true }).map((d) => d.kind), []);
+  });
+  it('streak at risk at 7 PM only with a 3+ day streak and no workout today', () => {
+    const at7 = { ...base, hour: 19, streak: 5, loggedToday: 0 };
+    const due = r.dueReminders(at7);
+    assert.deepEqual(due.map((d) => d.kind), ['streak_risk']); // replaces no_log
+    assert.match(due[0].message, /5-day streak/);
+    assert.deepEqual(r.dueReminders({ ...at7, streak: 2 }).map((d) => d.kind), ['no_log']);
+    assert.deepEqual(r.dueReminders({ ...at7, workoutDoneToday: true, loggedToday: 1 }).map((d) => d.kind), []);
+  });
+  it('respects the daily cap and the switches', () => {
+    assert.deepEqual(r.dueReminders({ ...plan, sentToday: 2 }), []);
+    assert.deepEqual(r.dueReminders({ ...plan, prefs: { workout_reminders: false } }), []);
+    assert.deepEqual(r.dueReminders({ ...base, hour: 19, streak: 5, prefs: { motivation: false }, loggedToday: 1 }), []);
+  });
+});

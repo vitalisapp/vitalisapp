@@ -9,6 +9,7 @@ const notifications = require('../../src/services/notification.service');
 const { dispatch } = require('../../src/services/notificationDispatch.service');
 const { describePush, safeUrl } = require('../../src/utils/notificationTemplates');
 const schema = require('../../src/validations/notification.schema');
+const rules = require('../../src/utils/reminderRules');
 
 const realExecute = db.execute;
 afterEach(() => { db.execute = realExecute; push._reset(); });
@@ -195,5 +196,26 @@ describe('createNotification extras', () => {
     };
     const r = await notifications.createNotification(1, 'hi', 'info', 'SOCIAL', 'message', { url: '/community' });
     assert.equal(r.id, 12);
+  });
+});
+
+describe('chat and fitness reminder push copy', () => {
+  it('chat push shows who + preview and one tag per sender (replaces, not stacks)', () => {
+    const d = describePush({ source: 'message', title: 'New chat from Ana', pushBody: 'see you at the gym', pushTag: 'chat-7' });
+    assert.equal(d.title, 'New chat from Ana');
+    assert.equal(d.body, 'see you at the gym');
+    assert.equal(d.tag, 'chat-7');
+    assert.equal(d.url, '/community/messages');
+  });
+  it('every reminder kind has a specific push title, text and in-app destination', () => {
+    for (const [kind, k] of Object.entries(rules.KINDS)) {
+      assert.ok(k.push?.title && k.push?.body, kind);
+      assert.equal(safeUrl(k.push.url), k.push.url, kind);
+      assert.doesNotMatch(k.push.body, /\d/, `${kind}: no counts/measurements on a lock screen`);
+    }
+    assert.match(rules.KINDS.inactive.push.title, /plan is ready/i);
+  });
+  it('reminder test sends use the reminders switch group', () => {
+    assert.equal(describePush({ source: 'reminder_test' }).group, 'reminders');
   });
 });

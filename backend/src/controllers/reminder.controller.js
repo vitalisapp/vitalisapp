@@ -4,6 +4,8 @@ const { KINDS } = require('../utils/reminderRules');
 
 const KIND_LABELS = {
   no_log: 'Forgot to log',
+  plan_day: 'Workout day',
+  streak_risk: 'Streak at risk',
   missed_workout: 'Missed workout',
   inactive: 'Keep moving',
   motivation: 'Motivation',

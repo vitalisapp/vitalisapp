@@ -7,8 +7,8 @@ import { notificationSound } from '../../../../lib/notificationSound.js';
 // Section 5 — smart reminder switches. Saves each switch immediately.
 const ROWS = [
   { key: 'log_reminders', title: 'Forgot to log', desc: 'Around 7 PM if nothing was logged today.', test: 'no_log' },
-  { key: 'workout_reminders', title: 'Missed workout', desc: 'Around 8 PM if a planned workout was not done.', test: 'missed_workout' },
-  { key: 'motivation', title: 'Motivation', desc: 'Morning encouragement, at most every few days.', test: 'inactive' },
+  { key: 'workout_reminders', title: 'Workout days', desc: '8 AM on a training day when your plan is ready, and around 8 PM if the workout was not done.', test: 'missed_workout' },
+  { key: 'motivation', title: 'Motivation and streaks', desc: 'Morning encouragement, and a 7 PM heads-up when a streak is at risk.', test: 'inactive' },
   { key: 'progress', title: 'Weekly progress', desc: 'Sunday 6 PM check-in.', test: 'progress' },
   { key: 'email_weekly', title: 'Weekly progress email', desc: 'One short summary email every Sunday. Needs a verified email.' },
 ];

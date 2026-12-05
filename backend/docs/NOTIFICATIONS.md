@@ -38,6 +38,9 @@ The older `GET /:userId`, `PUT /:id/read`, `PUT /read-all/:userId` and the SSE s
 | Friend request / accepted | `friend` | friends | normal | yes | essential |
 | New-device sign-in | `auth` | system | high (passes quiet hours) | yes | essential |
 | Smart reminders | `reminder` | reminders | low | yes, user can disable | recommended |
+| Workout day, plan ready (8 AM, scheduled training day) | `reminder` kind `plan_day` | reminders (Workout days switch) | low | yes | recommended |
+| Streak at risk (7 PM, 3+ day streak, no workout yet) | `reminder` kind `streak_risk` | reminders (Motivation switch) | low | yes | recommended |
+| Whole plan completed (once per plan) | `plan` | goals | normal | yes | recommended |
 | Goal / progress (non-task) | category GOAL/PROGRESS | goals | normal | yes | recommended |
 | Workout/meal/weigh-in confirmations | `task` | none | none | **never** (in-app only) | unnecessary as push |
 | Post likes / comments | not implemented | none | none | none | optional, deliberately left out |

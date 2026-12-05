@@ -154,16 +154,17 @@ async function putreadAllUserId(req, res, next) {
  *
  * Optional fields (all additive):
  *   title / url        shown in the app; `url` must be an in-app path (e.g. '/community')
+ *   pushTag            same tag replaces the previous push (e.g. one chat thread)
  *   pushBody           lock-screen text (generic by default, see utils/notificationTemplates)
  *   priority           'low' | 'normal' | 'high'
  *   dedupeKey          same (user, key) is stored/sent once — e.g. `friend-req:12:34`
  *   relatedType/Id     entity this refers to
  * @param {number} userId
  * @param {{ message?: string | null, type?: string, category?: string, source?: string | null,
- *   title?: string | null, url?: string | null, pushBody?: string | null, priority?: string | null,
+ *   title?: string | null, url?: string | null, pushBody?: string | null, pushTag?: string | null, priority?: string | null,
  *   dedupeKey?: string | null, relatedType?: string | null, relatedId?: number | null }} [options]
  */
-async function notifyUser(userId, { message, type = 'info', category = 'SYSTEM', source = null, title = null, url = null, pushBody = null, priority = null, dedupeKey = null, relatedType = null, relatedId = null } = {}) {
+async function notifyUser(userId, { message, type = 'info', category = 'SYSTEM', source = null, title = null, url = null, pushBody = null, pushTag = null, priority = null, dedupeKey = null, relatedType = null, relatedId = null } = {}) {
   const text = String(message || '').trim();
   if (!text) return false;
   try {
@@ -190,7 +191,7 @@ async function notifyUser(userId, { message, type = 'info', category = 'SYSTEM',
     broadcast(String(userId), payload);
     // Web Push for closed/background apps. Fire-and-forget: the business operation
     // that triggered this notification must never wait on, or fail because of, a push.
-    dispatchPush(userId, { id, category: cat, source, title: extra.title, pushBody, url: extra.url, priority: extra.priority }).catch(() => {});
+    dispatchPush(userId, { id, category: cat, source, title: extra.title, pushBody, pushTag, url: extra.url, priority: extra.priority }).catch(() => {});
     return true;
   } catch (err) {
     if (process.env.NODE_ENV !== 'production') {
