@@ -219,3 +219,14 @@ describe('chat and fitness reminder push copy', () => {
     assert.equal(describePush({ source: 'reminder_test' }).group, 'reminders');
   });
 });
+
+describe('delivery urgency', () => {
+  it('chat, security and test pushes are high urgency so Android does not defer them', () => {
+    for (const source of ['message', 'auth', 'test']) assert.equal(describePush({ source }).urgency, 'high', source);
+  });
+  it('urgency does not change quiet-hours behaviour (only priority does)', () => {
+    assert.equal(describePush({ source: 'message' }).priority, 'normal');
+    assert.equal(describePush({ source: 'reminder' }).urgency, 'low');
+    assert.equal(describePush({ source: 'friend' }).urgency, 'normal');
+  });
+});

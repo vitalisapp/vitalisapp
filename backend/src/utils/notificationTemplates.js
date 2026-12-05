@@ -21,14 +21,14 @@ const DAY = 60 * 60 * 24;
 
 // Same-origin paths only (see safeUrl). Keys are notification `source` values.
 const TEMPLATES = {
-  message:  { group: 'messages',  title: 'New message',       pushBody: 'You have a new message.',       url: '/community/messages', priority: 'normal', ttl: DAY },
+  message:  { group: 'messages',  title: 'New message',       pushBody: 'You have a new message.',       url: '/community/messages', priority: 'normal', urgency: 'high', ttl: DAY },
   friend:   { group: 'friends',   title: 'Friends',           pushBody: 'You have a new friend update.', url: '/community',          priority: 'normal', ttl: DAY * 3 },
   reminder: { group: 'reminders', title: 'Vitalis reminder',  pushBody: 'You have a new reminder.',      url: '/dashboard',          priority: 'low',    ttl: 60 * 60 * 6 },
-  auth:     { group: 'system',    title: 'Security notice',   pushBody: 'There was new activity on your account. Open Vitalis to review it.', url: '/profile', priority: 'high', ttl: DAY },
+  auth:     { group: 'system',    title: 'Security notice',   pushBody: 'There was new activity on your account. Open Vitalis to review it.', url: '/profile', priority: 'high', urgency: 'high', ttl: DAY },
   plan:     { group: 'goals',     title: 'Plan complete',     pushBody: 'You finished your plan. Choose your next one.', url: '/plans', priority: 'normal', ttl: DAY * 3 },
   // Reminder previews from Preferences → "Test" (own switch group, not counted as scheduled reminders).
   reminder_test: { group: 'reminders', title: 'Vitalis reminder', pushBody: 'You have a new reminder.', url: '/dashboard', priority: 'low', ttl: 60 * 10 },
-  test:     { group: 'system',    title: 'Test notification', pushBody: 'Push notifications are working on this device.', url: '/preferences', priority: 'normal', ttl: 60 * 10, force: true },
+  test:     { group: 'system',    title: 'Test notification', pushBody: 'Push notifications are working on this device.', url: '/preferences', priority: 'normal', urgency: 'high', ttl: 60 * 10, force: true },
 };
 
 // Fallbacks by category when a notification carries no known source.
@@ -85,6 +85,9 @@ function describePush(n = {}) {
     // Same tag = the newer notification replaces the older one (chat from one person).
     tag: cleanText(n.pushTag, 64) || undefined,
     priority: cleanPriority(n.priority, base.priority),
+    // Web Push delivery urgency (separate from `priority`, which also lifts quiet hours).
+    // Android holds 'normal' pushes while idle/in battery saver; chat and alerts must not wait.
+    urgency: base.urgency || (cleanPriority(n.priority, base.priority) === 'low' ? 'low' : 'normal'),
     ttl: base.ttl,
   };
 }
