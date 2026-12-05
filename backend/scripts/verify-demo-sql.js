@@ -37,8 +37,8 @@ module.exports = async function verifyDemoSql(config, file) {
         assert.equal(user.is_verified, 1);
         assert.equal(user.onboarding_completed, 1);
       }
-      const [migrations] = await db.query('SELECT name FROM _migrations ORDER BY name');
-      const expected = fs.readdirSync(path.join(__dirname, '../migrations')).filter((f) => f.endsWith('.sql')).sort();
+      const [migrations] = await db.query('SELECT migration_name AS name FROM _prisma_migrations ORDER BY migration_name');
+      const expected = fs.readdirSync(path.join(__dirname, '../prisma/migrations'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
       assert.deepEqual(migrations.map((m) => m.name), expected);
       // FOREIGN_KEY_CHECKS=1 alone does not retroactively validate imported rows.
       const [keys] = await db.execute(

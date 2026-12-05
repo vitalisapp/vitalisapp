@@ -3,7 +3,7 @@
 //   npm run db:sql
 //   npm run db:sql -- --demo  (five demo members + admin, every table populated)
 //
-// Creates a throwaway database, applies EVERY migration to it (so it holds
+// Creates a throwaway database, applies EVERY Prisma migration to it (so it holds
 // only schema + the migrations' own seed data — never real user records),
 // exports it to ../database.sql in a MariaDB 10.4 / MySQL 8 friendly form,
 // then drops the throwaway database. Your DB_NAME database is never touched.
@@ -83,17 +83,20 @@ function addMissingForeignKeys(table, createSql) {
 
 async function dump(srcDb, outFile) {
   const c = await mysql.createConnection({ ...conn, database: srcDb, dateStrings: true, supportBigNumbers: true, bigNumberStrings: true });
+  // SHOW CREATE TABLE quotes identifiers by the session sql_mode: a server with
+  // ANSI_QUOTES (e.g. Aiven) would emit "name" instead of `name` and break portable().
+  await c.query("SET SESSION sql_mode = 'NO_ENGINE_SUBSTITUTION'");
   const [tables] = await c.query(
     "SELECT table_name AS t FROM information_schema.tables WHERE table_schema = ? AND table_type = 'BASE TABLE' ORDER BY table_name", [srcDb],
   );
   const names = tables.map((r) => r.t);
-  const [migs] = await c.query('SELECT name FROM _migrations ORDER BY name');
+  const [migs] = await c.query('SELECT migration_name AS name FROM _prisma_migrations ORDER BY migration_name');
 
   const out = [];
   out.push(`-- database.sql - Vitalis full schema + seed data
 -- Generated for a clean XAMPP (MariaDB 10.4) / MySQL 8 phpMyAdmin import.
 --
--- Source of truth: backend/migrations/001..${migs[migs.length - 1].name.slice(0, 3)} (${migs.length} files).
+-- Source of truth: backend/prisma/migrations (${migs.length} migrations: ${migs.map((m) => m.name).join(', ')}).
 -- Built by applying every migration to an EMPTY database and exporting it,
 -- so this file holds the schema plus seed data and no real user records.
 -- Dataset: ${DEMO ? 'DEMO: user5@gmail.com through user9@gmail.com + admin@gmail.com; all passwords: 12345678.' : 'Clean: plans, food catalog and default admin account.'}
@@ -103,15 +106,16 @@ ${DEMO ? '-- Demo photos are placeholder PNGs. Verification/reset records are us
 --
 -- What this does:
 --   1. Creates database \`fitnessapp\` and selects it.
---   2. Creates each of the ${names.length - 1} application tables + \`_migrations\` only if
+--   2. Creates each of the ${names.length - 1} application tables + \`_prisma_migrations\` only if
 --      it does not exist yet (CREATE TABLE IF NOT EXISTS).
 --   3. Loads seed rows with INSERT IGNORE: a row whose id/unique key already
 --      exists is skipped, so existing data is never overwritten.
---   4. Fills \`_migrations\` ONLY when it is empty (fresh install). On an
---      existing database its history is left alone, so afterwards run
---      \`npm run db:migrate\` to add any columns/tables that copy is missing.
+--   4. Fills \`_prisma_migrations\` ONLY when it is empty (fresh install), marking
+--      the migrations above as applied. On an existing database its history is
+--      left alone, so afterwards run \`npm run db:migrate\` to apply any
+--      migration that copy is missing.
 --
--- Default admin (from 040_admin_seed.sql): admin@gmail.com / 12345678.
+-- Default admin (from prisma/migrations/1_seed_reference_data): admin@gmail.com / 12345678.
 -- Change that password after the first sign-in.
 --
 -- Safe to paste straight into the phpMyAdmin "Import" tab or the SQL tab.
@@ -138,12 +142,16 @@ USE \`fitnessapp\`;`);
     if (!rows.length) continue;
     rowsTotal += rows.length;
     seeded.push(`${t} (${rows.length})`);
-    if (t === '_migrations') {
+    if (t === '_prisma_migrations') {
       // Mark migrations applied only on a fresh install. An existing DB keeps
       // its own history so `npm run db:migrate` still applies what it lacks.
-      const sel = rows.map((r) => `SELECT ${esc(r.name)} AS name, ${esc(r.applied_at)} AS applied_at`).join('\n  UNION ALL ');
-      out.push('', 'SET @vitalis_fresh = (SELECT COUNT(*) = 0 FROM `_migrations`);',
-        `INSERT IGNORE INTO \`_migrations\` (\`name\`, \`applied_at\`)\nSELECT m.name, m.applied_at FROM (\n  ${sel}\n) m WHERE @vitalis_fresh = 1;`);
+      const keys = Object.keys(rows[0]);
+      const cols = keys.map((k) => `\`${k}\``).join(', ');
+      const sel = rows
+        .map((r, i) => `SELECT ${keys.map((k) => (i === 0 ? `${esc(r[k])} AS \`${k}\`` : esc(r[k]))).join(', ')}`)
+        .join('\n  UNION ALL ');
+      out.push('', 'SET @vitalis_fresh = (SELECT COUNT(*) = 0 FROM `_prisma_migrations`);',
+        `INSERT IGNORE INTO \`_prisma_migrations\` (${cols})\nSELECT m.* FROM (\n  ${sel}\n) m WHERE @vitalis_fresh = 1;`);
       continue;
     }
     const cols = Object.keys(rows[0]).map((k) => `\`${k}\``).join(', ');
@@ -153,7 +161,7 @@ USE \`fitnessapp\`;`);
     }
   }
 
-  out.push('', 'SET SQL_MODE = @OLD_SQL_MODE;', 'SET FOREIGN_KEY_CHECKS = 1;', '', `-- Done. Tables: ${names.length - 1} + _migrations. Seeded: ${seeded.join(', ')}.`, '');
+  out.push('', 'SET SQL_MODE = @OLD_SQL_MODE;', 'SET FOREIGN_KEY_CHECKS = 1;', '', `-- Done. Tables: ${names.length - 1} + _prisma_migrations. Seeded: ${seeded.join(', ')}.`, '');
   fs.writeFileSync(outFile, out.join('\n'), 'utf8');
   await c.end();
   return { tables: names.length, migrations: migs.length, rows: rowsTotal, seeded };
@@ -163,7 +171,7 @@ USE \`fitnessapp\`;`);
   const admin = await mysql.createConnection(conn);
   await admin.query(`CREATE DATABASE \`${TMP_DB}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
   try {
-    execFileSync(process.execPath, [path.join(__dirname, '..', 'src', 'db', 'migrate.js')], {
+    execFileSync(process.execPath, [path.join(__dirname, 'prisma-cli.js'), 'migrate', 'deploy', '--confirm-write'], {
       env: { ...process.env, DB_NAME: TMP_DB },
       stdio: ['ignore', 'ignore', 'inherit'],
     });

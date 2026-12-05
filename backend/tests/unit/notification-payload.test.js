@@ -98,7 +98,8 @@ describe('getNotifications exposes source (additive) with an old-schema fallback
     db.execute = async (sql) => {
       if (/COUNT/.test(sql)) return [[{ count: 1 }]];
       n += 1;
-      if (n === 1) { const e = new Error('Unknown column'); e.code = 'ER_BAD_FIELD_ERROR'; throw e; }
+      // Two tiers of newer columns can be missing: push fields (title/url/…) and `source`.
+      if (n <= 2) { const e = new Error('Unknown column'); e.code = 'ER_BAD_FIELD_ERROR'; throw e; }
       assert.doesNotMatch(sql, /source/);
       return [[{ id: 1, message: 'a', is_read: 0 }]];
     };

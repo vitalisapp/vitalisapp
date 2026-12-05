@@ -190,7 +190,7 @@ const setCachedProfile = (uid, data) => {
 const Topbar = ({ sidebarExpanded = false, userId = undefined, leftSlot = null, leftOffsetClass = undefined, topbarClassName = '' }) => {
   const navigate = useNavigate();
   const { addToast } = useNotification();
-  const { subscribe } = useNotificationStream();
+  const { subscribe, subscribeSync } = useNotificationStream();
   const { logout, user, sessionValid } = useAuth();
   // Only fire authed polls when the session cookie is proven — pages pass
   // a (possibly stale) userId prop, which alone 401-spams on dead sessions.
@@ -317,6 +317,13 @@ const Topbar = ({ sidebarExpanded = false, userId = undefined, leftSlot = null, 
     addToast(notif.message, notif.type);
     fetchNotifications();
   }), [subscribe, addToast, fetchNotifications]);
+
+  // Read state changed in another tab/device, or the stream reconnected (missed events).
+  useEffect(() => subscribeSync((ev) => {
+    // The server echoes read-sync to the originating tab too, so refetch (idempotent)
+    // instead of decrementing locally, which would double count there.
+    if (ev?.type === 'read' || ev?.type === 'resync') fetchNotifications();
+  }), [subscribeSync, fetchNotifications]);
 
   const handleMarkRead = async (id) => {
     try {

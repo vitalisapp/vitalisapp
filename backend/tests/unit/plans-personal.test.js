@@ -30,6 +30,7 @@ const fakeDb = {
 require.cache[dbPath] = { id: dbPath, filename: dbPath, loaded: true, exports: fakeDb };
 
 const plans = require('../../src/controllers/plans.controller');
+const planSchemas = require('../../src/validations/plans.schema');
 
 function mockRes() {
   const res = { statusCode: 200, body: null };
@@ -43,19 +44,19 @@ beforeEach(() => { queue = []; executed = []; });
 
 describe('personal plan schemas', () => {
   it('accepts a valid create payload with defaults', () => {
-    const r = plans.createPersonalSchema.safeParse({ title: 'My Shred' });
+    const r = planSchemas.createPersonalSchema.safeParse({ title: 'My Shred' });
     assert.ok(r.success);
     assert.equal(r.data.tag, 'General');
     assert.equal(r.data.durationDays, 7);
   });
   it('rejects empty title and out-of-range days', () => {
-    assert.ok(!plans.createPersonalSchema.safeParse({ title: '' }).success);
-    assert.ok(!plans.createPersonalSchema.safeParse({ title: 'x', durationDays: 0 }).success);
-    assert.ok(!plans.createPersonalSchema.safeParse({ title: 'x', durationDays: 85 }).success);
+    assert.ok(!planSchemas.createPersonalSchema.safeParse({ title: '' }).success);
+    assert.ok(!planSchemas.createPersonalSchema.safeParse({ title: 'x', durationDays: 0 }).success);
+    assert.ok(!planSchemas.createPersonalSchema.safeParse({ title: 'x', durationDays: 85 }).success);
   });
   it('rejects empty update payload', () => {
-    assert.ok(!plans.updatePersonalSchema.safeParse({}).success);
-    assert.ok(plans.updatePersonalSchema.safeParse({ title: 'New name' }).success);
+    assert.ok(!planSchemas.updatePersonalSchema.safeParse({}).success);
+    assert.ok(planSchemas.updatePersonalSchema.safeParse({ title: 'New name' }).success);
   });
 });
 

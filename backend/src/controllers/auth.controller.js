@@ -1,8 +1,7 @@
 // Auth — thin controller. Logic + DB live in services/auth.service.js.
 const jwt = require("jsonwebtoken");
 const { rateLimit } = require("express-rate-limit");
-const { z } = require("zod");
-const { checkPassword, strongPassword } = require("../utils/passwordPolicy");
+const { checkPassword } = require("../utils/passwordPolicy");
 const { COOKIE_NAME, getCookieOptions, getClearCookieOptions } = require("../utils/cookies");
 const service = require("../services/auth.service");
 const emailService = require("../services/email.service");
@@ -52,53 +51,7 @@ const loginIpLimiter = rateLimit({
   message: { error: "Too many login attempts. Try again in a minute." },
 });
 
-// ─── VALIDATION SCHEMAS ───
-const registerSchema = z.object({
-  name: z.string().trim().min(2, "Name too short").max(100),
-  email: z.string().trim().toLowerCase().email("Invalid email address"),
-  password: strongPassword(z),
-  // Module 1 — explicit consent flag must survive schema validation.
-  agreed: z.boolean().optional().default(false),
-  // Registration verification channel. 'email' keeps the existing link flow.
-  verificationMethod: z.enum(["email", "sms"]).optional().default("email"),
-  // Only required when verificationMethod === 'sms'; validated in the service
-  // so both formats (09XXXXXXXXX / +639XXXXXXXXX) are accepted.
-  phone: z.string().trim().max(24).optional(),
-  // Optional admin access-QR code (?g=CODE). Unknown/expired codes are ignored.
-  accessCode: z.string().trim().max(16).optional(),
-});
-
-const smsOtpSchema = z.object({
-  email: z.string().trim().toLowerCase().email("Invalid email address"),
-  // Optional: the code is sent to the number already stored on the account.
-  phone: z.string().trim().max(24).optional(),
-});
-
-const smsVerifySchema = z.object({
-  email: z.string().trim().toLowerCase().email("Invalid email address"),
-  code: z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit code"),
-});
-
-const loginSchema = z.object({
-  email: z.string().trim().toLowerCase().email("Invalid email address"),
-  password: z.string().min(1, "Password is required").max(128),
-});
-
-const googleLoginSchema = z.object({
-  code: z.string().trim().min(1, "Google auth code is required").max(4096),
-  accessCode: z.string().trim().max(16).optional(),
-});
-
-const changePasswordSchema = z.object({
-  currentPassword: z.string().min(1, "Current password is required").max(128),
-  newPassword: strongPassword(z),
-});
-
-const changeEmailSchema = z.object({
-  email: z.string().trim().toLowerCase().email("Invalid email address"),
-  password: z.string().min(1, "Password is required").max(128),
-  newEmail: z.string().trim().toLowerCase().email("Invalid new email address"),
-});
+// Request schemas live in src/validations/auth.schema.js (applied in auth.routes.js).
 
 // ─── GET /api/auth/me ───
 // Session probe. Returns 401 (not 200-null) for missing/dead sessions so the
@@ -706,12 +659,5 @@ module.exports = {
   getallergies,
   postDeactivate,
   postReactivate,
-  registerSchema,
-  loginSchema,
-  googleLoginSchema,
-  smsOtpSchema,
-  smsVerifySchema,
-  changePasswordSchema,
-  changeEmailSchema,
   loginIpLimiter,
 };

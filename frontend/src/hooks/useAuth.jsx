@@ -119,6 +119,8 @@ export const AuthProvider = ({ children = undefined }) => {
   };
 
   const logout = async () => {
+    // Unlink this device from the account first (needs the session cookie). Best-effort.
+    await import('../lib/pushNotifications.js').then((m) => m.detachPushForLogout()).catch(() => {});
     try {
       await apiFetch('/api/auth/logout', { method: 'POST', timeoutMs: 5000, skipAuthRedirect: true });
     } catch (error) {

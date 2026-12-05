@@ -21,7 +21,7 @@ plans, community, messaging, and analytics in one monorepo.
 
 ## Structure
 
-* `backend/` — API, migrations 001 to 032, middleware, sockets, tests (see `backend/README.md`)
+* `backend/` — API, Prisma migrations (`backend/prisma`), middleware, sockets, tests (see `backend/README.md`)
 * `frontend/` — PWA app with feature folders per domain (see `frontend/README.md`)
 * `.github/workflows/` — CI for backend and frontend
 * `LICENSE`, `.nvmrc`, `.editorconfig`, `.prettierrc.json`, `.gitattributes`
@@ -39,7 +39,7 @@ Copy-Item backend/.env.example backend/.env
 # Edit backend/.env: set DB_HOST, DB_USER, DB_PASS, DB_NAME, JWT_SECRET
 Set-Location backend
 npm install
-npm run db:migrate:dry
+npm run db:status
 npm run db:migrate
 npm run dev
 ```
@@ -64,8 +64,8 @@ Backend:
 * `npm start` / `npm run start:prod` — production boot
 * `npm run lint` — syntax check across source files
 * `npm run test:unit` / `test:integration` / `test` — test suites
-* `npm run db:migrate` / `db:migrate:dry` / `db:status` — apply or preview migrations
-* `npm run db:create -- <slug>` — scaffold the next migration file
+* `npm run db:migrate` / `db:status` — apply pending Prisma migrations / show their state
+* `npm run db:create -- <slug>` — scaffold the next migration (`prisma/migrations/<timestamp>_<slug>/`); `npm run db:diff` prints the SQL that matches `schema.prisma`
 
 Frontend:
 
@@ -108,12 +108,12 @@ One-time test database setup (from `backend/`; `.env` supplies DB credentials):
 
 ```powershell
 node scripts/ensure-test-db.js
-$env:NODE_ENV = "test"; $env:DB_NAME = "fitnessapp_test"; node src/db/migrate.js
+$env:NODE_ENV = "test"; $env:DB_NAME = "fitnessapp_test"; npm run db:migrate
 ```
 
-On POSIX shells, use `NODE_ENV=test DB_NAME=fitnessapp_test node src/db/migrate.js`.
+On POSIX shells, use `NODE_ENV=test DB_NAME=fitnessapp_test npm run db:migrate`.
 The bootstrap script only runs `CREATE DATABASE IF NOT EXISTS`; migrations are
-idempotent.
+then applied by Prisma (already-applied ones are skipped).
 
 Common scripts (all from `backend/`):
 

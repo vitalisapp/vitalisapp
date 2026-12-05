@@ -1,113 +1,74 @@
-# Database Migrations — Vitalis (ALTER-based)
+# Database Migrations — Vitalis (Prisma Migrate)
 
-All migrations are **idempotent** and tracked in `_migrations`. The runner applies
-pending `*.sql` files in lexicographic order and ignores duplicate-object errors.
-Note: MySQL implicit-commits DDL, so `CREATE TABLE` is not truly transactional —
-each file commits per statement; re-running converges (duplicates are skipped).
-
-## Layout
+Schema changes are plain-SQL migrations in `backend/prisma/migrations/`, applied
+in order by **Prisma Migrate** and recorded in the `_prisma_migrations` table.
+(The old numbered `migrations/001–065` runner was folded into the two baseline
+migrations below and removed; it remains in git history.)
 
 ```
-backend/
-├── migrations/              # canonical — 32 files, one table each (001-029) + 030_seeds + 031_landing_visits + 032_personal_plans
-│   ├── 001_users.sql        # parents first (users → plans → contents → exercises…)
-│   ├── 002_plans.sql … 029_workout_logs.sql  # then alphabetical, each self-contained
-│   ├── 030_seeds.sql        # plan seeds (INSERT IGNORE)
-│   ├── 031_landing_visits.sql
-│   └── README.md            # layout + history + rules
-├── src/db/
-│   ├── migrate.js           # runner: CREATE TABLE IF NOT EXISTS + duplicate-ignore
-│   ├── create-migration.js  # helper: npm run db:create -- <name> (next: 032_*)
-│   └── seeds/plans_full.sql # reference seed (dead tables stripped)
-└── docs/MIGRATIONS.md       # this file
+backend/prisma/
+├── schema.prisma                         # introspected models (database-first)
+└── migrations/
+    ├── migration_lock.toml
+    ├── 0_init/migration.sql              # full schema = old 001–065, 47 tables
+    ├── 1_seed_reference_data/migration.sql   # plans, food catalog, default admin
+    └── <YYYYMMDDHHMMSS>_<slug>/migration.sql # every later change
 ```
-Per-table note (2026-09-25): the `001_baseline.sql` squash was split
-byte-identical into 29 per-table files + `030_seeds.sql` (parents first, then
-alphabetical; each file wraps `FOREIGN_KEY_CHECKS=0/1`). Verified on scratch
-DB `fitnessapp_split_test` (30 tables + 6 seeded plans, fresh build OK).
-Live DBs keep old `_migrations` rows as inert history — harmless, runner only
-reads files on disk. Fresh DBs apply the 31 files.
-Never edit an applied file — add `032_*`
-and up (`npm run db:create -- <name>`).
 
-## Known drift (resolved — do not re-introduce)
-
-- Pre-squash file originals were retired after verification. Historic cleanup
-  context (former orphan-legacy cleanup, already applied) dropped orphan
-  `email_verification_tokens`, `fitness_goals_history`, `weight_logs`, stray
-  `users.email_verified`/`profile_complete` + `daily_checkins.readiness_score`
-  columns (all verified unreferenced).
-
-## Running
+## Everyday commands (from `backend/`)
 
 ```bash
-cd backend
-npm run db:migrate:dry   # preview pending
-npm run db:migrate       # apply pending (per file, records _migrations)
-npm run db:create -- add-phone-column   # creates 032_add-phone-column.sql (next free number)
+npm run db:status                  # applied vs pending
+npm run db:migrate                 # apply pending (also runs on every `start:prod` boot)
+npm run db:create -- add-phone     # scaffold prisma/migrations/<timestamp>_add_phone/
+npm run db:diff                    # SQL that would make the live DB match schema.prisma
+npm run prisma:pull                # re-introspect the live DB into schema.prisma
+npm run prisma:generate            # regenerate the Prisma Client
+npm run db:sql                     # rebuild ../database.sql (do this after every new migration)
 ```
 
-Runner options: `--dry-run` (preview), `--verbose` (log each statement).
+All of these go through `scripts/prisma-cli.js`, which builds the connection URL
+in memory from `DB_HOST/DB_PORT/DB_USER/DB_PASS/DB_NAME` (+ `DB_SSL_CA`). There
+is no `DATABASE_URL`. The wrapper refuses `migrate dev`, `migrate reset` and
+`db push`, and only runs `migrate deploy`/`resolve` with `--confirm-write`.
 
-## Writing a New ALTER
+## Adding a migration
 
-Create file: `npm run db:create -- add-avatar-index`
+1. `npm run db:create -- add-phone-column`
+2. Write plain MySQL in the generated `migration.sql`
+   (or start from `npm run db:diff` and review it — see the caveat below).
+3. `npm run db:migrate`, then `npm run prisma:pull && npm run prisma:generate`.
+4. `npm run db:sql`, then commit the migration folder, `schema.prisma` and `database.sql`.
 
-Then edit the generated `032_add-avatar-index.sql`:
+Rules: never edit an applied migration (add a new one); keep each migration
+focused; seeds must stay idempotent (`INSERT IGNORE` / `ON DUPLICATE KEY`).
 
-```sql
--- 032_add-avatar-index.sql (idempotent — runner ignores duplicates)
-ALTER TABLE `users` ADD COLUMN `phone` varchar(20) DEFAULT NULL;
-ALTER TABLE `users` ADD KEY `idx_phone` (`phone`);
--- ALTER TABLE `users` MODIFY COLUMN `name` varchar(150) NOT NULL;
--- ALTER TABLE `users` DROP COLUMN `phone`;
--- ALTER TABLE `users` DROP INDEX `idx_phone`;
-```
+### Caveat — what Prisma's schema cannot express
+Prisma generates SQL from `schema.prisma`, so a generated diff can silently drop
+details that live only in the database. Always read the SQL before applying:
+- `updated_at … ON UPDATE CURRENT_TIMESTAMP` (15 tables; raw SQL relies on it)
+- per-table collation `utf8mb4_general_ci` on `admin_actions`, `body_measurements`,
+  `food_catalog`, `food_nutrition_cache`, `progress_photos`
+- column comments
 
-Rules:
-- Use plain `ALTER` (no `IF NOT EXISTS` needed — MySQL 8 rejects it on ADD COLUMN). Runner ignores `1050/1060/1061/1091/1146/1553/1826/1830/1832` (already-exists). `1062 Duplicate entry` is NOT ignored — seeds must use `INSERT IGNORE`.
-- One action per statement so partial states converge on re-run.
-- Keep each migration focused (one ALTER theme per file).
-- Never edit an already-applied migration to change live behavior — add a new numbered file (history is in `_migrations`).
-- Pre-squash legacy drift (folded into the baseline): dropped orphan `email_verification_tokens`, `fitness_goals_history`, `weight_logs`, stray `users.email_verified`/`profile_complete` + `daily_checkins.readiness_score` columns (all verified unreferenced). Real `_migrations` history is never touched.
-
-## Fresh DB vs Existing DB
+## Fresh DB vs existing DB
 
 | Scenario | What happens |
 |---|---|
-| **Fresh** (no tables) | 31 files create all 30 tables + seeds in order |
-| **Existing** (pre-split DB) | all tables exist → `CREATE`s silent no-ops, seeds `INSERT IGNORE` skip; 31 `_migrations` rows added |
+| **Fresh** (empty database) | `migrate deploy` runs `0_init` (schema) then `1_seed_reference_data`, then anything newer |
+| **Existing production DB** (first time only) | Record the baseline without running it: `node scripts/prisma-cli.js migrate resolve --applied 0_init --confirm-write` and the same for `1_seed_reference_data`; after that `db:migrate` applies only newer migrations |
+
+Until the baseline is recorded on a database, `migrate deploy` stops with
+`P3005` and `start-prod.js` logs it and still boots the server.
+
+## Legacy table
+`_migrations` (old runner history) still exists in the database and in
+`schema.prisma` as the `migrations` model. It is inert; drop it in a future
+migration once nothing needs it.
 
 ## Verification
 
 ```bash
-npm run db:migrate:dry   # or: node src/db/migrate.js --dry-run
-mysql -u root fitnessapp -e "SELECT name, applied_at FROM _migrations ORDER BY id"
-mysql -u root fitnessapp -e "SHOW INDEX FROM users"
-mysql -u root fitnessapp -e "SELECT CONSTRAINT_NAME FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA='fitnessapp'"
+npm run db:status
+npm run test:unit      # tests/unit/migrations.test.js checks both baselines
 ```
-
-## Frontend
-
-Frontend never runs migrations. API base URL comes from `frontend/src/app/config/env.js`
-(`API_BASE_URL` / `SOCKET_URL`) and all calls go through `frontend/src/lib/apiClient.js`.
-See `frontend/docs/architecture.md`.
-
-## Community + Settings endpoints (in baseline)
-
-| Method | Path | Body | Response |
-|---|---|---|---|
-| GET | `/api/community?limit=20&offset=0` | — | `{posts:[{id,user_id,author_name,text,tag,created_at,likes,comments,liked_by_me}]}` |
-| POST | `/api/community` | `{text≤1000, tag∈General/Training/Nutrition/Recovery}` | `201 {success,post}` |
-| POST | `/api/community/:id/like` | — (idempotent) | `{success,liked:true,likes}` |
-| DELETE | `/api/community/:id/like` | — | `{success,liked:false,likes}` |
-| GET | `/api/community/:id/comments` | — | `{comments:[]}` (404 if post missing) |
-| POST | `/api/community/:id/comments` | `{text≤500}` | `201 {success,comment}` |
-| DELETE | `/api/community/:id` | — (owner only) | `{success:true}` |
-| GET | `/api/settings` | — | `{settings:{units,step_goal,theme}}` (defaults when empty) |
-| PUT | `/api/settings` | `{units?,step_goal 1000-30000?,theme?}` (≥1 required) | `{success,settings}` |
-
-All require the `vitalis_session` cookie (`verifyUser`). Validation is Zod
-(`validate()` in routes); abuse guards are `express-rate-limit` per route.
-Rollout: `npm run db:migrate:dry` → `npm run db:migrate` (baseline is
-additive-safe — existing DBs converge with `↷ Ignored`, fresh DBs build fully).

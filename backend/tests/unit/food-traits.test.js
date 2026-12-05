@@ -53,8 +53,8 @@ describe('goal fit', () => {
   });
 });
 
-describe('catalog data (migration 053)', () => {
-  const sql = fs.readFileSync(path.join(__dirname, '../../migrations/053_food_details.sql'), 'utf8');
+describe('catalog data (prisma seed migration)', () => {
+  const sql = fs.readFileSync(path.join(__dirname, '../../prisma/migrations/1_seed_reference_data/migration.sql'), 'utf8');
   it('uses only known categories and preparation methods', () => {
     for (const [, c] of sql.matchAll(/WHEN '(?:[^']|'')+' THEN '([a-z_]+)'/g)) {
       assert.ok(CATEGORIES[c] || PREP_METHODS[c], `unknown value ${c}`);

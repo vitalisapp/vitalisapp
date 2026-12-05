@@ -82,6 +82,10 @@ async function postmessages(req, res, next) {
             message: `${senderName}: ${preview}`,
             type: 'info',
             category: 'SOCIAL',
+            source: 'message',
+            url: '/community/messages',
+            // Lock screen shows who, never the message text.
+            pushBody: `${senderName} sent you a message.`,
           });
         } catch (notifErr) {
           console.error('Message notification Error:', notifErr.message);
@@ -158,6 +162,14 @@ async function postfriendsRequest(req, res, next) {
           message: `${result.requesterName || 'Someone'} sent you a friend request`,
           type: 'info',
           category: 'SOCIAL',
+          source: 'friend',
+          url: '/community',
+          title: 'Friend request',
+          pushBody: `${result.requesterName || 'Someone'} sent you a friend request.`,
+          // One alert per requester per day: re-sending a request can't spam the recipient.
+          dedupeKey: `friend-req:${req.user.id}:${new Date().toISOString().slice(0, 10)}`,
+          relatedType: 'user',
+          relatedId: Number(req.user.id),
         });
       } else if (result.status === 'accepted') {
         // Mutual request → auto-accepted. Let the other person know.
@@ -165,6 +177,10 @@ async function postfriendsRequest(req, res, next) {
           message: `You are now friends with ${result.requesterName || 'someone'}`,
           type: 'success',
           category: 'SOCIAL',
+          source: 'friend',
+          url: '/community',
+          title: 'New friend',
+          pushBody: `You are now friends with ${result.requesterName || 'someone'}.`,
         });
       }
       res.json({ success: true, status: result.status });
@@ -208,6 +224,10 @@ async function postfriendsAccept(req, res, next) {
         message: `${me?.name || 'Someone'} accepted your friend request`,
         type: 'success',
         category: 'SOCIAL',
+        source: 'friend',
+        url: '/community',
+        title: 'Friend request accepted',
+        pushBody: `${me?.name || 'Someone'} accepted your friend request.`,
       });
       res.json({ success: true });
     } catch (err) {

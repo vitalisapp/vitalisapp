@@ -1,16 +1,7 @@
 // Settings — thin controller. Logic + DB live in services/settings.service.js.
 const service = require('../services/settings.service');
-const { z } = require('zod');
 
 const { ALLOWED_UNITS, ALLOWED_THEMES, DEFAULTS } = service;
-
-const putSettingsSchema = z.object({
-  units: z.enum(ALLOWED_UNITS).optional(),
-  step_goal: z.coerce.number().int().min(1000).max(30000).optional(),
-  theme: z.enum(ALLOWED_THEMES).optional(),
-}).refine((o) => o.units !== undefined || o.step_goal !== undefined || o.theme !== undefined, {
-  message: 'At least one of units, step_goal, theme is required.',
-});
 
 // GET /api/settings — JWT user only (no :userId, avoids IDOR by design)
 async function get(req, res, next) {
@@ -30,4 +21,4 @@ async function put(req, res, next) {
   } catch (e) { next(e); }
 }
 
-module.exports = { get, put, ALLOWED_UNITS, ALLOWED_THEMES, putSettingsSchema };
+module.exports = { get, put, ALLOWED_UNITS, ALLOWED_THEMES };

@@ -36,12 +36,9 @@ async function postTest(req, res, next) {
 // weekday (for demonstrations). Sends stay idempotent per user per day.
 async function postAdminRun(req, res, next) {
   try {
-    const hour = req.body?.hour == null ? undefined : Number(req.body.hour);
-    const weekday = req.body?.weekday == null ? undefined : Number(req.body.weekday);
-    if (hour !== undefined && !(Number.isInteger(hour) && hour >= 0 && hour <= 23)) return res.status(400).json({ error: 'hour must be 0–23' });
-    if (weekday !== undefined && !(Number.isInteger(weekday) && weekday >= 0 && weekday <= 6)) return res.status(400).json({ error: 'weekday must be 0 (Sun) – 6 (Sat)' });
-    const userIds = Array.isArray(req.body?.userIds) ? req.body.userIds : undefined;
-    res.json(await service.runOnce({ hour, weekday, userIds }));
+    // Validated by adminRunSchema (validations/reminder.schema.js); null means "not set".
+    const { hour, weekday, userIds } = req.body;
+    res.json(await service.runOnce({ hour: hour ?? undefined, weekday: weekday ?? undefined, userIds }));
   } catch (e) { next(e); }
 }
 

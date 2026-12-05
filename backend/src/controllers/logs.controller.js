@@ -1,20 +1,12 @@
 // Activity logs — thin controller. Logic + DB live in services/logs.service.js.
+// Request validation: validations/logs.schema.js (applied in logs.routes.js).
 const service = require('../services/logs.service');
 
 async function postUserId(req,res,next){
   try{
         const { userId } = req.params;
-        const { calories, steps, minutes, local_date } = req.body || {};
-        const c = Math.max(0, parseInt(calories) || 0);
-        const s = Math.max(0, parseInt(steps) || 0);
-        const m = Math.max(0, parseInt(minutes) || 0);
-        if (c > 20000 || s > 200000 || m > 1440) {
-          return res.status(400).json({ error: 'Log values out of range (cal 1–20000, steps 0–200k, mins 0–1440)' });
-        }
-        // Reject junk 0,0,0 rows — at least one metric must be > 0
-        if (c <= 0 && s <= 0 && m <= 0) {
-          return res.status(400).json({ error: 'At least one value (calories, steps, minutes) must be greater than 0' });
-        }
+        // Validated by logSchema: whole numbers in range, at least one > 0.
+        const { calories: c, steps: s, minutes: m, local_date } = req.body;
     
         if (process.env.NODE_ENV !== 'production') console.log(`[LOGS] Received — userId:${userId} calories:${c} steps:${s} minutes:${m}`);
     

@@ -4,6 +4,8 @@ const verifyUser=require('../middleware/verifyUser');
 const { requireOwner }=require('../utils/owner');
 const { aiLimiter, writeLimiter, meLimiter }=require('../middleware/rateLimits');
 const aiQuota=require('../middleware/aiQuota');
+const { validate } = require('../middleware/validate');
+const schema = require('../validations/foodLogs.schema');
 const controller=require('../controllers/foodLogs.controller');
 // Multer receives multipart uploads; sharp compresses them (see utils/upload.js).
 // analyze-pic accepts multipart `image` field OR legacy JSON base64. Meal save
@@ -23,9 +25,9 @@ router.get('/food-catalog', verifyUser, meLimiter(), controller.getFoodCatalog);
 // Per-100 g AI density for weight-based manual entry. MUST stay ABOVE
 // POST /:userId for the same reason.
 router.post('/estimate-density', verifyUser, aiLimiter(), aiQuota, controller.postEstimateDensity);
-router.post('/:userId/suggest-plan', verifyUser, requireOwner('userId'), aiLimiter(), aiQuota, controller.postUserIdSuggestPlan);
-router.post('/:userId', verifyUser, mealUpload.single('image'), normalizeMulterError, requireOwner('userId'), writeLimiter(), controller.postUserId);
-router.get('/:userId', verifyUser, requireOwner('userId'), controller.getUserId);
-router.delete('/:userId/:mealId', verifyUser, write, requireOwner('userId'), controller.deleteUserIdMealId);
+router.post('/:userId/suggest-plan', verifyUser, requireOwner('userId'), validate({ params: schema.userParams }), aiLimiter(), aiQuota, controller.postUserIdSuggestPlan);
+router.post('/:userId', verifyUser, mealUpload.single('image'), normalizeMulterError, requireOwner('userId'), validate({ params: schema.userParams, body: schema.createFoodLogSchema }), writeLimiter(), controller.postUserId);
+router.get('/:userId', verifyUser, requireOwner('userId'), validate({ params: schema.userParams }), controller.getUserId);
+router.delete('/:userId/:mealId', verifyUser, write, requireOwner('userId'), validate({ params: schema.mealParams }), controller.deleteUserIdMealId);
 
 module.exports=router;

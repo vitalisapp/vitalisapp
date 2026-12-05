@@ -4,9 +4,12 @@ import { API_BASE_URL } from '../app/config/env.js';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { notificationSound } from '../lib/notificationSound.js';
 import { clearAppBadge } from '../lib/appBadge.js';
+import { syncPushSubscription } from '../lib/pushNotifications.js';
 
 const NotificationStreamContext = createContext({
   subscribe: /** @type {(fn: (notification: any) => void) => () => void} */ (() => () => {}),
+  // Housekeeping events: { type: 'read', id?, all? } from another tab/device, { type: 'resync' } after a reconnect.
+  subscribeSync: /** @type {(fn: (event: any) => void) => () => void} */ (() => () => {}),
 });
 
 export const NotificationStreamProvider = ({ children = undefined }) => {
@@ -14,14 +17,24 @@ export const NotificationStreamProvider = ({ children = undefined }) => {
   // Proven session only: stale cache + dead cookie would instantly 401.
   const userId = sessionValid === true ? (user?.id ?? null) : null;
   const listeners = useRef(new Set());
+  const syncListeners = useRef(new Set());
 
   const subscribe = useCallback((fn) => {
     listeners.current.add(fn);
     return () => { listeners.current.delete(fn); };
   }, []);
 
+  const subscribeSync = useCallback((fn) => {
+    syncListeners.current.add(fn);
+    return () => { syncListeners.current.delete(fn); };
+  }, []);
+
   useEffect(() => {
     if (!userId) return;
+
+    // Re-register this browser's push subscription for the signed-in account (idempotent;
+    // also re-assigns a shared device after an account switch). Never blocks or throws.
+    syncPushSubscription().catch(() => {});
 
     let es = null;
     let retryTimer = null;
@@ -44,6 +57,13 @@ export const NotificationStreamProvider = ({ children = undefined }) => {
       }
     };
 
+    const emitSync = (event) => {
+      for (const fn of [...syncListeners.current]) {
+        try { fn(event); } catch { /* isolate listeners */ }
+      }
+    };
+    let connectedBefore = false;
+
     const connect = () => {
       if (destroyed) return;
 
@@ -55,7 +75,15 @@ export const NotificationStreamProvider = ({ children = undefined }) => {
 
       es.onopen = () => {
         retryDelay = 3000;
+        // Anything created while the stream was down was missed: tell views to refetch.
+        if (connectedBefore) emitSync({ type: 'resync' });
+        connectedBefore = true;
       };
+
+      // Another tab/device marked notifications read. Named event: onmessage never sees it.
+      es.addEventListener('read-sync', (e) => {
+        try { emitSync({ type: 'read', ...JSON.parse(e.data) }); } catch { /* ignore malformed */ }
+      });
 
       es.onmessage = (e) => {
         try {
@@ -106,7 +134,7 @@ export const NotificationStreamProvider = ({ children = undefined }) => {
   }, [userId]);
 
   return (
-    <NotificationStreamContext.Provider value={{ subscribe }}>
+    <NotificationStreamContext.Provider value={{ subscribe, subscribeSync }}>
       {children}
     </NotificationStreamContext.Provider>
   );

@@ -33,6 +33,13 @@ function errorHandler(err, req, res, _next) {
   const payload = { error: message };
   if (err.code && isAppError) payload.code = err.code;
   if (err.details && isAppError) payload.details = err.details;
+  // Validation failures also carry the standard envelope. It is additive: `error`,
+  // `code` and `details` stay exactly as the frontend already reads them.
+  if (isAppError && err.code === 'VALIDATION_ERROR' && Array.isArray(err.details)) {
+    payload.success = false;
+    payload.message = message;
+    payload.errors = err.details.map((d) => ({ field: d.path, message: d.message }));
+  }
   res.status(status).json(payload);
 }
 

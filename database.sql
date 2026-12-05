@@ -1,25 +1,26 @@
 -- database.sql - Vitalis full schema + seed data
 -- Generated for a clean XAMPP (MariaDB 10.4) / MySQL 8 phpMyAdmin import.
 --
--- Source of truth: backend/migrations/001..065 (64 files).
+-- Source of truth: backend/prisma/migrations (3 migrations: 0_init, 1_seed_reference_data, 20261205000000_notifications_push).
 -- Built by applying every migration to an EMPTY database and exporting it,
 -- so this file holds the schema plus seed data and no real user records.
 -- Dataset: Clean: plans, food catalog and default admin account.
 -- Non-destructive: nothing is dropped. Existing tables and rows are kept.
 -- Rebuild: npm run db:sql (from backend/).
--- Regenerated: 2026-11-28.
+-- Regenerated: 2026-12-05.
 --
 -- What this does:
 --   1. Creates database `fitnessapp` and selects it.
---   2. Creates each of the 44 application tables + `_migrations` only if
+--   2. Creates each of the 50 application tables + `_prisma_migrations` only if
 --      it does not exist yet (CREATE TABLE IF NOT EXISTS).
 --   3. Loads seed rows with INSERT IGNORE: a row whose id/unique key already
 --      exists is skipped, so existing data is never overwritten.
---   4. Fills `_migrations` ONLY when it is empty (fresh install). On an
---      existing database its history is left alone, so afterwards run
---      `npm run db:migrate` to add any columns/tables that copy is missing.
+--   4. Fills `_prisma_migrations` ONLY when it is empty (fresh install), marking
+--      the migrations above as applied. On an existing database its history is
+--      left alone, so afterwards run `npm run db:migrate` to apply any
+--      migration that copy is missing.
 --
--- Default admin (from 040_admin_seed.sql): admin@gmail.com / 12345678.
+-- Default admin (from prisma/migrations/1_seed_reference_data): admin@gmail.com / 12345678.
 -- Change that password after the first sign-in.
 --
 -- Safe to paste straight into the phpMyAdmin "Import" tab or the SQL tab.
@@ -38,85 +39,57 @@ USE `fitnessapp`;
 -- --------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `_migrations` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `name` varchar(255) NOT NULL,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `applied_at` datetime DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `name` (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Add any columns an older `_migrations` is missing
-SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `_migrations` ADD COLUMN `name` varchar(255) NOT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = '_migrations' AND column_name = 'name');
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `_migrations` ADD COLUMN `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = '_migrations' AND column_name = 'name');
 PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
 SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `_migrations` ADD COLUMN `applied_at` datetime DEFAULT CURRENT_TIMESTAMP', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = '_migrations' AND column_name = 'applied_at');
 PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
 
-SET @vitalis_fresh = (SELECT COUNT(*) = 0 FROM `_migrations`);
-INSERT IGNORE INTO `_migrations` (`name`, `applied_at`)
-SELECT m.name, m.applied_at FROM (
-  SELECT '001_users.sql' AS name, '2026-11-28 15:38:26' AS applied_at
-  UNION ALL SELECT '002_plans.sql' AS name, '2026-11-28 15:38:26' AS applied_at
-  UNION ALL SELECT '003_plan_contents.sql' AS name, '2026-11-28 15:38:26' AS applied_at
-  UNION ALL SELECT '004_plan_exercises.sql' AS name, '2026-11-28 15:38:26' AS applied_at
-  UNION ALL SELECT '005_activity_logs.sql' AS name, '2026-11-28 15:38:26' AS applied_at
-  UNION ALL SELECT '006_activity_kudos.sql' AS name, '2026-11-28 15:38:26' AS applied_at
-  UNION ALL SELECT '007_ai_daily_usage.sql' AS name, '2026-11-28 15:38:27' AS applied_at
-  UNION ALL SELECT '008_ai_insight_cache.sql' AS name, '2026-11-28 15:38:27' AS applied_at
-  UNION ALL SELECT '009_bmi_records.sql' AS name, '2026-11-28 15:38:27' AS applied_at
-  UNION ALL SELECT '010_community_posts.sql' AS name, '2026-11-28 15:38:27' AS applied_at
-  UNION ALL SELECT '011_community_likes.sql' AS name, '2026-11-28 15:38:27' AS applied_at
-  UNION ALL SELECT '012_community_comments.sql' AS name, '2026-11-28 15:38:27' AS applied_at
-  UNION ALL SELECT '013_daily_checkins.sql' AS name, '2026-11-28 15:38:27' AS applied_at
-  UNION ALL SELECT '014_daily_stats.sql' AS name, '2026-11-28 15:38:27' AS applied_at
-  UNION ALL SELECT '015_email_verifications.sql' AS name, '2026-11-28 15:38:27' AS applied_at
-  UNION ALL SELECT '016_fitness_goals.sql' AS name, '2026-11-28 15:38:27' AS applied_at
-  UNION ALL SELECT '017_food_logs.sql' AS name, '2026-11-28 15:38:27' AS applied_at
-  UNION ALL SELECT '018_friendships.sql' AS name, '2026-11-28 15:38:28' AS applied_at
-  UNION ALL SELECT '019_messages.sql' AS name, '2026-11-28 15:38:28' AS applied_at
-  UNION ALL SELECT '020_notifications.sql' AS name, '2026-11-28 15:38:28' AS applied_at
-  UNION ALL SELECT '021_password_reset_otps.sql' AS name, '2026-11-28 15:38:28' AS applied_at
-  UNION ALL SELECT '022_sleep_logs.sql' AS name, '2026-11-28 15:38:28' AS applied_at
-  UNION ALL SELECT '023_user_nutrient_goals.sql' AS name, '2026-11-28 15:38:28' AS applied_at
-  UNION ALL SELECT '024_user_plan_progress.sql' AS name, '2026-11-28 15:38:28' AS applied_at
-  UNION ALL SELECT '025_user_plans.sql' AS name, '2026-11-28 15:38:28' AS applied_at
-  UNION ALL SELECT '026_user_profiles.sql' AS name, '2026-11-28 15:38:28' AS applied_at
-  UNION ALL SELECT '027_user_sessions.sql' AS name, '2026-11-28 15:38:28' AS applied_at
-  UNION ALL SELECT '028_user_settings.sql' AS name, '2026-11-28 15:38:28' AS applied_at
-  UNION ALL SELECT '029_workout_logs.sql' AS name, '2026-11-28 15:38:29' AS applied_at
-  UNION ALL SELECT '030_seeds.sql' AS name, '2026-11-28 15:38:29' AS applied_at
-  UNION ALL SELECT '031_landing_visits.sql' AS name, '2026-11-28 15:38:29' AS applied_at
-  UNION ALL SELECT '032_personal_plans.sql' AS name, '2026-11-28 15:38:29' AS applied_at
-  UNION ALL SELECT '033_user_allergies.sql' AS name, '2026-11-28 15:38:29' AS applied_at
-  UNION ALL SELECT '034_workout_sets.sql' AS name, '2026-11-28 15:38:29' AS applied_at
-  UNION ALL SELECT '035_training_preferences.sql' AS name, '2026-11-28 15:38:29' AS applied_at
-  UNION ALL SELECT '036_account_governance.sql' AS name, '2026-11-28 15:38:30' AS applied_at
-  UNION ALL SELECT '037_meal_type_food_catalog.sql' AS name, '2026-11-28 15:38:30' AS applied_at
-  UNION ALL SELECT '038_progress_module.sql' AS name, '2026-11-28 15:38:30' AS applied_at
-  UNION ALL SELECT '039_admin_audit.sql' AS name, '2026-11-28 15:38:30' AS applied_at
-  UNION ALL SELECT '040_admin_seed.sql' AS name, '2026-11-28 15:38:30' AS applied_at
-  UNION ALL SELECT '041_goal_recalibration.sql' AS name, '2026-11-28 15:38:30' AS applied_at
-  UNION ALL SELECT '042_progress_cadence.sql' AS name, '2026-11-28 15:38:30' AS applied_at
-  UNION ALL SELECT '043_food_grams.sql' AS name, '2026-11-28 15:38:30' AS applied_at
-  UNION ALL SELECT '044_food_density_cache.sql' AS name, '2026-11-28 15:38:30' AS applied_at
-  UNION ALL SELECT '045_email_delivery.sql' AS name, '2026-11-28 15:38:30' AS applied_at
-  UNION ALL SELECT '046_phone_verifications.sql' AS name, '2026-11-28 15:38:31' AS applied_at
-  UNION ALL SELECT '047_remove_sleep_recovery.sql' AS name, '2026-11-28 15:38:31' AS applied_at
-  UNION ALL SELECT '048_access_groups.sql' AS name, '2026-11-28 15:38:32' AS applied_at
-  UNION ALL SELECT '049_sleep_hours.sql' AS name, '2026-11-28 15:38:32' AS applied_at
-  UNION ALL SELECT '050_goal_personalization.sql' AS name, '2026-11-28 15:38:33' AS applied_at
-  UNION ALL SELECT '051_coach_weeks.sql' AS name, '2026-11-28 15:38:33' AS applied_at
-  UNION ALL SELECT '052_smart_reminders.sql' AS name, '2026-11-28 15:38:33' AS applied_at
-  UNION ALL SELECT '053_food_details.sql' AS name, '2026-11-28 15:38:34' AS applied_at
-  UNION ALL SELECT '054_free_plans.sql' AS name, '2026-11-28 15:38:34' AS applied_at
-  UNION ALL SELECT '055_dedupe_user_sessions.sql' AS name, '2026-11-28 15:38:34' AS applied_at
-  UNION ALL SELECT '056_plan_images.sql' AS name, '2026-11-28 15:38:34' AS applied_at
-  UNION ALL SELECT '058_browser_device_identity.sql' AS name, '2026-11-28 15:38:34' AS applied_at
-  UNION ALL SELECT '059_workout_calories.sql' AS name, '2026-11-28 15:38:34' AS applied_at
-  UNION ALL SELECT '060_password_weak_flag.sql' AS name, '2026-11-28 15:38:34' AS applied_at
-  UNION ALL SELECT '061_progression.sql' AS name, '2026-11-28 15:38:35' AS applied_at
-  UNION ALL SELECT '062_activity_calories.sql' AS name, '2026-11-28 15:38:35' AS applied_at
-  UNION ALL SELECT '063_normalize_activity_level.sql' AS name, '2026-11-28 15:38:35' AS applied_at
-  UNION ALL SELECT '064_plans_owner_fk.sql' AS name, '2026-11-28 15:38:35' AS applied_at
-  UNION ALL SELECT '065_seed_original_plan_content.sql' AS name, '2026-11-28 15:38:35' AS applied_at
+-- --------------------------------------------------------
+-- Table `_prisma_migrations`
+-- --------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `_prisma_migrations` (
+  `id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `checksum` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `finished_at` datetime(3) DEFAULT NULL,
+  `migration_name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `logs` text COLLATE utf8mb4_unicode_ci,
+  `rolled_back_at` datetime(3) DEFAULT NULL,
+  `started_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `applied_steps_count` int unsigned NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Add any columns an older `_prisma_migrations` is missing
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `_prisma_migrations` ADD COLUMN `id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = '_prisma_migrations' AND column_name = 'id');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `_prisma_migrations` ADD COLUMN `checksum` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = '_prisma_migrations' AND column_name = 'checksum');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `_prisma_migrations` ADD COLUMN `finished_at` datetime(3) DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = '_prisma_migrations' AND column_name = 'finished_at');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `_prisma_migrations` ADD COLUMN `migration_name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = '_prisma_migrations' AND column_name = 'migration_name');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `_prisma_migrations` ADD COLUMN `logs` text COLLATE utf8mb4_unicode_ci', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = '_prisma_migrations' AND column_name = 'logs');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `_prisma_migrations` ADD COLUMN `rolled_back_at` datetime(3) DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = '_prisma_migrations' AND column_name = 'rolled_back_at');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `_prisma_migrations` ADD COLUMN `started_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = '_prisma_migrations' AND column_name = 'started_at');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `_prisma_migrations` ADD COLUMN `applied_steps_count` int unsigned NOT NULL DEFAULT ''0''', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = '_prisma_migrations' AND column_name = 'applied_steps_count');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+
+SET @vitalis_fresh = (SELECT COUNT(*) = 0 FROM `_prisma_migrations`);
+INSERT IGNORE INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`)
+SELECT m.* FROM (
+  SELECT '270f749b-d94d-4047-9aa6-342748f853c2' AS `id`, 'f34abcc76cc5a568736641e64770ee0e8ca03ae26cdabc6e7f36aa53cc6dde7e' AS `checksum`, '2026-12-05 01:19:32.272' AS `finished_at`, '20261205000000_notifications_push' AS `migration_name`, NULL AS `logs`, NULL AS `rolled_back_at`, '2026-12-05 01:19:31.861' AS `started_at`, 1 AS `applied_steps_count`
+  UNION ALL SELECT '34e94a85-cb2f-486e-904a-8582f7915c39', '802f36e02be933ad632c71f7170e47d2d17314f3742eeda93cd4d2cc4ad5a9dd', '2026-12-05 01:19:31.804', '1_seed_reference_data', NULL, NULL, '2026-12-05 01:19:30.717', 1
+  UNION ALL SELECT '6229d708-3155-4bc1-8df7-c5d1a86cc7a1', 'c97e165a8602949436efa29f555d9efc4b2483397c01ed6c06377eb786883414', '2026-12-05 01:19:30.603', '0_init', NULL, NULL, '2026-12-05 01:19:26.760', 1
 ) m WHERE @vitalis_fresh = 1;
 
 -- --------------------------------------------------------
@@ -136,8 +109,8 @@ CREATE TABLE IF NOT EXISTS `access_groups` (
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_access_groups_code` (`code`),
-  KEY `idx_access_groups_created` (`created_at`),
   KEY `access_groups_ibfk_1` (`created_by`),
+  KEY `idx_access_groups_created` (`created_at`),
   CONSTRAINT `access_groups_ibfk_1` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -177,8 +150,8 @@ CREATE TABLE IF NOT EXISTS `activity_kudos` (
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_activity_user` (`activity_id`,`user_id`),
-  KEY `idx_activity` (`activity_id`),
   KEY `fk_kudos_user` (`user_id`),
+  KEY `idx_activity` (`activity_id`),
   CONSTRAINT `fk_kudos_activity` FOREIGN KEY (`activity_id`) REFERENCES `activity_logs` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_kudos_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -203,8 +176,8 @@ PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_s
 CREATE TABLE IF NOT EXISTS `activity_logs` (
   `id` int NOT NULL AUTO_INCREMENT,
   `user_id` int NOT NULL,
-  `duration` int DEFAULT NULL COMMENT 'in seconds',
-  `distance` decimal(10,2) DEFAULT NULL COMMENT 'in kilometers',
+  `duration` int DEFAULT NULL,
+  `distance` decimal(10,2) DEFAULT NULL,
   `pace` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `calories` int DEFAULT NULL,
   `is_gps` tinyint(1) NOT NULL DEFAULT '1',
@@ -213,19 +186,19 @@ CREATE TABLE IF NOT EXISTS `activity_logs` (
   `local_date` date DEFAULT NULL,
   `calories_source` enum('estimated','measured') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'estimated',
   PRIMARY KEY (`id`),
-  KEY `idx_user_id` (`user_id`),
+  KEY `idx_activity_logs_user_local_date` (`user_id`,`local_date`),
   KEY `idx_created_at` (`created_at`),
   KEY `idx_user_created` (`user_id`,`created_at`),
-  KEY `idx_activity_logs_user_local_date` (`user_id`,`local_date`),
+  KEY `idx_user_id` (`user_id`),
   CONSTRAINT `activity_logs_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Add any columns an older `activity_logs` is missing
 SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `activity_logs` ADD COLUMN `user_id` int NOT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'activity_logs' AND column_name = 'user_id');
 PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
-SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `activity_logs` ADD COLUMN `duration` int DEFAULT NULL COMMENT ''in seconds''', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'activity_logs' AND column_name = 'duration');
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `activity_logs` ADD COLUMN `duration` int DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'activity_logs' AND column_name = 'duration');
 PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
-SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `activity_logs` ADD COLUMN `distance` decimal(10,2) DEFAULT NULL COMMENT ''in kilometers''', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'activity_logs' AND column_name = 'distance');
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `activity_logs` ADD COLUMN `distance` decimal(10,2) DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'activity_logs' AND column_name = 'distance');
 PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
 SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `activity_logs` ADD COLUMN `pace` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'activity_logs' AND column_name = 'pace');
 PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
@@ -258,8 +231,8 @@ CREATE TABLE IF NOT EXISTS `admin_actions` (
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `idx_admin_actions_admin` (`admin_user_id`),
-  KEY `idx_admin_actions_target` (`target_user_id`),
   KEY `idx_admin_actions_created` (`created_at`),
+  KEY `idx_admin_actions_target` (`target_user_id`),
   CONSTRAINT `admin_actions_ibfk_1` FOREIGN KEY (`admin_user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   CONSTRAINT `admin_actions_ibfk_2` FOREIGN KEY (`target_user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -317,8 +290,8 @@ CREATE TABLE IF NOT EXISTS `ai_insight_cache` (
   `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_ai_cache_user_sig` (`user_id`,`data_signature`),
-  KEY `idx_user_id` (`user_id`),
   KEY `idx_updated_at` (`updated_at`),
+  KEY `idx_user_id` (`user_id`),
   CONSTRAINT `ai_insight_cache_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -350,8 +323,8 @@ CREATE TABLE IF NOT EXISTS `bmi_records` (
   `bmi_category` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `recorded_at` datetime DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  KEY `idx_user_id` (`user_id`),
   KEY `idx_recorded_at` (`recorded_at`),
+  KEY `idx_user_id` (`user_id`),
   KEY `idx_user_recorded` (`user_id`,`recorded_at`),
   CONSTRAINT `bmi_records_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -392,8 +365,8 @@ CREATE TABLE IF NOT EXISTS `body_measurements` (
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uniq_body_meas_user_day` (`user_id`,`recorded_at`),
-  KEY `idx_body_meas_user` (`user_id`),
   KEY `idx_body_meas_date` (`user_id`,`recorded_at`),
+  KEY `idx_body_meas_user` (`user_id`),
   CONSTRAINT `body_measurements_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -480,8 +453,8 @@ CREATE TABLE IF NOT EXISTS `community_comments` (
   `text` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL,
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  KEY `idx_post_created` (`post_id`,`created_at`),
   KEY `fk_community_comments_user` (`user_id`),
+  KEY `idx_post_created` (`post_id`,`created_at`),
   KEY `idx_post_user_created` (`post_id`,`user_id`,`created_at`),
   CONSTRAINT `fk_community_comments_post` FOREIGN KEY (`post_id`) REFERENCES `community_posts` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_community_comments_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
@@ -515,8 +488,8 @@ CREATE TABLE IF NOT EXISTS `community_likes` (
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_post_user` (`post_id`,`user_id`),
-  KEY `idx_post` (`post_id`),
   KEY `fk_community_likes_user` (`user_id`),
+  KEY `idx_post` (`post_id`),
   CONSTRAINT `fk_community_likes_post` FOREIGN KEY (`post_id`) REFERENCES `community_posts` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_community_likes_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -547,10 +520,10 @@ CREATE TABLE IF NOT EXISTS `community_posts` (
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
   `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  KEY `idx_user_id` (`user_id`),
   KEY `idx_created` (`created_at`),
-  KEY `idx_user_created` (`user_id`,`created_at`),
   KEY `idx_tag_created` (`tag`,`created_at`),
+  KEY `idx_user_created` (`user_id`,`created_at`),
+  KEY `idx_user_id` (`user_id`),
   CONSTRAINT `fk_community_posts_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -573,6 +546,51 @@ SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `community_posts` ADD CONSTRAINT 
 PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
 
 -- --------------------------------------------------------
+-- Table `daily_checkins`
+-- --------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `daily_checkins` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `user_id` int NOT NULL,
+  `checkin_date` date NOT NULL,
+  `sleep_hours` decimal(4,1) DEFAULT NULL,
+  `sleep_quality` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `stress_level` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `soreness_level` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `energy_level` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_checkin_user_date` (`user_id`,`checkin_date`),
+  KEY `idx_checkin_date` (`checkin_date`),
+  KEY `idx_checkin_user` (`user_id`),
+  CONSTRAINT `daily_checkins_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Add any columns an older `daily_checkins` is missing
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `daily_checkins` ADD COLUMN `user_id` int NOT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'daily_checkins' AND column_name = 'user_id');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `daily_checkins` ADD COLUMN `checkin_date` date NOT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'daily_checkins' AND column_name = 'checkin_date');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `daily_checkins` ADD COLUMN `sleep_hours` decimal(4,1) DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'daily_checkins' AND column_name = 'sleep_hours');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `daily_checkins` ADD COLUMN `sleep_quality` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'daily_checkins' AND column_name = 'sleep_quality');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `daily_checkins` ADD COLUMN `stress_level` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'daily_checkins' AND column_name = 'stress_level');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `daily_checkins` ADD COLUMN `soreness_level` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'daily_checkins' AND column_name = 'soreness_level');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `daily_checkins` ADD COLUMN `energy_level` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'daily_checkins' AND column_name = 'energy_level');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `daily_checkins` ADD COLUMN `created_at` datetime DEFAULT CURRENT_TIMESTAMP', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'daily_checkins' AND column_name = 'created_at');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `daily_checkins` ADD COLUMN `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'daily_checkins' AND column_name = 'updated_at');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+
+-- Add any foreign keys an older `daily_checkins` is missing
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `daily_checkins` ADD CONSTRAINT `daily_checkins_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE', 'DO 0') FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = 'daily_checkins' AND constraint_name = 'daily_checkins_ibfk_1' AND constraint_type = 'FOREIGN KEY');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+
+-- --------------------------------------------------------
 -- Table `daily_stats`
 -- --------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `daily_stats` (
@@ -586,9 +604,9 @@ CREATE TABLE IF NOT EXISTS `daily_stats` (
   `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `unique_user_date` (`user_id`,`stat_date`),
-  KEY `idx_user_id` (`user_id`),
   KEY `idx_stat_date` (`stat_date`),
   KEY `idx_user_date` (`user_id`,`stat_date`),
+  KEY `idx_user_id` (`user_id`),
   CONSTRAINT `daily_stats_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -694,8 +712,8 @@ CREATE TABLE IF NOT EXISTS `fitness_goals` (
   `calibrated_weight_kg` double DEFAULT NULL,
   `calibrated_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
-  KEY `idx_user_status` (`user_id`,`status`),
   KEY `idx_source_plan` (`source_plan_id`),
+  KEY `idx_user_status` (`user_id`,`status`),
   CONSTRAINT `fitness_goals_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fitness_goals_ibfk_plan` FOREIGN KEY (`source_plan_id`) REFERENCES `plans` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1037,8 +1055,8 @@ CREATE TABLE IF NOT EXISTS `food_logs` (
   `image_url` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `logged_at` datetime DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  KEY `idx_user_id` (`user_id`),
   KEY `idx_logged_at` (`logged_at`),
+  KEY `idx_user_id` (`user_id`),
   KEY `idx_user_logged` (`user_id`,`logged_at`),
   CONSTRAINT `food_logs_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1138,9 +1156,9 @@ CREATE TABLE IF NOT EXISTS `friendships` (
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `unique_friendship` (`user_id`,`friend_id`),
-  KEY `idx_user_id` (`user_id`),
   KEY `idx_friend_id` (`friend_id`),
   KEY `idx_status` (`status`),
+  KEY `idx_user_id` (`user_id`),
   CONSTRAINT `friendships_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   CONSTRAINT `friendships_ibfk_2` FOREIGN KEY (`friend_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1166,7 +1184,7 @@ PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_s
 -- --------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `landing_visits` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `ip_hash` char(64) NOT NULL,
+  `ip_hash` char(64) COLLATE utf8mb4_unicode_ci NOT NULL,
   `visit_date` date NOT NULL,
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
@@ -1175,7 +1193,7 @@ CREATE TABLE IF NOT EXISTS `landing_visits` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Add any columns an older `landing_visits` is missing
-SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `landing_visits` ADD COLUMN `ip_hash` char(64) NOT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'landing_visits' AND column_name = 'ip_hash');
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `landing_visits` ADD COLUMN `ip_hash` char(64) COLLATE utf8mb4_unicode_ci NOT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'landing_visits' AND column_name = 'ip_hash');
 PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
 SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `landing_visits` ADD COLUMN `visit_date` date NOT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'landing_visits' AND column_name = 'visit_date');
 PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
@@ -1195,11 +1213,11 @@ CREATE TABLE IF NOT EXISTS `messages` (
   `is_read` tinyint(1) DEFAULT '0',
   `sent_at` datetime DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  KEY `idx_sender_id` (`sender_id`),
-  KEY `idx_receiver_id` (`receiver_id`),
-  KEY `idx_sent_at` (`sent_at`),
   KEY `idx_is_read` (`is_read`),
+  KEY `idx_receiver_id` (`receiver_id`),
   KEY `idx_receiver_read_sent` (`receiver_id`,`is_read`,`sent_at`),
+  KEY `idx_sender_id` (`sender_id`),
+  KEY `idx_sent_at` (`sent_at`),
   CONSTRAINT `messages_ibfk_1` FOREIGN KEY (`sender_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   CONSTRAINT `messages_ibfk_2` FOREIGN KEY (`receiver_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1227,6 +1245,53 @@ SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `messages` ADD CONSTRAINT `messag
 PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
 
 -- --------------------------------------------------------
+-- Table `notification_preferences`
+-- --------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `notification_preferences` (
+  `user_id` int NOT NULL,
+  `push_enabled` tinyint(1) NOT NULL DEFAULT '1',
+  `push_messages` tinyint(1) NOT NULL DEFAULT '1',
+  `push_friends` tinyint(1) NOT NULL DEFAULT '1',
+  `push_reminders` tinyint(1) NOT NULL DEFAULT '1',
+  `push_goals` tinyint(1) NOT NULL DEFAULT '1',
+  `push_system` tinyint(1) NOT NULL DEFAULT '1',
+  `quiet_start` smallint DEFAULT NULL,
+  `quiet_end` smallint DEFAULT NULL,
+  `timezone` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`user_id`),
+  CONSTRAINT `fk_notification_preferences_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Add any columns an older `notification_preferences` is missing
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `notification_preferences` ADD COLUMN `user_id` int NOT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'notification_preferences' AND column_name = 'user_id');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `notification_preferences` ADD COLUMN `push_enabled` tinyint(1) NOT NULL DEFAULT ''1''', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'notification_preferences' AND column_name = 'push_enabled');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `notification_preferences` ADD COLUMN `push_messages` tinyint(1) NOT NULL DEFAULT ''1''', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'notification_preferences' AND column_name = 'push_messages');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `notification_preferences` ADD COLUMN `push_friends` tinyint(1) NOT NULL DEFAULT ''1''', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'notification_preferences' AND column_name = 'push_friends');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `notification_preferences` ADD COLUMN `push_reminders` tinyint(1) NOT NULL DEFAULT ''1''', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'notification_preferences' AND column_name = 'push_reminders');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `notification_preferences` ADD COLUMN `push_goals` tinyint(1) NOT NULL DEFAULT ''1''', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'notification_preferences' AND column_name = 'push_goals');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `notification_preferences` ADD COLUMN `push_system` tinyint(1) NOT NULL DEFAULT ''1''', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'notification_preferences' AND column_name = 'push_system');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `notification_preferences` ADD COLUMN `quiet_start` smallint DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'notification_preferences' AND column_name = 'quiet_start');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `notification_preferences` ADD COLUMN `quiet_end` smallint DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'notification_preferences' AND column_name = 'quiet_end');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `notification_preferences` ADD COLUMN `timezone` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'notification_preferences' AND column_name = 'timezone');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `notification_preferences` ADD COLUMN `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'notification_preferences' AND column_name = 'updated_at');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+
+-- Add any foreign keys an older `notification_preferences` is missing
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `notification_preferences` ADD CONSTRAINT `fk_notification_preferences_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE', 'DO 0') FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = 'notification_preferences' AND constraint_name = 'fk_notification_preferences_user' AND constraint_type = 'FOREIGN KEY');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+
+-- --------------------------------------------------------
 -- Table `notifications`
 -- --------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `notifications` (
@@ -1238,11 +1303,20 @@ CREATE TABLE IF NOT EXISTS `notifications` (
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
   `category` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'SYSTEM',
   `source` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `title` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `url` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `priority` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'normal',
+  `read_at` datetime DEFAULT NULL,
+  `dedupe_key` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `related_type` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `related_id` int DEFAULT NULL,
   PRIMARY KEY (`id`),
-  KEY `idx_user_id` (`user_id`),
-  KEY `idx_is_read` (`is_read`),
+  UNIQUE KEY `uq_notifications_dedupe` (`user_id`,`dedupe_key`),
   KEY `idx_created_at` (`created_at`),
+  KEY `idx_is_read` (`is_read`),
   KEY `idx_user_cat_created` (`user_id`,`category`,`created_at`),
+  KEY `idx_user_id` (`user_id`),
+  KEY `idx_notifications_user_read_created` (`user_id`,`is_read`,`created_at`),
   CONSTRAINT `notifications_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -1261,6 +1335,20 @@ SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `notifications` ADD COLUMN `categ
 PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
 SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `notifications` ADD COLUMN `source` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'notifications' AND column_name = 'source');
 PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `notifications` ADD COLUMN `title` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'notifications' AND column_name = 'title');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `notifications` ADD COLUMN `url` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'notifications' AND column_name = 'url');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `notifications` ADD COLUMN `priority` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT ''normal''', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'notifications' AND column_name = 'priority');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `notifications` ADD COLUMN `read_at` datetime DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'notifications' AND column_name = 'read_at');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `notifications` ADD COLUMN `dedupe_key` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'notifications' AND column_name = 'dedupe_key');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `notifications` ADD COLUMN `related_type` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'notifications' AND column_name = 'related_type');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `notifications` ADD COLUMN `related_id` int DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'notifications' AND column_name = 'related_id');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
 
 -- Add any foreign keys an older `notifications` is missing
 SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `notifications` ADD CONSTRAINT `notifications_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE', 'DO 0') FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = 'notifications' AND constraint_name = 'notifications_ibfk_1' AND constraint_type = 'FOREIGN KEY');
@@ -1277,9 +1365,9 @@ CREATE TABLE IF NOT EXISTS `password_reset_otps` (
   `used` tinyint(1) DEFAULT '0',
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  KEY `idx_user_id` (`user_id`),
-  KEY `idx_used` (`used`),
   KEY `idx_expires_at` (`expires_at`),
+  KEY `idx_used` (`used`),
+  KEY `idx_user_id` (`user_id`),
   KEY `idx_user_used_expires` (`user_id`,`used`,`expires_at`),
   CONSTRAINT `password_reset_otps_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1315,8 +1403,8 @@ CREATE TABLE IF NOT EXISTS `phone_verifications` (
   `reference_id` varchar(80) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  KEY `idx_user_used_expires` (`user_id`,`used`,`expires_at`),
   KEY `idx_user_sent` (`user_id`,`last_sent_at`),
+  KEY `idx_user_used_expires` (`user_id`,`used`,`expires_at`),
   CONSTRAINT `phone_verifications_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -1358,8 +1446,8 @@ CREATE TABLE IF NOT EXISTS `plan_contents` (
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uniq_plan_day` (`plan_id`,`day_number`),
-  KEY `idx_plan_id` (`plan_id`),
   KEY `idx_day_number` (`day_number`),
+  KEY `idx_plan_id` (`plan_id`),
   CONSTRAINT `plan_contents_ibfk_1` FOREIGN KEY (`plan_id`) REFERENCES `plans` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -1384,541 +1472,541 @@ SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `plan_contents` ADD CONSTRAINT `p
 PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
 
 INSERT IGNORE INTO `plan_contents` (`id`, `plan_id`, `day_number`, `title`, `activity_type`, `description`, `duration_mins`, `created_at`) VALUES
-(1, 46, 1, 'Day 1 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(2, 46, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(3, 46, 3, 'Day 3 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(4, 46, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(5, 46, 5, 'Day 5 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(6, 46, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(7, 46, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(8, 46, 8, 'Day 8 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(9, 46, 9, 'Day 9 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(10, 46, 10, 'Day 10 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(11, 46, 11, 'Day 11 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(12, 46, 12, 'Day 12 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(13, 46, 13, 'Day 13 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(14, 46, 14, 'Day 14 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(15, 46, 15, 'Day 15 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(16, 46, 16, 'Day 16 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(17, 46, 17, 'Day 17 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(18, 46, 18, 'Day 18 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(19, 46, 19, 'Day 19 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(20, 46, 20, 'Day 20 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(21, 46, 21, 'Day 21 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(22, 46, 22, 'Day 22 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(23, 46, 23, 'Day 23 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(24, 46, 24, 'Day 24 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(25, 46, 25, 'Day 25 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(26, 46, 26, 'Day 26 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(27, 46, 27, 'Day 27 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(28, 46, 28, 'Day 28 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(29, 47, 1, 'Day 1 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(30, 47, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(31, 47, 3, 'Day 3 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(32, 47, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(33, 47, 5, 'Day 5 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(34, 47, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(35, 47, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(36, 47, 8, 'Day 8 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(37, 47, 9, 'Day 9 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(38, 47, 10, 'Day 10 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(39, 47, 11, 'Day 11 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(40, 47, 12, 'Day 12 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(41, 47, 13, 'Day 13 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(42, 47, 14, 'Day 14 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(43, 47, 15, 'Day 15 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(44, 47, 16, 'Day 16 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(45, 47, 17, 'Day 17 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(46, 47, 18, 'Day 18 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(47, 47, 19, 'Day 19 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(48, 47, 20, 'Day 20 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(49, 47, 21, 'Day 21 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(50, 47, 22, 'Day 22 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(51, 47, 23, 'Day 23 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(52, 47, 24, 'Day 24 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(53, 47, 25, 'Day 25 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(54, 47, 26, 'Day 26 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(55, 47, 27, 'Day 27 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(56, 47, 28, 'Day 28 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(57, 48, 1, 'Day 1 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(58, 48, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(59, 48, 3, 'Day 3 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(60, 48, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(61, 48, 5, 'Day 5 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(62, 48, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(63, 48, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(64, 48, 8, 'Day 8 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(65, 48, 9, 'Day 9 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(66, 48, 10, 'Day 10 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(67, 48, 11, 'Day 11 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(68, 48, 12, 'Day 12 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(69, 48, 13, 'Day 13 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(70, 48, 14, 'Day 14 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(71, 48, 15, 'Day 15 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(72, 48, 16, 'Day 16 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(73, 48, 17, 'Day 17 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(74, 48, 18, 'Day 18 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(75, 48, 19, 'Day 19 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(76, 48, 20, 'Day 20 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(77, 48, 21, 'Day 21 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(78, 48, 22, 'Day 22 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(79, 48, 23, 'Day 23 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(80, 48, 24, 'Day 24 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(81, 48, 25, 'Day 25 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(82, 48, 26, 'Day 26 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(83, 48, 27, 'Day 27 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(84, 48, 28, 'Day 28 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(85, 49, 1, 'Day 1 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-11-28 15:38:29'),
-(86, 49, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(87, 49, 3, 'Day 3 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-11-28 15:38:29'),
-(88, 49, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(89, 49, 5, 'Day 5 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-11-28 15:38:29'),
-(90, 49, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(91, 49, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(92, 49, 8, 'Day 8 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-11-28 15:38:29'),
-(93, 49, 9, 'Day 9 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(94, 49, 10, 'Day 10 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-11-28 15:38:29'),
-(95, 49, 11, 'Day 11 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(96, 49, 12, 'Day 12 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-11-28 15:38:29'),
-(97, 49, 13, 'Day 13 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(98, 49, 14, 'Day 14 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(99, 50, 1, 'Day 1 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(100, 50, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29');
+(1, 46, 1, 'Day 1 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(2, 46, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(3, 46, 3, 'Day 3 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(4, 46, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(5, 46, 5, 'Day 5 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(6, 46, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(7, 46, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(8, 46, 8, 'Day 8 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(9, 46, 9, 'Day 9 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(10, 46, 10, 'Day 10 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(11, 46, 11, 'Day 11 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(12, 46, 12, 'Day 12 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(13, 46, 13, 'Day 13 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(14, 46, 14, 'Day 14 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(15, 46, 15, 'Day 15 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(16, 46, 16, 'Day 16 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(17, 46, 17, 'Day 17 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(18, 46, 18, 'Day 18 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(19, 46, 19, 'Day 19 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(20, 46, 20, 'Day 20 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(21, 46, 21, 'Day 21 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(22, 46, 22, 'Day 22 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(23, 46, 23, 'Day 23 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(24, 46, 24, 'Day 24 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(25, 46, 25, 'Day 25 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(26, 46, 26, 'Day 26 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(27, 46, 27, 'Day 27 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(28, 46, 28, 'Day 28 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(29, 47, 1, 'Day 1 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(30, 47, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(31, 47, 3, 'Day 3 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(32, 47, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(33, 47, 5, 'Day 5 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(34, 47, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(35, 47, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(36, 47, 8, 'Day 8 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(37, 47, 9, 'Day 9 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(38, 47, 10, 'Day 10 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(39, 47, 11, 'Day 11 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(40, 47, 12, 'Day 12 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(41, 47, 13, 'Day 13 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(42, 47, 14, 'Day 14 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(43, 47, 15, 'Day 15 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(44, 47, 16, 'Day 16 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(45, 47, 17, 'Day 17 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(46, 47, 18, 'Day 18 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(47, 47, 19, 'Day 19 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(48, 47, 20, 'Day 20 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(49, 47, 21, 'Day 21 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(50, 47, 22, 'Day 22 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(51, 47, 23, 'Day 23 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(52, 47, 24, 'Day 24 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(53, 47, 25, 'Day 25 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(54, 47, 26, 'Day 26 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(55, 47, 27, 'Day 27 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(56, 47, 28, 'Day 28 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(57, 48, 1, 'Day 1 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(58, 48, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(59, 48, 3, 'Day 3 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(60, 48, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(61, 48, 5, 'Day 5 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(62, 48, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(63, 48, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(64, 48, 8, 'Day 8 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(65, 48, 9, 'Day 9 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(66, 48, 10, 'Day 10 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(67, 48, 11, 'Day 11 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(68, 48, 12, 'Day 12 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(69, 48, 13, 'Day 13 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(70, 48, 14, 'Day 14 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(71, 48, 15, 'Day 15 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(72, 48, 16, 'Day 16 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(73, 48, 17, 'Day 17 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(74, 48, 18, 'Day 18 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(75, 48, 19, 'Day 19 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(76, 48, 20, 'Day 20 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(77, 48, 21, 'Day 21 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(78, 48, 22, 'Day 22 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(79, 48, 23, 'Day 23 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(80, 48, 24, 'Day 24 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(81, 48, 25, 'Day 25 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(82, 48, 26, 'Day 26 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(83, 48, 27, 'Day 27 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(84, 48, 28, 'Day 28 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(85, 49, 1, 'Day 1 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-12-05 01:19:25'),
+(86, 49, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(87, 49, 3, 'Day 3 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-12-05 01:19:25'),
+(88, 49, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(89, 49, 5, 'Day 5 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-12-05 01:19:25'),
+(90, 49, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(91, 49, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(92, 49, 8, 'Day 8 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-12-05 01:19:25'),
+(93, 49, 9, 'Day 9 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(94, 49, 10, 'Day 10 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-12-05 01:19:25'),
+(95, 49, 11, 'Day 11 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(96, 49, 12, 'Day 12 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-12-05 01:19:25'),
+(97, 49, 13, 'Day 13 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(98, 49, 14, 'Day 14 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(99, 50, 1, 'Day 1 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(100, 50, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25');
 
 INSERT IGNORE INTO `plan_contents` (`id`, `plan_id`, `day_number`, `title`, `activity_type`, `description`, `duration_mins`, `created_at`) VALUES
-(101, 50, 3, 'Day 3 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(102, 50, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(103, 50, 5, 'Day 5 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(104, 50, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(105, 50, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(106, 50, 8, 'Day 8 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(107, 50, 9, 'Day 9 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(108, 50, 10, 'Day 10 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(109, 50, 11, 'Day 11 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(110, 50, 12, 'Day 12 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(111, 50, 13, 'Day 13 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(112, 50, 14, 'Day 14 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(113, 50, 15, 'Day 15 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(114, 50, 16, 'Day 16 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(115, 50, 17, 'Day 17 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(116, 50, 18, 'Day 18 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(117, 50, 19, 'Day 19 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(118, 50, 20, 'Day 20 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(119, 50, 21, 'Day 21 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(120, 50, 22, 'Day 22 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(121, 50, 23, 'Day 23 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(122, 50, 24, 'Day 24 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(123, 50, 25, 'Day 25 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(124, 50, 26, 'Day 26 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(125, 50, 27, 'Day 27 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(126, 50, 28, 'Day 28 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(127, 51, 1, 'Day 1 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-11-28 15:38:29'),
-(128, 51, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(129, 51, 3, 'Day 3 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-11-28 15:38:29'),
-(130, 51, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(131, 51, 5, 'Day 5 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-11-28 15:38:29'),
-(132, 51, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(133, 51, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(134, 51, 8, 'Day 8 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-11-28 15:38:29'),
-(135, 51, 9, 'Day 9 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(136, 51, 10, 'Day 10 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-11-28 15:38:29'),
-(137, 51, 11, 'Day 11 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(138, 51, 12, 'Day 12 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-11-28 15:38:29'),
-(139, 51, 13, 'Day 13 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(140, 51, 14, 'Day 14 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(141, 52, 1, 'Day 1 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(142, 52, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(143, 52, 3, 'Day 3 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(144, 52, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(145, 52, 5, 'Day 5 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(146, 52, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(147, 52, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(148, 52, 8, 'Day 8 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(149, 52, 9, 'Day 9 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(150, 52, 10, 'Day 10 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(151, 52, 11, 'Day 11 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(152, 52, 12, 'Day 12 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(153, 52, 13, 'Day 13 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(154, 52, 14, 'Day 14 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(155, 52, 15, 'Day 15 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(156, 52, 16, 'Day 16 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(157, 52, 17, 'Day 17 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(158, 52, 18, 'Day 18 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(159, 52, 19, 'Day 19 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(160, 52, 20, 'Day 20 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(161, 52, 21, 'Day 21 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(162, 52, 22, 'Day 22 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(163, 52, 23, 'Day 23 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(164, 52, 24, 'Day 24 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(165, 52, 25, 'Day 25 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(166, 52, 26, 'Day 26 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(167, 52, 27, 'Day 27 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(168, 52, 28, 'Day 28 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(169, 53, 1, 'Day 1 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(170, 53, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(171, 53, 3, 'Day 3 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(172, 53, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(173, 53, 5, 'Day 5 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(174, 53, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(175, 53, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(176, 53, 8, 'Day 8 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(177, 53, 9, 'Day 9 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(178, 53, 10, 'Day 10 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(179, 53, 11, 'Day 11 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(180, 53, 12, 'Day 12 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(181, 53, 13, 'Day 13 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(182, 53, 14, 'Day 14 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(183, 53, 15, 'Day 15 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(184, 53, 16, 'Day 16 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(185, 53, 17, 'Day 17 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(186, 53, 18, 'Day 18 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(187, 53, 19, 'Day 19 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(188, 53, 20, 'Day 20 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(189, 53, 21, 'Day 21 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(190, 53, 22, 'Day 22 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(191, 53, 23, 'Day 23 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(192, 53, 24, 'Day 24 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(193, 53, 25, 'Day 25 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(194, 53, 26, 'Day 26 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-11-28 15:38:29'),
-(195, 53, 27, 'Day 27 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(196, 53, 28, 'Day 28 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(197, 54, 1, 'Day 1 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(198, 54, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(199, 54, 3, 'Day 3 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(200, 54, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29');
+(101, 50, 3, 'Day 3 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(102, 50, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(103, 50, 5, 'Day 5 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(104, 50, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(105, 50, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(106, 50, 8, 'Day 8 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(107, 50, 9, 'Day 9 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(108, 50, 10, 'Day 10 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(109, 50, 11, 'Day 11 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(110, 50, 12, 'Day 12 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(111, 50, 13, 'Day 13 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(112, 50, 14, 'Day 14 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(113, 50, 15, 'Day 15 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(114, 50, 16, 'Day 16 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(115, 50, 17, 'Day 17 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(116, 50, 18, 'Day 18 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(117, 50, 19, 'Day 19 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(118, 50, 20, 'Day 20 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(119, 50, 21, 'Day 21 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(120, 50, 22, 'Day 22 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(121, 50, 23, 'Day 23 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(122, 50, 24, 'Day 24 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(123, 50, 25, 'Day 25 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(124, 50, 26, 'Day 26 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(125, 50, 27, 'Day 27 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(126, 50, 28, 'Day 28 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(127, 51, 1, 'Day 1 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-12-05 01:19:25'),
+(128, 51, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(129, 51, 3, 'Day 3 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-12-05 01:19:25'),
+(130, 51, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(131, 51, 5, 'Day 5 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-12-05 01:19:25'),
+(132, 51, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(133, 51, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(134, 51, 8, 'Day 8 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-12-05 01:19:25'),
+(135, 51, 9, 'Day 9 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(136, 51, 10, 'Day 10 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-12-05 01:19:25'),
+(137, 51, 11, 'Day 11 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(138, 51, 12, 'Day 12 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-12-05 01:19:25'),
+(139, 51, 13, 'Day 13 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(140, 51, 14, 'Day 14 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(141, 52, 1, 'Day 1 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(142, 52, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(143, 52, 3, 'Day 3 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(144, 52, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(145, 52, 5, 'Day 5 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(146, 52, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(147, 52, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(148, 52, 8, 'Day 8 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(149, 52, 9, 'Day 9 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(150, 52, 10, 'Day 10 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(151, 52, 11, 'Day 11 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(152, 52, 12, 'Day 12 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(153, 52, 13, 'Day 13 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(154, 52, 14, 'Day 14 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(155, 52, 15, 'Day 15 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(156, 52, 16, 'Day 16 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(157, 52, 17, 'Day 17 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(158, 52, 18, 'Day 18 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(159, 52, 19, 'Day 19 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(160, 52, 20, 'Day 20 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(161, 52, 21, 'Day 21 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(162, 52, 22, 'Day 22 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(163, 52, 23, 'Day 23 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(164, 52, 24, 'Day 24 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(165, 52, 25, 'Day 25 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(166, 52, 26, 'Day 26 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(167, 52, 27, 'Day 27 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(168, 52, 28, 'Day 28 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(169, 53, 1, 'Day 1 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(170, 53, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(171, 53, 3, 'Day 3 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(172, 53, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(173, 53, 5, 'Day 5 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(174, 53, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(175, 53, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(176, 53, 8, 'Day 8 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(177, 53, 9, 'Day 9 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(178, 53, 10, 'Day 10 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(179, 53, 11, 'Day 11 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(180, 53, 12, 'Day 12 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(181, 53, 13, 'Day 13 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(182, 53, 14, 'Day 14 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(183, 53, 15, 'Day 15 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(184, 53, 16, 'Day 16 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(185, 53, 17, 'Day 17 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(186, 53, 18, 'Day 18 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(187, 53, 19, 'Day 19 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(188, 53, 20, 'Day 20 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(189, 53, 21, 'Day 21 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(190, 53, 22, 'Day 22 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(191, 53, 23, 'Day 23 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(192, 53, 24, 'Day 24 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(193, 53, 25, 'Day 25 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(194, 53, 26, 'Day 26 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 25, '2026-12-05 01:19:25'),
+(195, 53, 27, 'Day 27 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(196, 53, 28, 'Day 28 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(197, 54, 1, 'Day 1 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(198, 54, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(199, 54, 3, 'Day 3 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(200, 54, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25');
 
 INSERT IGNORE INTO `plan_contents` (`id`, `plan_id`, `day_number`, `title`, `activity_type`, `description`, `duration_mins`, `created_at`) VALUES
-(201, 54, 5, 'Day 5 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(202, 54, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(203, 54, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(204, 54, 8, 'Day 8 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(205, 54, 9, 'Day 9 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(206, 54, 10, 'Day 10 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(207, 54, 11, 'Day 11 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(208, 54, 12, 'Day 12 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(209, 54, 13, 'Day 13 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(210, 54, 14, 'Day 14 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(211, 54, 15, 'Day 15 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(212, 54, 16, 'Day 16 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(213, 54, 17, 'Day 17 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(214, 54, 18, 'Day 18 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(215, 54, 19, 'Day 19 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(216, 54, 20, 'Day 20 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(217, 54, 21, 'Day 21 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(218, 54, 22, 'Day 22 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(219, 54, 23, 'Day 23 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(220, 54, 24, 'Day 24 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(221, 54, 25, 'Day 25 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(222, 54, 26, 'Day 26 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(223, 54, 27, 'Day 27 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(224, 54, 28, 'Day 28 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(225, 55, 1, 'Day 1 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-11-28 15:38:29'),
-(226, 55, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(227, 55, 3, 'Day 3 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-11-28 15:38:29'),
-(228, 55, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(229, 55, 5, 'Day 5 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-11-28 15:38:29'),
-(230, 55, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(231, 55, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(232, 55, 8, 'Day 8 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-11-28 15:38:29'),
-(233, 55, 9, 'Day 9 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(234, 55, 10, 'Day 10 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-11-28 15:38:29'),
-(235, 55, 11, 'Day 11 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(236, 55, 12, 'Day 12 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-11-28 15:38:29'),
-(237, 55, 13, 'Day 13 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(238, 55, 14, 'Day 14 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(239, 56, 1, 'Day 1 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(240, 56, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(241, 56, 3, 'Day 3 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(242, 56, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(243, 56, 5, 'Day 5 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(244, 56, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(245, 56, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(246, 57, 1, 'Day 1 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(247, 57, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(248, 57, 3, 'Day 3 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(249, 57, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(250, 57, 5, 'Day 5 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(251, 57, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(252, 57, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(253, 58, 1, 'Day 1 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 20, '2026-11-28 15:38:29'),
-(254, 58, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(255, 58, 3, 'Day 3 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 20, '2026-11-28 15:38:29'),
-(256, 58, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(257, 58, 5, 'Day 5 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 20, '2026-11-28 15:38:29'),
-(258, 58, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(259, 58, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(260, 58, 8, 'Day 8 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 20, '2026-11-28 15:38:29'),
-(261, 58, 9, 'Day 9 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(262, 58, 10, 'Day 10 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 20, '2026-11-28 15:38:29'),
-(263, 58, 11, 'Day 11 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(264, 58, 12, 'Day 12 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 20, '2026-11-28 15:38:29'),
-(265, 58, 13, 'Day 13 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(266, 58, 14, 'Day 14 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(267, 59, 1, 'Day 1 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(268, 59, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(269, 59, 3, 'Day 3 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(270, 59, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(271, 59, 5, 'Day 5 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(272, 59, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(273, 59, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(274, 59, 8, 'Day 8 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(275, 59, 9, 'Day 9 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(276, 59, 10, 'Day 10 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(277, 59, 11, 'Day 11 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(278, 59, 12, 'Day 12 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(279, 59, 13, 'Day 13 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(280, 59, 14, 'Day 14 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(281, 60, 1, 'Day 1 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(282, 60, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(283, 60, 3, 'Day 3 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(284, 60, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(285, 60, 5, 'Day 5 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(286, 60, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(287, 60, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(288, 60, 8, 'Day 8 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(289, 60, 9, 'Day 9 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(290, 60, 10, 'Day 10 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(291, 60, 11, 'Day 11 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(292, 60, 12, 'Day 12 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(293, 60, 13, 'Day 13 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(294, 60, 14, 'Day 14 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(295, 60, 15, 'Day 15 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(296, 60, 16, 'Day 16 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(297, 60, 17, 'Day 17 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(298, 60, 18, 'Day 18 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(299, 60, 19, 'Day 19 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(300, 60, 20, 'Day 20 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29');
+(201, 54, 5, 'Day 5 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(202, 54, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(203, 54, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(204, 54, 8, 'Day 8 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(205, 54, 9, 'Day 9 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(206, 54, 10, 'Day 10 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(207, 54, 11, 'Day 11 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(208, 54, 12, 'Day 12 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(209, 54, 13, 'Day 13 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(210, 54, 14, 'Day 14 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(211, 54, 15, 'Day 15 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(212, 54, 16, 'Day 16 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(213, 54, 17, 'Day 17 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(214, 54, 18, 'Day 18 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(215, 54, 19, 'Day 19 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(216, 54, 20, 'Day 20 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(217, 54, 21, 'Day 21 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(218, 54, 22, 'Day 22 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(219, 54, 23, 'Day 23 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(220, 54, 24, 'Day 24 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(221, 54, 25, 'Day 25 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(222, 54, 26, 'Day 26 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(223, 54, 27, 'Day 27 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(224, 54, 28, 'Day 28 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(225, 55, 1, 'Day 1 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-12-05 01:19:25'),
+(226, 55, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(227, 55, 3, 'Day 3 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-12-05 01:19:25'),
+(228, 55, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(229, 55, 5, 'Day 5 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-12-05 01:19:25'),
+(230, 55, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(231, 55, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(232, 55, 8, 'Day 8 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-12-05 01:19:25'),
+(233, 55, 9, 'Day 9 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(234, 55, 10, 'Day 10 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-12-05 01:19:25'),
+(235, 55, 11, 'Day 11 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(236, 55, 12, 'Day 12 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 20, '2026-12-05 01:19:25'),
+(237, 55, 13, 'Day 13 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(238, 55, 14, 'Day 14 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(239, 56, 1, 'Day 1 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(240, 56, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(241, 56, 3, 'Day 3 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(242, 56, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(243, 56, 5, 'Day 5 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(244, 56, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(245, 56, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(246, 57, 1, 'Day 1 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(247, 57, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(248, 57, 3, 'Day 3 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(249, 57, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(250, 57, 5, 'Day 5 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(251, 57, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(252, 57, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(253, 58, 1, 'Day 1 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 20, '2026-12-05 01:19:25'),
+(254, 58, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(255, 58, 3, 'Day 3 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 20, '2026-12-05 01:19:25'),
+(256, 58, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(257, 58, 5, 'Day 5 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 20, '2026-12-05 01:19:25'),
+(258, 58, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(259, 58, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(260, 58, 8, 'Day 8 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 20, '2026-12-05 01:19:25'),
+(261, 58, 9, 'Day 9 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(262, 58, 10, 'Day 10 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 20, '2026-12-05 01:19:25'),
+(263, 58, 11, 'Day 11 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(264, 58, 12, 'Day 12 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 20, '2026-12-05 01:19:25'),
+(265, 58, 13, 'Day 13 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(266, 58, 14, 'Day 14 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(267, 59, 1, 'Day 1 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(268, 59, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(269, 59, 3, 'Day 3 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(270, 59, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(271, 59, 5, 'Day 5 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(272, 59, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(273, 59, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(274, 59, 8, 'Day 8 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(275, 59, 9, 'Day 9 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(276, 59, 10, 'Day 10 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(277, 59, 11, 'Day 11 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(278, 59, 12, 'Day 12 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(279, 59, 13, 'Day 13 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(280, 59, 14, 'Day 14 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(281, 60, 1, 'Day 1 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(282, 60, 2, 'Day 2 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(283, 60, 3, 'Day 3 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(284, 60, 4, 'Day 4 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(285, 60, 5, 'Day 5 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(286, 60, 6, 'Day 6 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(287, 60, 7, 'Day 7 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(288, 60, 8, 'Day 8 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(289, 60, 9, 'Day 9 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(290, 60, 10, 'Day 10 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(291, 60, 11, 'Day 11 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(292, 60, 12, 'Day 12 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(293, 60, 13, 'Day 13 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(294, 60, 14, 'Day 14 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(295, 60, 15, 'Day 15 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(296, 60, 16, 'Day 16 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(297, 60, 17, 'Day 17 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(298, 60, 18, 'Day 18 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(299, 60, 19, 'Day 19 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(300, 60, 20, 'Day 20 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25');
 
 INSERT IGNORE INTO `plan_contents` (`id`, `plan_id`, `day_number`, `title`, `activity_type`, `description`, `duration_mins`, `created_at`) VALUES
-(301, 60, 21, 'Day 21 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(302, 60, 22, 'Day 22 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(303, 60, 23, 'Day 23 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(304, 60, 24, 'Day 24 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(305, 60, 25, 'Day 25 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(306, 60, 26, 'Day 26 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-11-28 15:38:29'),
-(307, 60, 27, 'Day 27 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-11-28 15:38:29'),
-(308, 60, 28, 'Day 28 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-11-28 15:38:29'),
-(512, 61, 1, 'Day 1 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 45, '2026-11-28 15:38:35'),
-(513, 61, 2, 'Day 2 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-11-28 15:38:35'),
-(514, 61, 3, 'Day 3 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 45, '2026-11-28 15:38:35'),
-(515, 61, 4, 'Day 4 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-11-28 15:38:35'),
-(516, 61, 5, 'Day 5 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 45, '2026-11-28 15:38:35'),
-(517, 61, 6, 'Day 6 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-11-28 15:38:35'),
-(518, 61, 7, 'Day 7 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-11-28 15:38:35'),
-(519, 61, 8, 'Day 8 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 45, '2026-11-28 15:38:35'),
-(520, 61, 9, 'Day 9 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-11-28 15:38:35'),
-(521, 61, 10, 'Day 10 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 45, '2026-11-28 15:38:35'),
-(522, 61, 11, 'Day 11 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-11-28 15:38:35'),
-(523, 61, 12, 'Day 12 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 45, '2026-11-28 15:38:35'),
-(524, 61, 13, 'Day 13 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-11-28 15:38:35'),
-(525, 61, 14, 'Day 14 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-11-28 15:38:35'),
-(526, 61, 15, 'Day 15 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 45, '2026-11-28 15:38:35'),
-(527, 61, 16, 'Day 16 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-11-28 15:38:35'),
-(528, 61, 17, 'Day 17 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 45, '2026-11-28 15:38:35'),
-(529, 61, 18, 'Day 18 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-11-28 15:38:35'),
-(530, 61, 19, 'Day 19 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 45, '2026-11-28 15:38:35'),
-(531, 61, 20, 'Day 20 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-11-28 15:38:35'),
-(532, 61, 21, 'Day 21 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-11-28 15:38:35'),
-(533, 61, 22, 'Day 22 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 45, '2026-11-28 15:38:35'),
-(534, 61, 23, 'Day 23 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-11-28 15:38:35'),
-(535, 61, 24, 'Day 24 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 45, '2026-11-28 15:38:35'),
-(536, 61, 25, 'Day 25 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-11-28 15:38:35'),
-(537, 61, 26, 'Day 26 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 45, '2026-11-28 15:38:35'),
-(538, 61, 27, 'Day 27 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-11-28 15:38:35'),
-(539, 61, 28, 'Day 28 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-11-28 15:38:35'),
-(540, 62, 1, 'Day 1 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 55, '2026-11-28 15:38:35'),
-(541, 62, 2, 'Day 2 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-11-28 15:38:35'),
-(542, 62, 3, 'Day 3 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 55, '2026-11-28 15:38:35'),
-(543, 62, 4, 'Day 4 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-11-28 15:38:35'),
-(544, 62, 5, 'Day 5 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 55, '2026-11-28 15:38:35'),
-(545, 62, 6, 'Day 6 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-11-28 15:38:35'),
-(546, 62, 7, 'Day 7 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-11-28 15:38:35'),
-(547, 62, 8, 'Day 8 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 55, '2026-11-28 15:38:35'),
-(548, 62, 9, 'Day 9 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-11-28 15:38:35'),
-(549, 62, 10, 'Day 10 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 55, '2026-11-28 15:38:35'),
-(550, 62, 11, 'Day 11 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-11-28 15:38:35'),
-(551, 62, 12, 'Day 12 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 55, '2026-11-28 15:38:35'),
-(552, 62, 13, 'Day 13 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-11-28 15:38:35'),
-(553, 62, 14, 'Day 14 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-11-28 15:38:35'),
-(554, 62, 15, 'Day 15 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 55, '2026-11-28 15:38:35'),
-(555, 62, 16, 'Day 16 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-11-28 15:38:35'),
-(556, 62, 17, 'Day 17 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 55, '2026-11-28 15:38:35'),
-(557, 62, 18, 'Day 18 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-11-28 15:38:35'),
-(558, 62, 19, 'Day 19 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 55, '2026-11-28 15:38:35'),
-(559, 62, 20, 'Day 20 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-11-28 15:38:35'),
-(560, 62, 21, 'Day 21 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-11-28 15:38:35'),
-(561, 62, 22, 'Day 22 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 55, '2026-11-28 15:38:35'),
-(562, 62, 23, 'Day 23 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-11-28 15:38:35'),
-(563, 62, 24, 'Day 24 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 55, '2026-11-28 15:38:35'),
-(564, 62, 25, 'Day 25 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-11-28 15:38:35'),
-(565, 62, 26, 'Day 26 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 55, '2026-11-28 15:38:35'),
-(566, 62, 27, 'Day 27 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-11-28 15:38:35'),
-(567, 62, 28, 'Day 28 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-11-28 15:38:35'),
-(568, 63, 1, 'Day 1 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 40, '2026-11-28 15:38:35'),
-(569, 63, 2, 'Day 2 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-11-28 15:38:35'),
-(570, 63, 3, 'Day 3 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 40, '2026-11-28 15:38:35'),
-(571, 63, 4, 'Day 4 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-11-28 15:38:35'),
-(572, 63, 5, 'Day 5 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 40, '2026-11-28 15:38:35'),
-(573, 63, 6, 'Day 6 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-11-28 15:38:35'),
-(574, 63, 7, 'Day 7 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-11-28 15:38:35'),
-(575, 63, 8, 'Day 8 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 40, '2026-11-28 15:38:35'),
-(576, 63, 9, 'Day 9 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-11-28 15:38:35'),
-(577, 63, 10, 'Day 10 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 40, '2026-11-28 15:38:35'),
-(578, 63, 11, 'Day 11 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-11-28 15:38:35'),
-(579, 63, 12, 'Day 12 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 40, '2026-11-28 15:38:35'),
-(580, 63, 13, 'Day 13 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-11-28 15:38:35'),
-(581, 63, 14, 'Day 14 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-11-28 15:38:35'),
-(639, 40, 1, 'Week 1: Full-Body Strength A', 'Strength', 'Squat, bench press, and bent-over row at light, controlled loads to groove the core movement patterns.', 45, '2026-11-28 15:38:35'),
-(640, 40, 2, 'Week 1: Mobility & Core', 'Mobility', 'Hip, shoulder, and ankle mobility drills paired with a basic anti-rotation core circuit.', 25, '2026-11-28 15:38:35'),
-(641, 40, 3, 'Week 1: Full-Body Strength B', 'Strength', 'Deadlift, overhead press, and pull-up (or assisted row) variations focusing on bracing and bar path.', 45, '2026-11-28 15:38:35'),
-(642, 40, 4, 'Week 1: Active Recovery Walk', 'Recovery', 'A brisk outdoor or treadmill walk to promote blood flow and aid recovery between lifting days.', 30, '2026-11-28 15:38:35'),
-(643, 40, 5, 'Week 1: Full-Body Strength C', 'Strength', 'Front squat, incline press, and single-arm row to round out weekly volume with fresh angles.', 45, '2026-11-28 15:38:35'),
-(644, 40, 6, 'Week 1: Conditioning Circuit', 'Cardio', 'Light kettlebell or bodyweight circuit to build work capacity without interfering with strength gains.', 30, '2026-11-28 15:38:35'),
-(645, 40, 7, 'Week 1: Rest Day', 'Recovery', 'Full rest. Prioritize sleep, hydration, and protein intake to support muscle repair.', 10, '2026-11-28 15:38:35'),
-(646, 40, 8, 'Week 2: Full-Body Strength A', 'Strength', 'Squat, bench press, and bent-over row at light, controlled loads to groove the core movement patterns.', 45, '2026-11-28 15:38:35'),
-(647, 40, 9, 'Week 2: Mobility & Core', 'Mobility', 'Hip, shoulder, and ankle mobility drills paired with a basic anti-rotation core circuit.', 25, '2026-11-28 15:38:35'),
-(648, 40, 10, 'Week 2: Full-Body Strength B', 'Strength', 'Deadlift, overhead press, and pull-up (or assisted row) variations focusing on bracing and bar path.', 45, '2026-11-28 15:38:35'),
-(649, 40, 11, 'Week 2: Active Recovery Walk', 'Recovery', 'A brisk outdoor or treadmill walk to promote blood flow and aid recovery between lifting days.', 30, '2026-11-28 15:38:35'),
-(650, 40, 12, 'Week 2: Full-Body Strength C', 'Strength', 'Front squat, incline press, and single-arm row to round out weekly volume with fresh angles.', 45, '2026-11-28 15:38:35'),
-(651, 40, 13, 'Week 2: Conditioning Circuit', 'Cardio', 'Light kettlebell or bodyweight circuit to build work capacity without interfering with strength gains.', 30, '2026-11-28 15:38:35'),
-(652, 40, 14, 'Week 2: Rest Day', 'Recovery', 'Full rest. Prioritize sleep, hydration, and protein intake to support muscle repair.', 10, '2026-11-28 15:38:35'),
-(653, 40, 15, 'Week 3: Full-Body Strength A', 'Strength', 'Squat, bench press, and bent-over row at light, controlled loads to groove the core movement patterns.', 45, '2026-11-28 15:38:35'),
-(654, 40, 16, 'Week 3: Mobility & Core', 'Mobility', 'Hip, shoulder, and ankle mobility drills paired with a basic anti-rotation core circuit.', 25, '2026-11-28 15:38:35'),
-(655, 40, 17, 'Week 3: Full-Body Strength B', 'Strength', 'Deadlift, overhead press, and pull-up (or assisted row) variations focusing on bracing and bar path.', 45, '2026-11-28 15:38:35'),
-(656, 40, 18, 'Week 3: Active Recovery Walk', 'Recovery', 'A brisk outdoor or treadmill walk to promote blood flow and aid recovery between lifting days.', 30, '2026-11-28 15:38:35'),
-(657, 40, 19, 'Week 3: Full-Body Strength C', 'Strength', 'Front squat, incline press, and single-arm row to round out weekly volume with fresh angles.', 45, '2026-11-28 15:38:35'),
-(658, 40, 20, 'Week 3: Conditioning Circuit', 'Cardio', 'Light kettlebell or bodyweight circuit to build work capacity without interfering with strength gains.', 30, '2026-11-28 15:38:35'),
-(659, 40, 21, 'Week 3: Rest Day', 'Recovery', 'Full rest. Prioritize sleep, hydration, and protein intake to support muscle repair.', 10, '2026-11-28 15:38:35'),
-(660, 40, 22, 'Week 4: Full-Body Strength A', 'Strength', 'Squat, bench press, and bent-over row at light, controlled loads to groove the core movement patterns.', 45, '2026-11-28 15:38:35');
+(301, 60, 21, 'Day 21 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(302, 60, 22, 'Day 22 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(303, 60, 23, 'Day 23 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(304, 60, 24, 'Day 24 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(305, 60, 25, 'Day 25 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(306, 60, 26, 'Day 26 - Training', 'Workout', 'Warm up for 3-5 minutes. Complete the listed sets with the prescribed rest, then cool down. Scale repetitions to maintain good form.', 30, '2026-12-05 01:19:25'),
+(307, 60, 27, 'Day 27 - Mobility', 'Recovery', 'Move gently and stay within a comfortable range. Do not force stretches.', 15, '2026-12-05 01:19:25'),
+(308, 60, 28, 'Day 28 - Rest', 'Rest', 'Rest today. An easy walk is optional.', 0, '2026-12-05 01:19:25'),
+(512, 61, 1, 'Day 1 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 45, '2026-12-05 01:19:25'),
+(513, 61, 2, 'Day 2 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-12-05 01:19:25'),
+(514, 61, 3, 'Day 3 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 45, '2026-12-05 01:19:25'),
+(515, 61, 4, 'Day 4 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-12-05 01:19:25'),
+(516, 61, 5, 'Day 5 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 45, '2026-12-05 01:19:25'),
+(517, 61, 6, 'Day 6 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-12-05 01:19:25'),
+(518, 61, 7, 'Day 7 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-12-05 01:19:25'),
+(519, 61, 8, 'Day 8 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 45, '2026-12-05 01:19:25'),
+(520, 61, 9, 'Day 9 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-12-05 01:19:25'),
+(521, 61, 10, 'Day 10 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 45, '2026-12-05 01:19:25'),
+(522, 61, 11, 'Day 11 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-12-05 01:19:25'),
+(523, 61, 12, 'Day 12 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 45, '2026-12-05 01:19:25'),
+(524, 61, 13, 'Day 13 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-12-05 01:19:25'),
+(525, 61, 14, 'Day 14 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-12-05 01:19:25'),
+(526, 61, 15, 'Day 15 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 45, '2026-12-05 01:19:25'),
+(527, 61, 16, 'Day 16 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-12-05 01:19:25'),
+(528, 61, 17, 'Day 17 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 45, '2026-12-05 01:19:25'),
+(529, 61, 18, 'Day 18 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-12-05 01:19:25'),
+(530, 61, 19, 'Day 19 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 45, '2026-12-05 01:19:25'),
+(531, 61, 20, 'Day 20 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-12-05 01:19:25'),
+(532, 61, 21, 'Day 21 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-12-05 01:19:25'),
+(533, 61, 22, 'Day 22 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 45, '2026-12-05 01:19:25'),
+(534, 61, 23, 'Day 23 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-12-05 01:19:25'),
+(535, 61, 24, 'Day 24 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 45, '2026-12-05 01:19:25'),
+(536, 61, 25, 'Day 25 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-12-05 01:19:25'),
+(537, 61, 26, 'Day 26 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 45, '2026-12-05 01:19:25'),
+(538, 61, 27, 'Day 27 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-12-05 01:19:25'),
+(539, 61, 28, 'Day 28 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-12-05 01:19:25'),
+(540, 62, 1, 'Day 1 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 55, '2026-12-05 01:19:25'),
+(541, 62, 2, 'Day 2 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-12-05 01:19:25'),
+(542, 62, 3, 'Day 3 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 55, '2026-12-05 01:19:25'),
+(543, 62, 4, 'Day 4 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-12-05 01:19:25'),
+(544, 62, 5, 'Day 5 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 55, '2026-12-05 01:19:25'),
+(545, 62, 6, 'Day 6 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-12-05 01:19:25'),
+(546, 62, 7, 'Day 7 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-12-05 01:19:25'),
+(547, 62, 8, 'Day 8 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 55, '2026-12-05 01:19:25'),
+(548, 62, 9, 'Day 9 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-12-05 01:19:25'),
+(549, 62, 10, 'Day 10 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 55, '2026-12-05 01:19:25'),
+(550, 62, 11, 'Day 11 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-12-05 01:19:25'),
+(551, 62, 12, 'Day 12 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 55, '2026-12-05 01:19:25'),
+(552, 62, 13, 'Day 13 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-12-05 01:19:25'),
+(553, 62, 14, 'Day 14 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-12-05 01:19:25'),
+(554, 62, 15, 'Day 15 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 55, '2026-12-05 01:19:25'),
+(555, 62, 16, 'Day 16 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-12-05 01:19:25'),
+(556, 62, 17, 'Day 17 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 55, '2026-12-05 01:19:25'),
+(557, 62, 18, 'Day 18 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-12-05 01:19:25'),
+(558, 62, 19, 'Day 19 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 55, '2026-12-05 01:19:25'),
+(559, 62, 20, 'Day 20 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-12-05 01:19:25'),
+(560, 62, 21, 'Day 21 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-12-05 01:19:25'),
+(561, 62, 22, 'Day 22 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 55, '2026-12-05 01:19:25'),
+(562, 62, 23, 'Day 23 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-12-05 01:19:25'),
+(563, 62, 24, 'Day 24 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 55, '2026-12-05 01:19:25'),
+(564, 62, 25, 'Day 25 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-12-05 01:19:25'),
+(565, 62, 26, 'Day 26 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 55, '2026-12-05 01:19:25'),
+(566, 62, 27, 'Day 27 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-12-05 01:19:25'),
+(567, 62, 28, 'Day 28 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-12-05 01:19:25'),
+(568, 63, 1, 'Day 1 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 40, '2026-12-05 01:19:25'),
+(569, 63, 2, 'Day 2 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-12-05 01:19:25'),
+(570, 63, 3, 'Day 3 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 40, '2026-12-05 01:19:25'),
+(571, 63, 4, 'Day 4 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-12-05 01:19:25'),
+(572, 63, 5, 'Day 5 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 40, '2026-12-05 01:19:25'),
+(573, 63, 6, 'Day 6 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-12-05 01:19:25'),
+(574, 63, 7, 'Day 7 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-12-05 01:19:25'),
+(575, 63, 8, 'Day 8 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 40, '2026-12-05 01:19:25'),
+(576, 63, 9, 'Day 9 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-12-05 01:19:25'),
+(577, 63, 10, 'Day 10 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 40, '2026-12-05 01:19:25'),
+(578, 63, 11, 'Day 11 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-12-05 01:19:25'),
+(579, 63, 12, 'Day 12 - Training', 'Workout', 'Complete the full warm-up first. Work hard but stop each set before your form breaks down, then cool down.', 40, '2026-12-05 01:19:25'),
+(580, 63, 13, 'Day 13 - Mobility', 'Recovery', 'Easy mobility to recover. Stay within a comfortable range.', 15, '2026-12-05 01:19:25'),
+(581, 63, 14, 'Day 14 - Rest', 'Rest', 'Full rest. Sleep well and eat enough protein to recover.', 0, '2026-12-05 01:19:25'),
+(639, 40, 1, 'Week 1: Full-Body Strength A', 'Strength', 'Squat, bench press, and bent-over row at light, controlled loads to groove the core movement patterns.', 45, '2026-12-05 01:19:25'),
+(640, 40, 2, 'Week 1: Mobility & Core', 'Mobility', 'Hip, shoulder, and ankle mobility drills paired with a basic anti-rotation core circuit.', 25, '2026-12-05 01:19:25'),
+(641, 40, 3, 'Week 1: Full-Body Strength B', 'Strength', 'Deadlift, overhead press, and pull-up (or assisted row) variations focusing on bracing and bar path.', 45, '2026-12-05 01:19:25'),
+(642, 40, 4, 'Week 1: Active Recovery Walk', 'Recovery', 'A brisk outdoor or treadmill walk to promote blood flow and aid recovery between lifting days.', 30, '2026-12-05 01:19:25'),
+(643, 40, 5, 'Week 1: Full-Body Strength C', 'Strength', 'Front squat, incline press, and single-arm row to round out weekly volume with fresh angles.', 45, '2026-12-05 01:19:25'),
+(644, 40, 6, 'Week 1: Conditioning Circuit', 'Cardio', 'Light kettlebell or bodyweight circuit to build work capacity without interfering with strength gains.', 30, '2026-12-05 01:19:25'),
+(645, 40, 7, 'Week 1: Rest Day', 'Recovery', 'Full rest. Prioritize sleep, hydration, and protein intake to support muscle repair.', 10, '2026-12-05 01:19:25'),
+(646, 40, 8, 'Week 2: Full-Body Strength A', 'Strength', 'Squat, bench press, and bent-over row at light, controlled loads to groove the core movement patterns.', 45, '2026-12-05 01:19:25'),
+(647, 40, 9, 'Week 2: Mobility & Core', 'Mobility', 'Hip, shoulder, and ankle mobility drills paired with a basic anti-rotation core circuit.', 25, '2026-12-05 01:19:25'),
+(648, 40, 10, 'Week 2: Full-Body Strength B', 'Strength', 'Deadlift, overhead press, and pull-up (or assisted row) variations focusing on bracing and bar path.', 45, '2026-12-05 01:19:25'),
+(649, 40, 11, 'Week 2: Active Recovery Walk', 'Recovery', 'A brisk outdoor or treadmill walk to promote blood flow and aid recovery between lifting days.', 30, '2026-12-05 01:19:25'),
+(650, 40, 12, 'Week 2: Full-Body Strength C', 'Strength', 'Front squat, incline press, and single-arm row to round out weekly volume with fresh angles.', 45, '2026-12-05 01:19:25'),
+(651, 40, 13, 'Week 2: Conditioning Circuit', 'Cardio', 'Light kettlebell or bodyweight circuit to build work capacity without interfering with strength gains.', 30, '2026-12-05 01:19:25'),
+(652, 40, 14, 'Week 2: Rest Day', 'Recovery', 'Full rest. Prioritize sleep, hydration, and protein intake to support muscle repair.', 10, '2026-12-05 01:19:25'),
+(653, 40, 15, 'Week 3: Full-Body Strength A', 'Strength', 'Squat, bench press, and bent-over row at light, controlled loads to groove the core movement patterns.', 45, '2026-12-05 01:19:25'),
+(654, 40, 16, 'Week 3: Mobility & Core', 'Mobility', 'Hip, shoulder, and ankle mobility drills paired with a basic anti-rotation core circuit.', 25, '2026-12-05 01:19:25'),
+(655, 40, 17, 'Week 3: Full-Body Strength B', 'Strength', 'Deadlift, overhead press, and pull-up (or assisted row) variations focusing on bracing and bar path.', 45, '2026-12-05 01:19:25'),
+(656, 40, 18, 'Week 3: Active Recovery Walk', 'Recovery', 'A brisk outdoor or treadmill walk to promote blood flow and aid recovery between lifting days.', 30, '2026-12-05 01:19:25'),
+(657, 40, 19, 'Week 3: Full-Body Strength C', 'Strength', 'Front squat, incline press, and single-arm row to round out weekly volume with fresh angles.', 45, '2026-12-05 01:19:25'),
+(658, 40, 20, 'Week 3: Conditioning Circuit', 'Cardio', 'Light kettlebell or bodyweight circuit to build work capacity without interfering with strength gains.', 30, '2026-12-05 01:19:25'),
+(659, 40, 21, 'Week 3: Rest Day', 'Recovery', 'Full rest. Prioritize sleep, hydration, and protein intake to support muscle repair.', 10, '2026-12-05 01:19:25'),
+(660, 40, 22, 'Week 4: Full-Body Strength A', 'Strength', 'Squat, bench press, and bent-over row at light, controlled loads to groove the core movement patterns.', 45, '2026-12-05 01:19:25');
 
 INSERT IGNORE INTO `plan_contents` (`id`, `plan_id`, `day_number`, `title`, `activity_type`, `description`, `duration_mins`, `created_at`) VALUES
-(661, 40, 23, 'Week 4: Mobility & Core', 'Mobility', 'Hip, shoulder, and ankle mobility drills paired with a basic anti-rotation core circuit.', 25, '2026-11-28 15:38:35'),
-(662, 40, 24, 'Week 4: Full-Body Strength B', 'Strength', 'Deadlift, overhead press, and pull-up (or assisted row) variations focusing on bracing and bar path.', 45, '2026-11-28 15:38:35'),
-(663, 40, 25, 'Week 4: Active Recovery Walk', 'Recovery', 'A brisk outdoor or treadmill walk to promote blood flow and aid recovery between lifting days.', 30, '2026-11-28 15:38:35'),
-(664, 40, 26, 'Week 4: Full-Body Strength C', 'Strength', 'Front squat, incline press, and single-arm row to round out weekly volume with fresh angles.', 45, '2026-11-28 15:38:35'),
-(665, 40, 27, 'Week 4: Conditioning Circuit', 'Cardio', 'Light kettlebell or bodyweight circuit to build work capacity without interfering with strength gains.', 30, '2026-11-28 15:38:35'),
-(666, 40, 28, 'Week 4: Rest Day', 'Recovery', 'Full rest. Prioritize sleep, hydration, and protein intake to support muscle repair.', 10, '2026-11-28 15:38:35'),
-(667, 41, 1, 'Week 1: Push Day - Chest/Shoulders/Triceps', 'Strength', 'Heavy bench press, overhead press, and dip variations followed by isolation work to failure.', 60, '2026-11-28 15:38:35'),
-(668, 41, 2, 'Week 1: Pull Day - Back/Biceps', 'Strength', 'Weighted pull-ups, barbell rows, and deadlift variations with a biceps finisher superset.', 60, '2026-11-28 15:38:35'),
-(669, 41, 3, 'Week 1: Leg Day - Quads/Hamstrings/Glutes', 'Strength', 'Back squat or front squat as the primary lift, followed by Romanian deadlifts and accessory leg work.', 65, '2026-11-28 15:38:35'),
-(670, 41, 4, 'Week 1: Active Recovery & Mobility', 'Mobility', 'Foam rolling, hip and thoracic mobility work, and light cardio to flush fatigue before the next push.', 20, '2026-11-28 15:38:35'),
-(671, 41, 5, 'Week 1: Upper Body Hypertrophy', 'Strength', 'Moderate-load, high-volume upper body supersets targeting chest, back, and shoulders.', 55, '2026-11-28 15:38:35'),
-(672, 41, 6, 'Week 1: Lower Body & Core', 'Strength', 'Lunges, leg press, and weighted core circuit to close out the training week with volume.', 55, '2026-11-28 15:38:35'),
-(673, 41, 7, 'Week 1: Rest Day', 'Recovery', 'Complete rest. This is where the growth happens - eat, sleep, and let the muscle rebuild.', 10, '2026-11-28 15:38:35'),
-(674, 41, 8, 'Week 2: Push Day - Chest/Shoulders/Triceps', 'Strength', 'Heavy bench press, overhead press, and dip variations followed by isolation work to failure.', 60, '2026-11-28 15:38:35'),
-(675, 41, 9, 'Week 2: Pull Day - Back/Biceps', 'Strength', 'Weighted pull-ups, barbell rows, and deadlift variations with a biceps finisher superset.', 60, '2026-11-28 15:38:35'),
-(676, 41, 10, 'Week 2: Leg Day - Quads/Hamstrings/Glutes', 'Strength', 'Back squat or front squat as the primary lift, followed by Romanian deadlifts and accessory leg work.', 65, '2026-11-28 15:38:35'),
-(677, 41, 11, 'Week 2: Active Recovery & Mobility', 'Mobility', 'Foam rolling, hip and thoracic mobility work, and light cardio to flush fatigue before the next push.', 20, '2026-11-28 15:38:35'),
-(678, 41, 12, 'Week 2: Upper Body Hypertrophy', 'Strength', 'Moderate-load, high-volume upper body supersets targeting chest, back, and shoulders.', 55, '2026-11-28 15:38:35'),
-(679, 41, 13, 'Week 2: Lower Body & Core', 'Strength', 'Lunges, leg press, and weighted core circuit to close out the training week with volume.', 55, '2026-11-28 15:38:35'),
-(680, 41, 14, 'Week 2: Rest Day', 'Recovery', 'Complete rest. This is where the growth happens - eat, sleep, and let the muscle rebuild.', 10, '2026-11-28 15:38:35'),
-(681, 41, 15, 'Week 3: Push Day - Chest/Shoulders/Triceps', 'Strength', 'Heavy bench press, overhead press, and dip variations followed by isolation work to failure.', 60, '2026-11-28 15:38:35'),
-(682, 41, 16, 'Week 3: Pull Day - Back/Biceps', 'Strength', 'Weighted pull-ups, barbell rows, and deadlift variations with a biceps finisher superset.', 60, '2026-11-28 15:38:35'),
-(683, 41, 17, 'Week 3: Leg Day - Quads/Hamstrings/Glutes', 'Strength', 'Back squat or front squat as the primary lift, followed by Romanian deadlifts and accessory leg work.', 65, '2026-11-28 15:38:35'),
-(684, 41, 18, 'Week 3: Active Recovery & Mobility', 'Mobility', 'Foam rolling, hip and thoracic mobility work, and light cardio to flush fatigue before the next push.', 20, '2026-11-28 15:38:35'),
-(685, 41, 19, 'Week 3: Upper Body Hypertrophy', 'Strength', 'Moderate-load, high-volume upper body supersets targeting chest, back, and shoulders.', 55, '2026-11-28 15:38:35'),
-(686, 41, 20, 'Week 3: Lower Body & Core', 'Strength', 'Lunges, leg press, and weighted core circuit to close out the training week with volume.', 55, '2026-11-28 15:38:35'),
-(687, 41, 21, 'Week 3: Rest Day', 'Recovery', 'Complete rest. This is where the growth happens - eat, sleep, and let the muscle rebuild.', 10, '2026-11-28 15:38:35'),
-(688, 41, 22, 'Week 4: Push Day - Chest/Shoulders/Triceps', 'Strength', 'Heavy bench press, overhead press, and dip variations followed by isolation work to failure.', 60, '2026-11-28 15:38:35'),
-(689, 41, 23, 'Week 4: Pull Day - Back/Biceps', 'Strength', 'Weighted pull-ups, barbell rows, and deadlift variations with a biceps finisher superset.', 60, '2026-11-28 15:38:35'),
-(690, 41, 24, 'Week 4: Leg Day - Quads/Hamstrings/Glutes', 'Strength', 'Back squat or front squat as the primary lift, followed by Romanian deadlifts and accessory leg work.', 65, '2026-11-28 15:38:35'),
-(691, 41, 25, 'Week 4: Active Recovery & Mobility', 'Mobility', 'Foam rolling, hip and thoracic mobility work, and light cardio to flush fatigue before the next push.', 20, '2026-11-28 15:38:35'),
-(692, 41, 26, 'Week 4: Upper Body Hypertrophy', 'Strength', 'Moderate-load, high-volume upper body supersets targeting chest, back, and shoulders.', 55, '2026-11-28 15:38:35'),
-(693, 41, 27, 'Week 4: Lower Body & Core', 'Strength', 'Lunges, leg press, and weighted core circuit to close out the training week with volume.', 55, '2026-11-28 15:38:35'),
-(694, 41, 28, 'Week 4: Rest Day', 'Recovery', 'Complete rest. This is where the growth happens - eat, sleep, and let the muscle rebuild.', 10, '2026-11-28 15:38:35'),
-(695, 41, 29, 'Week 5: Push Day - Chest/Shoulders/Triceps', 'Strength', 'Heavy bench press, overhead press, and dip variations followed by isolation work to failure.', 60, '2026-11-28 15:38:35'),
-(696, 41, 30, 'Week 5: Pull Day - Back/Biceps', 'Strength', 'Weighted pull-ups, barbell rows, and deadlift variations with a biceps finisher superset.', 60, '2026-11-28 15:38:35'),
-(697, 41, 31, 'Week 5: Leg Day - Quads/Hamstrings/Glutes', 'Strength', 'Back squat or front squat as the primary lift, followed by Romanian deadlifts and accessory leg work.', 65, '2026-11-28 15:38:35'),
-(698, 41, 32, 'Week 5: Active Recovery & Mobility', 'Mobility', 'Foam rolling, hip and thoracic mobility work, and light cardio to flush fatigue before the next push.', 20, '2026-11-28 15:38:35'),
-(699, 41, 33, 'Week 5: Upper Body Hypertrophy', 'Strength', 'Moderate-load, high-volume upper body supersets targeting chest, back, and shoulders.', 55, '2026-11-28 15:38:35'),
-(700, 41, 34, 'Week 5: Lower Body & Core', 'Strength', 'Lunges, leg press, and weighted core circuit to close out the training week with volume.', 55, '2026-11-28 15:38:35'),
-(701, 41, 35, 'Week 5: Rest Day', 'Recovery', 'Complete rest. This is where the growth happens - eat, sleep, and let the muscle rebuild.', 10, '2026-11-28 15:38:35'),
-(702, 41, 36, 'Week 6: Push Day - Chest/Shoulders/Triceps', 'Strength', 'Heavy bench press, overhead press, and dip variations followed by isolation work to failure.', 60, '2026-11-28 15:38:35'),
-(703, 41, 37, 'Week 6: Pull Day - Back/Biceps', 'Strength', 'Weighted pull-ups, barbell rows, and deadlift variations with a biceps finisher superset.', 60, '2026-11-28 15:38:35'),
-(704, 41, 38, 'Week 6: Leg Day - Quads/Hamstrings/Glutes', 'Strength', 'Back squat or front squat as the primary lift, followed by Romanian deadlifts and accessory leg work.', 65, '2026-11-28 15:38:35'),
-(705, 41, 39, 'Week 6: Active Recovery & Mobility', 'Mobility', 'Foam rolling, hip and thoracic mobility work, and light cardio to flush fatigue before the next push.', 20, '2026-11-28 15:38:35'),
-(706, 41, 40, 'Week 6: Upper Body Hypertrophy', 'Strength', 'Moderate-load, high-volume upper body supersets targeting chest, back, and shoulders.', 55, '2026-11-28 15:38:35'),
-(707, 41, 41, 'Week 6: Lower Body & Core', 'Strength', 'Lunges, leg press, and weighted core circuit to close out the training week with volume.', 55, '2026-11-28 15:38:35'),
-(708, 41, 42, 'Week 6: Rest Day', 'Recovery', 'Complete rest. This is where the growth happens - eat, sleep, and let the muscle rebuild.', 10, '2026-11-28 15:38:35'),
-(709, 41, 43, 'Week 7: Push Day - Chest/Shoulders/Triceps', 'Strength', 'Heavy bench press, overhead press, and dip variations followed by isolation work to failure.', 60, '2026-11-28 15:38:35'),
-(710, 41, 44, 'Week 7: Pull Day - Back/Biceps', 'Strength', 'Weighted pull-ups, barbell rows, and deadlift variations with a biceps finisher superset.', 60, '2026-11-28 15:38:35'),
-(711, 41, 45, 'Week 7: Leg Day - Quads/Hamstrings/Glutes', 'Strength', 'Back squat or front squat as the primary lift, followed by Romanian deadlifts and accessory leg work.', 65, '2026-11-28 15:38:35'),
-(712, 41, 46, 'Week 7: Active Recovery & Mobility', 'Mobility', 'Foam rolling, hip and thoracic mobility work, and light cardio to flush fatigue before the next push.', 20, '2026-11-28 15:38:35'),
-(713, 41, 47, 'Week 7: Upper Body Hypertrophy', 'Strength', 'Moderate-load, high-volume upper body supersets targeting chest, back, and shoulders.', 55, '2026-11-28 15:38:35'),
-(714, 41, 48, 'Week 7: Lower Body & Core', 'Strength', 'Lunges, leg press, and weighted core circuit to close out the training week with volume.', 55, '2026-11-28 15:38:35'),
-(715, 41, 49, 'Week 7: Rest Day', 'Recovery', 'Complete rest. This is where the growth happens - eat, sleep, and let the muscle rebuild.', 10, '2026-11-28 15:38:35'),
-(716, 41, 50, 'Week 8: Push Day - Chest/Shoulders/Triceps', 'Strength', 'Heavy bench press, overhead press, and dip variations followed by isolation work to failure.', 60, '2026-11-28 15:38:35'),
-(717, 41, 51, 'Week 8: Pull Day - Back/Biceps', 'Strength', 'Weighted pull-ups, barbell rows, and deadlift variations with a biceps finisher superset.', 60, '2026-11-28 15:38:35'),
-(718, 41, 52, 'Week 8: Leg Day - Quads/Hamstrings/Glutes', 'Strength', 'Back squat or front squat as the primary lift, followed by Romanian deadlifts and accessory leg work.', 65, '2026-11-28 15:38:35'),
-(719, 41, 53, 'Week 8: Active Recovery & Mobility', 'Mobility', 'Foam rolling, hip and thoracic mobility work, and light cardio to flush fatigue before the next push.', 20, '2026-11-28 15:38:35'),
-(720, 41, 54, 'Week 8: Upper Body Hypertrophy', 'Strength', 'Moderate-load, high-volume upper body supersets targeting chest, back, and shoulders.', 55, '2026-11-28 15:38:35'),
-(721, 41, 55, 'Week 8: Lower Body & Core', 'Strength', 'Lunges, leg press, and weighted core circuit to close out the training week with volume.', 55, '2026-11-28 15:38:35'),
-(722, 41, 56, 'Week 8: Rest Day', 'Recovery', 'Complete rest. This is where the growth happens - eat, sleep, and let the muscle rebuild.', 10, '2026-11-28 15:38:35'),
-(723, 42, 1, 'Week 1: Full-Body HIIT Circuit', 'HIIT', '40 seconds work / 20 seconds rest full-body circuit combining squats, push-ups, and mountain climbers.', 30, '2026-11-28 15:38:35'),
-(724, 42, 2, 'Week 1: Steady-State Cardio', 'Cardio', 'Sustained moderate-pace cardio (jog, bike, or row) to build an aerobic base for fat oxidation.', 35, '2026-11-28 15:38:35'),
-(725, 42, 3, 'Week 1: Lower-Body Burner Circuit', 'HIIT', 'Jump squats, lunges, and glute bridges in a fast-paced circuit to spike heart rate and burn calories.', 30, '2026-11-28 15:38:35'),
-(726, 42, 4, 'Week 1: Active Recovery Walk', 'Recovery', 'An easy-paced walk to support recovery while still keeping daily activity levels elevated.', 20, '2026-11-28 15:38:35'),
-(727, 42, 5, 'Week 1: Upper-Body & Core Circuit', 'HIIT', 'Push-ups, plank variations, and battle-rope or band work in a high-intensity superset format.', 30, '2026-11-28 15:38:35'),
-(728, 42, 6, 'Week 1: Interval Sprints', 'Cardio', 'Short, hard sprint intervals with full recovery between rounds to maximize calorie burn.', 25, '2026-11-28 15:38:35'),
-(729, 42, 7, 'Week 1: Rest & Recharge', 'Recovery', 'A full rest day to let the nervous system recover from the week\'s high-intensity work.', 10, '2026-11-28 15:38:35'),
-(730, 42, 8, 'Week 2: Full-Body HIIT Circuit', 'HIIT', '40 seconds work / 20 seconds rest full-body circuit combining squats, push-ups, and mountain climbers.', 30, '2026-11-28 15:38:35'),
-(731, 42, 9, 'Week 2: Steady-State Cardio', 'Cardio', 'Sustained moderate-pace cardio (jog, bike, or row) to build an aerobic base for fat oxidation.', 35, '2026-11-28 15:38:35'),
-(732, 42, 10, 'Week 2: Lower-Body Burner Circuit', 'HIIT', 'Jump squats, lunges, and glute bridges in a fast-paced circuit to spike heart rate and burn calories.', 30, '2026-11-28 15:38:35'),
-(733, 42, 11, 'Week 2: Active Recovery Walk', 'Recovery', 'An easy-paced walk to support recovery while still keeping daily activity levels elevated.', 20, '2026-11-28 15:38:35'),
-(734, 42, 12, 'Week 2: Upper-Body & Core Circuit', 'HIIT', 'Push-ups, plank variations, and battle-rope or band work in a high-intensity superset format.', 30, '2026-11-28 15:38:35'),
-(735, 42, 13, 'Week 2: Interval Sprints', 'Cardio', 'Short, hard sprint intervals with full recovery between rounds to maximize calorie burn.', 25, '2026-11-28 15:38:35'),
-(736, 42, 14, 'Week 2: Rest & Recharge', 'Recovery', 'A full rest day to let the nervous system recover from the week\'s high-intensity work.', 10, '2026-11-28 15:38:35'),
-(737, 43, 1, 'Week 1: Easy Aerobic Base', 'Cardio', 'Low-intensity run, row, or bike session designed to build aerobic base without accumulating fatigue.', 30, '2026-11-28 15:38:35'),
-(738, 43, 2, 'Week 1: Tempo Intervals', 'Cardio', 'Comfortably-hard tempo intervals to push lactate threshold and improve sustained pace.', 25, '2026-11-28 15:38:35'),
-(739, 43, 3, 'Week 1: Cross-Train Session', 'Cardio', 'A change of modality (bike or row) to build fitness while reducing repetitive impact stress.', 35, '2026-11-28 15:38:35'),
-(740, 43, 4, 'Week 1: Mobility & Stretch', 'Mobility', 'Lower-body and hip mobility work to keep joints healthy under increasing training volume.', 20, '2026-11-28 15:38:35'),
-(741, 43, 5, 'Week 1: Long Steady Endurance', 'Cardio', 'An extended steady-pace session to build endurance capacity and mental toughness.', 40, '2026-11-28 15:38:35'),
-(742, 43, 6, 'Week 1: Hill or Resistance Intervals', 'Cardio', 'Uphill or resisted intervals to build power and strength alongside aerobic capacity.', 30, '2026-11-28 15:38:35'),
-(743, 43, 7, 'Week 1: Rest Day', 'Recovery', 'Full rest to allow the cardiovascular system to adapt to the week\'s training load.', 10, '2026-11-28 15:38:35'),
-(744, 43, 8, 'Week 2: Easy Aerobic Base', 'Cardio', 'Low-intensity run, row, or bike session designed to build aerobic base without accumulating fatigue.', 30, '2026-11-28 15:38:35'),
-(745, 43, 9, 'Week 2: Tempo Intervals', 'Cardio', 'Comfortably-hard tempo intervals to push lactate threshold and improve sustained pace.', 25, '2026-11-28 15:38:35'),
-(746, 43, 10, 'Week 2: Cross-Train Session', 'Cardio', 'A change of modality (bike or row) to build fitness while reducing repetitive impact stress.', 35, '2026-11-28 15:38:35'),
-(747, 43, 11, 'Week 2: Mobility & Stretch', 'Mobility', 'Lower-body and hip mobility work to keep joints healthy under increasing training volume.', 20, '2026-11-28 15:38:35'),
-(748, 43, 12, 'Week 2: Long Steady Endurance', 'Cardio', 'An extended steady-pace session to build endurance capacity and mental toughness.', 40, '2026-11-28 15:38:35'),
-(749, 43, 13, 'Week 2: Hill or Resistance Intervals', 'Cardio', 'Uphill or resisted intervals to build power and strength alongside aerobic capacity.', 30, '2026-11-28 15:38:35'),
-(750, 43, 14, 'Week 2: Rest Day', 'Recovery', 'Full rest to allow the cardiovascular system to adapt to the week\'s training load.', 10, '2026-11-28 15:38:35'),
-(751, 43, 15, 'Week 3: Easy Aerobic Base', 'Cardio', 'Low-intensity run, row, or bike session designed to build aerobic base without accumulating fatigue.', 30, '2026-11-28 15:38:35'),
-(752, 43, 16, 'Week 3: Tempo Intervals', 'Cardio', 'Comfortably-hard tempo intervals to push lactate threshold and improve sustained pace.', 25, '2026-11-28 15:38:35'),
-(753, 43, 17, 'Week 3: Cross-Train Session', 'Cardio', 'A change of modality (bike or row) to build fitness while reducing repetitive impact stress.', 35, '2026-11-28 15:38:35'),
-(754, 43, 18, 'Week 3: Mobility & Stretch', 'Mobility', 'Lower-body and hip mobility work to keep joints healthy under increasing training volume.', 20, '2026-11-28 15:38:35'),
-(755, 43, 19, 'Week 3: Long Steady Endurance', 'Cardio', 'An extended steady-pace session to build endurance capacity and mental toughness.', 40, '2026-11-28 15:38:35'),
-(756, 43, 20, 'Week 3: Hill or Resistance Intervals', 'Cardio', 'Uphill or resisted intervals to build power and strength alongside aerobic capacity.', 30, '2026-11-28 15:38:35'),
-(757, 43, 21, 'Week 3: Rest Day', 'Recovery', 'Full rest to allow the cardiovascular system to adapt to the week\'s training load.', 10, '2026-11-28 15:38:35'),
-(758, 43, 22, 'Week 4: Easy Aerobic Base', 'Cardio', 'Low-intensity run, row, or bike session designed to build aerobic base without accumulating fatigue.', 30, '2026-11-28 15:38:35'),
-(759, 43, 23, 'Week 4: Tempo Intervals', 'Cardio', 'Comfortably-hard tempo intervals to push lactate threshold and improve sustained pace.', 25, '2026-11-28 15:38:35'),
-(760, 43, 24, 'Week 4: Cross-Train Session', 'Cardio', 'A change of modality (bike or row) to build fitness while reducing repetitive impact stress.', 35, '2026-11-28 15:38:35');
+(661, 40, 23, 'Week 4: Mobility & Core', 'Mobility', 'Hip, shoulder, and ankle mobility drills paired with a basic anti-rotation core circuit.', 25, '2026-12-05 01:19:25'),
+(662, 40, 24, 'Week 4: Full-Body Strength B', 'Strength', 'Deadlift, overhead press, and pull-up (or assisted row) variations focusing on bracing and bar path.', 45, '2026-12-05 01:19:25'),
+(663, 40, 25, 'Week 4: Active Recovery Walk', 'Recovery', 'A brisk outdoor or treadmill walk to promote blood flow and aid recovery between lifting days.', 30, '2026-12-05 01:19:25'),
+(664, 40, 26, 'Week 4: Full-Body Strength C', 'Strength', 'Front squat, incline press, and single-arm row to round out weekly volume with fresh angles.', 45, '2026-12-05 01:19:25'),
+(665, 40, 27, 'Week 4: Conditioning Circuit', 'Cardio', 'Light kettlebell or bodyweight circuit to build work capacity without interfering with strength gains.', 30, '2026-12-05 01:19:25'),
+(666, 40, 28, 'Week 4: Rest Day', 'Recovery', 'Full rest. Prioritize sleep, hydration, and protein intake to support muscle repair.', 10, '2026-12-05 01:19:25'),
+(667, 41, 1, 'Week 1: Push Day - Chest/Shoulders/Triceps', 'Strength', 'Heavy bench press, overhead press, and dip variations followed by isolation work to failure.', 60, '2026-12-05 01:19:25'),
+(668, 41, 2, 'Week 1: Pull Day - Back/Biceps', 'Strength', 'Weighted pull-ups, barbell rows, and deadlift variations with a biceps finisher superset.', 60, '2026-12-05 01:19:25'),
+(669, 41, 3, 'Week 1: Leg Day - Quads/Hamstrings/Glutes', 'Strength', 'Back squat or front squat as the primary lift, followed by Romanian deadlifts and accessory leg work.', 65, '2026-12-05 01:19:25'),
+(670, 41, 4, 'Week 1: Active Recovery & Mobility', 'Mobility', 'Foam rolling, hip and thoracic mobility work, and light cardio to flush fatigue before the next push.', 20, '2026-12-05 01:19:25'),
+(671, 41, 5, 'Week 1: Upper Body Hypertrophy', 'Strength', 'Moderate-load, high-volume upper body supersets targeting chest, back, and shoulders.', 55, '2026-12-05 01:19:25'),
+(672, 41, 6, 'Week 1: Lower Body & Core', 'Strength', 'Lunges, leg press, and weighted core circuit to close out the training week with volume.', 55, '2026-12-05 01:19:25'),
+(673, 41, 7, 'Week 1: Rest Day', 'Recovery', 'Complete rest. This is where the growth happens - eat, sleep, and let the muscle rebuild.', 10, '2026-12-05 01:19:25'),
+(674, 41, 8, 'Week 2: Push Day - Chest/Shoulders/Triceps', 'Strength', 'Heavy bench press, overhead press, and dip variations followed by isolation work to failure.', 60, '2026-12-05 01:19:25'),
+(675, 41, 9, 'Week 2: Pull Day - Back/Biceps', 'Strength', 'Weighted pull-ups, barbell rows, and deadlift variations with a biceps finisher superset.', 60, '2026-12-05 01:19:25'),
+(676, 41, 10, 'Week 2: Leg Day - Quads/Hamstrings/Glutes', 'Strength', 'Back squat or front squat as the primary lift, followed by Romanian deadlifts and accessory leg work.', 65, '2026-12-05 01:19:25'),
+(677, 41, 11, 'Week 2: Active Recovery & Mobility', 'Mobility', 'Foam rolling, hip and thoracic mobility work, and light cardio to flush fatigue before the next push.', 20, '2026-12-05 01:19:25'),
+(678, 41, 12, 'Week 2: Upper Body Hypertrophy', 'Strength', 'Moderate-load, high-volume upper body supersets targeting chest, back, and shoulders.', 55, '2026-12-05 01:19:25'),
+(679, 41, 13, 'Week 2: Lower Body & Core', 'Strength', 'Lunges, leg press, and weighted core circuit to close out the training week with volume.', 55, '2026-12-05 01:19:25'),
+(680, 41, 14, 'Week 2: Rest Day', 'Recovery', 'Complete rest. This is where the growth happens - eat, sleep, and let the muscle rebuild.', 10, '2026-12-05 01:19:25'),
+(681, 41, 15, 'Week 3: Push Day - Chest/Shoulders/Triceps', 'Strength', 'Heavy bench press, overhead press, and dip variations followed by isolation work to failure.', 60, '2026-12-05 01:19:25'),
+(682, 41, 16, 'Week 3: Pull Day - Back/Biceps', 'Strength', 'Weighted pull-ups, barbell rows, and deadlift variations with a biceps finisher superset.', 60, '2026-12-05 01:19:25'),
+(683, 41, 17, 'Week 3: Leg Day - Quads/Hamstrings/Glutes', 'Strength', 'Back squat or front squat as the primary lift, followed by Romanian deadlifts and accessory leg work.', 65, '2026-12-05 01:19:25'),
+(684, 41, 18, 'Week 3: Active Recovery & Mobility', 'Mobility', 'Foam rolling, hip and thoracic mobility work, and light cardio to flush fatigue before the next push.', 20, '2026-12-05 01:19:25'),
+(685, 41, 19, 'Week 3: Upper Body Hypertrophy', 'Strength', 'Moderate-load, high-volume upper body supersets targeting chest, back, and shoulders.', 55, '2026-12-05 01:19:25'),
+(686, 41, 20, 'Week 3: Lower Body & Core', 'Strength', 'Lunges, leg press, and weighted core circuit to close out the training week with volume.', 55, '2026-12-05 01:19:25'),
+(687, 41, 21, 'Week 3: Rest Day', 'Recovery', 'Complete rest. This is where the growth happens - eat, sleep, and let the muscle rebuild.', 10, '2026-12-05 01:19:25'),
+(688, 41, 22, 'Week 4: Push Day - Chest/Shoulders/Triceps', 'Strength', 'Heavy bench press, overhead press, and dip variations followed by isolation work to failure.', 60, '2026-12-05 01:19:25'),
+(689, 41, 23, 'Week 4: Pull Day - Back/Biceps', 'Strength', 'Weighted pull-ups, barbell rows, and deadlift variations with a biceps finisher superset.', 60, '2026-12-05 01:19:25'),
+(690, 41, 24, 'Week 4: Leg Day - Quads/Hamstrings/Glutes', 'Strength', 'Back squat or front squat as the primary lift, followed by Romanian deadlifts and accessory leg work.', 65, '2026-12-05 01:19:25'),
+(691, 41, 25, 'Week 4: Active Recovery & Mobility', 'Mobility', 'Foam rolling, hip and thoracic mobility work, and light cardio to flush fatigue before the next push.', 20, '2026-12-05 01:19:25'),
+(692, 41, 26, 'Week 4: Upper Body Hypertrophy', 'Strength', 'Moderate-load, high-volume upper body supersets targeting chest, back, and shoulders.', 55, '2026-12-05 01:19:25'),
+(693, 41, 27, 'Week 4: Lower Body & Core', 'Strength', 'Lunges, leg press, and weighted core circuit to close out the training week with volume.', 55, '2026-12-05 01:19:25'),
+(694, 41, 28, 'Week 4: Rest Day', 'Recovery', 'Complete rest. This is where the growth happens - eat, sleep, and let the muscle rebuild.', 10, '2026-12-05 01:19:25'),
+(695, 41, 29, 'Week 5: Push Day - Chest/Shoulders/Triceps', 'Strength', 'Heavy bench press, overhead press, and dip variations followed by isolation work to failure.', 60, '2026-12-05 01:19:25'),
+(696, 41, 30, 'Week 5: Pull Day - Back/Biceps', 'Strength', 'Weighted pull-ups, barbell rows, and deadlift variations with a biceps finisher superset.', 60, '2026-12-05 01:19:25'),
+(697, 41, 31, 'Week 5: Leg Day - Quads/Hamstrings/Glutes', 'Strength', 'Back squat or front squat as the primary lift, followed by Romanian deadlifts and accessory leg work.', 65, '2026-12-05 01:19:25'),
+(698, 41, 32, 'Week 5: Active Recovery & Mobility', 'Mobility', 'Foam rolling, hip and thoracic mobility work, and light cardio to flush fatigue before the next push.', 20, '2026-12-05 01:19:25'),
+(699, 41, 33, 'Week 5: Upper Body Hypertrophy', 'Strength', 'Moderate-load, high-volume upper body supersets targeting chest, back, and shoulders.', 55, '2026-12-05 01:19:25'),
+(700, 41, 34, 'Week 5: Lower Body & Core', 'Strength', 'Lunges, leg press, and weighted core circuit to close out the training week with volume.', 55, '2026-12-05 01:19:25'),
+(701, 41, 35, 'Week 5: Rest Day', 'Recovery', 'Complete rest. This is where the growth happens - eat, sleep, and let the muscle rebuild.', 10, '2026-12-05 01:19:25'),
+(702, 41, 36, 'Week 6: Push Day - Chest/Shoulders/Triceps', 'Strength', 'Heavy bench press, overhead press, and dip variations followed by isolation work to failure.', 60, '2026-12-05 01:19:25'),
+(703, 41, 37, 'Week 6: Pull Day - Back/Biceps', 'Strength', 'Weighted pull-ups, barbell rows, and deadlift variations with a biceps finisher superset.', 60, '2026-12-05 01:19:25'),
+(704, 41, 38, 'Week 6: Leg Day - Quads/Hamstrings/Glutes', 'Strength', 'Back squat or front squat as the primary lift, followed by Romanian deadlifts and accessory leg work.', 65, '2026-12-05 01:19:25'),
+(705, 41, 39, 'Week 6: Active Recovery & Mobility', 'Mobility', 'Foam rolling, hip and thoracic mobility work, and light cardio to flush fatigue before the next push.', 20, '2026-12-05 01:19:25'),
+(706, 41, 40, 'Week 6: Upper Body Hypertrophy', 'Strength', 'Moderate-load, high-volume upper body supersets targeting chest, back, and shoulders.', 55, '2026-12-05 01:19:25'),
+(707, 41, 41, 'Week 6: Lower Body & Core', 'Strength', 'Lunges, leg press, and weighted core circuit to close out the training week with volume.', 55, '2026-12-05 01:19:25'),
+(708, 41, 42, 'Week 6: Rest Day', 'Recovery', 'Complete rest. This is where the growth happens - eat, sleep, and let the muscle rebuild.', 10, '2026-12-05 01:19:25'),
+(709, 41, 43, 'Week 7: Push Day - Chest/Shoulders/Triceps', 'Strength', 'Heavy bench press, overhead press, and dip variations followed by isolation work to failure.', 60, '2026-12-05 01:19:25'),
+(710, 41, 44, 'Week 7: Pull Day - Back/Biceps', 'Strength', 'Weighted pull-ups, barbell rows, and deadlift variations with a biceps finisher superset.', 60, '2026-12-05 01:19:25'),
+(711, 41, 45, 'Week 7: Leg Day - Quads/Hamstrings/Glutes', 'Strength', 'Back squat or front squat as the primary lift, followed by Romanian deadlifts and accessory leg work.', 65, '2026-12-05 01:19:25'),
+(712, 41, 46, 'Week 7: Active Recovery & Mobility', 'Mobility', 'Foam rolling, hip and thoracic mobility work, and light cardio to flush fatigue before the next push.', 20, '2026-12-05 01:19:25'),
+(713, 41, 47, 'Week 7: Upper Body Hypertrophy', 'Strength', 'Moderate-load, high-volume upper body supersets targeting chest, back, and shoulders.', 55, '2026-12-05 01:19:25'),
+(714, 41, 48, 'Week 7: Lower Body & Core', 'Strength', 'Lunges, leg press, and weighted core circuit to close out the training week with volume.', 55, '2026-12-05 01:19:25'),
+(715, 41, 49, 'Week 7: Rest Day', 'Recovery', 'Complete rest. This is where the growth happens - eat, sleep, and let the muscle rebuild.', 10, '2026-12-05 01:19:25'),
+(716, 41, 50, 'Week 8: Push Day - Chest/Shoulders/Triceps', 'Strength', 'Heavy bench press, overhead press, and dip variations followed by isolation work to failure.', 60, '2026-12-05 01:19:25'),
+(717, 41, 51, 'Week 8: Pull Day - Back/Biceps', 'Strength', 'Weighted pull-ups, barbell rows, and deadlift variations with a biceps finisher superset.', 60, '2026-12-05 01:19:25'),
+(718, 41, 52, 'Week 8: Leg Day - Quads/Hamstrings/Glutes', 'Strength', 'Back squat or front squat as the primary lift, followed by Romanian deadlifts and accessory leg work.', 65, '2026-12-05 01:19:25'),
+(719, 41, 53, 'Week 8: Active Recovery & Mobility', 'Mobility', 'Foam rolling, hip and thoracic mobility work, and light cardio to flush fatigue before the next push.', 20, '2026-12-05 01:19:25'),
+(720, 41, 54, 'Week 8: Upper Body Hypertrophy', 'Strength', 'Moderate-load, high-volume upper body supersets targeting chest, back, and shoulders.', 55, '2026-12-05 01:19:25'),
+(721, 41, 55, 'Week 8: Lower Body & Core', 'Strength', 'Lunges, leg press, and weighted core circuit to close out the training week with volume.', 55, '2026-12-05 01:19:25'),
+(722, 41, 56, 'Week 8: Rest Day', 'Recovery', 'Complete rest. This is where the growth happens - eat, sleep, and let the muscle rebuild.', 10, '2026-12-05 01:19:25'),
+(723, 42, 1, 'Week 1: Full-Body HIIT Circuit', 'HIIT', '40 seconds work / 20 seconds rest full-body circuit combining squats, push-ups, and mountain climbers.', 30, '2026-12-05 01:19:25'),
+(724, 42, 2, 'Week 1: Steady-State Cardio', 'Cardio', 'Sustained moderate-pace cardio (jog, bike, or row) to build an aerobic base for fat oxidation.', 35, '2026-12-05 01:19:25'),
+(725, 42, 3, 'Week 1: Lower-Body Burner Circuit', 'HIIT', 'Jump squats, lunges, and glute bridges in a fast-paced circuit to spike heart rate and burn calories.', 30, '2026-12-05 01:19:25'),
+(726, 42, 4, 'Week 1: Active Recovery Walk', 'Recovery', 'An easy-paced walk to support recovery while still keeping daily activity levels elevated.', 20, '2026-12-05 01:19:25'),
+(727, 42, 5, 'Week 1: Upper-Body & Core Circuit', 'HIIT', 'Push-ups, plank variations, and battle-rope or band work in a high-intensity superset format.', 30, '2026-12-05 01:19:25'),
+(728, 42, 6, 'Week 1: Interval Sprints', 'Cardio', 'Short, hard sprint intervals with full recovery between rounds to maximize calorie burn.', 25, '2026-12-05 01:19:25'),
+(729, 42, 7, 'Week 1: Rest & Recharge', 'Recovery', 'A full rest day to let the nervous system recover from the week\'s high-intensity work.', 10, '2026-12-05 01:19:25'),
+(730, 42, 8, 'Week 2: Full-Body HIIT Circuit', 'HIIT', '40 seconds work / 20 seconds rest full-body circuit combining squats, push-ups, and mountain climbers.', 30, '2026-12-05 01:19:25'),
+(731, 42, 9, 'Week 2: Steady-State Cardio', 'Cardio', 'Sustained moderate-pace cardio (jog, bike, or row) to build an aerobic base for fat oxidation.', 35, '2026-12-05 01:19:25'),
+(732, 42, 10, 'Week 2: Lower-Body Burner Circuit', 'HIIT', 'Jump squats, lunges, and glute bridges in a fast-paced circuit to spike heart rate and burn calories.', 30, '2026-12-05 01:19:25'),
+(733, 42, 11, 'Week 2: Active Recovery Walk', 'Recovery', 'An easy-paced walk to support recovery while still keeping daily activity levels elevated.', 20, '2026-12-05 01:19:25'),
+(734, 42, 12, 'Week 2: Upper-Body & Core Circuit', 'HIIT', 'Push-ups, plank variations, and battle-rope or band work in a high-intensity superset format.', 30, '2026-12-05 01:19:25'),
+(735, 42, 13, 'Week 2: Interval Sprints', 'Cardio', 'Short, hard sprint intervals with full recovery between rounds to maximize calorie burn.', 25, '2026-12-05 01:19:25'),
+(736, 42, 14, 'Week 2: Rest & Recharge', 'Recovery', 'A full rest day to let the nervous system recover from the week\'s high-intensity work.', 10, '2026-12-05 01:19:25'),
+(737, 43, 1, 'Week 1: Easy Aerobic Base', 'Cardio', 'Low-intensity run, row, or bike session designed to build aerobic base without accumulating fatigue.', 30, '2026-12-05 01:19:25'),
+(738, 43, 2, 'Week 1: Tempo Intervals', 'Cardio', 'Comfortably-hard tempo intervals to push lactate threshold and improve sustained pace.', 25, '2026-12-05 01:19:25'),
+(739, 43, 3, 'Week 1: Cross-Train Session', 'Cardio', 'A change of modality (bike or row) to build fitness while reducing repetitive impact stress.', 35, '2026-12-05 01:19:25'),
+(740, 43, 4, 'Week 1: Mobility & Stretch', 'Mobility', 'Lower-body and hip mobility work to keep joints healthy under increasing training volume.', 20, '2026-12-05 01:19:25'),
+(741, 43, 5, 'Week 1: Long Steady Endurance', 'Cardio', 'An extended steady-pace session to build endurance capacity and mental toughness.', 40, '2026-12-05 01:19:25'),
+(742, 43, 6, 'Week 1: Hill or Resistance Intervals', 'Cardio', 'Uphill or resisted intervals to build power and strength alongside aerobic capacity.', 30, '2026-12-05 01:19:25'),
+(743, 43, 7, 'Week 1: Rest Day', 'Recovery', 'Full rest to allow the cardiovascular system to adapt to the week\'s training load.', 10, '2026-12-05 01:19:25'),
+(744, 43, 8, 'Week 2: Easy Aerobic Base', 'Cardio', 'Low-intensity run, row, or bike session designed to build aerobic base without accumulating fatigue.', 30, '2026-12-05 01:19:25'),
+(745, 43, 9, 'Week 2: Tempo Intervals', 'Cardio', 'Comfortably-hard tempo intervals to push lactate threshold and improve sustained pace.', 25, '2026-12-05 01:19:25'),
+(746, 43, 10, 'Week 2: Cross-Train Session', 'Cardio', 'A change of modality (bike or row) to build fitness while reducing repetitive impact stress.', 35, '2026-12-05 01:19:25'),
+(747, 43, 11, 'Week 2: Mobility & Stretch', 'Mobility', 'Lower-body and hip mobility work to keep joints healthy under increasing training volume.', 20, '2026-12-05 01:19:25'),
+(748, 43, 12, 'Week 2: Long Steady Endurance', 'Cardio', 'An extended steady-pace session to build endurance capacity and mental toughness.', 40, '2026-12-05 01:19:25'),
+(749, 43, 13, 'Week 2: Hill or Resistance Intervals', 'Cardio', 'Uphill or resisted intervals to build power and strength alongside aerobic capacity.', 30, '2026-12-05 01:19:25'),
+(750, 43, 14, 'Week 2: Rest Day', 'Recovery', 'Full rest to allow the cardiovascular system to adapt to the week\'s training load.', 10, '2026-12-05 01:19:25'),
+(751, 43, 15, 'Week 3: Easy Aerobic Base', 'Cardio', 'Low-intensity run, row, or bike session designed to build aerobic base without accumulating fatigue.', 30, '2026-12-05 01:19:25'),
+(752, 43, 16, 'Week 3: Tempo Intervals', 'Cardio', 'Comfortably-hard tempo intervals to push lactate threshold and improve sustained pace.', 25, '2026-12-05 01:19:25'),
+(753, 43, 17, 'Week 3: Cross-Train Session', 'Cardio', 'A change of modality (bike or row) to build fitness while reducing repetitive impact stress.', 35, '2026-12-05 01:19:25'),
+(754, 43, 18, 'Week 3: Mobility & Stretch', 'Mobility', 'Lower-body and hip mobility work to keep joints healthy under increasing training volume.', 20, '2026-12-05 01:19:25'),
+(755, 43, 19, 'Week 3: Long Steady Endurance', 'Cardio', 'An extended steady-pace session to build endurance capacity and mental toughness.', 40, '2026-12-05 01:19:25'),
+(756, 43, 20, 'Week 3: Hill or Resistance Intervals', 'Cardio', 'Uphill or resisted intervals to build power and strength alongside aerobic capacity.', 30, '2026-12-05 01:19:25'),
+(757, 43, 21, 'Week 3: Rest Day', 'Recovery', 'Full rest to allow the cardiovascular system to adapt to the week\'s training load.', 10, '2026-12-05 01:19:25'),
+(758, 43, 22, 'Week 4: Easy Aerobic Base', 'Cardio', 'Low-intensity run, row, or bike session designed to build aerobic base without accumulating fatigue.', 30, '2026-12-05 01:19:25'),
+(759, 43, 23, 'Week 4: Tempo Intervals', 'Cardio', 'Comfortably-hard tempo intervals to push lactate threshold and improve sustained pace.', 25, '2026-12-05 01:19:25'),
+(760, 43, 24, 'Week 4: Cross-Train Session', 'Cardio', 'A change of modality (bike or row) to build fitness while reducing repetitive impact stress.', 35, '2026-12-05 01:19:25');
 
 INSERT IGNORE INTO `plan_contents` (`id`, `plan_id`, `day_number`, `title`, `activity_type`, `description`, `duration_mins`, `created_at`) VALUES
-(761, 43, 25, 'Week 4: Mobility & Stretch', 'Mobility', 'Lower-body and hip mobility work to keep joints healthy under increasing training volume.', 20, '2026-11-28 15:38:35'),
-(762, 43, 26, 'Week 4: Long Steady Endurance', 'Cardio', 'An extended steady-pace session to build endurance capacity and mental toughness.', 40, '2026-11-28 15:38:35'),
-(763, 43, 27, 'Week 4: Hill or Resistance Intervals', 'Cardio', 'Uphill or resisted intervals to build power and strength alongside aerobic capacity.', 30, '2026-11-28 15:38:35'),
-(764, 43, 28, 'Week 4: Rest Day', 'Recovery', 'Full rest to allow the cardiovascular system to adapt to the week\'s training load.', 10, '2026-11-28 15:38:35'),
-(765, 44, 1, 'Morning Mobility Wake-Up', 'Mobility', 'A gentle full-body flow to open up the joints and get blood flowing before the day starts.', 15, '2026-11-28 15:38:35'),
-(766, 44, 2, 'Hip Opener Flow', 'Mobility', 'Targeted hip flexor, glute, and adductor stretches to counter the effects of prolonged sitting.', 20, '2026-11-28 15:38:35'),
-(767, 44, 3, 'Active Recovery Walk', 'Recovery', 'A relaxed-pace walk paired with deep breathing to promote circulation without adding fatigue.', 30, '2026-11-28 15:38:35'),
-(768, 44, 4, 'Shoulder & Spine Reset', 'Mobility', 'Thoracic rotations and shoulder circles to restore upper-body range of motion.', 18, '2026-11-28 15:38:35'),
-(769, 44, 5, 'Foam Rolling & Breathwork', 'Recovery', 'Self-myofascial release on major muscle groups followed by five minutes of diaphragmatic breathing.', 15, '2026-11-28 15:38:35'),
-(770, 44, 6, 'Full-Body Stretch Flow', 'Mobility', 'A slow, continuous stretch sequence covering every major muscle group.', 25, '2026-11-28 15:38:35'),
-(771, 44, 7, 'Rest & Reflect', 'Recovery', 'A true rest day - light walking only, plus a few minutes reflecting on how your body feels after the week.', 10, '2026-11-28 15:38:35'),
-(772, 45, 1, 'Week 1: Lower Body Flexibility', 'Flexibility', 'Hamstring, quad, and calf stretches held for extended duration to improve lower-body range of motion.', 20, '2026-11-28 15:38:35'),
-(773, 45, 2, 'Week 1: Upper Body & Shoulder Flow', 'Flexibility', 'Chest, shoulder, and thoracic spine stretches to counter rounded-shoulder posture.', 20, '2026-11-28 15:38:35'),
-(774, 45, 3, 'Week 1: Hip & Spine Mobility', 'Flexibility', 'Deep hip openers and spinal rotations to improve everyday movement quality.', 20, '2026-11-28 15:38:35'),
-(775, 45, 4, 'Week 1: Full-Body Stretch Flow', 'Flexibility', 'A continuous, slow-paced stretch sequence covering every major muscle group.', 25, '2026-11-28 15:38:35'),
-(776, 45, 5, 'Week 1: Hamstring & Posterior Chain', 'Flexibility', 'Targeted posterior chain stretches to address tight hamstrings and lower back.', 20, '2026-11-28 15:38:35'),
-(777, 45, 6, 'Week 1: Deep Stretch & Breathwork', 'Flexibility', 'Long-held passive stretches paired with diaphragmatic breathing for a parasympathetic reset.', 25, '2026-11-28 15:38:35'),
-(778, 45, 7, 'Week 1: Rest & Reflect', 'Recovery', 'A light rest day - gentle movement only, plus reflection on flexibility gains so far.', 10, '2026-11-28 15:38:35'),
-(779, 45, 8, 'Week 2: Lower Body Flexibility', 'Flexibility', 'Hamstring, quad, and calf stretches held for extended duration to improve lower-body range of motion.', 20, '2026-11-28 15:38:35'),
-(780, 45, 9, 'Week 2: Upper Body & Shoulder Flow', 'Flexibility', 'Chest, shoulder, and thoracic spine stretches to counter rounded-shoulder posture.', 20, '2026-11-28 15:38:35'),
-(781, 45, 10, 'Week 2: Hip & Spine Mobility', 'Flexibility', 'Deep hip openers and spinal rotations to improve everyday movement quality.', 20, '2026-11-28 15:38:35'),
-(782, 45, 11, 'Week 2: Full-Body Stretch Flow', 'Flexibility', 'A continuous, slow-paced stretch sequence covering every major muscle group.', 25, '2026-11-28 15:38:35'),
-(783, 45, 12, 'Week 2: Hamstring & Posterior Chain', 'Flexibility', 'Targeted posterior chain stretches to address tight hamstrings and lower back.', 20, '2026-11-28 15:38:35'),
-(784, 45, 13, 'Week 2: Deep Stretch & Breathwork', 'Flexibility', 'Long-held passive stretches paired with diaphragmatic breathing for a parasympathetic reset.', 25, '2026-11-28 15:38:35'),
-(785, 45, 14, 'Week 2: Rest & Reflect', 'Recovery', 'A light rest day - gentle movement only, plus reflection on flexibility gains so far.', 10, '2026-11-28 15:38:35');
+(761, 43, 25, 'Week 4: Mobility & Stretch', 'Mobility', 'Lower-body and hip mobility work to keep joints healthy under increasing training volume.', 20, '2026-12-05 01:19:25'),
+(762, 43, 26, 'Week 4: Long Steady Endurance', 'Cardio', 'An extended steady-pace session to build endurance capacity and mental toughness.', 40, '2026-12-05 01:19:25'),
+(763, 43, 27, 'Week 4: Hill or Resistance Intervals', 'Cardio', 'Uphill or resisted intervals to build power and strength alongside aerobic capacity.', 30, '2026-12-05 01:19:25'),
+(764, 43, 28, 'Week 4: Rest Day', 'Recovery', 'Full rest to allow the cardiovascular system to adapt to the week\'s training load.', 10, '2026-12-05 01:19:25'),
+(765, 44, 1, 'Morning Mobility Wake-Up', 'Mobility', 'A gentle full-body flow to open up the joints and get blood flowing before the day starts.', 15, '2026-12-05 01:19:25'),
+(766, 44, 2, 'Hip Opener Flow', 'Mobility', 'Targeted hip flexor, glute, and adductor stretches to counter the effects of prolonged sitting.', 20, '2026-12-05 01:19:25'),
+(767, 44, 3, 'Active Recovery Walk', 'Recovery', 'A relaxed-pace walk paired with deep breathing to promote circulation without adding fatigue.', 30, '2026-12-05 01:19:25'),
+(768, 44, 4, 'Shoulder & Spine Reset', 'Mobility', 'Thoracic rotations and shoulder circles to restore upper-body range of motion.', 18, '2026-12-05 01:19:25'),
+(769, 44, 5, 'Foam Rolling & Breathwork', 'Recovery', 'Self-myofascial release on major muscle groups followed by five minutes of diaphragmatic breathing.', 15, '2026-12-05 01:19:25'),
+(770, 44, 6, 'Full-Body Stretch Flow', 'Mobility', 'A slow, continuous stretch sequence covering every major muscle group.', 25, '2026-12-05 01:19:25'),
+(771, 44, 7, 'Rest & Reflect', 'Recovery', 'A true rest day - light walking only, plus a few minutes reflecting on how your body feels after the week.', 10, '2026-12-05 01:19:25'),
+(772, 45, 1, 'Week 1: Lower Body Flexibility', 'Flexibility', 'Hamstring, quad, and calf stretches held for extended duration to improve lower-body range of motion.', 20, '2026-12-05 01:19:25'),
+(773, 45, 2, 'Week 1: Upper Body & Shoulder Flow', 'Flexibility', 'Chest, shoulder, and thoracic spine stretches to counter rounded-shoulder posture.', 20, '2026-12-05 01:19:25'),
+(774, 45, 3, 'Week 1: Hip & Spine Mobility', 'Flexibility', 'Deep hip openers and spinal rotations to improve everyday movement quality.', 20, '2026-12-05 01:19:25'),
+(775, 45, 4, 'Week 1: Full-Body Stretch Flow', 'Flexibility', 'A continuous, slow-paced stretch sequence covering every major muscle group.', 25, '2026-12-05 01:19:25'),
+(776, 45, 5, 'Week 1: Hamstring & Posterior Chain', 'Flexibility', 'Targeted posterior chain stretches to address tight hamstrings and lower back.', 20, '2026-12-05 01:19:25'),
+(777, 45, 6, 'Week 1: Deep Stretch & Breathwork', 'Flexibility', 'Long-held passive stretches paired with diaphragmatic breathing for a parasympathetic reset.', 25, '2026-12-05 01:19:25'),
+(778, 45, 7, 'Week 1: Rest & Reflect', 'Recovery', 'A light rest day - gentle movement only, plus reflection on flexibility gains so far.', 10, '2026-12-05 01:19:25'),
+(779, 45, 8, 'Week 2: Lower Body Flexibility', 'Flexibility', 'Hamstring, quad, and calf stretches held for extended duration to improve lower-body range of motion.', 20, '2026-12-05 01:19:25'),
+(780, 45, 9, 'Week 2: Upper Body & Shoulder Flow', 'Flexibility', 'Chest, shoulder, and thoracic spine stretches to counter rounded-shoulder posture.', 20, '2026-12-05 01:19:25'),
+(781, 45, 10, 'Week 2: Hip & Spine Mobility', 'Flexibility', 'Deep hip openers and spinal rotations to improve everyday movement quality.', 20, '2026-12-05 01:19:25'),
+(782, 45, 11, 'Week 2: Full-Body Stretch Flow', 'Flexibility', 'A continuous, slow-paced stretch sequence covering every major muscle group.', 25, '2026-12-05 01:19:25'),
+(783, 45, 12, 'Week 2: Hamstring & Posterior Chain', 'Flexibility', 'Targeted posterior chain stretches to address tight hamstrings and lower back.', 20, '2026-12-05 01:19:25'),
+(784, 45, 13, 'Week 2: Deep Stretch & Breathwork', 'Flexibility', 'Long-held passive stretches paired with diaphragmatic breathing for a parasympathetic reset.', 25, '2026-12-05 01:19:25'),
+(785, 45, 14, 'Week 2: Rest & Reflect', 'Recovery', 'A light rest day - gentle movement only, plus reflection on flexibility gains so far.', 10, '2026-12-05 01:19:25');
 
 -- --------------------------------------------------------
 -- Table `plan_exercises`
@@ -3585,30 +3673,30 @@ SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `plans` ADD CONSTRAINT `plans_ibf
 PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
 
 INSERT IGNORE INTO `plans` (`id`, `name`, `title`, `tag`, `intensity`, `duration`, `target_focus`, `price`, `image_seed`, `description`, `duration_days`, `difficulty`, `image_url`, `created_at`, `owner_user_id`, `is_template`, `goal_type`, `rationale`) VALUES
-(40, '', 'Foundations of Strength', 'Strength', 'Beginner', '4 Weeks', 'Full-Body Strength & Power', '0.00', 'foundations', 'Beginner progressive program', 28, NULL, '/plans/foundations-of-strength.jpg', '2026-11-28 15:38:29', NULL, 1, NULL, NULL),
-(41, '', 'Iron Forge Protocol', 'Strength', 'Advanced', '8 Weeks', 'Hypertrophy & Max Strength', '0.00', 'ironforge', 'Advanced 8-week hypertrophy block', 56, NULL, '/plans/iron-forge-protocol.jpg', '2026-11-28 15:38:29', NULL, 1, NULL, NULL),
-(42, '', 'Fat Loss Sprint', 'Fat Loss', 'Moderate', '2 Weeks', 'Fat Loss', '0.00', 'fatloss', 'High-intensity 2-week block', 14, NULL, '/plans/fat-loss-sprint.jpg', '2026-11-28 15:38:29', NULL, 1, NULL, NULL),
-(43, '', 'Cardio Surge', 'Cardio', 'Moderate', '4 Weeks', 'Cardio Endurance', '0.00', 'cardiosurge', '4-week aerobic base', 28, NULL, '/plans/cardio-surge.jpg', '2026-11-28 15:38:29', NULL, 1, NULL, NULL),
-(44, '', 'Mobility Reset', 'Recovery', 'Beginner', '1 Week', 'Recovery', '0.00', 'mobilityreset', '7-day mobility reset', 7, NULL, '/plans/mobility-reset.jpg', '2026-11-28 15:38:29', NULL, 1, NULL, NULL),
-(45, '', 'Total Flexibility Flow', 'Flexibility', 'Beginner', '2 Weeks', 'Flexibility', '0.00', 'flexflow', '2-week flexibility routine', 14, NULL, '/plans/total-flexibility-flow.jpg', '2026-11-28 15:38:29', NULL, 1, NULL, NULL),
-(46, 'Bodyweight Basics', 'Bodyweight Basics', 'Strength', 'Beginner', '4 Weeks', 'Full Body', '0.00', 'bodyweight-basics', 'Build a bodyweight routine with squats, scaled push-ups, bridges and core work. Three training days, two mobility days and two rest days per week.', 28, 'Beginner', '/plans/bodyweight-basics.jpg', '2026-11-28 15:38:29', NULL, 1, NULL, NULL),
-(47, 'Upper Body Foundations', 'Upper Body Foundations', 'Strength', 'Beginner', '4 Weeks', 'Upper Body', '0.00', 'upper-body-foundations', 'Practice pushing and trunk control without weights. Use knee push-ups as needed and keep every repetition controlled.', 28, 'Beginner', '/plans/upper-body-foundations.jpg', '2026-11-28 15:38:29', NULL, 1, NULL, NULL),
-(48, 'Lower Body Builder', 'Lower Body Builder', 'Strength', 'Moderate', '4 Weeks', 'Lower Body', '0.00', 'lower-body-builder', 'Develop leg strength with squats, reverse lunges, glute bridges and calf raises. Alternate training with mobility and rest.', 28, 'Moderate', '/plans/lower-body-builder.jpg', '2026-11-28 15:38:29', NULL, 1, NULL, NULL),
-(49, 'Core Control', 'Core Control', 'Strength', 'Beginner', '2 Weeks', 'Core', '0.00', 'core-control', 'Build trunk stability with dead bugs, bird dogs, planks and side planks. Short sessions emphasize steady breathing and control.', 14, 'Beginner', '/plans/core-control.jpg', '2026-11-28 15:38:29', NULL, 1, NULL, NULL),
-(50, 'Everyday Strength Circuit', 'Everyday Strength Circuit', 'Strength', 'Moderate', '4 Weeks', 'Full Body', '0.00', 'everyday-strength-circuit', 'Repeat a balanced bodyweight circuit three times weekly, with dedicated mobility and rest days between sessions.', 28, 'Moderate', '/plans/everyday-strength-circuit.jpg', '2026-11-28 15:38:29', NULL, 1, NULL, NULL),
-(51, 'Low Impact Cardio Start', 'Low Impact Cardio Start', 'Cardio', 'Beginner', '2 Weeks', 'Cardio Endurance', '0.00', 'low-impact-cardio-start', 'Build an aerobic habit with marching, step jacks, side steps and standing knee lifts. No jumping or equipment required.', 14, 'Beginner', '/plans/low-impact-cardio-start.jpg', '2026-11-28 15:38:29', NULL, 1, NULL, NULL),
-(52, 'Cardio Rhythm', 'Cardio Rhythm', 'Cardio', 'Moderate', '4 Weeks', 'Cardio Endurance', '0.00', 'cardio-rhythm', 'Practice timed bodyweight cardio intervals with recovery between sets. Keep a pace you can maintain throughout the session.', 28, 'Moderate', '/plans/cardio-rhythm.jpg', '2026-11-28 15:38:29', NULL, 1, NULL, NULL),
-(53, 'Steady Movement Habit', 'Steady Movement Habit', 'Cardio', 'Beginner', '4 Weeks', 'Full Body', '0.00', 'steady-movement-habit', 'Establish a regular movement routine with low-impact intervals, gentle mobility and scheduled rest days.', 28, 'Beginner', '/plans/steady-movement-habit.jpg', '2026-11-28 15:38:29', NULL, 1, NULL, NULL),
-(54, 'Full Body Conditioning', 'Full Body Conditioning', 'Fat Loss', 'Moderate', '4 Weeks', 'Full Body', '0.00', 'full-body-conditioning', 'Combine bodyweight strength and timed cardio to support general conditioning. Includes mobility sessions and rest days.', 28, 'Moderate', '/plans/full-body-conditioning.jpg', '2026-11-28 15:38:29', NULL, 1, NULL, NULL),
-(55, 'Quick Conditioning Circuit', 'Quick Conditioning Circuit', 'Fat Loss', 'Moderate', '2 Weeks', 'Full Body', '0.00', 'quick-conditioning-circuit', 'Short strength-and-cardio sessions for a busy schedule. Use controlled repetitions and take the prescribed rest between sets.', 14, 'Moderate', '/plans/quick-conditioning-circuit.jpg', '2026-11-28 15:38:29', NULL, 1, NULL, NULL),
-(56, 'Desk Break Mobility', 'Desk Break Mobility', 'Recovery', 'Beginner', '1 Week', 'Mobility', '0.00', 'desk-break-mobility', 'Gentle cat-cow, hip circles, child pose and breathing sessions for breaks from sitting. Stay within a comfortable range.', 7, 'Beginner', '/plans/desk-break-mobility.jpg', '2026-11-28 15:38:29', NULL, 1, NULL, NULL),
-(57, 'Gentle Recovery Week', 'Gentle Recovery Week', 'Recovery', 'Beginner', '1 Week', 'Recovery', '0.00', 'gentle-recovery-week', 'A week of easy mobility and breathing with two full rest days. Keep the sessions relaxed rather than strenuous.', 7, 'Beginner', '/plans/gentle-recovery-week.jpg', '2026-11-28 15:38:29', NULL, 1, NULL, NULL),
-(58, 'Hip Mobility Practice', 'Hip Mobility Practice', 'Flexibility', 'Beginner', '2 Weeks', 'Lower Body', '0.00', 'hip-mobility-practice', 'Practice comfortable hip and lower-body mobility with controlled stretches. Avoid bouncing and never force the range.', 14, 'Beginner', '/plans/hip-mobility-practice.jpg', '2026-11-28 15:38:29', NULL, 1, NULL, NULL),
-(59, 'Evening Stretch Routine', 'Evening Stretch Routine', 'Flexibility', 'Beginner', '2 Weeks', 'Flexibility', '0.00', 'evening-stretch-routine', 'Wind down with gentle hamstring, calf, hip-flexor and child-pose holds. Includes two rest days per week.', 14, 'Beginner', '/plans/evening-stretch-routine.jpg', '2026-11-28 15:38:29', NULL, 1, NULL, NULL),
-(60, 'Athletic Bodyweight Prep', 'Athletic Bodyweight Prep', 'Strength', 'Moderate', '4 Weeks', 'Full Body', '0.00', 'athletic-bodyweight-prep', 'Build a base of leg strength and trunk control using reverse lunges, squats, shoulder taps and bird dogs.', 28, 'Moderate', '/plans/athletic-bodyweight-prep.jpg', '2026-11-28 15:38:29', NULL, 1, NULL, NULL),
-(61, 'Advanced Strength Builder', 'Advanced Strength Builder', 'Strength', 'Advanced', '4 Weeks', 'Strength', '0.00', 'advanced-strength-builder', 'Unlocked at Level 2. Higher-volume bodyweight strength with tempo work and longer holds. Warm up fully and keep perfect form on every rep.', 28, 'Advanced', NULL, '2026-11-28 15:38:34', NULL, 1, NULL, NULL),
-(62, 'Elite Strength Block', 'Elite Strength Block', 'Strength', 'Extreme', '4 Weeks', 'Strength', '0.00', 'elite-strength-block', 'Unlocked at Level 3. Demanding strength sessions with high volume and slow eccentrics. Stop a set early if your form breaks down.', 28, 'Extreme', NULL, '2026-11-28 15:38:34', NULL, 1, NULL, NULL),
-(63, 'Elite Conditioning', 'Elite Conditioning', 'Performance', 'Extreme', '2 Weeks', 'Performance', '0.00', 'elite-conditioning', 'Unlocked at Level 3. Hard conditioning intervals for experienced trainees. Includes jumping; swap in step-based versions if impact bothers your joints.', 14, 'Extreme', NULL, '2026-11-28 15:38:34', NULL, 1, NULL, NULL);
+(40, '', 'Foundations of Strength', 'Strength', 'Beginner', '4 Weeks', 'Full-Body Strength & Power', '0.00', 'foundations', 'Beginner progressive program', 28, NULL, '/plans/foundations-of-strength.jpg', '2026-12-05 01:19:25', NULL, 1, NULL, NULL),
+(41, '', 'Iron Forge Protocol', 'Strength', 'Advanced', '8 Weeks', 'Hypertrophy & Max Strength', '0.00', 'ironforge', 'Advanced 8-week hypertrophy block', 56, NULL, '/plans/iron-forge-protocol.jpg', '2026-12-05 01:19:25', NULL, 1, NULL, NULL),
+(42, '', 'Fat Loss Sprint', 'Fat Loss', 'Moderate', '2 Weeks', 'Fat Loss', '0.00', 'fatloss', 'High-intensity 2-week block', 14, NULL, '/plans/fat-loss-sprint.jpg', '2026-12-05 01:19:25', NULL, 1, NULL, NULL),
+(43, '', 'Cardio Surge', 'Cardio', 'Moderate', '4 Weeks', 'Cardio Endurance', '0.00', 'cardiosurge', '4-week aerobic base', 28, NULL, '/plans/cardio-surge.jpg', '2026-12-05 01:19:25', NULL, 1, NULL, NULL),
+(44, '', 'Mobility Reset', 'Recovery', 'Beginner', '1 Week', 'Recovery', '0.00', 'mobilityreset', '7-day mobility reset', 7, NULL, '/plans/mobility-reset.jpg', '2026-12-05 01:19:25', NULL, 1, NULL, NULL),
+(45, '', 'Total Flexibility Flow', 'Flexibility', 'Beginner', '2 Weeks', 'Flexibility', '0.00', 'flexflow', '2-week flexibility routine', 14, NULL, '/plans/total-flexibility-flow.jpg', '2026-12-05 01:19:25', NULL, 1, NULL, NULL),
+(46, 'Bodyweight Basics', 'Bodyweight Basics', 'Strength', 'Beginner', '4 Weeks', 'Full Body', '0.00', 'bodyweight-basics', 'Build a bodyweight routine with squats, scaled push-ups, bridges and core work. Three training days, two mobility days and two rest days per week.', 28, 'Beginner', '/plans/bodyweight-basics.jpg', '2026-12-05 01:19:25', NULL, 1, NULL, NULL),
+(47, 'Upper Body Foundations', 'Upper Body Foundations', 'Strength', 'Beginner', '4 Weeks', 'Upper Body', '0.00', 'upper-body-foundations', 'Practice pushing and trunk control without weights. Use knee push-ups as needed and keep every repetition controlled.', 28, 'Beginner', '/plans/upper-body-foundations.jpg', '2026-12-05 01:19:25', NULL, 1, NULL, NULL),
+(48, 'Lower Body Builder', 'Lower Body Builder', 'Strength', 'Moderate', '4 Weeks', 'Lower Body', '0.00', 'lower-body-builder', 'Develop leg strength with squats, reverse lunges, glute bridges and calf raises. Alternate training with mobility and rest.', 28, 'Moderate', '/plans/lower-body-builder.jpg', '2026-12-05 01:19:25', NULL, 1, NULL, NULL),
+(49, 'Core Control', 'Core Control', 'Strength', 'Beginner', '2 Weeks', 'Core', '0.00', 'core-control', 'Build trunk stability with dead bugs, bird dogs, planks and side planks. Short sessions emphasize steady breathing and control.', 14, 'Beginner', '/plans/core-control.jpg', '2026-12-05 01:19:25', NULL, 1, NULL, NULL),
+(50, 'Everyday Strength Circuit', 'Everyday Strength Circuit', 'Strength', 'Moderate', '4 Weeks', 'Full Body', '0.00', 'everyday-strength-circuit', 'Repeat a balanced bodyweight circuit three times weekly, with dedicated mobility and rest days between sessions.', 28, 'Moderate', '/plans/everyday-strength-circuit.jpg', '2026-12-05 01:19:25', NULL, 1, NULL, NULL),
+(51, 'Low Impact Cardio Start', 'Low Impact Cardio Start', 'Cardio', 'Beginner', '2 Weeks', 'Cardio Endurance', '0.00', 'low-impact-cardio-start', 'Build an aerobic habit with marching, step jacks, side steps and standing knee lifts. No jumping or equipment required.', 14, 'Beginner', '/plans/low-impact-cardio-start.jpg', '2026-12-05 01:19:25', NULL, 1, NULL, NULL),
+(52, 'Cardio Rhythm', 'Cardio Rhythm', 'Cardio', 'Moderate', '4 Weeks', 'Cardio Endurance', '0.00', 'cardio-rhythm', 'Practice timed bodyweight cardio intervals with recovery between sets. Keep a pace you can maintain throughout the session.', 28, 'Moderate', '/plans/cardio-rhythm.jpg', '2026-12-05 01:19:25', NULL, 1, NULL, NULL),
+(53, 'Steady Movement Habit', 'Steady Movement Habit', 'Cardio', 'Beginner', '4 Weeks', 'Full Body', '0.00', 'steady-movement-habit', 'Establish a regular movement routine with low-impact intervals, gentle mobility and scheduled rest days.', 28, 'Beginner', '/plans/steady-movement-habit.jpg', '2026-12-05 01:19:25', NULL, 1, NULL, NULL),
+(54, 'Full Body Conditioning', 'Full Body Conditioning', 'Fat Loss', 'Moderate', '4 Weeks', 'Full Body', '0.00', 'full-body-conditioning', 'Combine bodyweight strength and timed cardio to support general conditioning. Includes mobility sessions and rest days.', 28, 'Moderate', '/plans/full-body-conditioning.jpg', '2026-12-05 01:19:25', NULL, 1, NULL, NULL),
+(55, 'Quick Conditioning Circuit', 'Quick Conditioning Circuit', 'Fat Loss', 'Moderate', '2 Weeks', 'Full Body', '0.00', 'quick-conditioning-circuit', 'Short strength-and-cardio sessions for a busy schedule. Use controlled repetitions and take the prescribed rest between sets.', 14, 'Moderate', '/plans/quick-conditioning-circuit.jpg', '2026-12-05 01:19:25', NULL, 1, NULL, NULL),
+(56, 'Desk Break Mobility', 'Desk Break Mobility', 'Recovery', 'Beginner', '1 Week', 'Mobility', '0.00', 'desk-break-mobility', 'Gentle cat-cow, hip circles, child pose and breathing sessions for breaks from sitting. Stay within a comfortable range.', 7, 'Beginner', '/plans/desk-break-mobility.jpg', '2026-12-05 01:19:25', NULL, 1, NULL, NULL),
+(57, 'Gentle Recovery Week', 'Gentle Recovery Week', 'Recovery', 'Beginner', '1 Week', 'Recovery', '0.00', 'gentle-recovery-week', 'A week of easy mobility and breathing with two full rest days. Keep the sessions relaxed rather than strenuous.', 7, 'Beginner', '/plans/gentle-recovery-week.jpg', '2026-12-05 01:19:25', NULL, 1, NULL, NULL),
+(58, 'Hip Mobility Practice', 'Hip Mobility Practice', 'Flexibility', 'Beginner', '2 Weeks', 'Lower Body', '0.00', 'hip-mobility-practice', 'Practice comfortable hip and lower-body mobility with controlled stretches. Avoid bouncing and never force the range.', 14, 'Beginner', '/plans/hip-mobility-practice.jpg', '2026-12-05 01:19:25', NULL, 1, NULL, NULL),
+(59, 'Evening Stretch Routine', 'Evening Stretch Routine', 'Flexibility', 'Beginner', '2 Weeks', 'Flexibility', '0.00', 'evening-stretch-routine', 'Wind down with gentle hamstring, calf, hip-flexor and child-pose holds. Includes two rest days per week.', 14, 'Beginner', '/plans/evening-stretch-routine.jpg', '2026-12-05 01:19:25', NULL, 1, NULL, NULL),
+(60, 'Athletic Bodyweight Prep', 'Athletic Bodyweight Prep', 'Strength', 'Moderate', '4 Weeks', 'Full Body', '0.00', 'athletic-bodyweight-prep', 'Build a base of leg strength and trunk control using reverse lunges, squats, shoulder taps and bird dogs.', 28, 'Moderate', '/plans/athletic-bodyweight-prep.jpg', '2026-12-05 01:19:25', NULL, 1, NULL, NULL),
+(61, 'Advanced Strength Builder', 'Advanced Strength Builder', 'Strength', 'Advanced', '4 Weeks', 'Strength', '0.00', 'advanced-strength-builder', 'Unlocked at Level 2. Higher-volume bodyweight strength with tempo work and longer holds. Warm up fully and keep perfect form on every rep.', 28, 'Advanced', NULL, '2026-12-05 01:19:25', NULL, 1, NULL, NULL),
+(62, 'Elite Strength Block', 'Elite Strength Block', 'Strength', 'Extreme', '4 Weeks', 'Strength', '0.00', 'elite-strength-block', 'Unlocked at Level 3. Demanding strength sessions with high volume and slow eccentrics. Stop a set early if your form breaks down.', 28, 'Extreme', NULL, '2026-12-05 01:19:25', NULL, 1, NULL, NULL),
+(63, 'Elite Conditioning', 'Elite Conditioning', 'Performance', 'Extreme', '2 Weeks', 'Performance', '0.00', 'elite-conditioning', 'Unlocked at Level 3. Hard conditioning intervals for experienced trainees. Includes jumping; swap in step-based versions if impact bothers your joints.', 14, 'Extreme', NULL, '2026-12-05 01:19:25', NULL, 1, NULL, NULL);
 
 -- --------------------------------------------------------
 -- Table `progress_photos`
@@ -3624,8 +3712,8 @@ CREATE TABLE IF NOT EXISTS `progress_photos` (
   `captured_at` datetime DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uniq_progress_photo_row` (`id`),
-  KEY `idx_progress_photos_user` (`user_id`),
   KEY `idx_progress_photos_pose` (`user_id`,`pose`,`captured_at`),
+  KEY `idx_progress_photos_user` (`user_id`),
   CONSTRAINT `progress_photos_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -3673,6 +3761,89 @@ PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_s
 
 -- Add any foreign keys an older `progress_settings` is missing
 SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `progress_settings` ADD CONSTRAINT `fk_progress_settings_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE', 'DO 0') FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = 'progress_settings' AND constraint_name = 'fk_progress_settings_user' AND constraint_type = 'FOREIGN KEY');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+
+-- --------------------------------------------------------
+-- Table `push_deliveries`
+-- --------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `push_deliveries` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `notification_id` int NOT NULL,
+  `subscription_id` int NOT NULL,
+  `status` varchar(12) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `attempts` tinyint NOT NULL DEFAULT '1',
+  `http_status` smallint DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_push_deliveries_notification` (`notification_id`),
+  KEY `idx_push_deliveries_created` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Add any columns an older `push_deliveries` is missing
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `push_deliveries` ADD COLUMN `notification_id` int NOT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'push_deliveries' AND column_name = 'notification_id');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `push_deliveries` ADD COLUMN `subscription_id` int NOT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'push_deliveries' AND column_name = 'subscription_id');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `push_deliveries` ADD COLUMN `status` varchar(12) COLLATE utf8mb4_unicode_ci NOT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'push_deliveries' AND column_name = 'status');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `push_deliveries` ADD COLUMN `attempts` tinyint NOT NULL DEFAULT ''1''', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'push_deliveries' AND column_name = 'attempts');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `push_deliveries` ADD COLUMN `http_status` smallint DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'push_deliveries' AND column_name = 'http_status');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `push_deliveries` ADD COLUMN `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'push_deliveries' AND column_name = 'created_at');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+
+-- --------------------------------------------------------
+-- Table `push_subscriptions`
+-- --------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `push_subscriptions` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `user_id` int NOT NULL,
+  `endpoint_hash` char(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `endpoint` varchar(1024) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `p256dh` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `auth` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `user_agent` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `status` varchar(12) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'active',
+  `failure_count` int NOT NULL DEFAULT '0',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `last_seen_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `last_success_at` datetime DEFAULT NULL,
+  `last_failure_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_push_endpoint` (`endpoint_hash`),
+  KEY `idx_push_user_status` (`user_id`,`status`),
+  CONSTRAINT `fk_push_subscriptions_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Add any columns an older `push_subscriptions` is missing
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `push_subscriptions` ADD COLUMN `user_id` int NOT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'push_subscriptions' AND column_name = 'user_id');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `push_subscriptions` ADD COLUMN `endpoint_hash` char(64) COLLATE utf8mb4_unicode_ci NOT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'push_subscriptions' AND column_name = 'endpoint_hash');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `push_subscriptions` ADD COLUMN `endpoint` varchar(1024) COLLATE utf8mb4_unicode_ci NOT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'push_subscriptions' AND column_name = 'endpoint');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `push_subscriptions` ADD COLUMN `p256dh` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'push_subscriptions' AND column_name = 'p256dh');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `push_subscriptions` ADD COLUMN `auth` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'push_subscriptions' AND column_name = 'auth');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `push_subscriptions` ADD COLUMN `user_agent` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'push_subscriptions' AND column_name = 'user_agent');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `push_subscriptions` ADD COLUMN `status` varchar(12) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT ''active''', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'push_subscriptions' AND column_name = 'status');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `push_subscriptions` ADD COLUMN `failure_count` int NOT NULL DEFAULT ''0''', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'push_subscriptions' AND column_name = 'failure_count');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `push_subscriptions` ADD COLUMN `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'push_subscriptions' AND column_name = 'created_at');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `push_subscriptions` ADD COLUMN `last_seen_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'push_subscriptions' AND column_name = 'last_seen_at');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `push_subscriptions` ADD COLUMN `last_success_at` datetime DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'push_subscriptions' AND column_name = 'last_success_at');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `push_subscriptions` ADD COLUMN `last_failure_at` datetime DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'push_subscriptions' AND column_name = 'last_failure_at');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+
+-- Add any foreign keys an older `push_subscriptions` is missing
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `push_subscriptions` ADD CONSTRAINT `fk_push_subscriptions_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE', 'DO 0') FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = 'push_subscriptions' AND constraint_name = 'fk_push_subscriptions_user' AND constraint_type = 'FOREIGN KEY');
 PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
 
 -- --------------------------------------------------------
@@ -3743,6 +3914,42 @@ PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_s
 
 -- Add any foreign keys an older `reminder_prefs` is missing
 SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `reminder_prefs` ADD CONSTRAINT `reminder_prefs_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE', 'DO 0') FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = 'reminder_prefs' AND constraint_name = 'reminder_prefs_user_fk' AND constraint_type = 'FOREIGN KEY');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+
+-- --------------------------------------------------------
+-- Table `sleep_logs`
+-- --------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `sleep_logs` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `user_id` int NOT NULL,
+  `sleep_duration` int DEFAULT NULL,
+  `sleep_quality` int DEFAULT NULL,
+  `recovery_score` int DEFAULT NULL,
+  `water_intake_ml` int DEFAULT NULL,
+  `recorded_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_recorded_at` (`recorded_at`),
+  KEY `idx_user_id` (`user_id`),
+  KEY `idx_user_recorded` (`user_id`,`recorded_at`),
+  CONSTRAINT `sleep_logs_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Add any columns an older `sleep_logs` is missing
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `sleep_logs` ADD COLUMN `user_id` int NOT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'sleep_logs' AND column_name = 'user_id');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `sleep_logs` ADD COLUMN `sleep_duration` int DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'sleep_logs' AND column_name = 'sleep_duration');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `sleep_logs` ADD COLUMN `sleep_quality` int DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'sleep_logs' AND column_name = 'sleep_quality');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `sleep_logs` ADD COLUMN `recovery_score` int DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'sleep_logs' AND column_name = 'recovery_score');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `sleep_logs` ADD COLUMN `water_intake_ml` int DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'sleep_logs' AND column_name = 'water_intake_ml');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `sleep_logs` ADD COLUMN `recorded_at` datetime DEFAULT CURRENT_TIMESTAMP', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'sleep_logs' AND column_name = 'recorded_at');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+
+-- Add any foreign keys an older `sleep_logs` is missing
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `sleep_logs` ADD CONSTRAINT `sleep_logs_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE', 'DO 0') FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = 'sleep_logs' AND constraint_name = 'sleep_logs_ibfk_1' AND constraint_type = 'FOREIGN KEY');
 PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
 
 -- --------------------------------------------------------
@@ -3856,24 +4063,24 @@ PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_s
 CREATE TABLE IF NOT EXISTS `user_nutrient_goals` (
   `id` int NOT NULL AUTO_INCREMENT,
   `user_id` int NOT NULL,
-  `nutrient` varchar(40) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'PROTEIN, CARBOHYDRATES, FAT, TRANS_FAT, SATURATED_FAT, POLYUNSATURATED_FAT, MONOUNSATURATED_FAT',
-  `target_value` decimal(10,2) DEFAULT NULL COMMENT 'user goal amount (e.g. grams)',
+  `nutrient` varchar(40) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `target_value` decimal(10,2) DEFAULT NULL,
   `is_active` tinyint(1) DEFAULT '1',
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
   `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_user_nutrient` (`user_id`,`nutrient`),
-  KEY `idx_user_id` (`user_id`),
   KEY `idx_user_active` (`user_id`,`is_active`),
+  KEY `idx_user_id` (`user_id`),
   CONSTRAINT `fk_nutrient_goals_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Add any columns an older `user_nutrient_goals` is missing
 SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `user_nutrient_goals` ADD COLUMN `user_id` int NOT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'user_nutrient_goals' AND column_name = 'user_id');
 PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
-SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `user_nutrient_goals` ADD COLUMN `nutrient` varchar(40) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT ''PROTEIN, CARBOHYDRATES, FAT, TRANS_FAT, SATURATED_FAT, POLYUNSATURATED_FAT, MONOUNSATURATED_FAT''', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'user_nutrient_goals' AND column_name = 'nutrient');
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `user_nutrient_goals` ADD COLUMN `nutrient` varchar(40) COLLATE utf8mb4_unicode_ci NOT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'user_nutrient_goals' AND column_name = 'nutrient');
 PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
-SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `user_nutrient_goals` ADD COLUMN `target_value` decimal(10,2) DEFAULT NULL COMMENT ''user goal amount (e.g. grams)''', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'user_nutrient_goals' AND column_name = 'target_value');
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `user_nutrient_goals` ADD COLUMN `target_value` decimal(10,2) DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'user_nutrient_goals' AND column_name = 'target_value');
 PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
 SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `user_nutrient_goals` ADD COLUMN `is_active` tinyint(1) DEFAULT ''1''', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'user_nutrient_goals' AND column_name = 'is_active');
 PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
@@ -3899,9 +4106,9 @@ CREATE TABLE IF NOT EXISTS `user_plan_progress` (
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `unique_user_plan_day` (`user_id`,`plan_id`,`day_number`),
-  KEY `idx_user_id` (`user_id`),
-  KEY `idx_plan_id` (`plan_id`),
   KEY `idx_is_completed` (`is_completed`),
+  KEY `idx_plan_id` (`plan_id`),
+  KEY `idx_user_id` (`user_id`),
   CONSTRAINT `user_plan_progress_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   CONSTRAINT `user_plan_progress_ibfk_2` FOREIGN KEY (`plan_id`) REFERENCES `plans` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -3936,8 +4143,8 @@ CREATE TABLE IF NOT EXISTS `user_plans` (
   `enrolled_at` datetime DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `unique_user_plan` (`user_id`,`plan_id`),
-  KEY `idx_user_id` (`user_id`),
   KEY `idx_plan_id` (`plan_id`),
+  KEY `idx_user_id` (`user_id`),
   CONSTRAINT `user_plans_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   CONSTRAINT `user_plans_ibfk_2` FOREIGN KEY (`plan_id`) REFERENCES `plans` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -4013,10 +4220,10 @@ CREATE TABLE IF NOT EXISTS `user_sessions` (
   `device_id` char(36) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uniq_user_device_id` (`user_id`,`device_id`),
-  KEY `idx_user_id` (`user_id`),
-  KEY `idx_is_current` (`is_current`),
   KEY `idx_created_at` (`created_at`),
+  KEY `idx_is_current` (`is_current`),
   KEY `idx_user_current_created` (`user_id`,`is_current`,`created_at`),
+  KEY `idx_user_id` (`user_id`),
   CONSTRAINT `user_sessions_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -4099,14 +4306,14 @@ CREATE TABLE IF NOT EXISTS `users` (
   `role` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'member',
   `token_version` int NOT NULL DEFAULT '0',
   `access_group_id` int DEFAULT NULL,
-  `password_weak` tinyint(1) DEFAULT NULL,
   `progression_level` tinyint unsigned NOT NULL DEFAULT '1',
   `progression_seen` tinyint unsigned NOT NULL DEFAULT '1',
+  `password_weak` tinyint(1) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `email` (`email`),
   UNIQUE KEY `uq_users_phone` (`phone`),
-  KEY `idx_email` (`email`),
   KEY `idx_created_at` (`created_at`),
+  KEY `idx_email` (`email`),
   KEY `idx_users_access_group` (`access_group_id`),
   CONSTRAINT `users_access_group_fk` FOREIGN KEY (`access_group_id`) REFERENCES `access_groups` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -4148,19 +4355,19 @@ SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `users` ADD COLUMN `token_version
 PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
 SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `users` ADD COLUMN `access_group_id` int DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'users' AND column_name = 'access_group_id');
 PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
-SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `users` ADD COLUMN `password_weak` tinyint(1) DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'users' AND column_name = 'password_weak');
-PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
 SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `users` ADD COLUMN `progression_level` tinyint unsigned NOT NULL DEFAULT ''1''', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'users' AND column_name = 'progression_level');
 PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
 SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `users` ADD COLUMN `progression_seen` tinyint unsigned NOT NULL DEFAULT ''1''', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'users' AND column_name = 'progression_seen');
+PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `users` ADD COLUMN `password_weak` tinyint(1) DEFAULT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'users' AND column_name = 'password_weak');
 PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
 
 -- Add any foreign keys an older `users` is missing
 SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE `users` ADD CONSTRAINT `users_access_group_fk` FOREIGN KEY (`access_group_id`) REFERENCES `access_groups` (`id`) ON DELETE SET NULL', 'DO 0') FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = 'users' AND constraint_name = 'users_access_group_fk' AND constraint_type = 'FOREIGN KEY');
 PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_stmt;
 
-INSERT IGNORE INTO `users` (`id`, `name`, `email`, `phone`, `phone_verified_at`, `password`, `fitness_goal`, `avatar_url`, `is_online`, `created_at`, `updated_at`, `is_verified`, `onboarding_completed`, `accepted_terms_at`, `accepted_terms_version`, `status`, `role`, `token_version`, `access_group_id`, `password_weak`, `progression_level`, `progression_seen`) VALUES
-(1, 'Vitalis Admin', 'admin@gmail.com', NULL, NULL, '$2b$10$nRmo/jnklbzPAdBuIFRqJu3b69VdhC6yyiFWq0gDc9wkg1agFnJU6', NULL, NULL, 0, '2026-11-28 15:38:30', '2026-11-28 15:38:30', 1, 1, '2026-11-28 15:38:30', '1.0', 'active', 'admin', 0, NULL, NULL, 1, 1);
+INSERT IGNORE INTO `users` (`id`, `name`, `email`, `phone`, `phone_verified_at`, `password`, `fitness_goal`, `avatar_url`, `is_online`, `created_at`, `updated_at`, `is_verified`, `onboarding_completed`, `accepted_terms_at`, `accepted_terms_version`, `status`, `role`, `token_version`, `access_group_id`, `progression_level`, `progression_seen`, `password_weak`) VALUES
+(1, 'Vitalis Admin', 'admin@gmail.com', NULL, NULL, '$2b$10$nRmo/jnklbzPAdBuIFRqJu3b69VdhC6yyiFWq0gDc9wkg1agFnJU6', NULL, NULL, 0, '2026-12-05 01:19:25', '2026-12-05 01:19:25', 1, 1, '2026-12-05 01:19:25', '1.0', 'active', 'admin', 0, NULL, 1, 1, NULL);
 
 -- --------------------------------------------------------
 -- Table `workout_logs`
@@ -4183,9 +4390,9 @@ CREATE TABLE IF NOT EXISTS `workout_logs` (
   `form_score` tinyint unsigned DEFAULT NULL,
   `local_date` date DEFAULT NULL,
   PRIMARY KEY (`id`),
-  KEY `idx_user_id` (`user_id`),
-  KEY `idx_status` (`status`),
   KEY `idx_start_time` (`start_time`),
+  KEY `idx_status` (`status`),
+  KEY `idx_user_id` (`user_id`),
   KEY `idx_user_status_start` (`user_id`,`status`,`start_time`),
   KEY `idx_workout_logs_user_local_date` (`user_id`,`local_date`),
   CONSTRAINT `workout_logs_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
@@ -4277,4 +4484,4 @@ PREPARE vitalis_stmt FROM @s; EXECUTE vitalis_stmt; DEALLOCATE PREPARE vitalis_s
 SET SQL_MODE = @OLD_SQL_MODE;
 SET FOREIGN_KEY_CHECKS = 1;
 
--- Done. Tables: 44 + _migrations. Seeded: _migrations (64), food_catalog (190), plan_contents (525), plan_exercises (1522), plans (24), users (1).
+-- Done. Tables: 50 + _prisma_migrations. Seeded: _prisma_migrations (3), food_catalog (190), plan_contents (525), plan_exercises (1522), plans (24), users (1).

@@ -1,14 +1,7 @@
 // Workout logs — thin controller. Logic + DB live in services/workoutLogs.service.js.
 const workoutService = require('../services/workoutLogs.service');
 
-function parseLogId(req, res) {
-  const logId = parseInt(req.params.id, 10);
-  if (!Number.isInteger(logId) || logId <= 0) {
-    res.status(400).json({ error: 'Invalid workout id' });
-    return null;
-  }
-  return logId;
-}
+// Request validation: validations/workoutLogs.schema.js (applied in workoutLogs.routes.js).
 
 async function poststart(req, res, next) {
   try {
@@ -29,23 +22,10 @@ async function poststart(req, res, next) {
 
 async function patchIdEnd(req, res, next) {
   try {
-    const logId = parseLogId(req, res);
-    if (logId === null) return undefined;
-    const { status = 'completed', rep_count = 0, sets, form_score } = req.body || {};
-    if (!workoutService.VALID_END_STATUS.includes(status)) {
-      return res
-        .status(400)
-        .json({ error: `status must be one of: ${workoutService.VALID_END_STATUS.join(', ')}` });
-    }
-    const reps = Number(rep_count);
-    if (!Number.isInteger(reps) || reps < 0 || reps > 100000) {
-      return res.status(400).json({ error: 'rep_count must be an integer 0–100000' });
-    }
-    // Revision #4: camera technique score (optional; null = no pose data).
-    const form = form_score === undefined || form_score === null ? null : Number(form_score);
-    if (form !== null && (!Number.isInteger(form) || form < 0 || form > 100)) {
-      return res.status(400).json({ error: 'form_score must be an integer 0–100' });
-    }
+    const logId = req.params.id; // validated positive int
+    // Validated by endWorkoutSchema: status, rep_count (default 0), optional camera form_score.
+    const { status, rep_count: reps, sets, form_score } = req.body;
+    const form = form_score ?? null; // Revision #4: null = no pose data
     try {
       const result = await workoutService.endWorkout(req.user.id, logId, status, reps, sets, form);
       if (result.outcome === 'not_found') return res.status(404).json({ error: 'Log not found' });
@@ -62,8 +42,7 @@ async function patchIdEnd(req, res, next) {
 // POST /:id/pause and /:id/resume — freeze the wall clock on an active session.
 async function postPause(req, res, next) {
   try {
-    const logId = parseLogId(req, res);
-    if (logId === null) return undefined;
+    const logId = req.params.id; // validated positive int
     const result = await workoutService.pauseWorkout(req.user.id, logId);
     if (result.outcome === 'not_found') return res.status(404).json({ error: 'Log not found' });
     if (result.outcome === 'conflict') return res.status(409).json({ error: `Already ${result.status}` });
@@ -75,8 +54,7 @@ async function postPause(req, res, next) {
 
 async function postResume(req, res, next) {
   try {
-    const logId = parseLogId(req, res);
-    if (logId === null) return undefined;
+    const logId = req.params.id; // validated positive int
     const result = await workoutService.resumeWorkout(req.user.id, logId);
     if (result.outcome === 'not_found') return res.status(404).json({ error: 'Log not found' });
     if (result.outcome === 'conflict') return res.status(409).json({ error: `Already ${result.status}` });
@@ -89,8 +67,7 @@ async function postResume(req, res, next) {
 // PATCH /:id/feedback — post-workout self-report (rating 1–5 + optional note).
 async function patchFeedback(req, res, next) {
   try {
-    const logId = parseLogId(req, res);
-    if (logId === null) return undefined;
+    const logId = req.params.id; // validated positive int
     const { difficulty_rating, session_notes } = req.body || {};
     try {
       const result = await workoutService.updateFeedback(req.user.id, logId, {
@@ -109,8 +86,7 @@ async function patchFeedback(req, res, next) {
 // GET /:id — session detail with parsed set rows.
 async function getId(req, res, next) {
   try {
-    const logId = parseLogId(req, res);
-    if (logId === null) return undefined;
+    const logId = req.params.id; // validated positive int
     const log = await workoutService.getWorkoutDetail(req.user.id, logId);
     if (!log) return res.status(404).json({ error: 'Log not found' });
     res.json({ log });

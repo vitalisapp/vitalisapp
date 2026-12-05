@@ -8,13 +8,17 @@ const { exerciseGuide } = require('../../src/utils/workoutRecommender');
 const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
 
 function seededExerciseNames() {
-  const dirs = [path.join(__dirname, '../../migrations'), path.join(__dirname, '../../src/db/seeds')];
+  const migrations = path.join(__dirname, '../../prisma/migrations');
+  const seeds = path.join(__dirname, '../../src/db/seeds');
+  const files = [
+    ...fs.readdirSync(migrations, { withFileTypes: true })
+      .filter((d) => d.isDirectory()).map((d) => path.join(migrations, d.name, 'migration.sql')),
+    ...fs.readdirSync(seeds).filter((x) => x.endsWith('.sql')).map((x) => path.join(seeds, x)),
+  ];
   const names = new Set();
-  for (const dir of dirs) {
-    for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.sql'))) {
-      const sql = fs.readFileSync(path.join(dir, f), 'utf8');
-      for (const m of sql.matchAll(/AS exercise_order, '([^']+)' AS exercise_name/g)) names.add(m[1]);
-    }
+  for (const f of files) {
+    const sql = fs.readFileSync(f, 'utf8');
+    for (const m of sql.matchAll(/AS exercise_order, '([^']+)' AS exercise_name/g)) names.add(m[1]);
   }
   return [...names];
 }

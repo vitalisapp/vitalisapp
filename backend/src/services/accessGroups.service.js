@@ -1,5 +1,5 @@
 // Access groups — admin-generated QR codes for designated groups (evaluators,
-// panel, Day 1 testers, …). See migrations/048_access_groups.sql.
+// panel, Day 1 testers, …). See prisma/migrations/0_init (access_groups).
 //
 // Admin functions assume `verifyUser, requireAdmin` already ran. The public
 // helpers (resolvePublic, tagUser) are fail-soft: if the migration has not run

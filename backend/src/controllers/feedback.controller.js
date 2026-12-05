@@ -4,21 +4,8 @@ const { mailConfigured } = require("../config/mailer");
 
 async function post(req, res, next) {
   try {
-    const { name, email, message } = req.body || {};
-
-    // VALIDATION (trim-first so whitespace-only is rejected)
-    const tName = typeof name === "string" ? name.trim() : "";
-    const tEmail = typeof email === "string" ? email.trim() : "";
-    const tMessage = typeof message === "string" ? message.trim() : "";
-    if (!tName || !tEmail || !tMessage) {
-      return res.status(400).json({ error: "All fields are required." });
-    }
-    if (tName.length > 100 || tEmail.length > 254 || tMessage.length > 5000) {
-      return res.status(400).json({ error: "Feedback fields too long." });
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(tEmail)) {
-      return res.status(400).json({ error: "Invalid email address." });
-    }
+    // Trimmed and validated by feedbackSchema (validations/feedback.schema.js).
+    const { name: tName, email: tEmail, message: tMessage } = req.body;
 
     const recipient = process.env.RECEIVER_EMAIL || process.env.FEEDBACK_EMAIL;
     if (!mailConfigured() || !recipient) {

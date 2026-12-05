@@ -2,8 +2,8 @@
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 
-const community = require('../../src/controllers/community.controller');
-const settings = require('../../src/controllers/settings.controller');
+const community = require('../../src/validations/community.schema');
+const settings = require('../../src/validations/settings.schema');
 
 describe('community.createPostSchema', () => {
   it('accepts valid post', () => {
@@ -41,16 +41,16 @@ describe('community.createCommentSchema', () => {
   });
 });
 
-describe('community.paginationSchema', () => {
+describe('community.listQuerySchema', () => {
   it('defaults limit 20 / offset 0', () => {
-    const r = community.paginationSchema.safeParse({});
+    const r = community.listQuerySchema.safeParse({});
     assert.equal(r.success, true);
     assert.equal(r.data.limit, 20);
     assert.equal(r.data.offset, 0);
   });
 
   it('rejects limit over 50', () => {
-    assert.equal(community.paginationSchema.safeParse({ limit: 200 }).success, false);
+    assert.equal(community.listQuerySchema.safeParse({ limit: 200 }).success, false);
   });
 });
 

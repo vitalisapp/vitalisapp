@@ -6,6 +6,7 @@ import PageHeader from '../../../../components/app/PageHeader.jsx';
 import Icon from '../../../../components/Icon.jsx';
 import { useAuth } from '../../../../hooks/useAuth.jsx';
 import { apiGet, apiFetch } from '../../../../lib/apiClient.js';
+import { useNotificationStream } from '../../../../context/NotificationStream.jsx';
 import { useToastStore } from '../../../../stores/toastStore.js';
 import ErrorState from '../../../../components/feedback/ErrorState.jsx';
 import { NotificationCard, NotificationEmpty, NotificationSkeleton } from '../components/NotificationParts.jsx';
@@ -58,6 +59,11 @@ const Notifications = ({ embedded = false }) => {
 
   // Initial data fetch: setState runs in the async callback, not the effect body.
   useEffect(() => { load(); }, [load]);
+
+  // Stay current without a refresh: new notification, read in another tab, or reconnect.
+  const { subscribe, subscribeSync } = useNotificationStream();
+  useEffect(() => subscribe(() => { load(); }), [subscribe, load]);
+  useEffect(() => subscribeSync(() => { load(); }), [subscribeSync, load]);
 
   const markRead = async (id) => {
     try {

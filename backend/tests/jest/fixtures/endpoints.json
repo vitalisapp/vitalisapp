@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-26T04:50:27.761Z",
-  "total": 177,
+  "generatedAt": "2026-12-05T01:21:55.379Z",
+  "total": 185,
   "endpoints": [
     {
       "id": "DELETE /api/activity/:id",
@@ -12,7 +12,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -38,7 +38,7 @@
       "requireAdmin": true,
       "requireMember": false,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -51,7 +51,7 @@
       "requireAdmin": true,
       "requireMember": false,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -64,7 +64,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -77,7 +77,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -90,7 +90,7 @@
       "requireAdmin": false,
       "requireMember": false,
       "requireOwner": true,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -103,7 +103,7 @@
       "requireAdmin": false,
       "requireMember": false,
       "requireOwner": true,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -116,7 +116,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -194,7 +194,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": false
     },
     {
@@ -350,7 +350,7 @@
       "requireAdmin": true,
       "requireMember": false,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -441,7 +441,7 @@
       "requireAdmin": false,
       "requireMember": false,
       "requireOwner": true,
-      "validation": false,
+      "validation": true,
       "rateLimited": false
     },
     {
@@ -454,7 +454,7 @@
       "requireAdmin": false,
       "requireMember": false,
       "requireOwner": true,
-      "validation": false,
+      "validation": true,
       "rateLimited": false
     },
     {
@@ -506,7 +506,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": false
     },
     {
@@ -519,7 +519,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": true,
-      "validation": false,
+      "validation": true,
       "rateLimited": false
     },
     {
@@ -571,7 +571,7 @@
       "requireAdmin": false,
       "requireMember": false,
       "requireOwner": true,
-      "validation": false,
+      "validation": true,
       "rateLimited": false
     },
     {
@@ -597,7 +597,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": true,
-      "validation": false,
+      "validation": true,
       "rateLimited": false
     },
     {
@@ -610,7 +610,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": false
     },
     {
@@ -623,7 +623,7 @@
       "requireAdmin": false,
       "requireMember": false,
       "requireOwner": true,
-      "validation": false,
+      "validation": true,
       "rateLimited": false
     },
     {
@@ -662,7 +662,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": true,
-      "validation": false,
+      "validation": true,
       "rateLimited": false
     },
     {
@@ -688,7 +688,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": true,
-      "validation": false,
+      "validation": true,
       "rateLimited": false
     },
     {
@@ -701,6 +701,45 @@
       "requireAdmin": false,
       "requireMember": false,
       "requireOwner": true,
+      "validation": false,
+      "rateLimited": false
+    },
+    {
+      "id": "GET /api/notifications/history",
+      "method": "GET",
+      "path": "/api/notifications/history",
+      "module": "notification",
+      "source": "src\\routes\\notification.routes.js",
+      "auth": true,
+      "requireAdmin": false,
+      "requireMember": false,
+      "requireOwner": false,
+      "validation": true,
+      "rateLimited": false
+    },
+    {
+      "id": "GET /api/notifications/preferences",
+      "method": "GET",
+      "path": "/api/notifications/preferences",
+      "module": "notification",
+      "source": "src\\routes\\notification.routes.js",
+      "auth": true,
+      "requireAdmin": false,
+      "requireMember": false,
+      "requireOwner": false,
+      "validation": false,
+      "rateLimited": false
+    },
+    {
+      "id": "GET /api/notifications/push/config",
+      "method": "GET",
+      "path": "/api/notifications/push/config",
+      "module": "notification",
+      "source": "src\\routes\\notification.routes.js",
+      "auth": true,
+      "requireAdmin": false,
+      "requireMember": false,
+      "requireOwner": false,
       "validation": false,
       "rateLimited": false
     },
@@ -718,6 +757,19 @@
       "rateLimited": false
     },
     {
+      "id": "GET /api/notifications/unread-count",
+      "method": "GET",
+      "path": "/api/notifications/unread-count",
+      "module": "notification",
+      "source": "src\\routes\\notification.routes.js",
+      "auth": true,
+      "requireAdmin": false,
+      "requireMember": false,
+      "requireOwner": false,
+      "validation": false,
+      "rateLimited": false
+    },
+    {
       "id": "GET /api/nutrient-goals/:userId",
       "method": "GET",
       "path": "/api/nutrient-goals/:userId",
@@ -727,7 +779,7 @@
       "requireAdmin": false,
       "requireMember": false,
       "requireOwner": true,
-      "validation": false,
+      "validation": true,
       "rateLimited": false
     },
     {
@@ -753,7 +805,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": false
     },
     {
@@ -779,7 +831,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": false
     },
     {
@@ -805,7 +857,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": true,
-      "validation": false,
+      "validation": true,
       "rateLimited": false
     },
     {
@@ -818,7 +870,7 @@
       "requireAdmin": false,
       "requireMember": false,
       "requireOwner": true,
-      "validation": false,
+      "validation": true,
       "rateLimited": false
     },
     {
@@ -1117,7 +1169,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": false
     },
     {
@@ -1156,7 +1208,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": false
     },
     {
@@ -1221,7 +1273,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -1260,7 +1312,7 @@
       "requireAdmin": false,
       "requireMember": false,
       "requireOwner": true,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -1273,7 +1325,7 @@
       "requireAdmin": false,
       "requireMember": false,
       "requireOwner": true,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -1299,7 +1351,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": false
     },
     {
@@ -1312,7 +1364,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": false
     },
     {
@@ -1325,7 +1377,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -1338,7 +1390,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -1364,7 +1416,7 @@
       "requireAdmin": true,
       "requireMember": false,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -1377,7 +1429,7 @@
       "requireAdmin": true,
       "requireMember": false,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -1390,7 +1442,7 @@
       "requireAdmin": true,
       "requireMember": false,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -1403,7 +1455,7 @@
       "requireAdmin": true,
       "requireMember": false,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -1650,7 +1702,7 @@
       "requireAdmin": false,
       "requireMember": false,
       "requireOwner": true,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -1663,7 +1715,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -1728,7 +1780,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -1741,7 +1793,7 @@
       "requireAdmin": false,
       "requireMember": false,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -1754,7 +1806,7 @@
       "requireAdmin": false,
       "requireMember": false,
       "requireOwner": true,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -1767,7 +1819,7 @@
       "requireAdmin": false,
       "requireMember": false,
       "requireOwner": true,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -1845,7 +1897,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -1858,7 +1910,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -1871,7 +1923,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -1884,7 +1936,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -1897,7 +1949,7 @@
       "requireAdmin": false,
       "requireMember": false,
       "requireOwner": true,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -1910,7 +1962,7 @@
       "requireAdmin": false,
       "requireMember": false,
       "requireOwner": true,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -1923,7 +1975,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": true,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -1936,7 +1988,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -1953,6 +2005,45 @@
       "rateLimited": true
     },
     {
+      "id": "POST /api/notifications/push/subscribe",
+      "method": "POST",
+      "path": "/api/notifications/push/subscribe",
+      "module": "notification",
+      "source": "src\\routes\\notification.routes.js",
+      "auth": true,
+      "requireAdmin": false,
+      "requireMember": false,
+      "requireOwner": false,
+      "validation": true,
+      "rateLimited": true
+    },
+    {
+      "id": "POST /api/notifications/push/test",
+      "method": "POST",
+      "path": "/api/notifications/push/test",
+      "module": "notification",
+      "source": "src\\routes\\notification.routes.js",
+      "auth": true,
+      "requireAdmin": false,
+      "requireMember": false,
+      "requireOwner": false,
+      "validation": false,
+      "rateLimited": true
+    },
+    {
+      "id": "POST /api/notifications/push/unsubscribe",
+      "method": "POST",
+      "path": "/api/notifications/push/unsubscribe",
+      "module": "notification",
+      "source": "src\\routes\\notification.routes.js",
+      "auth": true,
+      "requireAdmin": false,
+      "requireMember": false,
+      "requireOwner": false,
+      "validation": true,
+      "rateLimited": true
+    },
+    {
       "id": "POST /api/nutrient-goals/:userId",
       "method": "POST",
       "path": "/api/nutrient-goals/:userId",
@@ -1962,7 +2053,7 @@
       "requireAdmin": false,
       "requireMember": false,
       "requireOwner": true,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -1988,7 +2079,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -2014,7 +2105,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -2105,7 +2196,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {
@@ -2170,7 +2261,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": false
     },
     {
@@ -2183,7 +2274,7 @@
       "requireAdmin": false,
       "requireMember": true,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": false
     },
     {
@@ -2226,6 +2317,19 @@
       "rateLimited": true
     },
     {
+      "id": "PUT /api/notifications/preferences",
+      "method": "PUT",
+      "path": "/api/notifications/preferences",
+      "module": "notification",
+      "source": "src\\routes\\notification.routes.js",
+      "auth": true,
+      "requireAdmin": false,
+      "requireMember": false,
+      "requireOwner": false,
+      "validation": true,
+      "rateLimited": true
+    },
+    {
       "id": "PUT /api/notifications/read-all/:userId",
       "method": "PUT",
       "path": "/api/notifications/read-all/:userId",
@@ -2248,7 +2352,7 @@
       "requireAdmin": false,
       "requireMember": false,
       "requireOwner": false,
-      "validation": false,
+      "validation": true,
       "rateLimited": true
     },
     {

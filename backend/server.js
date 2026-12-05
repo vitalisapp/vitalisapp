@@ -60,6 +60,12 @@ server.listen(PORT, () => {
   } catch (e) {
     console.warn("[reminders] scheduler not started:", e.message);
   }
+  // Retention for notifications + push device bookkeeping (batched, every 6h).
+  try {
+    require("./src/jobs/notificationMaintenance").start();
+  } catch (e) {
+    console.warn("[notifications] cleanup not started:", e.message);
+  }
 });
 
 process.on("unhandledRejection", (reason) => {

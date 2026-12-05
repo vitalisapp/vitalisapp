@@ -1,7 +1,7 @@
 {
   "name": "backend",
   "version": "1.0.0",
-  "description": "Vitalis backend — Express + MySQL + Socket.io API",
+  "description": "Vitalis backend \u2014 Express + MySQL + Socket.io API",
   "main": "server.js",
   "scripts": {
     "test": "node scripts/run-tests.js",
@@ -31,14 +31,20 @@
     "start": "node server.js",
     "start:prod": "node start-prod.js",
     "dev": "node --watch server.js",
-    "db:migrate": "node src/db/migrate.js",
-    "db:migrate:dry": "node src/db/migrate.js --dry-run",
-    "db:status": "node src/db/migrate.js --dry-run",
+    "db:migrate": "node scripts/prisma-cli.js migrate deploy --confirm-write",
+    "db:migrate:dry": "node scripts/prisma-cli.js migrate status",
+    "db:status": "node scripts/prisma-cli.js migrate status",
     "db:create": "node src/db/create-migration.js",
     "db:sql": "node scripts/build-database-sql.js",
-    "seed:plans": "node src/db/migrate.js --seed-plans",
     "foods:images": "node scripts/fillFoodImages.js",
-    "eval:filipino": "node scripts/eval-filipino-scans.js"
+    "push:keys": "node scripts/generate-vapid-keys.js",
+    "eval:filipino": "node scripts/eval-filipino-scans.js",
+    "prisma:validate": "node scripts/prisma-cli.js validate",
+    "prisma:generate": "node scripts/prisma-cli.js generate",
+    "prisma:pull": "node scripts/prisma-cli.js --target=production db pull",
+    "prisma:studio": "node scripts/prisma-cli.js --target=production studio",
+    "prisma:check": "node scripts/prisma-check.js",
+    "db:diff": "node scripts/prisma-cli.js migrate diff --from-schema-datasource prisma/schema.prisma --to-schema-datamodel prisma/schema.prisma --script"
   },
   "engines": {
     "node": ">=20"
@@ -53,6 +59,7 @@
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
     "@openrouter/sdk": "^1.5.116",
+    "@prisma/client": "^6.19.3",
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
@@ -66,9 +73,11 @@
     "multer": "^2.5.0",
     "mysql2": "^3.20.0",
     "nodemailer": "^8.0.7",
+    "prisma": "^6.19.3",
     "sharp": "^0.35.5",
     "socket.io": "^4.8.3",
     "ua-parser-js": "^2.0.9",
+    "web-push": "^4.0.0",
     "zod": "^3.23.8"
   },
   "devDependencies": {

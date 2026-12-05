@@ -1,5 +1,5 @@
 // Plain-language instructions for the exercises used by the seeded plan
-// templates (migrations 030/065 + seeds). The recommender pool in
+// templates (prisma/migrations/1_seed_reference_data + seeds). The recommender pool in
 // exercisePool.js only covers its own names, so these fill the gap and power
 // the book icon in the plan day tracker. `names` lists every spelling a plan
 // uses for the same move; the frontend matches on the normalized name.

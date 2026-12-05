@@ -17,7 +17,6 @@ module.exports = {
     "src/**/*.js",
     "!src/sockets/**",
     "!src/jobs/**",
-    "!src/db/migrate.js",
     "!src/db/create-migration.js",
   ],
   coverageDirectory: "coverage",

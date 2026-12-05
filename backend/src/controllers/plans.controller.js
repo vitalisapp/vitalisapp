@@ -1,42 +1,8 @@
-// Plans controller — thin. Zod validation + HTTP response shape only;
-// all business logic and DB access live in services/plans.service.js.
-const { z } = require('zod');
+// Plans controller — thin. HTTP response shape only; request validation lives in
+// validations/plans.schema.js (applied in plans.routes.js) and all business logic
+// and DB access live in services/plans.service.js.
 const plansService = require('../services/plans.service');
 const { AppError } = require('../utils/errors');
-
-const enrollSchema = z.object({
-  planId: z.coerce.number().int().positive('Valid planId is required'),
-});
-
-const progressCompleteSchema = z.object({
-  planId: z.coerce.number().int().positive('Valid planId is required'),
-  dayNumber: z.coerce.number().int().min(1).max(365, 'dayNumber out of range'),
-});
-
-/** @type {[string, ...string[]]} */
-const TAG_OPTIONS = ['Strength', 'Cardio', 'Fat Loss', 'Mobility', 'Flexibility', 'Performance', 'General'];
-/** @type {[string, ...string[]]} */
-const INTENSITY_OPTIONS = ['Low', 'Moderate', 'High'];
-/** @type {[string, ...string[]]} */
-const FOCUS_OPTIONS = ['Strength', 'Cardio', 'Fat Loss', 'Mobility', 'Recovery', 'General'];
-
-const createPersonalSchema = z.object({
-  title: z.string().trim().min(1, 'Title is required').max(100),
-  tag: z.enum(TAG_OPTIONS).optional().default('General'),
-  intensity: z.enum(INTENSITY_OPTIONS).optional().default('Moderate'),
-  targetFocus: z.enum(FOCUS_OPTIONS).optional().default('General'),
-  durationDays: z.coerce.number().int().min(1).max(84).optional().default(7),
-  description: z.string().trim().max(2000).optional().default(''),
-});
-
-const updatePersonalSchema = z.object({
-  title: z.string().trim().min(1).max(100).optional(),
-  tag: z.enum(TAG_OPTIONS).optional(),
-  intensity: z.enum(INTENSITY_OPTIONS).optional(),
-  targetFocus: z.enum(FOCUS_OPTIONS).optional(),
-  durationDays: z.coerce.number().int().min(1).max(84).optional(),
-  description: z.string().trim().max(2000).optional(),
-}).refine((v) => Object.keys(v).length > 0, { message: 'Nothing to update' });
 
 // Domain errors thrown by the service carry their own HTTP status + message.
 // Only these two codes are surfaced to clients (client-actionable) — every
@@ -52,11 +18,7 @@ function sendPlanError(err, res, next) {
 }
 
 async function postenroll(req, res, next) {
-    const parsed = enrollSchema.safeParse(req.body || {});
-    if (!parsed.success) {
-        return res.status(400).json({ error: 'Valid planId is required', details: parsed.error.flatten().fieldErrors });
-    }
-    const { planId } = parsed.data;
+    const { planId } = req.body; // validated by enrollSchema
     // Identity comes from JWT — never trust a body userId
     const userId = req.user.id;
     try {
@@ -70,11 +32,7 @@ async function postenroll(req, res, next) {
 }
 
 async function postprogressComplete(req, res, next) {
-    const parsed = progressCompleteSchema.safeParse(req.body || {});
-    if (!parsed.success) {
-        return res.status(400).json({ error: 'Invalid progress payload', details: parsed.error.flatten().fieldErrors });
-    }
-    const { planId, dayNumber } = parsed.data;
+    const { planId, dayNumber } = req.body; // validated by progressCompleteSchema
     const userId = req.user.id;
     try {
         await plansService.completeProgress(userId, planId, dayNumber);
@@ -110,15 +68,10 @@ async function getcontentPlanId(req, res, next) {
 }
 
 // GET /api/plans/:planId/days/:dayNumber/routine — warm-up + cool-down.
-const routineParams = z.object({
-    planId: z.coerce.number().int().positive(),
-    dayNumber: z.coerce.number().int().min(1).max(366),
-});
 async function getDayRoutine(req, res, next) {
-    const parsed = routineParams.safeParse(req.params || {});
-    if (!parsed.success) return res.status(400).json({ error: 'Valid planId and dayNumber are required' });
+    const { planId, dayNumber } = req.params; // validated by routineParams
     try {
-        const routine = await plansService.getDayRoutine(req.user.id, parsed.data.planId, parsed.data.dayNumber);
+        const routine = await plansService.getDayRoutine(req.user.id, planId, dayNumber);
         res.set('Cache-Control', 'private, no-store');
         res.json(routine);
     } catch (err) {
@@ -153,8 +106,7 @@ async function postCreate(req, res, next) {
 
 async function patchPlanId(req, res, next) {
     const userId = req.user.id;
-    const planId = Number(req.params.planId);
-    if (!Number.isInteger(planId) || planId <= 0) return res.status(400).json({ error: 'Invalid plan id' });
+    const { planId } = req.params; // validated positive int
     try {
         await plansService.updatePersonalPlan(userId, planId, req.body || {});
         res.json({ success: true });
@@ -165,8 +117,7 @@ async function patchPlanId(req, res, next) {
 
 async function deletePlanId(req, res, next) {
     const userId = req.user.id;
-    const planId = Number(req.params.planId);
-    if (!Number.isInteger(planId) || planId <= 0) return res.status(400).json({ error: 'Invalid plan id' });
+    const { planId } = req.params; // validated positive int
     try {
         await plansService.deletePersonalPlan(userId, planId);
         res.json({ success: true });
@@ -198,8 +149,7 @@ async function postAutoFromGoal(req, res, next) {
 // POST /api/plans/:planId/activate — make this plan the active plan for the goal.
 async function postActivate(req, res, next) {
     try {
-        const planId = Number(req.params.planId);
-        if (!Number.isInteger(planId) || planId <= 0) return res.status(400).json({ error: 'Invalid plan id', code: 'INVALID_PLAN_ID' });
+        const { planId } = req.params; // validated positive int
         const out = await plansService.setActivePlan(req.user.id, planId);
         res.json({ success: true, ...out });
     } catch (err) {
@@ -245,8 +195,4 @@ module.exports = {
     humanizeGoal: plansService.humanizeGoal,
     tagForGoal: plansService.tagForGoal,
     starterForTag: plansService.starterForTag,
-    enrollSchema,
-    progressCompleteSchema,
-    createPersonalSchema,
-    updatePersonalSchema,
 };

@@ -13,6 +13,7 @@ import { safeGet, safeSet } from '../../../../lib/storage.js';
 import { useToastStore } from '../../../../stores/toastStore.js';
 import '../preferences.css';
 import ReminderSettings from '../components/ReminderSettings.jsx';
+import PushNotificationSettings from '../components/PushNotificationSettings.jsx';
 
 const THEME_OPTIONS = [
   { value: 'light', label: 'Light', icon: 'light_mode', preview: 'light', radioLabel: 'Light theme' },
@@ -372,6 +373,8 @@ const Preferences = ({ embedded = false }) => {
               </div>
             </div>
           </section>
+
+          <PushNotificationSettings />
 
           <ReminderSettings />
 

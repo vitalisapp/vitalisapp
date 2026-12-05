@@ -1,6 +1,8 @@
 // Notifications — thin controller. DB access lives in
 // services/notification.service.js; SSE fan-out stays here.
 const notificationService = require('../services/notification.service');
+const { dispatch: dispatchPush } = require('../services/notificationDispatch.service');
+const { safeUrl, cleanText, cleanPriority } = require('../utils/notificationTemplates');
 // One entry per tab/device: a user may stream from phone + desktop at once.
 const clients = new Map(); // userId -> Set<res>
 
@@ -34,6 +36,20 @@ function broadcast(userKey, payload) {
   if (!set) return;
   for (const res of [...set]) {
     try { res.write(`data: ${JSON.stringify(payload)}\n\n`); }
+    catch (_) { removeClient(userKey, res); }
+  }
+}
+
+// Named SSE event (EventSource.onmessage ignores these, so older clients are unaffected).
+// Used to keep every open tab/device in sync when one of them marks things read.
+function broadcastEvent(userKey, event, payload) {
+  const set = clients.get(userKey);
+  if (!set) return;
+  for (const res of [...set]) {
+    try { res.write(`event: ${event}
+data: ${JSON.stringify(payload)}
+
+`); }
     catch (_) { removeClient(userKey, res); }
   }
 }
@@ -113,6 +129,7 @@ async function putIdRead(req, res, next) {
     if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ error: 'Invalid notification id' });
     const updated = await notificationService.markRead(id, req.user.id);
     if (!updated) return res.status(404).json({ error: 'Notification not found' });
+    broadcastEvent(String(req.user.id), 'read-sync', { id });
     res.json({ success: true });
   } catch (err) { next(err); }
 }
@@ -123,6 +140,7 @@ async function putreadAllUserId(req, res, next) {
     if (!Number.isInteger(userId) || userId <= 0) return res.status(400).json({ error: 'Invalid user id' });
     if (userId !== req.user.id) return res.status(403).json({ error: 'Forbidden' });
     await notificationService.markAllRead(userId);
+    broadcastEvent(String(userId), 'read-sync', { all: true });
     res.json({ success: true });
   } catch (err) { next(err); }
 }
@@ -131,20 +149,48 @@ async function putreadAllUserId(req, res, next) {
 // call. Used by other domains (messenger/friends, plans, …) so they don't have
 // to know about the SSE client registry. Best-effort — never throws.
 /**
+ * The single entry point for creating a notification: persists it, pushes it live over
+ * SSE, and (best-effort) hands it to the Web Push dispatcher. Never throws.
+ *
+ * Optional fields (all additive):
+ *   title / url        shown in the app; `url` must be an in-app path (e.g. '/community')
+ *   pushBody           lock-screen text (generic by default, see utils/notificationTemplates)
+ *   priority           'low' | 'normal' | 'high'
+ *   dedupeKey          same (user, key) is stored/sent once — e.g. `friend-req:12:34`
+ *   relatedType/Id     entity this refers to
  * @param {number} userId
- * @param {{ message?: string | null, type?: string, category?: string, source?: string | null }} [options]
+ * @param {{ message?: string | null, type?: string, category?: string, source?: string | null,
+ *   title?: string | null, url?: string | null, pushBody?: string | null, priority?: string | null,
+ *   dedupeKey?: string | null, relatedType?: string | null, relatedId?: number | null }} [options]
  */
-async function notifyUser(userId, { message, type = 'info', category = 'SYSTEM', source = null } = {}) {
+async function notifyUser(userId, { message, type = 'info', category = 'SYSTEM', source = null, title = null, url = null, pushBody = null, priority = null, dedupeKey = null, relatedType = null, relatedId = null } = {}) {
   const text = String(message || '').trim();
   if (!text) return false;
   try {
-    const { category: cat, id } = await notificationService.createNotification(
-      userId, text, type, category, source
+    const extra = {
+      title: title ? cleanText(title, 120) : null,
+      url: safeUrl(url),
+      priority: priority ? cleanPriority(priority, 'normal') : null,
+      dedupeKey,
+      relatedType,
+      relatedId: Number.isInteger(relatedId) ? relatedId : null,
+    };
+    const created = await notificationService.createNotification(
+      userId, text, type, category, source, extra
     );
+    if (created.duplicate) return false; // already delivered once for this dedupeKey
+    const { category: cat, id } = created;
     // id + source are additive: older clients simply ignore them. The frontend
     // uses id to dedupe the alert sound across tabs and source to stay silent
     // for self-logged confirmations ('task').
-    broadcast(String(userId), { id, message: text, type, category: cat, source: source || null });
+    const payload = { id, message: text, type, category: cat, source: source || null };
+    if (extra.title) payload.title = extra.title;
+    if (extra.url) payload.url = extra.url;
+    if (extra.priority) payload.priority = extra.priority;
+    broadcast(String(userId), payload);
+    // Web Push for closed/background apps. Fire-and-forget: the business operation
+    // that triggered this notification must never wait on, or fail because of, a push.
+    dispatchPush(userId, { id, category: cat, source, title: extra.title, pushBody, url: extra.url, priority: extra.priority }).catch(() => {});
     return true;
   } catch (err) {
     if (process.env.NODE_ENV !== 'production') {
@@ -157,3 +203,4 @@ async function notifyUser(userId, { message, type = 'info', category = 'SYSTEM',
 module.exports = { stream, getUserId, post, putIdRead, putreadAllUserId, notifyUser };
 module.exports.clients = clients;
 module.exports.broadcast = broadcast;
+module.exports.broadcastEvent = broadcastEvent;

@@ -1,5 +1,6 @@
 const express=require('express');
 const router=express.Router();
+const authSchema = require('../validations/auth.schema');
 const { validate }=require('../middleware/validate');
 const controller=require('../controllers/auth.controller');
 
@@ -49,11 +50,11 @@ const registerLimiter = makeLimiter({
 });
 
 router.get('/me', meLimiter(), controller.getme);
-router.post('/register', registerLimiter, validate(controller.registerSchema), controller.postregister);
+router.post('/register', registerLimiter, validate(authSchema.registerSchema), controller.postregister);
 // Central IP limiter is primary; controller.loginIpLimiter kept as identical
 // second layer for backward compat (same 10/min budget).
-router.post('/login', loginLimiter(), controller.loginIpLimiter, validate(controller.loginSchema), controller.postlogin);
-router.post('/google-login', googleLoginLimiter, validate(controller.googleLoginSchema), controller.postgoogleLogin);
+router.post('/login', loginLimiter(), controller.loginIpLimiter, validate(authSchema.loginSchema), controller.postlogin);
+router.post('/google-login', googleLoginLimiter, validate(authSchema.googleLoginSchema), controller.postgoogleLogin);
 // Guards the current-password check against brute force from a hijacked
 // session (and bcrypt CPU burn). Only failed attempts count.
 const changePasswordLimiter = makeLimiter({
@@ -62,7 +63,7 @@ const changePasswordLimiter = makeLimiter({
   message: 'Too many password change attempts. Try again in 15 minutes.',
   skipSuccessfulRequests: true,
 });
-router.post('/change-password', verifyUser, changePasswordLimiter, validate(controller.changePasswordSchema), controller.postchangePassword);
+router.post('/change-password', verifyUser, changePasswordLimiter, validate(authSchema.changePasswordSchema), controller.postchangePassword);
 router.post('/logout', logoutLimiter(), controller.postlogout);
 router.post('/send-verification', sendVerificationLimiter, controller.postsendVerification);
 
@@ -79,13 +80,13 @@ const smsVerifyLimiter = makeLimiter({
   message: 'Too many SMS verification attempts. Try again later.',
   skipSuccessfulRequests: true,
 });
-router.post('/sms-otp', smsSendLimiter, validate(controller.smsOtpSchema), controller.postsmsOtp);
-router.post('/sms-verify', smsVerifyLimiter, validate(controller.smsVerifySchema), controller.postsmsVerify);
+router.post('/sms-otp', smsSendLimiter, validate(authSchema.smsOtpSchema), controller.postsmsOtp);
+router.post('/sms-verify', smsVerifyLimiter, validate(authSchema.smsVerifySchema), controller.postsmsVerify);
 const deliveryController = require('../controllers/emailDelivery.controller');
 router.post('/verification-delivery', makeLimiter({ windowMs: 60000, limit: 60, message: 'Too many delivery checks. Please wait.' }), deliveryController.getStatus);
 router.post('/email-delivery-webhook', deliveryController.webhook);
 router.get('/verify-email', verifyEmailLimiter, controller.getverifyEmail);
-router.patch('/change-email', changeEmailLimiter, validate(controller.changeEmailSchema), controller.patchchangeEmail);
+router.patch('/change-email', changeEmailLimiter, validate(authSchema.changeEmailSchema), controller.patchchangeEmail);
 router.post('/complete-onboarding', meLimiter(), verifyUser, controller.postcompleteOnboarding);
 // Module 1 — governance: soft deactivation (password-confirmed) + credential-
 // gated reactivation. Deactivate is pricier (bcrypt + side effects) than reads.

@@ -135,6 +135,9 @@ export default defineConfig(({ mode }) => {
         },
         workbox: {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+          // Web Push handlers (public/push-sw.js) are appended to the generated worker, not a
+          // second worker: precache/offline/update behaviour stays Workbox's.
+          importScripts: ['push-sw.js'],
           // Hero/auth JPGs (~830KB) stay lazy-loaded online, not precached — offline shell uses offline.html.
           // Loading_green.png: legacy 2.4MB source art (BrandLoader uses the 9KB webp).
           // Non-Latin font subsets: the browser only fetches them via unicode-range
@@ -149,6 +152,7 @@ export default defineConfig(({ mode }) => {
             'mediapipe/**',
             // Exercise pictures load on demand, not on install (8 MB).
             'exercise-frames/**',
+            'push-sw.js',
           ],
           globPatterns: ['**/*.{js,css,html,ico,png,jpg,svg,woff2,webp}'],
           // SPA fallback for route reloads: any navigation that isn't a
