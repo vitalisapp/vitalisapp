@@ -233,6 +233,7 @@ async function sendToUser(userId, payload, opts = {}) {
       url: payload.url,
       tag: payload.tag || (payload.id ? `n-${payload.id}` : undefined),
       category: payload.category || null,
+      always: payload.always === true, // show even when the app is visible (test button)
     });
     const options = { TTL: opts.ttl ?? 86400, urgency: opts.urgency || 'normal' };
     const results = await Promise.all(subs.map(async (sub) => ({ sub, outcome: await sendWithRetry(sub, body, options) })));

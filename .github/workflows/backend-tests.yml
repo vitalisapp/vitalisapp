@@ -1,0 +1,56 @@
+# Backend CI: lint + unit tests + the full API integration suite.
+# The integration suite runs against a throwaway MySQL service container — never
+# against the shared Aiven server (its small connection cap is shared with the live app).
+name: backend-tests
+
+on:
+  push:
+    branches: [main]
+    paths: ['backend/**', '.github/workflows/backend-tests.yml']
+  pull_request:
+    paths: ['backend/**', '.github/workflows/backend-tests.yml']
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci_root_password
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pci_root_password"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      NODE_ENV: test
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASS: ci_root_password
+      DB_NAME: fitnessapp_test
+      DB_TEST_NAME: fitnessapp_test
+      DB_SSL: '0'
+      DB_POOL_MAX: 5
+      JWT_SECRET: ci-only-secret-0123456789abcdef0123456789
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run lint
+      - run: npm run test:endpoints:check
+      - run: npm run test:unit
+      - name: Create schema and apply Prisma migrations
+        run: |
+          node scripts/ensure-test-db.js
+          npm run db:migrate
+      - run: npm run test:api

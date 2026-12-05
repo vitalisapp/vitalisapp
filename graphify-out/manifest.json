@@ -642,9 +642,9 @@
     "semantic_hash": ""
   },
   "backend/src/routes/foodLogs.routes.js": {
-    "mtime": 1795317971.268767,
-    "seen": 1795318360.6580708,
-    "ast_hash": "ddfeaa1e987520f287fd763a761e5b65",
+    "mtime": 1796433630.9448667,
+    "seen": 1796433946.893889,
+    "ast_hash": "7761fd24a6e94506b73c2a3c6d207471",
     "semantic_hash": ""
   },
   "backend/src/routes/forgotpassword.routes.js": {
@@ -654,9 +654,9 @@
     "semantic_hash": ""
   },
   "backend/src/routes/goals.routes.js": {
-    "mtime": 1795317971.2548282,
-    "seen": 1795318360.6586971,
-    "ast_hash": "ff52d41b07d1948a04ddaf2636c88066",
+    "mtime": 1796433616.8171656,
+    "seen": 1796433946.894253,
+    "ast_hash": "58a0950a4b5409919350191a7b1d19d6",
     "semantic_hash": ""
   },
   "backend/src/routes/index.js": {
@@ -672,9 +672,9 @@
     "semantic_hash": ""
   },
   "backend/src/routes/messenger.routes.js": {
-    "mtime": 1795668571.3382325,
-    "seen": 1795668813.7676284,
-    "ast_hash": "a8a294fd2113a7c660245615733c28c0",
+    "mtime": 1796433649.8454041,
+    "seen": 1796433946.895398,
+    "ast_hash": "0ed5ba021ab9bf459495361e1487eab5",
     "semantic_hash": ""
   },
   "backend/src/routes/notification.routes.js": {
@@ -3990,9 +3990,9 @@
     "semantic_hash": ""
   },
   "backend/scripts/run-tests.js": {
-    "mtime": 1795668082.7184584,
-    "seen": 1795668325.3595943,
-    "ast_hash": "a040381a0d09e67eedb08aaf7ffc7bc0",
+    "mtime": 1796433896.8304925,
+    "seen": 1796433946.8289065,
+    "ast_hash": "ba4e6733e0dc3fbf3c9b5efcb02b5bb3",
     "semantic_hash": ""
   },
   "backend/tests/jest/after-env.js": {
@@ -4044,9 +4044,9 @@
     "semantic_hash": ""
   },
   "backend/tests/jest/fixtures/endpoints.json": {
-    "mtime": 1796433317.8773608,
-    "seen": 1796433393.8695722,
-    "ast_hash": "b795eabfa96b36b219332bc9f01f8ea9",
+    "mtime": 1796433715.380596,
+    "seen": 1796433947.0076995,
+    "ast_hash": "a6ded37c676f94c2f9394996b02ceed6",
     "semantic_hash": ""
   },
   "backend/tests/jest/helpers/assertions.js": {
@@ -7260,9 +7260,9 @@
     "semantic_hash": ""
   },
   "backend/tests/unit/validation-schemas.test.js": {
-    "mtime": 1796433278.880272,
-    "seen": 1796433393.8849647,
-    "ast_hash": "a7ac2cf546205c08a95070023b1ccc5b",
+    "mtime": 1796433687.8471391,
+    "seen": 1796433947.024245,
+    "ast_hash": "c242e4984825817e9bc1fa7927783364",
     "semantic_hash": ""
   },
   "frontend/public/push-sw.js": {
@@ -7305,6 +7305,42 @@
     "mtime": 1796433278.8283112,
     "seen": 1796433393.8642123,
     "ast_hash": "e2efe04a437e4751bfd8f9b2f9ae42c9",
+    "semantic_hash": ""
+  },
+  ".github/workflows/backend-tests.yml": {
+    "mtime": 1796433891.3692741,
+    "seen": 1796433946.7365787,
+    "ast_hash": "4cdd16c385041aaf0a7d41c20a202ee8",
+    "semantic_hash": ""
+  },
+  "backend/src/constants/errorCodes.js": {
+    "mtime": 1796433687.802846,
+    "seen": 1796433946.8632448,
+    "ast_hash": "095ee918cc5a2086585097f2f0c30a58",
+    "semantic_hash": ""
+  },
+  "backend/src/validations/foodLogs.schema.js": {
+    "mtime": 1796433630.8595333,
+    "seen": 1796433947.0004203,
+    "ast_hash": "755b6f05af2fb6cb5cc4c1af3fe0e1fa",
+    "semantic_hash": ""
+  },
+  "backend/src/validations/goals.schema.js": {
+    "mtime": 1796433607.3200233,
+    "seen": 1796433947.0004272,
+    "ast_hash": "a831f004e28c0d5e2def84321c3dce71",
+    "semantic_hash": ""
+  },
+  "backend/src/validations/messenger.schema.js": {
+    "mtime": 1796433649.759343,
+    "seen": 1796433947.000743,
+    "ast_hash": "587c7366a70c020ed163199dcf5b9ffa",
+    "semantic_hash": ""
+  },
+  "backend/tests/unit/error-codes.test.js": {
+    "mtime": 1796433674.6834936,
+    "seen": 1796433947.012196,
+    "ast_hash": "9619e17150f9beee5c7fd6aa6890c4d3",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {

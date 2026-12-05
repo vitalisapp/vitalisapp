@@ -153,6 +153,9 @@ function childEnv(opts) {
     NODE_ENV: "test",
     DB_NAME: dbName,
     DB_TEST_NAME: dbName,
+    // Small pool per process: Jest runs many workers and a shared DB server has a low
+    // connection cap (Aiven). Override with DB_POOL_MAX if you have a local MySQL.
+    DB_POOL_MAX: process.env.DB_POOL_MAX || "3",
     JWT_SECRET: TEST_SECRET,
     // Jest's own setup.js mocks external providers. The legacy node:test
     // suites exercise the real OTP service, so do NOT force UNISMS_MOCK here.

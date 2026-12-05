@@ -39,7 +39,7 @@ self.addEventListener('push', (event) => {
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     // The app is open and visible: the in-app bell/toast (SSE) already announced it,
     // so a second system alert would be a duplicate.
-    if (windows.some((w) => w.visibilityState === 'visible')) return;
+    if (data.always !== true && windows.some((w) => w.visibilityState === 'visible')) return;
     await self.registration.showNotification(title, {
       body,
       icon: '/pwa-192x192.png',
