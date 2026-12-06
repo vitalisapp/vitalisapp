@@ -4,6 +4,7 @@ import { API_BASE_URL } from '../app/config/env.js';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { notificationSound } from '../lib/notificationSound.js';
 import { clearAppBadge } from '../lib/appBadge.js';
+import { clearTabTitle } from '../lib/tabTitle.js';
 import { syncPushSubscription } from '../lib/pushNotifications.js';
 
 const NotificationStreamContext = createContext({
@@ -130,6 +131,7 @@ export const NotificationStreamProvider = ({ children = undefined }) => {
       notificationSound.disarm();
       notificationSound.reset();
       clearAppBadge(); // the previous user's unread count must not linger on the icon
+      clearTabTitle(); // ...nor in the browser tab title
     };
   }, [userId]);
 

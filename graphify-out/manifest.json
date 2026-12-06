@@ -240,8 +240,8 @@
     "semantic_hash": ""
   },
   "backend/src/config/db.js": {
-    "mtime": 1796521508.4523902,
-    "seen": 1796521509.5555139,
+    "mtime": 1796522443.0107293,
+    "seen": 1796542812.2353275,
     "ast_hash": "2385ac6f01572eb51913e8797e044c84",
     "semantic_hash": ""
   },
@@ -750,9 +750,9 @@
     "semantic_hash": ""
   },
   "backend/src/services/activity.service.js": {
-    "mtime": 1796520923.0480666,
-    "seen": 1796521509.5977597,
-    "ast_hash": "44a03a441f0ab0eaeb482e0ee02f0106",
+    "mtime": 1796522443.152701,
+    "seen": 1796542812.2959707,
+    "ast_hash": "8aaa2725c5112663fa1ced7c27fa8f0a",
     "semantic_hash": ""
   },
   "backend/src/services/admin.service.js": {
@@ -768,9 +768,9 @@
     "semantic_hash": ""
   },
   "backend/src/services/allergies.service.js": {
-    "mtime": 1796518693.8055525,
-    "seen": 1796519059.823361,
-    "ast_hash": "24abd9bc3be7624effd5399b0a49eed1",
+    "mtime": 1796522443.152701,
+    "seen": 1796542812.297083,
+    "ast_hash": "b6dd2acb459144faee288f18747072d9",
     "semantic_hash": ""
   },
   "backend/src/services/auth.service.js": {
@@ -780,9 +780,9 @@
     "semantic_hash": ""
   },
   "backend/src/services/bmi.service.js": {
-    "mtime": 1796518751.7923076,
-    "seen": 1796519059.8235724,
-    "ast_hash": "f8c342ae0f76329c5363ce49934e7a4e",
+    "mtime": 1796522443.157264,
+    "seen": 1796542812.2974958,
+    "ast_hash": "e52c9c60930377ab7363014d0e8d20a3",
     "semantic_hash": ""
   },
   "backend/src/services/coach.service.js": {
@@ -810,15 +810,15 @@
     "semantic_hash": ""
   },
   "backend/src/services/emailDelivery.service.js": {
-    "mtime": 1796516387.6331265,
-    "seen": 1796516660.441143,
-    "ast_hash": "b8cc448429f4ca5ac30a1e5314418cd0",
+    "mtime": 1796522443.1593204,
+    "seen": 1796542812.2996542,
+    "ast_hash": "4babcb0530101ba787d9f6cc36891918",
     "semantic_hash": ""
   },
   "backend/src/services/foodLogs.service.js": {
-    "mtime": 1796519770.529946,
-    "seen": 1796520593.0296192,
-    "ast_hash": "57c9c63f7a37bdf8d12b0c53de5b4b66",
+    "mtime": 1796522443.1669621,
+    "seen": 1796542812.2996771,
+    "ast_hash": "9edc36bf8593deb4228193987467d0f6",
     "semantic_hash": ""
   },
   "backend/src/services/forgotpassword.service.js": {
@@ -828,15 +828,15 @@
     "semantic_hash": ""
   },
   "backend/src/services/goals.service.js": {
-    "mtime": 1796518323.258459,
-    "seen": 1796518654.4567318,
-    "ast_hash": "e4ce70693e50e24dd3f60110faddcf16",
+    "mtime": 1796522443.168978,
+    "seen": 1796542812.3000371,
+    "ast_hash": "d4db5e453d0a8edad980a2900acef3df",
     "semantic_hash": ""
   },
   "backend/src/services/logs.service.js": {
-    "mtime": 1796516379.8362648,
-    "seen": 1796516660.442622,
-    "ast_hash": "cef10fea9a130f875ec2831de2874171",
+    "mtime": 1796522443.1709874,
+    "seen": 1796542812.3000417,
+    "ast_hash": "1ecc69d264cd241fbadd2ab632921b04",
     "semantic_hash": ""
   },
   "backend/src/services/messenger.service.js": {
@@ -846,15 +846,15 @@
     "semantic_hash": ""
   },
   "backend/src/services/notification.service.js": {
-    "mtime": 1796516907.6831417,
-    "seen": 1796518654.4572756,
-    "ast_hash": "33528840e719ef49d8ad697a6ecacb23",
+    "mtime": 1796522443.173895,
+    "seen": 1796542812.300363,
+    "ast_hash": "fd02fc68b9fbc07380da84ea874499c9",
     "semantic_hash": ""
   },
   "backend/src/services/nutrientGoals.service.js": {
-    "mtime": 1796518323.2534442,
-    "seen": 1796518654.457549,
-    "ast_hash": "b71c28e547065ead0624507d0cc072df",
+    "mtime": 1796522443.1769433,
+    "seen": 1796542812.300691,
+    "ast_hash": "b6c5af9111bb6b42d6f70f28d4c8aa47",
     "semantic_hash": ""
   },
   "backend/src/services/phoneVerification.service.js": {
@@ -870,9 +870,9 @@
     "semantic_hash": ""
   },
   "backend/src/services/profile.service.js": {
-    "mtime": 1796518322.5211468,
-    "seen": 1796518654.4580789,
-    "ast_hash": "6bc8639ebfa468380d37c24a8812603a",
+    "mtime": 1796522443.1784625,
+    "seen": 1796542812.301309,
+    "ast_hash": "4d6025b2b9a55e1c54a2ae95c8e7a016",
     "semantic_hash": ""
   },
   "backend/src/services/progress.service.js": {
@@ -888,15 +888,15 @@
     "semantic_hash": ""
   },
   "backend/src/services/security.service.js": {
-    "mtime": 1796516380.4934905,
-    "seen": 1796516660.4459472,
-    "ast_hash": "98063f8be7ca0a0c8b1470a0d700aae9",
+    "mtime": 1796522443.1850975,
+    "seen": 1796542812.3019714,
+    "ast_hash": "28d3fe7ad342c848f6b55dad812f2644",
     "semantic_hash": ""
   },
   "backend/src/services/settings.service.js": {
-    "mtime": 1796516379.6748343,
-    "seen": 1796516660.445951,
-    "ast_hash": "26b56f3e9ccd71c617e337f09d5f43ff",
+    "mtime": 1796522443.187107,
+    "seen": 1796542812.3019753,
+    "ast_hash": "19739450fc4299ee66aca695c35285a2",
     "semantic_hash": ""
   },
   "backend/src/services/sms.service.js": {
@@ -906,33 +906,33 @@
     "semantic_hash": ""
   },
   "backend/src/services/stats.service.js": {
-    "mtime": 1796516380.0856411,
-    "seen": 1796516660.4461596,
-    "ast_hash": "b2db6e68a1c901d6124eb95cca4ec5a4",
+    "mtime": 1796522443.219182,
+    "seen": 1796542812.3023145,
+    "ast_hash": "4100087a7ed0011c7c8585470b681ea6",
     "semantic_hash": ""
   },
   "backend/src/services/streaks.service.js": {
-    "mtime": 1796520158.1693163,
-    "seen": 1796520593.0361536,
-    "ast_hash": "f677058ac89ddb38a21e30690bc6d303",
+    "mtime": 1796522443.2240193,
+    "seen": 1796542812.302319,
+    "ast_hash": "34bf4fe129a624f346ecfaa88518a5fe",
     "semantic_hash": ""
   },
   "backend/src/services/trainingInsights.service.js": {
-    "mtime": 1796521127.7545037,
-    "seen": 1796521509.6111135,
-    "ast_hash": "421ba7241e1cb443fe528fb64331074e",
+    "mtime": 1796522443.234347,
+    "seen": 1796542812.3023248,
+    "ast_hash": "8be104fd061d7d7232cf5533a52f6391",
     "semantic_hash": ""
   },
   "backend/src/services/trainingPrefs.service.js": {
-    "mtime": 1796518693.8055525,
-    "seen": 1796519059.8291862,
-    "ast_hash": "fd9c52914b29927e88f4e42074e7569e",
+    "mtime": 1796522443.2356458,
+    "seen": 1796542812.3023303,
+    "ast_hash": "c16fcdbd469af7bc057651f9d9a941a7",
     "semantic_hash": ""
   },
   "backend/src/services/workoutLogs.service.js": {
-    "mtime": 1796520212.4262676,
-    "seen": 1796520593.0367374,
-    "ast_hash": "52360119594d41b2710660a30eb9a05e",
+    "mtime": 1796522443.2366853,
+    "seen": 1796542812.3023348,
+    "ast_hash": "1400d6cc7e0d947c35f824ce3b8d1f69",
     "semantic_hash": ""
   },
   "backend/src/sockets/socketHandler.js": {
@@ -1038,8 +1038,8 @@
     "semantic_hash": ""
   },
   "backend/tests/integration/email-delivery.test.js": {
-    "mtime": 1796516446.795012,
-    "seen": 1796516660.4667003,
+    "mtime": 1796522443.2405407,
+    "seen": 1796542812.3268564,
     "ast_hash": "a1f15036edaf2fcee5aa81a18cb72e3f",
     "semantic_hash": ""
   },
@@ -1092,8 +1092,8 @@
     "semantic_hash": ""
   },
   "backend/tests/unit/macro-coach.test.js": {
-    "mtime": 1796519863.2864509,
-    "seen": 1796520593.0652773,
+    "mtime": 1796522443.2589228,
+    "seen": 1796542812.3391745,
     "ast_hash": "22a6730fab61180b5b0db0377482ccbd",
     "semantic_hash": ""
   },
@@ -1110,8 +1110,8 @@
     "semantic_hash": ""
   },
   "backend/tests/unit/plans-personal.test.js": {
-    "mtime": 1796518613.1265366,
-    "seen": 1796518654.4912848,
+    "mtime": 1796522443.274758,
+    "seen": 1796542812.341929,
     "ast_hash": "eb7badd192b03324dd2b81bf6cfa921e",
     "semantic_hash": ""
   },
@@ -1128,8 +1128,8 @@
     "semantic_hash": ""
   },
   "backend/tests/unit/streaks.test.js": {
-    "mtime": 1796520381.368758,
-    "seen": 1796520593.0703607,
+    "mtime": 1796522443.2860432,
+    "seen": 1796542812.34466,
     "ast_hash": "2c739b2c3b99f9d4e99995dd068a59e8",
     "semantic_hash": ""
   },
@@ -1272,9 +1272,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/Topbar.jsx": {
-    "mtime": 1796433120.3958578,
-    "seen": 1796433224.0501702,
-    "ast_hash": "e61d6649eac49150ed0ba5ff79ac6bc3",
+    "mtime": 1796542708.066831,
+    "seen": 1796542812.356593,
+    "ast_hash": "d293a492581bdf6e7a39d57e1b7dfa69",
     "semantic_hash": ""
   },
   "frontend/src/components/app/AccountPageShell.jsx": {
@@ -1380,9 +1380,9 @@
     "semantic_hash": ""
   },
   "frontend/src/context/NotificationStream.jsx": {
-    "mtime": 1796433089.6447904,
-    "seen": 1796433224.059307,
-    "ast_hash": "701cd46470143c4682a9883adbc70bad",
+    "mtime": 1796542700.2989173,
+    "seen": 1796542812.3692791,
+    "ast_hash": "0dad6041b72512df812144145601dabc",
     "semantic_hash": ""
   },
   "frontend/src/context/NotificationSystem.jsx": {
@@ -1932,9 +1932,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/user/Dashboard/components/DashboardWidgets.jsx": {
-    "mtime": 1795474856.9108846,
-    "seen": 1795651743.702837,
-    "ast_hash": "637dfe131f38b3258bbbca678974c87f",
+    "mtime": 1796522443.2957025,
+    "seen": 1796542812.4273317,
+    "ast_hash": "5b9f5316304a7e77bcbc66a7eac9fdb6",
     "semantic_hash": ""
   },
   "frontend/src/features/user/Dashboard/components/GoalDetailSheet.jsx": {
@@ -1986,9 +1986,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/user/Dashboard/pages/Dashboard.jsx": {
-    "mtime": 1795656853.1440048,
-    "seen": 1795656990.0663004,
-    "ast_hash": "0c0d4c6341afe8e20ca212468bdfd4fa",
+    "mtime": 1796522443.299721,
+    "seen": 1796542812.4312627,
+    "ast_hash": "06a264044522020d89084324df01de25",
     "semantic_hash": ""
   },
   "frontend/src/features/user/Dashboard/utils/macroCoach.js": {
@@ -2442,9 +2442,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/Landing/components/LandingWidgets.jsx": {
-    "mtime": 1795656592.6443934,
-    "seen": 1795656682.1106176,
-    "ast_hash": "72cf28f35ed3cfddc2fd0e031f841ccd",
+    "mtime": 1796522442.5696826,
+    "seen": 1796542812.4802628,
+    "ast_hash": "65fe8e7b0f0b9b47608e6928e52c823a",
     "semantic_hash": ""
   },
   "frontend/src/pages/Landing/landingData.js": {
@@ -3072,9 +3072,9 @@
     "semantic_hash": ""
   },
   "backend/src/services/reminder.service.js": {
-    "mtime": 1796517360.9805033,
-    "seen": 1796518654.4588807,
-    "ast_hash": "abd6219aa3525de66ea59752a1afeebc",
+    "mtime": 1796522443.1836636,
+    "seen": 1796542812.3019674,
+    "ast_hash": "bfa8c31a1558e737750c46c3d130cafd",
     "semantic_hash": ""
   },
   "backend/src/utils/reminderRules.js": {
@@ -3102,9 +3102,9 @@
     "semantic_hash": ""
   },
   "backend/src/services/foodImage.service.js": {
-    "mtime": 1796519735.6197016,
-    "seen": 1796520593.0296164,
-    "ast_hash": "7af2e9f7306b539498cb28ed2610d254",
+    "mtime": 1796522443.1646638,
+    "seen": 1796542812.2996733,
+    "ast_hash": "02108890e5e28aaf3eb5b57d09130060",
     "semantic_hash": ""
   },
   "backend/src/utils/foodTraits.js": {
@@ -3252,8 +3252,8 @@
     "semantic_hash": ""
   },
   "backend/tests/unit/task-notifications-wiring.test.js": {
-    "mtime": 1796520967.0301993,
-    "seen": 1796521509.6559594,
+    "mtime": 1796522443.2905922,
+    "seen": 1796542812.3446655,
     "ast_hash": "cea9cfff680f8d927b5355193ccc2639",
     "semantic_hash": ""
   },
@@ -3492,9 +3492,9 @@
     "semantic_hash": ""
   },
   "backend/src/services/energy.service.js": {
-    "mtime": 1796520158.1671896,
-    "seen": 1796520593.0296118,
-    "ast_hash": "239a997c9d5af21c7a6a531e3009790f",
+    "mtime": 1796522443.1626532,
+    "seen": 1796542812.2996671,
+    "ast_hash": "9c2ae312660c9fd765053ede37b577fd",
     "semantic_hash": ""
   },
   "backend/src/utils/energyBurn.js": {
@@ -3504,9 +3504,9 @@
     "semantic_hash": ""
   },
   "backend/tests/unit/energy-burn.test.js": {
-    "mtime": 1796520381.3673873,
-    "seen": 1796520593.0627673,
-    "ast_hash": "9e556eef63fe06c22fd91cb9f01dafff",
+    "mtime": 1796522443.2589228,
+    "seen": 1796542812.3357203,
+    "ast_hash": "a10f280591b8432c3adc032d0017d281",
     "semantic_hash": ""
   },
   "frontend/scripts/copy-mediapipe.mjs": {
@@ -3822,9 +3822,9 @@
     "semantic_hash": ""
   },
   "backend/src/services/progression.service.js": {
-    "mtime": 1796521032.702589,
-    "seen": 1796521509.6071613,
-    "ast_hash": "e71ce5bcf12f2c6a1b663a7c82f0db6e",
+    "mtime": 1796522443.1804712,
+    "seen": 1796542812.3016076,
+    "ast_hash": "352720d50642e3f6bbfb3cb574907569",
     "semantic_hash": ""
   },
   "backend/src/utils/progression.js": {
@@ -3834,9 +3834,9 @@
     "semantic_hash": ""
   },
   "backend/tests/unit/progression.test.js": {
-    "mtime": 1796521094.9343889,
-    "seen": 1796521509.6539006,
-    "ast_hash": "087b4b2d2cf9cd397b8e4b3a372fb1eb",
+    "mtime": 1796522443.281014,
+    "seen": 1796542812.3431885,
+    "ast_hash": "3c9e220999c0984c5c00b9d6a479fc71",
     "semantic_hash": ""
   },
   "frontend/src/features/user/Progression/hooks/useProgression.js": {
@@ -3990,9 +3990,9 @@
     "semantic_hash": ""
   },
   "backend/tests/jest/after-env.js": {
-    "mtime": 1796519383.4319875,
-    "seen": 1796519583.4481246,
-    "ast_hash": "277946a691b8cc30fa6ee3f9b455c0bf",
+    "mtime": 1796522443.255229,
+    "seen": 1796542812.3275576,
+    "ast_hash": "e44a204dba39084594a188f6c535912b",
     "semantic_hash": ""
   },
   "backend/tests/jest/api/auth-api.test.js": {
@@ -6528,9 +6528,9 @@
     "semantic_hash": ""
   },
   "backend/tests/unit/training-insights-stats.test.js": {
-    "mtime": 1796521498.619209,
-    "seen": 1796521509.6562917,
-    "ast_hash": "516e0d916cf3504ed3a4f049af747664",
+    "mtime": 1796522443.2936852,
+    "seen": 1796542812.3450215,
+    "ast_hash": "bfaa5aa54420b2a0ebe2f6db728cd113",
     "semantic_hash": ""
   },
   "backend/tsconfig.typecheck.json": {
@@ -6576,9 +6576,9 @@
     "semantic_hash": ""
   },
   "backend/tests/unit/macro-targets.test.js": {
-    "mtime": 1796518401.4267266,
-    "seen": 1796518654.4891284,
-    "ast_hash": "6c21a8d45704e60f76dfa99c34bbb2b9",
+    "mtime": 1796522443.2629397,
+    "seen": 1796542812.3391807,
+    "ast_hash": "aa1c71fb74729535c19e435e9cb16c38",
     "semantic_hash": ""
   },
   ".playwright-mcp/page-2026-11-29T06-24-06-049Z.yml": {
@@ -7020,9 +7020,9 @@
     "semantic_hash": ""
   },
   "backend/tests/unit/notification-payload.test.js": {
-    "mtime": 1796517135.1836426,
-    "seen": 1796518654.4899535,
-    "ast_hash": "348113c71ff847625a9d40a271fb7c08",
+    "mtime": 1796522443.2669635,
+    "seen": 1796542812.340187,
+    "ast_hash": "c35a7e1e1011dd2f32dfab46b37a2935",
     "semantic_hash": ""
   },
   "frontend/src/lib/notificationSound.js": {
@@ -7068,8 +7068,8 @@
     "semantic_hash": ""
   },
   "backend/tests/unit/meal-notification.test.js": {
-    "mtime": 1796519863.2874672,
-    "seen": 1796520593.0654953,
+    "mtime": 1796522443.2649522,
+    "seen": 1796542812.3391857,
     "ast_hash": "baed9abf1300227a0607f4c74ae0ff19",
     "semantic_hash": ""
   },
@@ -7086,8 +7086,8 @@
     "semantic_hash": ""
   },
   "backend/src/config/prisma.js": {
-    "mtime": 1796521544.3133588,
-    "seen": 1796521585.229515,
+    "mtime": 1796522443.0147498,
+    "seen": 1796542812.2366421,
     "ast_hash": "f0398929aaacbf80f771b0d7fffc251f",
     "semantic_hash": ""
   },
@@ -7122,9 +7122,9 @@
     "semantic_hash": ""
   },
   "backend/src/jobs/notificationMaintenance.js": {
-    "mtime": 1796517080.7662022,
-    "seen": 1796518654.4414515,
-    "ast_hash": "a281f12e4ca71cd80b3388b48830fcad",
+    "mtime": 1796522443.0176122,
+    "seen": 1796542812.279624,
+    "ast_hash": "717d6b8c5dd36601020c7be8c053e6d0",
     "semantic_hash": ""
   },
   "backend/src/services/notificationDispatch.service.js": {
@@ -7134,15 +7134,15 @@
     "semantic_hash": ""
   },
   "backend/src/services/notificationPrefs.service.js": {
-    "mtime": 1796516922.2723734,
-    "seen": 1796518654.4575436,
-    "ast_hash": "d7df840a0ba6191b4d8c140ae6a33ade",
+    "mtime": 1796522443.175932,
+    "seen": 1796542812.300686,
+    "ast_hash": "939816376db651c4f8b28bf4b46d28be",
     "semantic_hash": ""
   },
   "backend/src/services/push.service.js": {
-    "mtime": 1796516922.2754996,
-    "seen": 1796518654.4588754,
-    "ast_hash": "6e1dc16ce28581db22e69a9cd0186bd7",
+    "mtime": 1796522443.1816523,
+    "seen": 1796542812.301962,
+    "ast_hash": "a272b642b3dc0f35d8bce6be5c44afb0",
     "semantic_hash": ""
   },
   "backend/src/utils/notificationTemplates.js": {
@@ -7242,9 +7242,9 @@
     "semantic_hash": ""
   },
   "backend/tests/unit/push-notifications.test.js": {
-    "mtime": 1796517163.90356,
-    "seen": 1796518654.4920735,
-    "ast_hash": "aa857aad04ce5211d00ba9ed6ee6635f",
+    "mtime": 1796522443.2830234,
+    "seen": 1796542812.343195,
+    "ast_hash": "9c66b03f80acd11f00434712fc946f49",
     "semantic_hash": ""
   },
   "backend/tests/unit/validation-middleware.test.js": {
@@ -7338,219 +7338,249 @@
     "semantic_hash": ""
   },
   "backend/src/repositories/DailyStatRepo.js": {
-    "mtime": 1796520158.1641774,
-    "seen": 1796520593.0166533,
-    "ast_hash": "e15d7b4598236d7506b5c37b934607df",
+    "mtime": 1796522443.05698,
+    "seen": 1796542812.2833705,
+    "ast_hash": "892b8b2e1e3834a107d49779ff1c53c9",
     "semantic_hash": ""
   },
   "backend/src/repositories/EmailDeliveryEventRepo.js": {
-    "mtime": 1796516242.9292052,
-    "seen": 1796516660.4209154,
-    "ast_hash": "cdf678033fe618656caca8a302ad9a2b",
+    "mtime": 1796522443.05698,
+    "seen": 1796542812.2833738,
+    "ast_hash": "0b11326a3f6c26a15e049e09b5825d09",
     "semantic_hash": ""
   },
   "backend/src/repositories/UserSessionRepo.js": {
-    "mtime": 1796517318.8353949,
-    "seen": 1796518654.443909,
-    "ast_hash": "4956337aa617e5119f5ca2cd938159bf",
+    "mtime": 1796522443.1131577,
+    "seen": 1796542812.2834568,
+    "ast_hash": "0918d1ae380905ae14f117a23dcca7fe",
     "semantic_hash": ""
   },
   "backend/src/repositories/UserSettingRepo.js": {
-    "mtime": 1796516235.3984797,
-    "seen": 1796516660.4209244,
-    "ast_hash": "de52f1b280bbe92f3d9efd610358ae75",
+    "mtime": 1796522443.1151655,
+    "seen": 1796542812.283466,
+    "ast_hash": "48fbdf54b3034e5b95b7e47831e2c9ac",
     "semantic_hash": ""
   },
   "backend/src/repositories/WorkoutLogRepo.js": {
-    "mtime": 1796521127.7509716,
-    "seen": 1796521509.5861359,
-    "ast_hash": "6dae9ab1068f917572b69174c0d54a1a",
+    "mtime": 1796522443.1186957,
+    "seen": 1796542812.2834702,
+    "ast_hash": "27157df2dd319f0573bfcf01f5a120c2",
     "semantic_hash": ""
   },
   "backend/src/repositories/_helpers.js": {
-    "mtime": 1796518226.4440184,
-    "seen": 1796518654.444188,
-    "ast_hash": "3823052e8f6f87c8caf0ce4f3bc1e133",
+    "mtime": 1796522443.1506908,
+    "seen": 1796542812.2834783,
+    "ast_hash": "c6725d7d6a23ecd3589c65da5a597634",
     "semantic_hash": ""
   },
   "backend/tests/integration/repositories-batch1.test.js": {
-    "mtime": 1796516446.9310324,
-    "seen": 1796516660.4670544,
-    "ast_hash": "f957c4bf737a58f1f6aa3e88e7bb4da6",
+    "mtime": 1796522443.2438357,
+    "seen": 1796542812.3275247,
+    "ast_hash": "82f5b5c6005ee12d54675fc1966d09b1",
     "semantic_hash": ""
   },
   "backend/src/repositories/BmiRecordRepo.js": {
-    "mtime": 1796520158.1651876,
-    "seen": 1796520593.0166497,
-    "ast_hash": "668ef3aac2fa238496234ab9ac383d97",
+    "mtime": 1796522443.053782,
+    "seen": 1796542812.2833662,
+    "ast_hash": "5119191b8569fadfa776cccb87239c1d",
     "semantic_hash": ""
   },
   "backend/src/repositories/FitnessGoalRepo.js": {
-    "mtime": 1796521032.6930318,
-    "seen": 1796521509.5802598,
-    "ast_hash": "a089ef233f8729563ead15c6c6a1987d",
+    "mtime": 1796522443.0589895,
+    "seen": 1796542812.2833776,
+    "ast_hash": "0e4374d7e1980e9deff8cf7c0c152777",
     "semantic_hash": ""
   },
   "backend/src/repositories/FoodLogRepo.js": {
-    "mtime": 1796520158.1704261,
-    "seen": 1796520593.0169358,
-    "ast_hash": "d594a2e56fae4596b6386ea5530c15f0",
+    "mtime": 1796522443.0630047,
+    "seen": 1796542812.2833853,
+    "ast_hash": "869a5da1bcd42ca09ecdc1699c1fed30",
     "semantic_hash": ""
   },
   "backend/src/repositories/NotificationPreferenceRepo.js": {
-    "mtime": 1796516892.8980434,
-    "seen": 1796518654.4438744,
-    "ast_hash": "455e4e0c2f3f88ded91187fc4dac9385",
+    "mtime": 1796522443.0660224,
+    "seen": 1796542812.283399,
+    "ast_hash": "a9a523e00f9c299c118a7c8af4772b89",
     "semantic_hash": ""
   },
   "backend/src/repositories/NotificationRepo.js": {
-    "mtime": 1796517318.834232,
-    "seen": 1796518654.4438787,
-    "ast_hash": "df8e9c1fa6622980740597dd054b3a57",
+    "mtime": 1796522443.0660224,
+    "seen": 1796542812.283406,
+    "ast_hash": "73dafafeda42d9f8ba819e9af5d4ddf1",
     "semantic_hash": ""
   },
   "backend/src/repositories/PushDeliveryRepo.js": {
-    "mtime": 1796517080.7635972,
-    "seen": 1796518654.4438822,
-    "ast_hash": "70f9493e2e6688514bbbe75a95bf68b9",
+    "mtime": 1796522443.0680308,
+    "seen": 1796542812.2834187,
+    "ast_hash": "0d773cb935ca80be8489630def21e864",
     "semantic_hash": ""
   },
   "backend/src/repositories/PushSubscriptionRepo.js": {
-    "mtime": 1796517080.7651067,
-    "seen": 1796518654.4438858,
-    "ast_hash": "b15501b9f2537a194265c7b3971d46e0",
+    "mtime": 1796522443.070041,
+    "seen": 1796542812.2834215,
+    "ast_hash": "2eeabd6563dcc06c1c74cd67b848837a",
     "semantic_hash": ""
   },
   "backend/src/repositories/ReminderLogRepo.js": {
-    "mtime": 1796517279.785951,
-    "seen": 1796518654.4438894,
-    "ast_hash": "033c78f5ad787fed496196408112c74c",
+    "mtime": 1796522443.071871,
+    "seen": 1796542812.2834253,
+    "ast_hash": "b82937b293bd391e31ac86e8d2724868",
     "semantic_hash": ""
   },
   "backend/src/repositories/ReminderPrefRepo.js": {
-    "mtime": 1796517279.6942563,
-    "seen": 1796518654.443893,
-    "ast_hash": "d6c0e8825b04df4f842733eb9583dad3",
+    "mtime": 1796522443.0756328,
+    "seen": 1796542812.2834291,
+    "ast_hash": "c78cf2c3d4f4147ad25442f16952be85",
     "semantic_hash": ""
   },
   "backend/src/repositories/UserNutrientGoalRepo.js": {
-    "mtime": 1796518285.7196605,
-    "seen": 1796518654.4438965,
-    "ast_hash": "070468d4887ffe19c9c4d67bbba8b2a9",
+    "mtime": 1796522443.107125,
+    "seen": 1796542812.2834432,
+    "ast_hash": "c5aecb4436d6b49679af6f86151cfa56",
     "semantic_hash": ""
   },
   "backend/src/repositories/UserProfileRepo.js": {
-    "mtime": 1796520158.1661866,
-    "seen": 1796520593.0190973,
-    "ast_hash": "1c8acf55aed5f9aef1f99f52a316ec09",
+    "mtime": 1796522443.1091318,
+    "seen": 1796542812.2834468,
+    "ast_hash": "aabb4bfec11acdb9c514ea75f2a7813f",
     "semantic_hash": ""
   },
   "backend/src/repositories/UserRepo.js": {
-    "mtime": 1796521032.6980197,
-    "seen": 1796521509.5854845,
-    "ast_hash": "37318e2b1284cc46ac842df370b9741f",
+    "mtime": 1796522443.1111486,
+    "seen": 1796542812.2834506,
+    "ast_hash": "c0f738eb9190b403012038c70ecc20b7",
     "semantic_hash": ""
   },
   "backend/tests/integration/repositories-batch2.test.js": {
-    "mtime": 1796517190.9166026,
-    "seen": 1796518654.4785688,
-    "ast_hash": "e4532023dbb1cfd0287ef9af066305ee",
+    "mtime": 1796522443.245845,
+    "seen": 1796542812.3275297,
+    "ast_hash": "680c9b225d9b42162f132cca294ca10e",
     "semantic_hash": ""
   },
   "backend/tests/integration/repositories-batch3.test.js": {
-    "mtime": 1796518166.4948378,
-    "seen": 1796518654.478574,
-    "ast_hash": "d823b7886d2c50e3740dda1a0c21e872",
+    "mtime": 1796522443.2470815,
+    "seen": 1796542812.3275352,
+    "ast_hash": "f16b316bf5688f94de580a4b8d84d617",
     "semantic_hash": ""
   },
   "backend/tests/integration/repositories-batch4.test.js": {
-    "mtime": 1796518430.2332106,
-    "seen": 1796518654.4785776,
-    "ast_hash": "aa7a2890131c9f50f123299b8e361756",
+    "mtime": 1796522443.248434,
+    "seen": 1796542812.3275385,
+    "ast_hash": "304566c9fec0b7a2486948d81713615e",
     "semantic_hash": ""
   },
   "backend/src/repositories/TrainingPreferenceRepo.js": {
-    "mtime": 1796518693.078501,
-    "seen": 1796519059.8157835,
-    "ast_hash": "3b327cb96b08f825762d0c41df5894e7",
+    "mtime": 1796522443.077644,
+    "seen": 1796542812.2834327,
+    "ast_hash": "63fc101f2d7a809ee4db3c790d48f072",
     "semantic_hash": ""
   },
   "backend/src/repositories/UserAllergyRepo.js": {
-    "mtime": 1796518692.9970264,
-    "seen": 1796519059.8157883,
-    "ast_hash": "fdac2e3c3934ab60befc7ad25fa1606f",
+    "mtime": 1796522443.0796537,
+    "seen": 1796542812.2834363,
+    "ast_hash": "bb3b70c4ca309e46d975968f0d4ea3de",
     "semantic_hash": ""
   },
   "backend/tests/integration/repositories-batch5.test.js": {
-    "mtime": 1796518866.6402707,
-    "seen": 1796519059.8430269,
-    "ast_hash": "12c1d58d62ba941dbded821751645b0d",
+    "mtime": 1796522443.248434,
+    "seen": 1796542812.3275428,
+    "ast_hash": "13ed324a14551339aad1e25a8203cfb3",
     "semantic_hash": ""
   },
   "backend/src/repositories/ActivityLogRepo.js": {
-    "mtime": 1796520904.627271,
-    "seen": 1796521509.5793211,
-    "ast_hash": "c1644566f1b4525139a658f50b9c7515",
+    "mtime": 1796522443.0206468,
+    "seen": 1796542812.2833614,
+    "ast_hash": "a57ce1f4bd2f95c6b0918d9cee550aa3",
     "semantic_hash": ""
   },
   "backend/src/repositories/FoodCatalogRepo.js": {
-    "mtime": 1796519734.5368762,
-    "seen": 1796520593.0169327,
-    "ast_hash": "0381fe82cbd53417198904b6d6f6d8d5",
+    "mtime": 1796522443.060997,
+    "seen": 1796542812.2833815,
+    "ast_hash": "6f450ea787e2c7cf8300c7a93791b77f",
     "semantic_hash": ""
   },
   "backend/src/repositories/FoodNutritionCacheRepo.js": {
-    "mtime": 1796519734.8520098,
-    "seen": 1796520593.0169399,
-    "ast_hash": "3397b239d4e1ceaa021591aaf8b5b668",
+    "mtime": 1796522443.0650127,
+    "seen": 1796542812.2833893,
+    "ast_hash": "603b5ab5b1bde1de5d03a48746e36cdb",
     "semantic_hash": ""
   },
   "backend/src/repositories/PlanRepo.js": {
-    "mtime": 1796519734.9371536,
-    "seen": 1796520593.0175102,
-    "ast_hash": "c5fd82d1f922a684c5ee2fcdb9a764b7",
+    "mtime": 1796522443.0680308,
+    "seen": 1796542812.2834148,
+    "ast_hash": "dc832f3ff04793b770ccd9be288297a8",
     "semantic_hash": ""
   },
   "backend/src/repositories/WorkoutSetRepo.js": {
-    "mtime": 1796521202.388299,
-    "seen": 1796521509.586142,
-    "ast_hash": "dae023b5b2459d1745b92120da1255bc",
+    "mtime": 1796522443.123955,
+    "seen": 1796542812.2834735,
+    "ast_hash": "1c185fb2b8e59b990124ada9b73aac1f",
     "semantic_hash": ""
   },
   "backend/tests/integration/repositories-nutrition.test.js": {
-    "mtime": 1796519938.3031008,
-    "seen": 1796520593.0566423,
-    "ast_hash": "eb1eb97c6ba76ff5452717defec31c17",
+    "mtime": 1796522443.2504435,
+    "seen": 1796542812.3275466,
+    "ast_hash": "0cb840e6799fb600187827316a9fa8d7",
     "semantic_hash": ""
   },
   "backend/tests/integration/repositories-workouts.test.js": {
-    "mtime": 1796520431.7843504,
-    "seen": 1796520593.0566475,
-    "ast_hash": "f6ba4ed60bed6a02f610b5a77bd45dd6",
+    "mtime": 1796522443.2524536,
+    "seen": 1796542812.3275533,
+    "ast_hash": "bf4fe0fcf6cea8c7043a45fb9133f2a0",
     "semantic_hash": ""
   },
   "backend/src/repositories/ActivityKudoRepo.js": {
-    "mtime": 1796520903.5227752,
-    "seen": 1796521509.5793135,
-    "ast_hash": "12b9d18c74f6703aae3abfe92927079d",
+    "mtime": 1796522443.0186355,
+    "seen": 1796542812.2833555,
+    "ast_hash": "454c45df9c465438050885470d32f226",
     "semantic_hash": ""
   },
   "backend/src/repositories/UserChallengeRepo.js": {
-    "mtime": 1796521032.0717714,
-    "seen": 1796521509.5848372,
-    "ast_hash": "be5ac99fa3467df405a20e44847797c2",
+    "mtime": 1796522443.1052964,
+    "seen": 1796542812.2834394,
+    "ast_hash": "8514e596a2d3a626112f9ffe5f8dc3ff",
     "semantic_hash": ""
   },
   "backend/tests/integration/repositories-activity.test.js": {
-    "mtime": 1796520981.036914,
-    "seen": 1796521509.6332934,
-    "ast_hash": "c32d84b31199fe04bd5ad8947a911396",
+    "mtime": 1796522443.241828,
+    "seen": 1796542812.3275182,
+    "ast_hash": "2dfca7238716f2af580519eee5e65d1d",
     "semantic_hash": ""
   },
   "backend/tests/integration/repositories-progression.test.js": {
-    "mtime": 1796521254.943743,
-    "seen": 1796521509.6352406,
-    "ast_hash": "98c637e14bb0a1982cfe69c0be960401",
+    "mtime": 1796522443.2524536,
+    "seen": 1796542812.32755,
+    "ast_hash": "02e4dfc5268a9acdeaa3e48dd5a9cad5",
+    "semantic_hash": ""
+  },
+  "frontend/src/features/user/Dashboard/lib/usePartOfDay.js": {
+    "mtime": 1796522443.2977118,
+    "seen": 1796542812.4312553,
+    "ast_hash": "5209ab8686637c49455081da5e26fdc7",
+    "semantic_hash": ""
+  },
+  "frontend/src/lib/tabTitle.js": {
+    "mtime": 1796542698.7843874,
+    "seen": 1796542812.479154,
+    "ast_hash": "74f52d3b88175d74bda0775037ad56d7",
+    "semantic_hash": ""
+  },
+  "frontend/tests/unit/part-of-day.test.js": {
+    "mtime": 1796522443.301731,
+    "seen": 1796542812.4866061,
+    "ast_hash": "ba427ff5055f55345f28edfb5c9b1564",
+    "semantic_hash": ""
+  },
+  "frontend/tests/unit/tabTitle.test.js": {
+    "mtime": 1796542698.9617462,
+    "seen": 1796542812.4886677,
+    "ast_hash": "98b59130a6003373ca7a35dbebc5f01b",
+    "semantic_hash": ""
+  },
+  "frontend/public/vitalis-logo.png": {
+    "mtime": 1796522442.5624123,
+    "seen": 1796542812.5747762,
+    "ast_hash": "e3e3b076a46a2ef8bddd5a9ca955f4de",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {

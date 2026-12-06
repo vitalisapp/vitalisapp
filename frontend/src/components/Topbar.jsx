@@ -10,6 +10,7 @@ import { useNotification } from '../stores/toastStore.js';
 import { useNotificationStream } from '../context/NotificationStream.jsx';
 import { notificationSound } from '../lib/notificationSound.js';
 import { updateAppBadge } from '../lib/appBadge.js';
+import { updateTabTitle } from '../lib/tabTitle.js';
 import { resolveAuthedUserId } from '../lib/authedUserId.js';
 import { getSettingsItems } from '../constants/nav.js';
 import { createPortal } from 'react-dom';
@@ -244,10 +245,14 @@ const Topbar = ({ sidebarExpanded = false, userId = undefined, leftSlot = null, 
 
   // Auth user arrives async after mount — derived via useMemo above, no effect needed.
 
+  // Topbar remounts per page with count 0: don't touch the tab title until a fetch landed.
+  const countLoadedRef = useRef(false);
+
   const fetchNotifications = useCallback(async () => {
     if (!authedUserId) return;
     try {
       const data = await apiGet(`/api/notifications/${authedUserId}`);
+      countLoadedRef.current = true;
       setNotifCount(data.count || 0);
       setNotifications(data.notifications || []);
       // Unread that were already waiting (e.g. arrived while the app was closed):
@@ -262,6 +267,7 @@ const Topbar = ({ sidebarExpanded = false, userId = undefined, leftSlot = null, 
   useEffect(() => {
     if (!authedUserId) return;
     updateAppBadge(notifCount);
+    if (countLoadedRef.current) updateTabTitle(notifCount); // same count in the browser tab title
   }, [notifCount, authedUserId]);
 
   useEffect(() => {
