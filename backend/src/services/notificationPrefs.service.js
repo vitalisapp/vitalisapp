@@ -1,7 +1,8 @@
 // Notification preferences — per-user channel/category switches, quiet hours, timezone.
 // Missing table (migration not applied yet) → defaults, never an error, so the rest of
 // the notification system keeps working before the migration is run.
-const db = require('../config/db');
+const NotificationPreferenceRepo = require('../repositories/NotificationPreferenceRepo');
+const { isMissingSchema } = require('../repositories/_helpers');
 const { AppError } = require('../utils/errors');
 const { GROUPS } = require('../utils/notificationTemplates');
 
@@ -20,8 +21,6 @@ const DEFAULTS = Object.freeze({
   timezone: null,
 });
 
-const isMissingSchema = (e) => e && (e.errno === 1146 || e.errno === 1054 || e.code === 'ER_NO_SUCH_TABLE');
-
 function validTimeZone(tz) {
   if (typeof tz !== 'string' || !tz || tz.length > 64) return false;
   try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); return true; } catch { return false; }
@@ -39,11 +38,7 @@ function shape(row) {
 
 async function getPrefs(userId) {
   try {
-    const [rows] = await db.execute(
-      `SELECT ${FLAG_KEYS.join(', ')}, quiet_start, quiet_end, timezone FROM notification_preferences WHERE user_id = ? LIMIT 1`,
-      [userId]
-    );
-    return shape(rows?.[0]);
+    return shape(await NotificationPreferenceRepo.findByUserId(userId));
   } catch (e) {
     if (isMissingSchema(e)) return shape(null);
     throw e;
@@ -64,14 +59,14 @@ async function savePrefs(userId, patch = {}) {
     if (patch.timezone !== null && !validTimeZone(patch.timezone)) throw new AppError('Unknown time zone.', 400, 'INVALID_TIMEZONE');
     next.timezone = patch.timezone;
   }
-  const cols = [...FLAG_KEYS, 'quiet_start', 'quiet_end', 'timezone'];
+  const values = {
+    ...Object.fromEntries(FLAG_KEYS.map((k) => [k, Boolean(next[k])])),
+    quiet_start: next.quiet_start,
+    quiet_end: next.quiet_end,
+    timezone: next.timezone,
+  };
   try {
-    await db.execute(
-      `INSERT INTO notification_preferences (user_id, ${cols.join(', ')})
-         VALUES (?, ${cols.map(() => '?').join(', ')})
-       ON DUPLICATE KEY UPDATE ${cols.map((k) => `${k} = VALUES(${k})`).join(', ')}`,
-      [userId, ...FLAG_KEYS.map((k) => (next[k] ? 1 : 0)), next.quiet_start, next.quiet_end, next.timezone]
-    );
+    await NotificationPreferenceRepo.upsert(userId, values);
   } catch (e) {
     if (isMissingSchema(e)) throw new AppError('Notification settings need the notifications_push migration — run npm run db:migrate', 503, 'NEEDS_MIGRATION');
     throw e;

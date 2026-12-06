@@ -7,8 +7,11 @@ const geminiPath = require.resolve('../../src/config/gemini');
 const gemini = require(geminiPath);
 const realSuggest = gemini.suggestPlanForMeal;
 
-const db = require('../../src/config/db');
-const realExecute = db.execute;
+// foodLogs.service reaches the DB only through repositories, so stub those.
+const foodLogRepo = require('../../src/repositories/FoodLogRepo');
+const planRepo = require('../../src/repositories/PlanRepo');
+const goalRepo = require('../../src/repositories/FitnessGoalRepo');
+const realRepos = [foodLogRepo, planRepo, goalRepo].map((r) => [r, { ...r }]);
 
 const PLANS = [
   { id: 41, title: 'Iron Forge Protocol', tag: 'Strength', intensity: 'Advanced', duration: '8 Weeks', target_focus: 'Hypertrophy', description: '...', is_enrolled: 1 },
@@ -30,12 +33,9 @@ before(() => {
     });
   };
 
-  db.execute = async (sql) => {
-    if (/SUM\(calories\)/.test(sql)) return [[{ caloriesSoFar: 800 }], []];
-    if (/FROM plans p/.test(sql)) return [PLANS, []];
-    if (/fitness_goals/.test(sql)) return [[{ daily_kcal: 2000 }], []];
-    throw new Error('unexpected SQL: ' + sql);
-  };
+  foodLogRepo.caloriesToday = async () => 800;
+  planRepo.listVisibleWithEnrollment = async () => PLANS;
+  goalRepo.findActiveTargets = async () => ({ daily_kcal: 2000 });
 
   const servicePath = require.resolve('../../src/services/foodLogs.service');
   delete require.cache[servicePath];
@@ -44,7 +44,7 @@ before(() => {
 
 after(() => {
   gemini.suggestPlanForMeal = realSuggest;
-  db.execute = realExecute;
+  for (const [r, original] of realRepos) Object.assign(r, original);
 });
 
 describe('macro coach suggestPlan', () => {

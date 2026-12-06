@@ -1,36 +1,21 @@
-
-const db = require('../config/db');
 const { AppError } = require('../utils/errors');
+const { isUniqueViolation } = require('../repositories/_helpers');
+const UserRepo = require('../repositories/UserRepo');
+const UserProfileRepo = require('../repositories/UserProfileRepo');
+const FitnessGoalRepo = require('../repositories/FitnessGoalRepo');
 const { applyTargetOverrides } = require('./nutrientGoals.service');
 
 // Returns false when the user row does not exist, true once the profile is saved.
 async function updateProfile(userId, { fullName, contact, bio, avatar }) {
-  const [userResult] = await db.execute(
-    'UPDATE users SET name = ? WHERE id = ?',
-    [fullName, userId]
-  );
-  if (userResult.affectedRows === 0) {
+  if (!(await UserRepo.updateName(userId, fullName))) {
     return false;
   }
 
-  // FIX: height_cm / weight_kg are intentionally NOT part of this
-  // update anymore. They're owned by the BMI page (POST /api/bmi/:userId),
-  // which upserts them into user_profiles. Touching them here would
-  // overwrite that data with null every time the user saves their
-  // name/contact/bio/avatar.
-  await db.execute(`
-                INSERT INTO user_profiles (user_id, contact, bio, avatar_url)
-                VALUES (?, ?, ?, ?)
-                ON DUPLICATE KEY UPDATE
-                    contact    = VALUES(contact),
-                    bio        = VALUES(bio),
-                    avatar_url = VALUES(avatar_url)
-            `, [
-    userId,
-    contact,
-    bio,
-    avatar,
-  ]);
+  // height_cm / weight_kg are intentionally NOT part of this update. They're
+  // owned by the BMI page (POST /api/bmi/:userId), which upserts them into
+  // user_profiles. Touching them here would overwrite that data with null
+  // every time the user saves their name/contact/bio/avatar.
+  await UserProfileRepo.upsertContact(userId, { contact, bio, avatar });
 
   return true;
 }
@@ -39,39 +24,16 @@ async function updateProfile(userId, { fullName, contact, bio, avatar }) {
 async function getProfile(userId) {
   // height_cm / weight_kg still selected here — Profile page reads
   // them read-only; they're written only from the BMI page.
-  const [rows] = await db.execute(`
-                SELECT 
-                    u.name     AS fullName,
-                    u.email,
-                    u.phone,
-                    u.phone_verified_at,
-                    p.contact,
-                    p.bio,
-                    p.avatar_url,
-                    p.height_cm,
-                    p.weight_kg
-                FROM users u
-                LEFT JOIN user_profiles p ON u.id = p.user_id
-                WHERE u.id = ?
-            `, [userId]);
-
-  if (rows.length === 0) {
+  const profile = await UserRepo.findProfileView(userId);
+  if (!profile) {
     return null;
   }
 
   // Attach active onboarding/fitness goal if exists (used by Profile page)
   let onboarding = null;
   try {
-    const [gRows] = await db.execute(
-      `SELECT goal_type, target_weight_kg, pace, focus, activity_level,
-                        height_cm, weight_kg, bmi, dob, sex,
-                        exercise_freq,
-                        daily_kcal, protein_g, carbs_g, fat_g, status, created_at
-                 FROM fitness_goals WHERE user_id = ? AND status = 'active' ORDER BY id DESC LIMIT 1`,
-      [userId]
-    );
-    if (gRows.length) {
-      const g = gRows[0];
+    const g = await FitnessGoalRepo.findActive(userId);
+    if (g) {
       onboarding = {
         goalType: g.goal_type,
         targetWeightKg: g.target_weight_kg != null ? Number(g.target_weight_kg) : null,
@@ -90,31 +52,18 @@ async function getProfile(userId) {
         fatG: g.fat_g != null ? Number(g.fat_g) : null,
         status: g.status,
         createdAt: g.created_at,
-        secondaryGoals: [],
-        targetDate: null,
-        experienceLevel: null,
+        // Extra goals (+ target date / level) so the Profile shows every goal
+        // and Change Goal never wipes them.
+        secondaryGoals: String(g.secondary_goals || '').split(',').map((x) => x.trim()).filter(Boolean),
+        targetDate: g.target_date ? new Date(g.target_date).toLocaleDateString('en-CA') : null,
+        experienceLevel: g.experience_level || null,
       };
-      // Revision #5: extra goals (+ target date / level) so the Profile shows
-      // every goal and Change Goal never wipes them. Separate query: these
-      // columns arrive in later migrations and must not break the profile.
-      try {
-        const [[extra]] = await db.execute(
-          `SELECT secondary_goals, target_date, experience_level FROM fitness_goals
-            WHERE user_id = ? AND status = 'active' ORDER BY id DESC LIMIT 1`,
-          [userId]
-        );
-        if (extra) {
-          onboarding.secondaryGoals = String(extra.secondary_goals || '').split(',').map((x) => x.trim()).filter(Boolean);
-          onboarding.targetDate = extra.target_date ? new Date(extra.target_date).toLocaleDateString('en-CA') : null;
-          onboarding.experienceLevel = extra.experience_level || null;
-        }
-      } catch (_) { /* pre-032/050 schema */ }
       // Explicit calorie/macro overrides win so Profile matches every other screen.
       onboarding = await applyTargetOverrides(userId, onboarding);
     }
   } catch (_) { /* onboarding optional */ }
 
-  return { ...rows[0], onboarding };
+  return { ...profile, onboarding };
 }
 
 // Save the user's own mobile number (users.phone, shared with SMS sign-up).
@@ -122,13 +71,13 @@ async function getProfile(userId) {
 // A changed number is not verified yet, so phone_verified_at is reset.
 // Returns { changed } or throws AppError PHONE_TAKEN for a duplicate.
 async function updatePhone(userId, phone) {
-  const [[current]] = await db.execute('SELECT phone FROM users WHERE id = ?', [userId]);
+  const current = await UserRepo.findPhone(userId);
   if (!current) return { changed: false };
   if ((current.phone || null) === (phone || null)) return { changed: false };
   try {
-    await db.execute('UPDATE users SET phone = ?, phone_verified_at = NULL WHERE id = ?', [phone, userId]);
+    await UserRepo.setPhone(userId, phone);
   } catch (err) {
-    if (err?.code === 'ER_DUP_ENTRY') {
+    if (isUniqueViolation(err)) {
       throw new AppError('That mobile number is already linked to another account.', 409, 'PHONE_TAKEN');
     }
     throw err;

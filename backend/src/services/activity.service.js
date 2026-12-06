@@ -1,23 +1,13 @@
-const db = require("../config/db");
+const ActivityLogRepo = require("../repositories/ActivityLogRepo");
+const ActivityKudoRepo = require("../repositories/ActivityKudoRepo");
 const tasks = require('../utils/taskNotifications');
-const { isMissingColumn } = require("../utils/schemaCompat");
 const { estimateActivityKcal, MAX_SESSION_KCAL } = require("../utils/energyBurn");
 const { getUserWeightKg, activityKcal } = require("./energy.service");
 const { clientDateFromQuery } = require("../utils/clientDate");
 
 // Revision #7 columns (migration 062). Until it runs, reads/writes fall back
 // to the old shape and every value counts as an estimate.
-const NEW_COLS = ", a.calories_source, DATE_FORMAT(a.local_date, '%Y-%m-%d') AS local_date";
 const withSourceDefault = (r) => ({ calories_source: "estimated", local_date: null, ...r });
-// `sql` marks where the new columns go with the literal token /*NEW*/.
-async function selectCompat(sql, params) {
-  try {
-    return await db.execute(sql.split("/*NEW*/").join(NEW_COLS), params);
-  } catch (err) {
-    if (!isMissingColumn(err)) throw err;
-    return db.execute(sql.split("/*NEW*/").join(""), params);
-  }
-}
 
 // M'SS" per km, or null without distance.
 function paceFor(durationSec, distanceKm) {
@@ -100,24 +90,11 @@ async function saveActivity(userId, params) {
     p.is_gps == null
       ? true
       : p.is_gps === true || p.is_gps === 1 || p.is_gps === "1";
-  const base = [uid, duration, distance, pace, calories, isGps ? 1 : 0, route];
-  let result;
-  try {
-    [result] = await db.execute(
-      `INSERT INTO activity_logs (user_id, duration, distance, pace, calories, is_gps, route, calories_source, local_date)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, COALESCE(?, CURDATE()))`,
-      [...base, source, localDate],
-    );
-  } catch (err) {
-    if (!isMissingColumn(err)) throw err;
-    [result] = await db.execute(
-      `INSERT INTO activity_logs (user_id, duration, distance, pace, calories, is_gps, route)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      base,
-    );
-  }
+  const { id } = await ActivityLogRepo.insert({
+    userId: uid, duration, distance, pace, calories, isGps, route, source, localDate,
+  });
   tasks.notifyTask(uid, { category: 'ACTIVITY', message: tasks.activityMessage({ duration, distance, pace, calories }) });
-  return { success: true, id: result.insertId, calories, calories_source: source };
+  return { success: true, id, calories, calories_source: source };
 }
 
 /**
@@ -127,67 +104,29 @@ async function saveActivity(userId, params) {
  * @returns {Promise<null | { id: number, duration: number, distance: number, pace: string|null, calories: number, calories_source: string }>}
  */
 async function updateActivity(id, userId, { duration, distance, measured_calories: measuredCalories }) {
-  const [[row]] = await db.execute(
-    `SELECT id, duration, distance FROM activity_logs WHERE id = ? AND user_id = ? LIMIT 1`,
-    [id, userId],
-  );
+  const row = await ActivityLogRepo.findOwnedBasic(id, userId);
   if (!row) return null;
   const dur = duration != null ? Math.max(0, Math.round(Number(duration)) || 0) : Number(row.duration) || 0;
   const dist = distance != null ? Math.max(0, Number(distance) || 0) : Number(row.distance) || 0;
   const pace = paceFor(dur, dist);
   const { calories, source } = await resolveCalories(userId, { duration: dur, distance: dist, measuredCalories });
-  try {
-    await db.execute(
-      `UPDATE activity_logs SET duration = ?, distance = ?, pace = ?, calories = ?, calories_source = ? WHERE id = ? AND user_id = ?`,
-      [dur, dist, pace, calories, source, id, userId],
-    );
-  } catch (err) {
-    if (!isMissingColumn(err)) throw err;
-    await db.execute(
-      `UPDATE activity_logs SET duration = ?, distance = ?, pace = ?, calories = ? WHERE id = ? AND user_id = ?`,
-      [dur, dist, pace, calories, id, userId],
-    );
-  }
+  await ActivityLogRepo.updateOwned(id, userId, { duration: dur, distance: dist, pace, calories, source });
   return { id: Number(id), duration: dur, distance: dist, pace, calories, calories_source: source };
 }
 
 async function getStats(userId) {
-  const [[row]] = await db.execute(
-    `SELECT COUNT(*) AS totalActivities,
-            COALESCE(SUM(distance),0) AS totalDistance,
-            COALESCE(SUM(calories),0) AS storedCalories,
-            COALESCE(SUM(duration),0) AS totalDuration,
-            COALESCE(AVG(distance),0) AS avgDistance
-     FROM activity_logs WHERE user_id = ?`,
-    [userId],
-  );
-  // Rows saved before server-side estimation carry 0 kcal. Estimate them with
-  // the same helper the dashboard uses so Stats totals agree after refresh.
-  const [legacyRows] = await db.execute(
-    `SELECT duration, distance FROM activity_logs
-      WHERE user_id = ? AND COALESCE(calories, 0) = 0`,
-    [userId],
-  );
+  const row = await ActivityLogRepo.aggregateForUser(userId);
+  const legacyRows = await ActivityLogRepo.listWithoutCalories(userId);
   const weightKg = legacyRows.length ? await getUserWeightKg(userId) : 0;
   const totalCalories = Math.round((Number(row.storedCalories) || 0)
     + legacyRows.reduce((sum, r) => sum + activityKcal(r, weightKg), 0));
-  // totalRuns alias: older frontend (statsTab) reads stats.totalRuns
-  // bestRun powers the StatsTab "Best Effort" card (null until first run).
-  const [[best]] = await db.execute(
-    `SELECT distance, created_at AS date FROM activity_logs
-     WHERE user_id = ? ORDER BY distance DESC LIMIT 1`,
-    [userId],
-  );
+  const best = await ActivityLogRepo.findBest(userId);
   const { storedCalories, ...baseStats } = row;
   return { success: true, stats: { ...baseStats, totalCalories, totalRuns: row.totalActivities, bestRun: best || null } };
 }
 
 async function getDetail(id, userId) {
-  const [[row]] = await selectCompat(
-    `SELECT a.id, a.user_id, a.duration, a.distance, a.pace, a.calories, a.is_gps, a.route, a.created_at/*NEW*/
-     FROM activity_logs a WHERE a.id = ? AND a.user_id = ? LIMIT 1`,
-    [id, userId],
-  );
+  const row = await ActivityLogRepo.findOwnedDetail(id, userId);
   return row ? withSourceDefault(row) : null;
 }
 
@@ -202,53 +141,22 @@ async function withDisplayCalories(rows, userId) {
 }
 
 async function getAllForUser(userId) {
-  // Route powers feed thumbnails (parsed + downsampled client-side);
-  // kudos aggregate powers persisted feed kudos.
-  try {
-    const [rows] = await selectCompat(
-      `SELECT a.id, a.duration, a.distance, a.pace, a.calories, a.is_gps, a.route, a.created_at/*NEW*/,
-              COUNT(k.id) AS kudos_count,
-              MAX(CASE WHEN k.user_id = ? THEN 1 ELSE 0 END) AS kudos_given
-       FROM activity_logs a
-       LEFT JOIN activity_kudos k ON k.activity_id = a.id
-       WHERE a.user_id = ? GROUP BY a.id ORDER BY a.created_at DESC LIMIT 100`,
-      [userId, userId],
-    );
-    const decorated = await withDisplayCalories(rows, userId);
-    return decorated.map((r) => ({
-      ...withSourceDefault(r),
-      kudos_count: Number(r.kudos_count || 0),
-      kudos_given: Number(r.kudos_given || 0) === 1,
-    }));
-  } catch (err) {
-    // Pre-migration (029 not applied yet): serve history without kudos
-    // instead of breaking the feed. Kudos toggle will 500 until migrated.
-    if (err?.errno !== 1146) throw err;
-    const [rows] = await selectCompat(
-      `SELECT a.id, a.duration, a.distance, a.pace, a.calories, a.is_gps, a.route, a.created_at/*NEW*/
-       FROM activity_logs a WHERE a.user_id = ? ORDER BY a.created_at DESC LIMIT 100`,
-      [userId],
-    );
-    const decorated = await withDisplayCalories(rows, userId);
-    return decorated.map((r) => ({ ...withSourceDefault(r), kudos_count: 0, kudos_given: false }));
-  }
+  const rows = await ActivityLogRepo.listWithKudosCounts(userId, 100);
+  const given = await ActivityKudoRepo.givenBy(userId, rows.map((r) => r.id));
+  const decorated = await withDisplayCalories(rows, userId);
+  return decorated.map((r) => ({
+    ...withSourceDefault(r),
+    kudos_count: Number(r.kudos_count || 0),
+    kudos_given: given.has(r.id),
+  }));
 }
 
 async function getActivityById(id) {
-  const [[row]] = await db.execute(
-    `SELECT id, user_id, duration, distance, pace, calories, is_gps, route, created_at
-     FROM activity_logs WHERE id = ? LIMIT 1`,
-    [id],
-  );
-  return row || null;
+  return (await ActivityLogRepo.findById(id)) || null;
 }
 
 async function deleteActivity(id, userId) {
-  const [result] = await db.execute(
-    `DELETE FROM activity_logs WHERE id = ? AND user_id = ?`,
-    [id, userId],
-  );
-  return result.affectedRows > 0;
+  return ActivityLogRepo.deleteOwned(id, userId);
 }
 
 async function toggleKudos(activityId, userId) {
@@ -256,27 +164,19 @@ async function toggleKudos(activityId, userId) {
   // Existence check must NOT filter by owner — only delete/detail are owner-scoped.
   const activity = await getActivityById(activityId);
   if (!activity) return null;
-  const [[existing]] = await db.execute(
-    `SELECT id FROM activity_kudos WHERE activity_id = ? AND user_id = ? LIMIT 1`,
-    [activityId, userId],
-  );
   let given;
-  if (existing) {
-    await db.execute(`DELETE FROM activity_kudos WHERE activity_id = ? AND user_id = ?`, [activityId, userId]);
+  if (await ActivityKudoRepo.exists(activityId, userId)) {
+    await ActivityKudoRepo.remove(activityId, userId);
     given = false;
   } else {
-    await db.execute(`INSERT INTO activity_kudos (activity_id, user_id) VALUES (?, ?)`, [activityId, userId]);
+    await ActivityKudoRepo.add(activityId, userId);
     given = true;
   }
-  const [[{ count }]] = await db.execute(
-    `SELECT COUNT(*) AS count FROM activity_kudos WHERE activity_id = ?`,
-    [activityId],
-  );
+  const count = await ActivityKudoRepo.countForActivity(activityId);
   return { kudos: given, kudos_count: Number(count || 0) };
 }
 
 module.exports = {
-  db,
   updateActivity,
   paceFor,
   ROUTE_MAX_CHARS,

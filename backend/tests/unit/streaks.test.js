@@ -3,26 +3,16 @@
 const { describe, it, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 
-const dbPath = require.resolve('../../src/config/db');
+// The service reaches the DB only through repositories (+ the DB clock helper).
+const prisma = require('../../src/config/prisma');
+const workoutRepo = require('../../src/repositories/WorkoutLogRepo');
+const foodRepo = require('../../src/repositories/FoodLogRepo');
 
 let scenario = { today: '2026-10-24', workouts: [], meals: [] };
 
-const fakeDb = {
-  execute: async (sql) => {
-    const q = String(sql);
-    if (q.includes('AS today')) return [[{ today: scenario.today }], []];
-    if (q.includes('FROM workout_logs')) return [scenario.workouts.map((d) => ({ d })), []];
-    if (q.includes('FROM food_logs')) return [scenario.meals.map((d) => ({ d })), []];
-    throw new Error(`Unexpected streak query: ${q}`);
-  },
-};
-
-require.cache[dbPath] = {
-  id: dbPath,
-  filename: dbPath,
-  loaded: true,
-  exports: fakeDb,
-};
+prisma.$queryRaw = async () => [{ today: scenario.today }]; // dbToday()
+workoutRepo.activeDaysInLastDays = async () => scenario.workouts;
+foodRepo.loggedDaysInLastDays = async () => scenario.meals;
 
 const { getStreakSummary } = require('../../src/services/streaks.service');
 

@@ -3,7 +3,9 @@
 // day keys, so there is no stored counter to drift out of sync — mirrors the
 // week-calendar day-bucketing and the grace rule every existing client
 // walkback uses ("a streak ending yesterday still shows").
-const db = require("../config/db");
+const WorkoutLogRepo = require("../repositories/WorkoutLogRepo");
+const FoodLogRepo = require("../repositories/FoodLogRepo");
+const { dbToday, isMissingSchema } = require("../repositories/_helpers");
 const { clientDateFromQuery } = require("../utils/clientDate");
 
 // Ten years of history keeps a genuinely long streak from being capped, while
@@ -25,12 +27,11 @@ const weekdayIndex = (iso) => {
 
 // Day-key query helper. Each source degrades to an empty set on old schemas
 // so a missing migration never takes the dashboard down.
-async function dayKeys(userId, sql, params) {
+async function dayKeys(load) {
   try {
-    const [rows] = await db.execute(sql, params);
-    return new Set(rows.map((r) => r.d));
+    return new Set(await load());
   } catch (err) {
-    if (err.code === "ER_NO_SUCH_TABLE" || err.code === "ER_BAD_FIELD_ERROR") return new Set();
+    if (isMissingSchema(err)) return new Set();
     throw err;
   }
 }
@@ -44,27 +45,11 @@ async function getStreakSummary(userId, clientToday) {
   // uses) so old clients keep working. Without the client date the
   // server's timezone can disagree with the user's by a day around local
   // midnight — which lit the wrong tile in the streak week strip.
-  const [[todayRow]] = await db.execute(
-    `SELECT DATE_FORMAT(CURDATE(), '%Y-%m-%d') AS today`,
-  );
-  const today = clientDateFromQuery({ today: clientToday }) || todayRow.today;
+  const today = clientDateFromQuery({ today: clientToday }) || (await dbToday());
 
   const [workoutSet, mealSet] = await Promise.all([
-    dayKeys(
-      userId,
-      `SELECT DISTINCT DATE_FORMAT(start_time, '%Y-%m-%d') AS d
-       FROM workout_logs
-       WHERE user_id = ? AND status <> 'cancelled'
-         AND start_time >= DATE_SUB(CURDATE(), INTERVAL ${LOOKBACK_DAYS} DAY)`,
-      [userId],
-    ),
-    dayKeys(
-      userId,
-      `SELECT DISTINCT DATE_FORMAT(logged_at, '%Y-%m-%d') AS d
-       FROM food_logs
-       WHERE user_id = ? AND logged_at >= DATE_SUB(CURDATE(), INTERVAL ${LOOKBACK_DAYS} DAY)`,
-      [userId],
-    ),
+    dayKeys(() => WorkoutLogRepo.activeDaysInLastDays(userId, LOOKBACK_DAYS)),
+    dayKeys(() => FoodLogRepo.loggedDaysInLastDays(userId, LOOKBACK_DAYS)),
   ]);
 
   const union = new Set([...workoutSet, ...mealSet]);

@@ -102,33 +102,35 @@ describe('goal-aware eat-back', () => {
   });
 });
 
-describe('getBurnByDay (stubbed db)', () => {
-  it('buckets estimated activity kcal on the local date with valid bindings', async () => {
-    const db = require('../../src/config/db');
-    const original = db.execute;
-    const calls = [];
-    db.execute = async (sql, params) => {
-      calls.push({ sql, params });
-      if (sql.includes('FROM daily_stats')) return [[], []];
-      if (sql.includes('FROM workout_logs')) return [[], []];
-      if (sql.includes('FROM activity_logs')) {
-        return [[{ d: '2026-11-26', duration: 1800, distance: 5, calories: 0 }], []];
-      }
-      if (sql.includes('AS weight_kg')) return [[{ weight_kg: 70 }], []];
-      if (sql.includes('FROM fitness_goals')) return [[null], []];
-      return [[], []];
+describe('getBurnByDay (stubbed repositories)', () => {
+  it('buckets estimated activity kcal on the local date', async () => {
+    const repos = {
+      daily: require('../../src/repositories/DailyStatRepo'),
+      workout: require('../../src/repositories/WorkoutLogRepo'),
+      activity: require('../../src/repositories/ActivityLogRepo'),
+      bmi: require('../../src/repositories/BmiRecordRepo'),
+      goal: require('../../src/repositories/FitnessGoalRepo'),
     };
+    const originals = Object.values(repos).map((r) => [r, { ...r }]);
+    const seen = {};
+    repos.daily.listBurnBetween = async (...args) => { seen.daily = args; return []; };
+    repos.workout.listBurnRows = async () => [];
+    repos.activity.listBurnRows = async (...args) => {
+      seen.activity = args;
+      return [{ d: '2026-11-26', duration: 1800, distance: 5, calories: 0 }];
+    };
+    repos.bmi.findLatestPositiveWeightKg = async () => 70;
+    repos.goal.findActiveGoalType = async () => null;
     try {
       const map = await getBurnByDay(1, '2026-11-26', '2026-11-27');
       const bucket = map.get('2026-11-26');
       assert.ok(bucket, 'local-date bucket exists');
       assert.equal(bucket.activities,
         estimateActivityKcal({ durationSeconds: 1800, distanceKm: 5, weightKg: 70 }));
-      const activityCall = calls.find((c) => c.sql.includes('FROM activity_logs'));
-      assert.equal((activityCall.sql.match(/\?/g) || []).length, activityCall.params.length);
-      assert.equal(activityCall.params[1], '2026-11-26');
+      assert.deepEqual(seen.activity, [1, '2026-11-26', '2026-11-27']);
+      assert.deepEqual(seen.daily, [1, '2026-11-26', '2026-11-27']);
     } finally {
-      db.execute = original;
+      for (const [r, o] of originals) Object.assign(r, o);
     }
   });
 });

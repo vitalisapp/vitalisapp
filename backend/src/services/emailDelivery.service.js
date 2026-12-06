@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const db = require('../config/db');
+const EmailDeliveryEventRepo = require('../repositories/EmailDeliveryEventRepo');
 
 // Brevo's send receipt can wrap the ID in <>, while webhooks omit them.
 function normalizeId(id) {
@@ -17,8 +17,7 @@ function trackingToken(messageId) {
 async function status(token) {
   const payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'], audience: 'email-delivery' });
   if (payload.purpose !== 'email-delivery' || typeof payload.messageId !== 'string') throw new Error('Invalid tracking token');
-  const [rows] = await db.execute('SELECT status FROM email_delivery_events WHERE message_id = ?', [payload.messageId]);
-  return rows[0]?.status || 'waiting';
+  return (await EmailDeliveryEventRepo.findStatus(payload.messageId)) || 'waiting';
 }
 
 async function record(event) {
@@ -32,14 +31,7 @@ async function record(event) {
   if (!state) return;
   // Late request/deferred events must not undo delivery or permanent failure.
   // A genuine delivery confirmation may supersede a previous failure.
-  await db.execute(
-    `INSERT INTO email_delivery_events (message_id, status) VALUES (?, ?)
-     ON DUPLICATE KEY UPDATE status = CASE
-       WHEN status = 'delivered' OR VALUES(status) = 'delivered' THEN 'delivered'
-       WHEN status = 'failed' THEN 'failed'
-       ELSE VALUES(status) END`,
-    [messageId, state],
-  );
+  await EmailDeliveryEventRepo.recordStatus(messageId, state);
 }
 
 module.exports = { trackingToken, status, record };

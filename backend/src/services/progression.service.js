@@ -1,56 +1,41 @@
 // Progressive feature unlocking (Revision #4) — DB access + orchestration.
 // Rules live in utils/progression.js (pure). Levels are stored once earned
 // (users.progression_level) and never go down.
-const db = require('../config/db');
+const WorkoutLogRepo = require('../repositories/WorkoutLogRepo');
+const WorkoutSetRepo = require('../repositories/WorkoutSetRepo');
+const FitnessGoalRepo = require('../repositories/FitnessGoalRepo');
+const UserRepo = require('../repositories/UserRepo');
+const UserChallengeRepo = require('../repositories/UserChallengeRepo');
+const { isMissingSchema } = require('../repositories/_helpers');
 const { AppError } = require('../utils/errors');
 const { evaluate, requiredLevelForPlan, SESSION_MIN_SECONDS, LEVELS } = require('../utils/progression');
 const { CHALLENGES, getChallenge } = require('../constants/challenges');
 
 const NEEDS_MIGRATION = () => new AppError('Progression needs database migration 061', 503, 'NEEDS_MIGRATION_061');
-const isMissingSchema = (e) => e && (e.errno === 1054 || e.errno === 1146);
 const CHALLENGE_MAX_AGE_HOURS = 24;
 
 async function collectStats(userId) {
-  const [[count]] = await db.execute(
-    `SELECT COUNT(*) AS n FROM workout_logs
-      WHERE user_id = ? AND status = 'completed' AND COALESCE(duration_seconds, 0) >= ?`,
-    [userId, SESSION_MIN_SECONDS]
-  );
+  const sessions = await WorkoutLogRepo.countQualifying(userId, SESSION_MIN_SECONDS);
   // Longest consistency window is 8 weeks → 9 weeks of dates is plenty.
-  const [dates] = await db.execute(
-    `SELECT DISTINCT DATE_FORMAT(start_time, '%Y-%m-%d') AS d FROM workout_logs
-      WHERE user_id = ? AND status = 'completed' AND COALESCE(duration_seconds, 0) >= ?
-        AND start_time >= DATE_SUB(CURDATE(), INTERVAL 63 DAY)`,
-    [userId, SESSION_MIN_SECONDS]
-  );
-  const [ratings] = await db.execute(
-    `SELECT difficulty_rating AS r FROM workout_logs
-      WHERE user_id = ? AND status = 'completed' AND difficulty_rating IS NOT NULL
-      ORDER BY start_time DESC LIMIT 5`,
-    [userId]
-  );
+  const dates = await WorkoutLogRepo.qualifyingDaysInLastDays(userId, SESSION_MIN_SECONDS, 63);
+  const ratings = await WorkoutLogRepo.recentRatings(userId, 5);
   let forms = [];
   try {
-    [forms] = await db.execute(
-      `SELECT form_score AS f FROM workout_logs
-        WHERE user_id = ? AND status = 'completed' AND form_score IS NOT NULL
-        ORDER BY start_time DESC LIMIT 5`,
-      [userId]
-    );
+    forms = await WorkoutLogRepo.recentFormScores(userId, 5);
   } catch (e) {
     if (!isMissingSchema(e)) throw e;
   }
   return {
-    sessions: Number(count?.n || 0),
-    sessionDates: dates.map((r) => r.d),
-    ratings: ratings.map((r) => Number(r.r)),
-    formScores: forms.map((r) => Number(r.f)),
+    sessions: Number(sessions || 0),
+    sessionDates: dates,
+    ratings: ratings.map(Number),
+    formScores: forms.map(Number),
   };
 }
 
 async function loadUserLevel(userId) {
   try {
-    const [[row]] = await db.execute('SELECT progression_level, progression_seen FROM users WHERE id = ?', [userId]);
+    const row = await UserRepo.findProgression(userId);
     if (!row) throw new AppError('User not found', 404, 'USER_NOT_FOUND');
     return { stored: Number(row.progression_level) || 1, seen: Number(row.progression_seen) || 1 };
   } catch (e) {
@@ -61,11 +46,7 @@ async function loadUserLevel(userId) {
 
 async function isSelfAdvanced(userId) {
   try {
-    const [[g]] = await db.execute(
-      `SELECT experience_level FROM fitness_goals WHERE user_id = ? AND status = 'active' ORDER BY id DESC LIMIT 1`,
-      [userId]
-    );
-    return g?.experience_level === 'ADVANCED';
+    return (await FitnessGoalRepo.findActiveExperienceLevel(userId)) === 'ADVANCED';
   } catch {
     return false;
   }
@@ -86,7 +67,7 @@ async function computeLevel(userId) {
   const [stats, selfAdvanced] = await Promise.all([collectStats(userId), isSelfAdvanced(userId)]);
   const result = evaluate(stats, { storedLevel: stored, selfAdvanced });
   if (result.level > stored) {
-    await db.execute('UPDATE users SET progression_level = GREATEST(progression_level, ?) WHERE id = ?', [result.level, userId]);
+    await UserRepo.raiseProgressionLevel(userId, result.level);
   }
   return { result, seen, selfAdvanced };
 }
@@ -98,10 +79,7 @@ async function currentLevel(userId) {
 
 async function loadCompleted(userId) {
   try {
-    const [rows] = await db.execute(
-      'SELECT challenge_key, best_value, completed_at FROM user_challenges WHERE user_id = ?',
-      [userId]
-    );
+    const rows = await UserChallengeRepo.listForUser(userId);
     return new Map(rows.map((r) => [r.challenge_key, r]));
   } catch (e) {
     if (isMissingSchema(e)) return new Map();
@@ -138,7 +116,7 @@ async function getProgression(userId) {
 
 async function markSeen(userId) {
   try {
-    await db.execute('UPDATE users SET progression_seen = GREATEST(progression_seen, progression_level) WHERE id = ?', [userId]);
+    await UserRepo.markProgressionSeen(userId);
   } catch (e) {
     if (isMissingSchema(e)) throw NEEDS_MIGRATION();
     throw e;
@@ -162,12 +140,7 @@ async function completeChallenge(userId, key, workoutLogId) {
     throw new AppError('This challenge conflicts with your exercise exclusions', 409, 'CHALLENGE_EXCLUDED');
   }
 
-  const [[log]] = await db.execute(
-    `SELECT id, workout_type, status, rep_count, duration_seconds,
-            TIMESTAMPDIFF(HOUR, end_time, NOW()) AS age_hours
-       FROM workout_logs WHERE id = ? AND user_id = ?`,
-    [workoutLogId, userId]
-  );
+  const log = await WorkoutLogRepo.findForChallenge(workoutLogId, userId);
   if (!log) throw new AppError('Workout not found', 404, 'WORKOUT_NOT_FOUND');
   if (log.status !== 'completed') throw new AppError('Finish the workout first', 409, 'SESSION_NOT_COMPLETED');
   if (log.age_hours === null || Number(log.age_hours) > CHALLENGE_MAX_AGE_HOURS) {
@@ -180,12 +153,9 @@ async function completeChallenge(userId, key, workoutLogId) {
   const duration = Number(log.duration_seconds) || 0;
   let achieved;
   if (challenge.mode === 'hold') {
-    const [[held]] = await db.execute(
-      'SELECT COALESCE(SUM(duration_seconds), 0) AS s FROM workout_sets WHERE workout_log_id = ? AND user_id = ?',
-      [log.id, userId]
-    );
+    const held = await WorkoutSetRepo.sumDurationForLog(log.id, userId);
     // Held time can't exceed the session's real (unpaused) length.
-    achieved = Math.min(Number(held?.s) || 0, duration);
+    achieved = Math.min(held, duration);
   } else {
     // ≥ 1 s per rep: anything faster isn't a real rep.
     achieved = Math.min(Number(log.rep_count) || 0, duration);
@@ -194,14 +164,7 @@ async function completeChallenge(userId, key, workoutLogId) {
 
   let firstTime = true;
   try {
-    const [res] = await db.execute(
-      `INSERT INTO user_challenges (user_id, challenge_key, workout_log_id, best_value)
-       VALUES (?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE best_value = GREATEST(COALESCE(best_value, 0), VALUES(best_value))`,
-      [userId, challenge.key, log.id, achieved]
-    );
-    // affectedRows: 1 = inserted, 2 = updated, 0 = unchanged.
-    firstTime = Number(res?.affectedRows) === 1;
+    firstTime = await UserChallengeRepo.recordBest(userId, challenge.key, log.id, achieved);
   } catch (e) {
     if (isMissingSchema(e)) throw NEEDS_MIGRATION();
     throw e;

@@ -1,4 +1,8 @@
-const db = require("../config/db");
+const { withTransaction } = require("../repositories/_helpers");
+const FitnessGoalRepo = require("../repositories/FitnessGoalRepo");
+const UserRepo = require("../repositories/UserRepo");
+const UserProfileRepo = require("../repositories/UserProfileRepo");
+const BmiRecordRepo = require("../repositories/BmiRecordRepo");
 const { generatePlan } = require("../utils/planEngine");
 const { AppError } = require("../utils/errors");
 const { checkDob } = require("../utils/age");
@@ -143,121 +147,53 @@ async function createGoal(userId, fields) {
 
   // Archive + insert + legacy sync must succeed or fail together —
   // otherwise a failed insert leaves the user with zero active goals.
-  const conn = await db.getConnection();
-  let result;
-  try {
-    await conn.beginTransaction();
-    // Archive previous active goals (history preserved)
-    await conn.execute(
-      `UPDATE fitness_goals SET status = 'archived' WHERE user_id = ? AND status = 'active'`,
-      [userId]
-    );
-    // A new goal brings a new plan: retire calorie/macro overrides of the old one
-    // so they cannot silently hide the new targets.
-    await clearPlanOverrides(conn, userId);
-
-    // sleep_hours arrived in migration 049. If that has not run yet, insert
-    // without it rather than failing onboarding (a failed statement does not
-    // abort the surrounding MySQL transaction).
-    const insertGoal = (withSleep) => conn.execute(
-      `INSERT INTO fitness_goals
-         (user_id, dob, sex, height_cm, weight_kg, bmi, goal_type, target_weight_kg,
-          pace, focus, activity_level, exercise_freq,${withSleep ? ' sleep_hours,' : ''}
-          daily_kcal, protein_g, carbs_g, fat_g, status)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,${withSleep ? ' ?,' : ''} ?, ?, ?, ?, 'active')`,
-      [
-        userId,
-        fields.dob,
-        fields.sex?.toLowerCase() ?? null,
-        fields.height,
-        fields.weight,
-        plan.bmi,
-        fields.goal,
-        fields.target,
-        fields.pace,
-        fields.focus,
-        fields.activity,
-        fields.exerciseFreq,
-        ...(withSleep ? [fields.sleepHours ?? null] : []),
-        plan.dailyKcal,
-        plan.proteinG,
-        plan.carbsG,
-        plan.fatG,
-      ]
-    );
-    try {
-      [result] = await insertGoal(true);
-    } catch (insErr) {
-      if (insErr.errno !== 1054 && insErr.code !== 'ER_BAD_FIELD_ERROR') throw insErr;
-      console.warn('[goals] sleep_hours column missing; run migration 049');
-      [result] = await insertGoal(false);
-    }
-
-    // Section 3 fields (migration 050). Separate UPDATE so a database that
-    // has not run 050 yet still saves the goal itself.
-    try {
-      await conn.execute(
-        'UPDATE fitness_goals SET secondary_goals = ?, target_date = ?, experience_level = ? WHERE id = ?',
-        [
-          (fields.secondaryGoals || []).join(',') || null,
-          fields.targetDate || null,
-          fields.experienceLevel || null,
-          result.insertId,
-        ]
-      );
-    } catch (extraErr) {
-      if (extraErr.errno !== 1054 && extraErr.code !== 'ER_BAD_FIELD_ERROR') throw extraErr;
-      console.warn('[goals] Section 3 columns missing; run migration 050');
-    }
-
-    // Keep legacy surfaces in sync: users.fitness_goal + user_profiles metrics
-    await conn.execute('UPDATE users SET fitness_goal = ? WHERE id = ?', [fields.goal, userId]);
-    await conn.execute(
-      `INSERT INTO user_profiles (user_id, height_cm, weight_kg)
-         VALUES (?, ?, ?)
-         ON DUPLICATE KEY UPDATE height_cm = VALUES(height_cm), weight_kg = VALUES(weight_kg)`,
-      [userId, fields.height, fields.weight]
-    );
-    await conn.commit();
-  } catch (txErr) {
-    try {
-      await conn.rollback();
-    } catch (_) {}
-    throw txErr;
-  } finally {
-    conn.release();
-  }
-
-  const [[row]] = await db.execute('SELECT * FROM fitness_goals WHERE id = ?', [result.insertId]);
+  // Archive the old goal, retire plan-bound overrides, insert the new goal and
+  // refresh the headline goal + body numbers — all or nothing.
+  const row = await withTransaction(async (tx) => {
+    await FitnessGoalRepo.archiveActive(userId, tx);
+    await clearPlanOverrides(tx, userId);
+    const created = await FitnessGoalRepo.createActive({
+      userId,
+      dob: fields.dob,
+      sex: fields.sex?.toLowerCase() ?? null,
+      heightCm: fields.height,
+      weightKg: fields.weight,
+      bmi: plan.bmi,
+      goalType: fields.goal,
+      targetWeightKg: fields.target,
+      pace: fields.pace,
+      focus: fields.focus,
+      activityLevel: fields.activity,
+      exerciseFreq: fields.exerciseFreq,
+      sleepHours: fields.sleepHours ?? null,
+      dailyKcal: plan.dailyKcal,
+      proteinG: plan.proteinG,
+      carbsG: plan.carbsG,
+      fatG: plan.fatG,
+      secondaryGoals: (fields.secondaryGoals || []).join(',') || null,
+      targetDate: fields.targetDate || null,
+      experienceLevel: fields.experienceLevel || null,
+    }, tx);
+    await UserRepo.setFitnessGoal(userId, fields.goal, tx);
+    await UserProfileRepo.upsertBody(userId, { heightCm: fields.height, weightKg: fields.weight }, tx);
+    return created;
+  });
   if (!row)
     throw new AppError('Goal was saved but could not be read back', 500, 'GOAL_READBACK_FAILED');
   return { plan, goal: toRecord(row) };
 }
 
 async function updateExperience(goalId, level) {
-  try {
-    await db.execute('UPDATE fitness_goals SET experience_level = ? WHERE id = ?', [level, goalId]);
-  } catch (err) {
-    if (err.errno === 1054) throw new AppError('Experience level needs migration 050 — run npm run db:migrate', 503, 'NEEDS_MIGRATION_050');
-    throw err;
-  }
+  await FitnessGoalRepo.updateExperience(goalId, level);
 }
 
 async function getActiveGoalRow(userId) {
-  const [rows] = await db.execute(
-    `SELECT * FROM fitness_goals WHERE user_id = ? AND status = 'active'
-       ORDER BY id DESC LIMIT 1`,
-    [userId]
-  );
-  return rows[0] || null;
+  return FitnessGoalRepo.findActive(userId);
 }
 
 async function getLatestBmiWeight(userId) {
-  const [rows] = await db.execute(
-    `SELECT weight_kg FROM bmi_records WHERE user_id = ? ORDER BY recorded_at DESC LIMIT 1`,
-    [userId]
-  );
-  return rows.length > 0 ? Number(rows[0].weight_kg) : NaN;
+  const w = await BmiRecordRepo.latestWeightKg(userId);
+  return w == null ? NaN : w;
 }
 
 // Progress: current weight = latest bmi log, else goal start weight
@@ -300,13 +236,7 @@ async function updateActiveGoalIdentity(prev, dobVal, sexVal) {
     secondaryGoals: splitGoals(prev.secondary_goals),
   });
 
-  await db.execute(
-    `UPDATE fitness_goals
-       SET dob = ?, sex = ?, daily_kcal = ?, protein_g = ?, carbs_g = ?, fat_g = ?
-       WHERE id = ?`,
-    [dobVal, sexVal, plan.dailyKcal, plan.proteinG, plan.carbsG, plan.fatG, prev.id]
-  );
-  const [[row]] = await db.execute('SELECT * FROM fitness_goals WHERE id = ?', [prev.id]);
+  const row = await FitnessGoalRepo.updateIdentity(prev.id, { dob: dobVal, sex: sexVal, plan });
   return toRecord(row);
 }
 
@@ -339,20 +269,12 @@ async function recalibrateGoal(userId, { force = false } = {}) {
   // Reference weight = the weight the targets were last computed from.
   // calibrated_weight_kg (migration 041) when set, else the goal start weight.
   let refWeight = prev.weight_kg != null ? Number(prev.weight_kg) : null;
-  let hasCalibratedCol = true;
   try {
-    const [rows] = await db.execute(
-      'SELECT calibrated_weight_kg FROM fitness_goals WHERE id = ? LIMIT 1',
-      [prev.id]
-    );
-    if (rows[0]?.calibrated_weight_kg != null) refWeight = Number(rows[0].calibrated_weight_kg);
+    const calibrated = await FitnessGoalRepo.findCalibratedWeight(prev.id);
+    if (calibrated != null) refWeight = Number(calibrated);
   } catch (e) {
-    if (e && (e.errno === 1054 || /Unknown column 'calibrated_weight_kg'/.test(e.message || ''))) {
-      hasCalibratedCol = false; // pre-041 schema — proceed, just skip the marker write
-    } else {
-      console.error('[goals] recalibration lookup failed:', e.message);
-      return { recalibrated: false, reason: 'ERROR' };
-    }
+    console.error('[goals] recalibration lookup failed:', e.message);
+    return { recalibrated: false, reason: 'ERROR' };
   }
 
   const driftKg = refWeight != null ? latest - refWeight : 0;
@@ -375,21 +297,11 @@ async function recalibrateGoal(userId, { force = false } = {}) {
     secondaryGoals: splitGoals(prev.secondary_goals),
   });
 
-  const setCols = ['daily_kcal = ?', 'protein_g = ?', 'carbs_g = ?', 'fat_g = ?'];
-  const params = [plan.dailyKcal, plan.proteinG, plan.carbsG, plan.fatG];
-  if (hasCalibratedCol) {
-    setCols.push('calibrated_weight_kg = ?', 'calibrated_at = NOW()');
-    params.push(latest);
-  }
-  await db.execute(
-    `UPDATE fitness_goals SET ${setCols.join(', ')} WHERE id = ?`,
-    [...params, prev.id]
-  );
-  // The targets just adapted to the user's real body — an older custom override
-  // would hide them, so retire it (the user can set a new one afterwards).
-  await clearPlanOverrides(db, userId);
-
-  const [[row]] = await db.execute('SELECT * FROM fitness_goals WHERE id = ?', [prev.id]);
+  const row = await withTransaction(async (tx) => {
+    const updated = await FitnessGoalRepo.applyRecalibration(prev.id, plan, latest, tx);
+    await clearPlanOverrides(tx, userId);
+    return updated;
+  });
   return {
     recalibrated: true,
     reason: force ? 'MANUAL' : 'DRIFT',

@@ -3,7 +3,14 @@
 // Channels: in-app notification (persisted + live SSE push) for every kind,
 // plus ONE weekly progress email (Sunday 18:00). Idempotency: a reminder_log
 // row is inserted before sending; the UNIQUE key blocks duplicates.
-const db = require('../config/db');
+const ReminderPrefRepo = require('../repositories/ReminderPrefRepo');
+const ReminderLogRepo = require('../repositories/ReminderLogRepo');
+const NotificationRepo = require('../repositories/NotificationRepo');
+const FoodLogRepo = require('../repositories/FoodLogRepo');
+const WorkoutLogRepo = require('../repositories/WorkoutLogRepo');
+const BmiRecordRepo = require('../repositories/BmiRecordRepo');
+const UserSessionRepo = require('../repositories/UserSessionRepo');
+const UserRepo = require('../repositories/UserRepo');
 const { AppError } = require('../utils/errors');
 const rules = require('../utils/reminderRules');
 
@@ -22,10 +29,7 @@ function firstName(name) {
 // ── Preferences ────────────────────────────────────────────────────────────
 async function getPrefs(userId) {
   try {
-    const [[row]] = await db.execute(
-      'SELECT log_reminders, workout_reminders, motivation, progress, email_weekly FROM reminder_prefs WHERE user_id = ? LIMIT 1',
-      [userId]
-    );
+    const row = await ReminderPrefRepo.findByUserId(userId);
     if (!row) return { ...rules.DEFAULT_PREFS };
     return Object.fromEntries(rules.PREF_KEYS.map((k) => [k, Boolean(row[k])]));
   } catch (e) {
@@ -43,13 +47,7 @@ async function savePrefs(userId, body = {}) {
     next[k] = body[k];
   }
   try {
-    await db.execute(
-      `INSERT INTO reminder_prefs (user_id, log_reminders, workout_reminders, motivation, progress, email_weekly)
-         VALUES (?, ?, ?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE log_reminders = VALUES(log_reminders), workout_reminders = VALUES(workout_reminders),
-         motivation = VALUES(motivation), progress = VALUES(progress), email_weekly = VALUES(email_weekly)`,
-      [userId, ...rules.PREF_KEYS.map((k) => (next[k] ? 1 : 0))]
-    );
+    await ReminderPrefRepo.upsert(userId, Object.fromEntries(rules.PREF_KEYS.map((k) => [k, Boolean(next[k])])));
   } catch (e) {
     if (isMissingSchema(e)) throw new AppError('Reminder settings need migration 052 — run npm run db:migrate', 503, 'NEEDS_MIGRATION_052');
     throw e;
@@ -60,12 +58,7 @@ async function savePrefs(userId, body = {}) {
 // ── Context for one user ───────────────────────────────────────────────────
 async function reminderHistory(userId, today) {
   try {
-    const [rows] = await db.execute(
-      `SELECT kind, channel, DATE_FORMAT(sent_on, '%Y-%m-%d') AS d, variant, DATEDIFF(?, sent_on) AS days_ago
-         FROM reminder_log WHERE user_id = ? AND sent_on >= DATE_SUB(?, INTERVAL 30 DAY)
-        ORDER BY sent_on DESC, id DESC`,
-      [today, userId, today]
-    );
+    const rows = await ReminderLogRepo.listLast30Days(userId, today);
     const lastSent = {};
     let sentToday = 0;
     let lastEmailDaysAgo = null;
@@ -84,42 +77,39 @@ async function reminderHistory(userId, today) {
   }
 }
 
+// Whole days from the calendar date `from` ('YYYY-MM-DD') to `today` (MySQL DATEDIFF).
+function dayDiff(today, from) {
+  const t = Date.parse(`${today}T00:00:00Z`);
+  const f = Date.parse(`${from}T00:00:00Z`);
+  return Math.round((t - f) / 86400000);
+}
+
 async function activityFacts(userId, today) {
-  const [[counts]] = await db.execute(
-    `SELECT
-       (SELECT COUNT(*) FROM food_logs WHERE user_id = ? AND DATE(logged_at) = ?) AS food,
-       (SELECT COUNT(*) FROM workout_logs WHERE user_id = ? AND DATE(start_time) = ? AND status <> 'cancelled') AS work,
-       (SELECT COUNT(*) FROM bmi_records WHERE user_id = ? AND DATE(recorded_at) = ?) AS weigh,
-       (SELECT DATEDIFF(?, MAX(DATE(start_time))) FROM workout_logs WHERE user_id = ? AND status = 'completed') AS since_workout,
-       (SELECT COUNT(DISTINCT DATE(start_time)) FROM workout_logs
-          WHERE user_id = ? AND status = 'completed' AND DATE(start_time) > DATE_SUB(?, INTERVAL 7 DAY)) AS week_days`,
-    [userId, today, userId, today, userId, today, today, userId, userId, today]
-  );
-  const [days] = await db.execute(
-    `SELECT DISTINCT DATE_FORMAT(start_time, '%Y-%m-%d') AS d FROM workout_logs
-      WHERE user_id = ? AND status = 'completed' AND start_time >= DATE_SUB(?, INTERVAL 14 DAY)
-      ORDER BY d DESC`,
-    [userId, today]
-  );
+  const [food, work, weigh, sinceWorkout, weekDays, days] = await Promise.all([
+    FoodLogRepo.countOnDay(userId, today),
+    WorkoutLogRepo.countOnDay(userId, today),
+    BmiRecordRepo.countOnDay(userId, today),
+    WorkoutLogRepo.daysSinceLastCompleted(userId, today),
+    WorkoutLogRepo.completedDayCountLast7(userId, today),
+    WorkoutLogRepo.completedDaysSince(userId, today, 14),
+  ]);
   let since = null;
   try {
-    const [[act]] = await db.execute(
-      `SELECT DATEDIFF(?, GREATEST(
-          COALESCE((SELECT MAX(created_at) FROM user_sessions WHERE user_id = ?), '1970-01-01'),
-          COALESCE((SELECT MAX(logged_at) FROM food_logs WHERE user_id = ?), '1970-01-01'),
-          COALESCE((SELECT MAX(start_time) FROM workout_logs WHERE user_id = ?), '1970-01-01'),
-          COALESCE((SELECT created_at FROM users WHERE id = ?), '1970-01-01')
-        )) AS since`,
-      [today, userId, userId, userId, userId]
-    );
-    since = act?.since == null ? null : Number(act.since);
+    // Most recent sign-in, meal, workout or account creation (1970 when nothing exists).
+    const latest = (await Promise.all([
+      UserSessionRepo.latestDay(userId),
+      FoodLogRepo.latestDay(userId),
+      WorkoutLogRepo.latestDay(userId),
+      UserRepo.findCreatedDay(userId),
+    ])).filter(Boolean).sort().pop() || '1970-01-01';
+    since = dayDiff(today, latest);
   } catch { since = null; }
   return {
-    loggedToday: Number(counts.food) + Number(counts.work) + Number(counts.weigh),
-    workoutDoneToday: Number(counts.work) > 0,
-    daysSinceWorkout: counts.since_workout == null ? null : Number(counts.since_workout),
-    workoutsThisWeek: Number(counts.week_days) || 0,
-    streak: streakFrom(days.map((r) => r.d), today),
+    loggedToday: Number(food) + Number(work) + Number(weigh),
+    workoutDoneToday: Number(work) > 0,
+    daysSinceWorkout: sinceWorkout == null ? null : Number(sinceWorkout),
+    workoutsThisWeek: Number(weekDays) || 0,
+    streak: streakFrom(days, today),
     daysSinceActive: since,
   };
 }
@@ -139,11 +129,7 @@ function streakFrom(dates, today) {
 
 async function unreadReminderCount(userId) {
   try {
-    const [[r]] = await db.execute(
-      'SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND is_read = 0 AND source = ?',
-      [userId, SOURCE]
-    );
-    return Number(r.n) || 0;
+    return Number(await NotificationRepo.countUnreadBySource(userId, SOURCE)) || 0;
   } catch (e) {
     if (isMissingSchema(e)) return 0;
     throw e;
@@ -170,22 +156,14 @@ function zonedDate(now, parts) {
 }
 
 // ── Sending ────────────────────────────────────────────────────────────────
+// false when this (user, kind, channel, day) was already claimed.
 async function claim(userId, kind, channel, day, variant) {
-  try {
-    await db.execute(
-      'INSERT INTO reminder_log (user_id, kind, channel, sent_on, variant) VALUES (?, ?, ?, ?, ?)',
-      [userId, kind, channel, day, variant]
-    );
-    return true;
-  } catch (e) {
-    if (e.code === 'ER_DUP_ENTRY') return false;
-    throw e;
-  }
+  return ReminderLogRepo.claim({ userId, kind, channel, day, variant });
 }
 
 async function unclaim(userId, kind, channel, day) {
   try {
-    await db.execute('DELETE FROM reminder_log WHERE user_id = ? AND kind = ? AND channel = ? AND sent_on = ?', [userId, kind, channel, day]);
+    await ReminderLogRepo.release({ userId, kind, channel, day });
   } catch { /* best effort */ }
 }
 
@@ -197,38 +175,25 @@ function notify(userId, r) {
 }
 
 async function weeklyStats(user, today, goalType) {
-  const [[w]] = await db.execute(
-    `SELECT COUNT(DISTINCT DATE(start_time)) AS workouts,
-            COALESCE(SUM(GREATEST(0, COALESCE(duration_seconds, 0) - COALESCE(paused_seconds, 0))), 0) AS secs
-       FROM workout_logs WHERE user_id = ? AND status = 'completed'
-        AND DATE(start_time) > DATE_SUB(?, INTERVAL 7 DAY) AND DATE(start_time) <= ?`,
-    [user.id, today, today]
-  );
-  const [[l]] = await db.execute(
-    `SELECT COUNT(*) AS n FROM (
-        SELECT DATE(logged_at) AS d FROM food_logs WHERE user_id = ? AND DATE(logged_at) > DATE_SUB(?, INTERVAL 7 DAY)
-        UNION SELECT DATE(start_time) FROM workout_logs WHERE user_id = ? AND DATE(start_time) > DATE_SUB(?, INTERVAL 7 DAY)
-     ) t`,
-    [user.id, today, user.id, today]
-  );
-  const [weights] = await db.execute(
-    `SELECT weight_kg FROM bmi_records WHERE user_id = ? AND weight_kg > 0
-        AND DATE(recorded_at) > DATE_SUB(?, INTERVAL 7 DAY) ORDER BY recorded_at ASC`,
-    [user.id, today]
-  );
+  const w = await WorkoutLogRepo.weeklySummary(user.id, today);
+  const loggedDays = new Set([
+    ...(await FoodLogRepo.distinctDaysAfter(user.id, today, 7)),
+    ...(await WorkoutLogRepo.distinctDaysAfter(user.id, today, 7)),
+  ]);
+  const weights = await BmiRecordRepo.weightsAfter(user.id, today, 7);
   let planned = null;
   try {
     const week = await require('./coachPlan.service').computeWeek(user.id);
     if (week.state === 'ok') planned = week.week.filter((e) => e.kind === 'workout').length;
   } catch { planned = null; }
   const weightChangeKg = weights.length >= 2
-    ? Math.round((Number(weights[weights.length - 1].weight_kg) - Number(weights[0].weight_kg)) * 10) / 10
+    ? Math.round((Number(weights[weights.length - 1]) - Number(weights[0])) * 10) / 10
     : null;
   const stats = {
     workouts: Number(w.workouts) || 0,
     minutes: Math.round((Number(w.secs) || 0) / 60),
     planned,
-    logDays: Math.min(7, Number(l.n) || 0),
+    logDays: Math.min(7, loggedDays.size),
     weightChangeKg,
   };
   const { interpretWeek } = require('../emails');
@@ -274,15 +239,7 @@ async function runOnce(opts = {}) {
   let users;
   try {
     const ids = Array.isArray(opts.userIds) && opts.userIds.length ? opts.userIds.map(Number).filter(Boolean) : null;
-    [users] = await db.query(
-      `SELECT u.id, u.name, u.email, u.is_verified,
-              (SELECT g.goal_type FROM fitness_goals g WHERE g.user_id = u.id AND g.status = 'active' ORDER BY g.id DESC LIMIT 1) AS goal_type
-         FROM users u
-        WHERE u.role = 'member' AND u.status = 'active' AND u.onboarding_completed = 1
-          ${ids ? 'AND u.id IN (?)' : ''}
-        ORDER BY u.id`,
-      ids ? [ids] : []
-    );
+    users = await UserRepo.listActiveMembersWithGoal(ids);
   } catch (e) {
     console.warn('[reminders] user query failed:', e.message);
     return summary;
@@ -340,9 +297,9 @@ async function runOnce(opts = {}) {
 async function sendTest(userId, kind) {
   const k = rules.KINDS[kind];
   if (!k) throw new AppError('Choose a reminder type to test.', 400, 'INVALID_REMINDER_KIND');
-  const [[user]] = await db.execute('SELECT name FROM users WHERE id = ? LIMIT 1', [userId]);
+  const userName = await UserRepo.findNameById(userId);
   const message = k.variants[0]({
-    name: firstName(user?.name), workout: 'your workout', daysSinceWorkout: 3, streak: 3, workoutsThisWeek: 2,
+    name: firstName(userName), workout: 'your workout', daysSinceWorkout: 3, streak: 3, workoutsThisWeek: 2,
   });
   const { notifyUser } = require('../controllers/notification.controller');
   await notifyUser(userId, { message, type: k.type, category: k.category, source: 'reminder_test', title: k.push?.title, pushBody: k.push?.body, url: k.push?.url });

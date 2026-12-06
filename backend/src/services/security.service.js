@@ -1,58 +1,25 @@
-// Security — business logic + DB access.
-// (Active device sessions list + single-session removal.)
-const db = require('../config/db');
+// Security — business logic. (Active device sessions list + single-session removal.)
+const UserSessionRepo = require('../repositories/UserSessionRepo');
 
 // All sessions for the logged in user.
 async function getSessions(userId, deviceId) {
-  try {
-    const [rows] = await db.execute(`
-                SELECT
-                    id,
-                    device      AS device_type,
-                    browser,
-                    os,
-                    ip_address,
-                    location    AS city,
-                    ''          AS country,
-                    created_at  AS last_active,
-                    (device_id = ?) AS is_current
-                FROM user_sessions
-                WHERE user_id = ? AND device_id IS NOT NULL
-                ORDER BY created_at DESC
-                LIMIT 50
-              `, [deviceId, userId]);
-    return rows;
-  } catch (e) {
-    // Fallback for DBs where location column also missing (defensive)
-    if (e.code === 'ER_BAD_FIELD_ERROR') {
-      const [fallback] = await db.execute(`
-                  SELECT
-                      id,
-                      device      AS device_type,
-                      browser,
-                      os,
-                      ip_address,
-                      ''          AS city,
-                      ''          AS country,
-                      created_at  AS last_active,
-                      (device_id = ?) AS is_current
-                  FROM user_sessions
-                  WHERE user_id = ? AND device_id IS NOT NULL
-                  ORDER BY created_at DESC
-                  LIMIT 50
-                `, [deviceId, userId]);
-      return fallback;
-    } else throw e;
-  }
+  const rows = await UserSessionRepo.listForUser(userId);
+  return rows.map((r) => ({
+    id: r.id,
+    device_type: r.device,
+    browser: r.browser,
+    os: r.os,
+    ip_address: r.ip_address,
+    city: r.location,
+    country: '',
+    last_active: r.created_at,
+    is_current: r.device_id === deviceId ? 1 : 0,
+  }));
 }
 
 // Removes one of the caller's own sessions. Returns true when a row was deleted.
 async function deleteSession(sessionId, userId) {
-  const [result] = await db.execute(`
-                DELETE FROM user_sessions
-                WHERE id = ? AND user_id = ?
-            `, [sessionId, userId]);
-  return result.affectedRows > 0;
+  return UserSessionRepo.deleteOwned(sessionId, userId);
 }
 
 module.exports = { getSessions, deleteSession };

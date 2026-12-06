@@ -10,7 +10,9 @@
 //   VAPID_SUBJECT                         mailto: or https: contact (falls back to FRONTEND_URL)
 //   PUSH_ENDPOINT_ALLOWLIST               optional extra host suffixes, comma separated
 const crypto = require('crypto');
-const db = require('../config/db');
+const PushSubscriptionRepo = require('../repositories/PushSubscriptionRepo');
+const PushDeliveryRepo = require('../repositories/PushDeliveryRepo');
+const { isMissingSchema } = require('../repositories/_helpers');
 const { AppError } = require('../utils/errors');
 
 const MAX_SUBSCRIPTIONS_PER_USER = 10;
@@ -30,7 +32,6 @@ const ALLOWED_HOST_SUFFIXES = [
 let webpush = null;
 let configured = null; // null = not evaluated yet
 
-const isMissingSchema = (e) => e && (e.errno === 1146 || e.errno === 1054 || e.code === 'ER_NO_SUCH_TABLE');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function vapidSubject() {
@@ -99,18 +100,9 @@ async function saveSubscription(userId, sub, userAgent = null) {
   if (!isAllowedEndpoint(sub?.endpoint)) throw new AppError('That push endpoint is not supported.', 400, 'INVALID_PUSH_ENDPOINT');
   const ua = userAgent ? String(userAgent).slice(0, 255) : null;
   try {
-    await db.execute(
-      `INSERT INTO push_subscriptions (user_id, endpoint_hash, endpoint, p256dh, auth, user_agent, status, failure_count)
-         VALUES (?, ?, ?, ?, ?, ?, 'active', 0)
-       ON DUPLICATE KEY UPDATE user_id = VALUES(user_id), p256dh = VALUES(p256dh), auth = VALUES(auth),
-         user_agent = VALUES(user_agent), status = 'active', failure_count = 0, last_seen_at = CURRENT_TIMESTAMP`,
-      [userId, endpointHash(sub.endpoint), sub.endpoint, sub.keys.p256dh, sub.keys.auth, ua]
-    );
-    // Bound the fan-out per user: keep the most recently seen devices.
-    await db.execute(
-      `DELETE FROM push_subscriptions WHERE user_id = ? AND id NOT IN (
-         SELECT id FROM (SELECT id FROM push_subscriptions WHERE user_id = ? ORDER BY last_seen_at DESC, id DESC LIMIT ${MAX_SUBSCRIPTIONS_PER_USER}) keep)`,
-      [userId, userId]
+    await PushSubscriptionRepo.upsertForUser(
+      { userId, endpointHash: endpointHash(sub.endpoint), endpoint: sub.endpoint, p256dh: sub.keys.p256dh, auth: sub.keys.auth, userAgent: ua },
+      MAX_SUBSCRIPTIONS_PER_USER
     );
   } catch (e) {
     if (isMissingSchema(e)) throw new AppError('Push notifications need the notifications_push migration — run npm run db:migrate', 503, 'NEEDS_MIGRATION');
@@ -123,8 +115,7 @@ async function saveSubscription(userId, sub, userAgent = null) {
 async function removeSubscription(userId, endpoint) {
   if (typeof endpoint !== 'string' || !endpoint) return false;
   try {
-    const [res] = await db.execute('DELETE FROM push_subscriptions WHERE endpoint_hash = ? AND user_id = ?', [endpointHash(endpoint), userId]);
-    return Number(res?.affectedRows) > 0;
+    return await PushSubscriptionRepo.deleteOwnedByHash(endpointHash(endpoint), userId);
   } catch (e) {
     if (isMissingSchema(e)) return false;
     throw e;
@@ -133,11 +124,7 @@ async function removeSubscription(userId, endpoint) {
 
 async function listActive(userId) {
   try {
-    const [rows] = await db.execute(
-      "SELECT id, endpoint, p256dh, auth, failure_count FROM push_subscriptions WHERE user_id = ? AND status = 'active'",
-      [userId]
-    );
-    return rows || [];
+    return await PushSubscriptionRepo.listActive(userId);
   } catch (e) {
     if (isMissingSchema(e)) return [];
     throw e;
@@ -148,11 +135,7 @@ async function listActive(userId) {
 async function hasSubscription(userId, endpoint) {
   if (typeof endpoint !== 'string' || !endpoint) return false;
   try {
-    const [rows] = await db.execute(
-      "SELECT 1 AS ok FROM push_subscriptions WHERE endpoint_hash = ? AND user_id = ? AND status = 'active' LIMIT 1",
-      [endpointHash(endpoint), userId]
-    );
-    return Boolean(rows?.[0]);
+    return await PushSubscriptionRepo.isActive(endpointHash(endpoint), userId);
   } catch (e) {
     if (isMissingSchema(e)) return false;
     throw e;
@@ -189,22 +172,18 @@ async function recordOutcomes(notificationId, results) {
   try {
     for (const { sub, outcome } of results) {
       if (outcome.status === 'expired') {
-        await db.execute('DELETE FROM push_subscriptions WHERE id = ?', [sub.id]);
+        await PushSubscriptionRepo.deleteById(sub.id);
       } else if (outcome.status === 'sent') {
-        await db.execute('UPDATE push_subscriptions SET failure_count = 0, last_success_at = CURRENT_TIMESTAMP WHERE id = ?', [sub.id]);
+        await PushSubscriptionRepo.markSuccess(sub.id);
       } else {
-        await db.execute(
-          `UPDATE push_subscriptions SET failure_count = failure_count + 1, last_failure_at = CURRENT_TIMESTAMP,
-             status = IF(failure_count + 1 >= ?, 'failed', status) WHERE id = ?`,
-          [DEACTIVATE_AFTER_FAILURES, sub.id]
-        );
+        await PushSubscriptionRepo.markFailure(sub.id, DEACTIVATE_AFTER_FAILURES);
       }
       if (notificationId) {
         // 'sent' = accepted by the push service. It is NOT proof the user saw it.
-        await db.execute(
-          'INSERT INTO push_deliveries (notification_id, subscription_id, status, attempts, http_status) VALUES (?, ?, ?, ?, ?)',
-          [notificationId, sub.id, outcome.status, outcome.attempts, outcome.httpStatus]
-        );
+        await PushDeliveryRepo.record({
+          notificationId, subscriptionId: sub.id, status: outcome.status,
+          attempts: outcome.attempts, httpStatus: outcome.httpStatus,
+        });
       }
     }
   } catch (e) {

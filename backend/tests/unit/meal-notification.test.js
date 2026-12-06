@@ -15,22 +15,24 @@ const sent = [];
 const scenario = { goal: { daily_kcal: 2161, protein_g: 140, carbs_g: 200, fat_g: 60 }, overrides: [], credited: 101, burnFails: false };
 const today = { calories: 810, protein: 54, carbs: 100, fat: 40, saturated_fat: 0, trans_fat: 0, polyunsaturated_fat: 0, monounsaturated_fat: 0 };
 
-const fakeDb = {
-  async execute(sql) {
-    if (/INSERT INTO food_logs/.test(sql)) return [{ insertId: 9 }];
-    if (/SELECT email FROM users/.test(sql)) return [[{ email: null }]]; // no summary email in this test
-    if (/SUM\(calories\)/.test(sql)) return [[today]];
-    if (/FROM user_nutrient_goals/.test(sql)) return [scenario.overrides];
-    if (/FROM fitness_goals/.test(sql)) return [scenario.goal ? [scenario.goal] : []];
-    if (/DATE_FORMAT\(CURDATE\(\)/.test(sql)) return [[{ today: '2026-11-29' }]];
-    return [[]];
-  },
-  query: async () => [[]],
-};
+const fakeDb = { execute: async () => [[]], query: async () => [[]] }; // nothing should reach the raw pool any more
+
+// The service reaches the DB only through repositories.
+const foodLogRepo = require(path.join(__dirname, '..', '..', 'src', 'repositories', 'FoodLogRepo'));
+const userRepo = require(path.join(__dirname, '..', '..', 'src', 'repositories', 'UserRepo'));
+const goalRepo = require(path.join(__dirname, '..', '..', 'src', 'repositories', 'FitnessGoalRepo'));
+const prisma = require(path.join(__dirname, '..', '..', 'src', 'config', 'prisma'));
+foodLogRepo.insert = async () => ({ id: 9 });
+foodLogRepo.sumToday = async () => today;
+userRepo.findEmailById = async () => null; // no summary email in this test
+goalRepo.findActiveTargets = async () => scenario.goal;
+prisma.$queryRaw = async () => [{ today: '2026-11-29' }]; // dbToday()
 
 let controller; let service; let tasks;
 before(() => {
   stub(path.join('config', 'db'), fakeDb);
+  // Overrides are read through the repository (not config/db).
+  stub(path.join('repositories', 'UserNutrientGoalRepo'), { listActivePlanTargets: async () => scenario.overrides });
   stub(path.join('controllers', 'notification.controller'), {
     notifyUser: async (userId, n) => { sent.push({ userId, ...n }); return true; },
   });
@@ -142,12 +144,12 @@ describe('saving a meal notifies exactly once', () => {
   });
 
   it('getRemainingToday is fail-soft', async () => {
-    const original = fakeDb.execute;
-    fakeDb.execute = async () => { throw new Error('db down'); };
+    const original = goalRepo.findActiveTargets;
+    goalRepo.findActiveTargets = async () => { throw new Error('db down'); };
     try {
       assert.equal(await service.getRemainingToday(5, today), null);
     } finally {
-      fakeDb.execute = original;
+      goalRepo.findActiveTargets = original;
     }
   });
 });

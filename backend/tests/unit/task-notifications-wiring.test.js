@@ -48,6 +48,29 @@ before(() => {
   stub(path.join('controllers', 'notification.controller'), {
     notifyUser: async (userId, n) => { sent.push({ userId, ...n }); return true; },
   });
+  // endWorkout reaches the DB through repositories inside a (stubbed) transaction.
+  const prisma = require(src('config', 'prisma'));
+  prisma.$transaction = async (fn) => fn('TX');
+  const workoutRepo = require(src('repositories', 'WorkoutLogRepo'));
+  workoutRepo.findOwnedState = async () => ({ id: 7, status: 'active', pause_started_at: null, paused_seconds: 0 });
+  workoutRepo.foldOpenPause = async () => {};
+  workoutRepo.finish = async () => {};
+  workoutRepo.findForCalories = async () => ({ workout_type: 'Squats', duration_seconds: 300, difficulty_rating: null, status: 'completed' });
+  workoutRepo.setCalories = async (logId, userId, kcal) => { storedKcal.push(kcal); };
+  workoutRepo.findSummary = async () => ({ id: 7, workout_type: 'Squats', rep_count: 20, status: 'completed', duration_seconds: 300 });
+  workoutRepo.setFormScore = async () => {};
+  const setRepo = require(src('repositories', 'WorkoutSetRepo'));
+  setRepo.replaceForLog = async () => {};
+  // saveBmi reaches the DB through repositories: previous weight 78 kg, no active goal to recalibrate.
+  stub(path.join('repositories', 'BmiRecordRepo'), {
+    findPreviousWeightKg: async () => 78,
+    insert: async () => ({ id: 42 }),
+    latestWeightKg: async () => null,
+    findLatestPositiveWeightKg: async () => 78,
+  });
+  stub(path.join('repositories', 'FitnessGoalRepo'), { findActive: async () => null, findActiveWeightKg: async () => null, findActiveGoalType: async () => null });
+  stub(path.join('repositories', 'UserProfileRepo'), { upsertBody: async () => {}, findWeightKg: async () => null });
+  stub(path.join('repositories', 'ActivityLogRepo'), { insert: async () => ({ id: 5 }) });
   // AI + goal side-effects of saveBmi are irrelevant here.
   stub(path.join('config', 'gemini'), { callGeminiWithFallback: async () => '', aiConfigured: () => false });
   workouts = require(src('services', 'workoutLogs.service'));

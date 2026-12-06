@@ -34,6 +34,7 @@ import WeekCalendarCard from '../components/WeekCalendarCard.jsx';
 import StreakJourney from '../components/StreakJourney.jsx';
 import CoachCard from '../components/CoachCard.jsx';
 import { clampPct, minutesFromSeconds, workoutLabel, isToday } from '../lib/dashboardFormat.js';
+import { usePartOfDay } from '../lib/usePartOfDay.js';
 import '../dashboard.css';
 import UnlockCelebration from '../../Progression/components/UnlockCelebration.jsx';
 
@@ -98,6 +99,7 @@ function useDaySnapshot(viewDate) {
 }
 
 const Dashboard = () => {
+  const partOfDay = usePartOfDay();
   const navigate = useNavigate();
   const { user, loading, logout } = useAuth();
   const { collapsed, toggle: toggleSidebar } = useSidebarCollapsed();
@@ -403,8 +405,6 @@ const Dashboard = () => {
 
   const displayName = user?.name || data.profile?.name || 'Member';
   const firstName = displayName.trim().split(/\s+/)[0] || 'there';
-  const hourNow = new Date().getHours();
-  const partOfDay = hourNow < 12 ? 'morning' : hourNow < 18 ? 'afternoon' : 'evening';
   const introCopy = isPastView
     ? `${isoLongDate(viewDate)} — ${foodKcal.toLocaleString()} kcal eaten, ${workoutMinToday} active minutes`
       + (todayWorkouts.length > 0

@@ -1,6 +1,6 @@
 // User allergies — storage + matching against AI-detected food allergens.
 // Table: user_allergies (migration 033). One row per allergy, many per user.
-const db = require('../config/db');
+const UserAllergyRepo = require('../repositories/UserAllergyRepo');
 
 const MAX_NAME = 60;
 const MAX_PER_USER = 30;
@@ -70,11 +70,7 @@ function sanitizeList(list) {
 async function getAllergies(userId) {
   if (!userId) return [];
   try {
-    const [rows] = await db.execute(
-      'SELECT allergy_name FROM user_allergies WHERE user_id = ? ORDER BY id ASC',
-      [userId],
-    );
-    return rows.map((r) => r.allergy_name);
+    return await UserAllergyRepo.listNames(userId);
   } catch {
     return [];
   }
@@ -88,13 +84,7 @@ async function getAllergies(userId) {
 async function setAllergies(userId, list) {
   if (!userId) return;
   const items = sanitizeList(list);
-  await db.execute('DELETE FROM user_allergies WHERE user_id = ?', [userId]);
-  if (!items.length) return;
-  const placeholders = items.map(() => '(?, ?)').join(', ');
-  await db.execute(
-    `INSERT INTO user_allergies (user_id, allergy_name) VALUES ${placeholders}`,
-    [userId, ...items],
-  );
+  await UserAllergyRepo.replaceAll(userId, items);
 }
 
 /**

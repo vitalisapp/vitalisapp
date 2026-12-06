@@ -5,12 +5,11 @@ process.env.JWT_SECRET = 'test-secret-min-32-chars-0123456789ab';
 process.env.BREVO_API_KEY = 'test-api-key';
 process.env.BREVO_WEBHOOK_SECRET = 'test-webhook-secret';
 const rows = new Map();
-const dbPath = require.resolve('../../src/config/db');
-require.cache[dbPath] = { id: dbPath, filename: dbPath, loaded: true, exports: {
-  execute: async (sql, params) => {
-    if (sql.startsWith('INSERT')) { rows.set(params[0], params[1]); return [{}]; }
-    return [rows.has(params[0]) ? [{ status: rows.get(params[0]) }] : []];
-  },
+// The service talks to the DB only through the repository, so stub that seam.
+const repoPath = require.resolve('../../src/repositories/EmailDeliveryEventRepo');
+require.cache[repoPath] = { id: repoPath, filename: repoPath, loaded: true, exports: {
+  findStatus: async (id) => (rows.has(id) ? rows.get(id) : null),
+  recordStatus: async (id, status) => { rows.set(id, status); },
 } };
 const service = require('../../src/services/emailDelivery.service');
 const controller = require('../../src/controllers/emailDelivery.controller');

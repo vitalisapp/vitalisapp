@@ -5,6 +5,7 @@
 import Icon from '../../../../components/Icon.jsx';
 import { resolveAvatar, capitalizeName, getInitials } from '../../../../lib/avatar.js';
 import { clampPct, minutesFromSeconds, workoutLabel, fmtClock, fmtShortDate, isToday } from '../lib/dashboardFormat.js';
+import { usePartOfDay } from '../lib/usePartOfDay.js';
 
 /* ── Shared primitives (dashboard-local) ───────────────────────────── */
 
@@ -56,8 +57,8 @@ const CardHead = ({ icon = null, title = undefined, sub = '', action = null, chi
 
 export const DashboardGreeting = ({ name = undefined, avatar = undefined }) => {
   const display = capitalizeName(name || 'Member');
-  const hour = new Date().getHours();
-  const part = hour < 12 ? 'Morning' : hour < 18 ? 'Afternoon' : 'Evening';
+  const dayPart = usePartOfDay();
+  const part = dayPart.charAt(0).toUpperCase() + dayPart.slice(1);
   const resolved = resolveAvatar(avatar, display);
   return (
     <div className="vd-greeting">

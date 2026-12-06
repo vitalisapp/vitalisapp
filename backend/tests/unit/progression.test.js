@@ -105,142 +105,159 @@ describe('challenge catalogue', () => {
   });
 });
 
-// ── Service with a mocked DB ───────────────────────────────────────────
-function withService(handlers, run) {
+// ── Service with stubbed repositories (plans still uses a mocked config/db) ──
+const REPOS = {
+  workout: '../../src/repositories/WorkoutLogRepo',
+  sets: '../../src/repositories/WorkoutSetRepo',
+  goal: '../../src/repositories/FitnessGoalRepo',
+  user: '../../src/repositories/UserRepo',
+  challenge: '../../src/repositories/UserChallengeRepo',
+};
+
+/**
+ * scenario: { progression, missing, sessions, dates, ratings, forms, experience, challenges, log, held,
+ *             firstTime, prefs, dbHandlers }
+ */
+function withService(scenario, run) {
   const dbPath = require.resolve('../../src/config/db');
   const prefsPath = require.resolve('../../src/services/trainingPrefs.service');
   const servicePath = require.resolve('../../src/services/progression.service');
   const plansPath = require.resolve('../../src/services/plans.service');
   const calls = [];
+  const raised = [];
+  const recorded = [];
   const execute = async (sql, params = []) => {
     calls.push({ sql, params });
-    for (const [re, fn] of handlers) if (re.test(sql)) return fn(params);
+    for (const [re, fn] of scenario.dbHandlers || []) if (re.test(sql)) return fn(params);
     return [[]];
   };
   const saved = [dbPath, prefsPath].map((p) => [p, require.cache[p]]);
   require.cache[dbPath] = { id: dbPath, filename: dbPath, loaded: true, exports: { execute, query: execute } };
-  require.cache[prefsPath] = { id: prefsPath, filename: prefsPath, loaded: true, exports: { get: async () => handlers.prefs || null } };
+  require.cache[prefsPath] = { id: prefsPath, filename: prefsPath, loaded: true, exports: { get: async () => scenario.prefs || null } };
+
+  const repos = Object.fromEntries(Object.entries(REPOS).map(([k, p]) => [k, require(p)]));
+  const originals = Object.values(repos).map((r) => [r, { ...r }]);
+  const missing = () => Object.assign(new Error('Unknown column'), { code: 'P2022' });
+  repos.user.findProgression = async () => { if (scenario.missing) throw missing(); return scenario.progression; };
+  repos.user.raiseProgressionLevel = async (userId, level) => { raised.push(level); };
+  repos.user.markProgressionSeen = async () => {};
+  repos.workout.countQualifying = async () => scenario.sessions ?? 0;
+  repos.workout.qualifyingDaysInLastDays = async () => scenario.dates || [];
+  repos.workout.recentRatings = async () => scenario.ratings || [];
+  repos.workout.recentFormScores = async () => scenario.forms || [];
+  repos.workout.findForChallenge = async () => scenario.log || null;
+  repos.sets.sumDurationForLog = async () => scenario.held ?? 0;
+  repos.goal.findActiveExperienceLevel = async () => scenario.experience ?? null;
+  repos.challenge.listForUser = async () => scenario.challenges || [];
+  repos.challenge.recordBest = async (...args) => { recorded.push(args); return scenario.firstTime ?? true; };
+
   delete require.cache[servicePath];
   delete require.cache[plansPath];
   const restore = () => {
     for (const [p, m] of saved) { if (m) require.cache[p] = m; else delete require.cache[p]; }
+    for (const [r, o] of originals) Object.assign(r, o);
     delete require.cache[servicePath];
     delete require.cache[plansPath];
   };
-  return Promise.resolve(run({ service: require(servicePath), plans: require(plansPath), calls })).finally(restore);
+  return Promise.resolve(run({ service: require(servicePath), plans: require(plansPath), calls, raised, recorded })).finally(restore);
 }
 
-const level1User = [
-  [/SELECT progression_level, progression_seen FROM users/, () => [[{ progression_level: 1, progression_seen: 1 }]]],
-  [/SELECT COUNT\(\*\) AS n FROM workout_logs/, () => [[{ n: 2 }]]],
-  [/SELECT DISTINCT DATE_FORMAT/, () => [[{ d: iso(0) }]]],
-  [/difficulty_rating AS r/, () => [[]]],
-  [/form_score AS f/, () => [[]]],
-  [/experience_level FROM fitness_goals/, () => [[{ experience_level: 'BEGINNER' }]]],
-];
-const level2User = [
-  [/SELECT progression_level, progression_seen FROM users/, () => [[{ progression_level: 1, progression_seen: 1 }]]],
-  [/SELECT COUNT\(\*\) AS n FROM workout_logs/, () => [[{ n: 9 }]]],
-  [/SELECT DISTINCT DATE_FORMAT/, () => [[{ d: iso(0) }, { d: iso(7) }, { d: iso(14) }]]],
-  [/difficulty_rating AS r/, () => [[{ r: 3 }, { r: 3 }, { r: 3 }]]],
-  [/form_score AS f/, () => [[{ f: 80 }, { f: 75 }, { f: 78 }]]],
-  [/experience_level FROM fitness_goals/, () => [[{ experience_level: 'INTERMEDIATE' }]]],
-];
+const level1User = { progression: { progression_level: 1, progression_seen: 1 }, sessions: 2, dates: [iso(0)], ratings: [], forms: [], experience: 'BEGINNER' };
+const level2User = {
+  progression: { progression_level: 1, progression_seen: 1 }, sessions: 9, dates: [iso(0), iso(7), iso(14)],
+  ratings: [3, 3, 3], forms: [80, 75, 78], experience: 'INTERMEDIATE',
+};
 
 describe('progression service', () => {
   it('persists a newly earned level and asks the UI to celebrate once', async () => {
-    await withService([...level2User, [/FROM user_challenges/, () => [[]]]], async ({ service, calls }) => {
+    await withService({ ...level2User }, async ({ service, raised }) => {
       const p = await service.getProgression(1);
       assert.equal(p.level, 2);
       assert.equal(p.celebrate, true);
       assert.deepEqual(p.newlyUnlocked.map((l) => l.level), [2]);
-      assert.ok(calls.some((c) => /UPDATE users SET progression_level = GREATEST/.test(c.sql) && c.params[0] === 2));
+      assert.deepEqual(raised, [2]);
       assert.ok(p.challenges.filter((c) => c.level === 2).every((c) => c.unlocked));
       assert.ok(p.challenges.filter((c) => c.level === 3).every((c) => !c.unlocked));
     });
   });
 
   it('reports NEEDS_MIGRATION_061 before the migration is applied', async () => {
-    const missing = [[/SELECT progression_level/, () => { throw Object.assign(new Error('Unknown column'), { errno: 1054 }); }]];
-    await withService(missing, async ({ service }) => {
+    await withService({ missing: true }, async ({ service }) => {
       await assert.rejects(service.getProgression(1), (e) => e.code === 'NEEDS_MIGRATION_061');
     });
   });
 
   it('blocks starting a locked Advanced plan, but keeps existing enrollments', async () => {
     const advancedPlan = [/SELECT \* FROM plans WHERE id = \?/, () => [[{ id: 50, intensity: 'Advanced', owner_user_id: null }]]];
-    await withService([...level1User, advancedPlan, [/FROM user_plans WHERE user_id/, () => [[]]]], async ({ plans }) => {
+    await withService({ ...level1User, dbHandlers: [advancedPlan, [/FROM user_plans WHERE user_id/, () => [[]]]] }, async ({ plans }) => {
       await assert.rejects(plans.enroll(1, 50), (e) => e.code === 'LEVEL_LOCKED' && e.status === 403 && e.details.requiredLevel === 2);
     });
     // Already enrolled → no level check; the existing duplicate path answers.
     const enrolled = [/FROM user_plans WHERE user_id/, () => [[{ id: 3 }]]];
     const dup = [/INSERT INTO user_plans/, () => { throw Object.assign(new Error('dup'), { code: 'ER_DUP_ENTRY' }); }];
-    await withService([...level1User, advancedPlan, enrolled, dup], async ({ plans }) => {
+    await withService({ ...level1User, dbHandlers: [advancedPlan, enrolled, dup] }, async ({ plans }) => {
       await assert.rejects(plans.enroll(1, 50), (e) => e.code === 'ALREADY_ENROLLED');
     });
   });
 
   it('lets a Level 2 user start an Advanced plan', async () => {
     const advancedPlan = [/SELECT \* FROM plans WHERE id = \?/, () => [[{ id: 50, intensity: 'Advanced', owner_user_id: null }]]];
-    await withService([...level2User, advancedPlan, [/FROM user_plans WHERE user_id/, () => [[]]]], async ({ plans, calls }) => {
+    await withService({ ...level2User, dbHandlers: [advancedPlan, [/FROM user_plans WHERE user_id/, () => [[]]]] }, async ({ plans, calls }) => {
       await plans.enroll(1, 50);
       assert.ok(calls.some((c) => /INSERT INTO user_plans/.test(c.sql)));
     });
   });
 
   describe('challenge verification', () => {
-    const log = (over = {}) => [/FROM workout_logs WHERE id = \? AND user_id = \?/, () => [[{
+    const log = (over = {}) => ({
       id: 77, workout_type: 'squat', status: 'completed', rep_count: 80, duration_seconds: 600, age_hours: 0, ...over,
-    }]]];
-    const insert = [/INSERT INTO user_challenges/, () => [{ affectedRows: 1 }]];
+    });
 
     it('completes when the logged workout meets the target', async () => {
-      await withService([...level2User, log(), insert], async ({ service }) => {
+      await withService({ ...level2User, log: log() }, async ({ service }) => {
         const r = await service.completeChallenge(1, 'squat_75', 77);
         assert.deepEqual(r, { completed: true, achieved: 80, target: 75, firstTime: true });
       });
     });
 
     it('does not complete when the target is missed', async () => {
-      await withService([...level2User, log({ rep_count: 60 }), insert], async ({ service, calls }) => {
+      await withService({ ...level2User, log: log({ rep_count: 60 }) }, async ({ service, recorded }) => {
         const r = await service.completeChallenge(1, 'squat_75', 77);
         assert.equal(r.completed, false);
-        assert.ok(!calls.some((c) => /INSERT INTO user_challenges/.test(c.sql)));
+        assert.equal(recorded.length, 0);
       });
     });
 
     it('rejects impossible reps, wrong exercise, old or unfinished workouts', async () => {
-      await withService([...level2User, log({ rep_count: 500, duration_seconds: 40 }), insert], async ({ service }) => {
+      await withService({ ...level2User, log: log({ rep_count: 500, duration_seconds: 40 }) }, async ({ service }) => {
         assert.equal((await service.completeChallenge(1, 'squat_75', 77)).completed, false); // > 1 rep/s
       });
-      await withService([...level2User, log({ workout_type: 'pushup' })], async ({ service }) => {
+      await withService({ ...level2User, log: log({ workout_type: 'pushup' }) }, async ({ service }) => {
         await assert.rejects(service.completeChallenge(1, 'squat_75', 77), (e) => e.code === 'WRONG_EXERCISE');
       });
-      await withService([...level2User, log({ age_hours: 30 })], async ({ service }) => {
+      await withService({ ...level2User, log: log({ age_hours: 30 }) }, async ({ service }) => {
         await assert.rejects(service.completeChallenge(1, 'squat_75', 77), (e) => e.code === 'WORKOUT_TOO_OLD');
       });
-      await withService([...level2User, log({ status: 'active' })], async ({ service }) => {
+      await withService({ ...level2User, log: log({ status: 'active' }) }, async ({ service }) => {
         await assert.rejects(service.completeChallenge(1, 'squat_75', 77), (e) => e.code === 'SESSION_NOT_COMPLETED');
       });
     });
 
     it('hold challenges use the held seconds, capped by the real session length', async () => {
       const plank = log({ workout_type: 'plank', rep_count: 0, duration_seconds: 150 });
-      await withService([...level2User, plank, [/FROM workout_sets/, () => [[{ s: 130 }]]], insert], async ({ service }) => {
+      await withService({ ...level2User, log: plank, held: 130 }, async ({ service }) => {
         assert.equal((await service.completeChallenge(1, 'plank_120', 77)).completed, true);
       });
-      await withService([...level2User, plank, [/FROM workout_sets/, () => [[{ s: 999 }]]], insert], async ({ service }) => {
+      await withService({ ...level2User, log: plank, held: 999 }, async ({ service }) => {
         assert.equal((await service.completeChallenge(1, 'plank_120', 77)).achieved, 150);
       });
     });
 
     it('locked challenges and excluded movements are refused', async () => {
-      await withService([...level1User], async ({ service }) => {
+      await withService({ ...level1User }, async ({ service }) => {
         await assert.rejects(service.completeChallenge(1, 'squat_75', 77), (e) => e.code === 'LEVEL_LOCKED');
       });
-      const handlers = [...level2User, log({ workout_type: 'pushup' })];
-      handlers.prefs = { excludedCategories: ['WRIST_LOAD'] };
-      await withService(handlers, async ({ service }) => {
+      await withService({ ...level2User, log: log({ workout_type: 'pushup' }), prefs: { excludedCategories: ['WRIST_LOAD'] } }, async ({ service }) => {
         await assert.rejects(service.completeChallenge(1, 'pushup_40', 77), (e) => e.code === 'CHALLENGE_EXCLUDED');
       });
     });

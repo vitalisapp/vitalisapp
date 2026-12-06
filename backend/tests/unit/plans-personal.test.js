@@ -28,6 +28,9 @@ const fakeDb = {
   },
 };
 require.cache[dbPath] = { id: dbPath, filename: dbPath, loaded: true, exports: fakeDb };
+// Nutrient-goal overrides are read through the repository (none in these tests).
+const nutrientRepoPath = require.resolve('../../src/repositories/UserNutrientGoalRepo');
+require.cache[nutrientRepoPath] = { id: nutrientRepoPath, filename: nutrientRepoPath, loaded: true, exports: { listActivePlanTargets: async () => [] } };
 
 const plans = require('../../src/controllers/plans.controller');
 const planSchemas = require('../../src/validations/plans.schema');
@@ -154,7 +157,6 @@ describe('goal-status link', () => {
   it('returns goal + linked plan when source_plan_id resolves', async () => {
     queue = [
       [{ id: 5, goal_type: 'LOSE_WEIGHT', daily_kcal: 2100, protein_g: 150, carbs_g: 200, fat_g: 60, target_weight_kg: 70, source_plan_id: 99 }],
-      [], // user_nutrient_goals overrides (none)
       [{ id: 99, title: 'My Lose Weight Plan' }],
     ];
     const res = mockRes();
@@ -166,7 +168,6 @@ describe('goal-status link', () => {
   it('returns goal with linkedPlan:null when the plan was deleted', async () => {
     queue = [
       [{ id: 5, goal_type: 'GAIN_WEIGHT', daily_kcal: 2800, protein_g: 160, carbs_g: 300, fat_g: 70, target_weight_kg: 85, source_plan_id: 404 }],
-      [], // user_nutrient_goals overrides (none)
       [],
     ];
     const res = mockRes();

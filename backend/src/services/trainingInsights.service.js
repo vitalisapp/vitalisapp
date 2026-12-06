@@ -6,7 +6,8 @@
 //     user to click Apply (POST /api/plans/adjust-from-goal).
 //   - Downward / rest-facing suggestions respect real capacity: low
 //     completion, high difficulty self-reports, skipped sessions.
-const db = require('../config/db');
+const WorkoutLogRepo = require('../repositories/WorkoutLogRepo');
+const WorkoutSetRepo = require('../repositories/WorkoutSetRepo');
 const { AppError } = require('../utils/errors');
 
 const LOOKBACK_DAYS = 28;
@@ -15,73 +16,18 @@ const LOOKBACK_DAYS = 28;
 // on one pooled connection (they're cheap — indexed on user_id + start_time).
 
 async function collectStats(userId) {
-  const [[statusRows], [durationRows], [ratingRows], [vol14], [volPrev14], [dayRows], [weeklyMins], [weekBucketRows]] = await Promise.all([
-    db.execute(
-      `SELECT status, COUNT(*) AS n FROM workout_logs
-        WHERE user_id = ? AND start_time >= NOW() - INTERVAL ? DAY
-        GROUP BY status`,
-      [userId, LOOKBACK_DAYS]
-    ),
-    db.execute(
-      `SELECT AVG(duration_seconds) AS avg_secs FROM workout_logs
-        WHERE user_id = ? AND status = 'completed'
-          AND start_time >= NOW() - INTERVAL 7 DAY`,
-      [userId]
-    ),
-    db.execute(
-      `SELECT difficulty_rating, start_time FROM workout_logs
-        WHERE user_id = ? AND status = 'completed' AND difficulty_rating IS NOT NULL
-        ORDER BY start_time DESC LIMIT 3`,
-      [userId]
-    ),
-    db.execute(
-      `SELECT ROUND(SUM(ws.weight_kg * ws.reps)) AS vol FROM workout_sets ws
-         JOIN workout_logs wl ON ws.workout_log_id = wl.id
-        WHERE wl.user_id = ? AND ws.reps IS NOT NULL
-          AND wl.start_time >= NOW() - INTERVAL 14 DAY`,
-      [userId]
-    ),
-    db.execute(
-      `SELECT ROUND(SUM(ws.weight_kg * ws.reps)) AS vol FROM workout_sets ws
-         JOIN workout_logs wl ON ws.workout_log_id = wl.id
-        WHERE wl.user_id = ? AND ws.reps IS NOT NULL
-          AND wl.start_time <  NOW() - INTERVAL 14 DAY
-          AND wl.start_time >= NOW() - INTERVAL 28 DAY`,
-      [userId]
-    ),
-    db.execute(
-      `SELECT DISTINCT DATE(start_time) AS d FROM workout_logs
-        WHERE user_id = ? AND start_time >= NOW() - INTERVAL 14 DAY
-        ORDER BY d DESC LIMIT 10`,
-      [userId]
-    ),
-    db.execute(
-      `SELECT COALESCE(SUM(
-          GREATEST(0, ROUND(
-            ( COALESCE(duration_seconds, TIMESTAMPDIFF(SECOND, start_time, end_time))
-              - COALESCE(paused_seconds, 0)
-            ) / 60
-          ))
-        ), 0) AS secs FROM workout_logs
-        WHERE user_id = ? AND status = 'completed'
-          AND start_time >= NOW() - INTERVAL 7 DAY`,
-      [userId]
-    ),
+  const [statusRows, avgSecs, recentRatings, volLast, volPrev, dayKeys, minutesLast7, weekBucketRows] = await Promise.all([
+    WorkoutLogRepo.countByStatusSince(userId, LOOKBACK_DAYS),
+    WorkoutLogRepo.avgCompletedSecondsLast7Days(userId),
+    WorkoutLogRepo.recentRatings(userId, 3),
+    WorkoutSetRepo.volumeBetween(userId, { fromDaysAgo: 14, toDaysAgo: 0 }),
+    // Previous fortnight: older than 14 days, newer than 28.
+    WorkoutSetRepo.volumeBetween(userId, { fromDaysAgo: 28, toDaysAgo: 14 }),
+    WorkoutLogRepo.recentDistinctDays(userId, 10),
     // Module 6 — ISO-week active-minute buckets (8 weeks). Paused time is
     // excluded so the trend reflects real exercise time, not wall clock.
-    db.query(
-      `SELECT YEARWEEK(start_time, 3) AS yw,
-              COALESCE(SUM(GREATEST(0, ROUND(
-                ( COALESCE(duration_seconds, TIMESTAMPDIFF(SECOND, start_time, end_time))
-                  - COALESCE(paused_seconds, 0)
-                ) / 60
-              ))), 0) AS mins
-       FROM workout_logs
-       WHERE user_id = ? AND status = 'completed'
-         AND start_time >= NOW() - INTERVAL 56 DAY
-       GROUP BY yw ORDER BY yw DESC LIMIT 8`,
-      [userId]
-    ),
+    WorkoutLogRepo.activeMinutesLast7Days(userId),
+    WorkoutLogRepo.weeklyActiveMinutes(userId),
   ]);
 
   const status = Object.fromEntries(statusRows.map((r) => [r.status, Number(r.n)]));
@@ -91,22 +37,16 @@ async function collectStats(userId) {
   const paused = status.paused ?? 0;
   const totalSessions = Object.values(status).reduce((a, b) => a + b, 0);
 
-  // Aggregate queries return exactly one row inside the rows array.
-  const durationRow = durationRows[0];
-  const avgMinutes7d = durationRow?.avg_secs != null ? Math.round(Number(durationRow.avg_secs) / 60) : null;
+  const avgMinutes7d = avgSecs != null ? Math.round(avgSecs / 60) : null;
 
-  const recentRatings = ratingRows.map((r) => Number(r.difficulty_rating));
   const avgRating = recentRatings.length
     ? Math.round(recentRatings.reduce((a, b) => a + b, 0) * 100 / recentRatings.length) / 100
     : null;
 
-  const volLast = Number(vol14[0]?.vol ?? 0);
-  const volPrev = Number(volPrev14[0]?.vol ?? 0);
-
   // Consecutive-day streak (completed or in-progress days count as showing
   // up; cancelled doesn't). A streak ending yesterday still counts — today's
   // session simply hasn't happened yet.
-  const dayList = dayRows.filter((r) => r.d != null).map((r) => new Date(r.d));
+  const dayList = dayKeys.map((d) => new Date(d));
   let streak = 0;
   if (dayList.length > 0) {
     const DAY = 24 * 60 * 60 * 1000;
@@ -121,7 +61,7 @@ async function collectStats(userId) {
     }
   }
 
-  const minutesThisWeek = Math.round(Number(weeklyMins[0]?.secs ?? 0) / 60);
+  const minutesThisWeek = Math.round(minutesLast7 / 60);
 
   // Module 6 — weekly active-minute trend from real buckets. Mean of the
   // latest 2 weeks vs the 2 before that (%). Paused time excluded upstream.

@@ -1,7 +1,9 @@
 // Workout logs — business logic + DB access.
 // Module 5: pause/resume, structured set logging (workout_sets),
 // and post-workout self-reported feedback (difficulty_rating / session_notes).
-const db = require('../config/db');
+const { withTransaction } = require('../repositories/_helpers');
+const WorkoutLogRepo = require('../repositories/WorkoutLogRepo');
+const WorkoutSetRepo = require('../repositories/WorkoutSetRepo');
 const tasks = require('../utils/taskNotifications');
 const { AppError } = require('../utils/errors');
 const { estimateWorkoutKcal } = require('../utils/energyBurn');
@@ -95,53 +97,29 @@ function validateSets(raw) {
  * Must run inside a transaction (conn). Sets are re-numbered per exercise
  * in list order; explicit set_number is used when provided.
  */
-async function replaceSets(conn, logId, userId, sets) {
-  await conn.execute(`DELETE FROM workout_sets WHERE workout_log_id = ? AND user_id = ?`, [logId, userId]);
-  if (!sets || sets.length === 0) return;
-  const values = sets.map((s) => [
-    logId, userId, s.exercise_name, s.set_number, s.reps, s.weight, s.duration_seconds, s.distance_meters,
-  ]);
-  await conn.query(
-    `INSERT INTO workout_sets
-        (workout_log_id, user_id, exercise_name, set_number, reps, weight_kg, duration_seconds, distance_meters)
-      VALUES ?`,
-    [values]
-  );
+async function replaceSets(tx, logId, userId, sets) {
+  await WorkoutSetRepo.replaceForLog(logId, userId, sets, tx);
 }
 
 /**
  * Store net kcal for a completed session (inside the caller's transaction).
  * Re-run whenever duration or the difficulty rating changes.
  */
-async function recordCalories(conn, userId, logId) {
-  const [[row]] = await conn.execute(
-    `SELECT workout_type, duration_seconds, difficulty_rating, status
-       FROM workout_logs WHERE id = ? AND user_id = ?`,
-    [logId, userId]
-  );
+async function recordCalories(tx, userId, logId) {
+  const row = await WorkoutLogRepo.findForCalories(logId, userId, tx);
   if (!row || row.status !== 'completed') return null;
   const kcal = estimateWorkoutKcal({
     workoutType: row.workout_type,
     durationSeconds: row.duration_seconds,
-    weightKg: await getUserWeightKg(userId, conn),
+    weightKg: await getUserWeightKg(userId, tx),
     difficulty: row.difficulty_rating,
   });
-  await conn.execute(
-    `UPDATE workout_logs SET calories_burned = ? WHERE id = ? AND user_id = ?`,
-    [kcal, logId, userId]
-  );
+  await WorkoutLogRepo.setCalories(logId, userId, kcal, tx);
   return kcal;
 }
 
 async function startWorkout(userId, workoutType) {
-  const [result] = await db.execute(
-    `INSERT INTO workout_logs (user_id, workout_type, status)
-       VALUES (?, ?, 'active')`,
-    [userId, workoutType]
-  );
-  const [[log]] = await db.execute(`SELECT id, start_time FROM workout_logs WHERE id = ?`, [
-    result.insertId,
-  ]);
+  const log = await WorkoutLogRepo.insertActive(userId, workoutType);
   if (!log) throw new AppError('Could not start workout session', 500, 'WORKOUT_START_FAILED');
   return { session_id: log.id, start_time: log.start_time };
 }
@@ -151,18 +129,11 @@ async function startWorkout(userId, workoutType) {
  * time; duration_seconds is later computed as wall time minus paused_seconds.
  */
 async function pauseWorkout(userId, logId) {
-  const [[existing]] = await db.execute(
-    `SELECT id, status FROM workout_logs WHERE id = ? AND user_id = ?`,
-    [logId, userId]
-  );
+  const existing = await WorkoutLogRepo.findOwnedState(logId, userId);
   if (!existing) return { outcome: 'not_found' };
   if (existing.status !== 'active') return { outcome: 'conflict', status: existing.status };
 
-  await db.execute(
-    `UPDATE workout_logs SET status = 'paused', pause_started_at = NOW()
-        WHERE id = ? AND user_id = ?`,
-    [logId, userId]
-  );
+  await WorkoutLogRepo.markPaused(logId, userId);
   return { outcome: 'ok' };
 }
 
@@ -170,21 +141,11 @@ async function pauseWorkout(userId, logId) {
  * Resume a paused session, folding the finished pause into paused_seconds.
  */
 async function resumeWorkout(userId, logId) {
-  const [[existing]] = await db.execute(
-    `SELECT id, status FROM workout_logs WHERE id = ? AND user_id = ?`,
-    [logId, userId]
-  );
+  const existing = await WorkoutLogRepo.findOwnedState(logId, userId);
   if (!existing) return { outcome: 'not_found' };
   if (existing.status !== 'paused') return { outcome: 'conflict', status: existing.status };
 
-  await db.execute(
-    `UPDATE workout_logs
-          SET status = 'active',
-              paused_seconds = paused_seconds + TIMESTAMPDIFF(SECOND, pause_started_at, NOW()),
-              pause_started_at = NULL
-        WHERE id = ? AND user_id = ?`,
-    [logId, userId]
-  );
+  await WorkoutLogRepo.resume(logId, userId);
   return { outcome: 'ok' };
 }
 
@@ -196,73 +157,41 @@ async function resumeWorkout(userId, logId) {
 async function endWorkout(userId, logId, status, reps, sets, formScore = null) {
   const validated = validateSets(sets);
 
-  const [[existing]] = await db.execute(
-    `SELECT id, status, pause_started_at, paused_seconds FROM workout_logs WHERE id = ? AND user_id = ?`,
-    [logId, userId]
-  );
+  const existing = await WorkoutLogRepo.findOwnedState(logId, userId);
   if (!existing) return { outcome: 'not_found' };
   if (existing.status !== 'active' && existing.status !== 'paused') {
     return { outcome: 'conflict', status: existing.status };
   }
 
-  const conn = await db.getConnection();
-  try {
-    await conn.beginTransaction();
-    // Fold an in-progress pause into paused_seconds before computing duration.
+  const updated = await withTransaction(async (tx) => {
     if (existing.status === 'paused') {
-      await conn.execute(
-        `UPDATE workout_logs
-              SET paused_seconds = paused_seconds + TIMESTAMPDIFF(SECOND, pause_started_at, NOW()),
-                  pause_started_at = NULL
-            WHERE id = ? AND user_id = ?`,
-        [logId, userId]
-      );
+      await WorkoutLogRepo.foldOpenPause(logId, userId, tx);
     }
-    await conn.execute(
-      `UPDATE workout_logs
-            SET end_time = NOW(),
-                status = ?,
-                rep_count = ?,
-                duration_seconds = GREATEST(
-                  TIMESTAMPDIFF(SECOND, start_time, NOW()) - paused_seconds, 0)
-          WHERE id = ? AND user_id = ?`,
-      [status, reps, logId, userId]
-    );
+    await WorkoutLogRepo.finish(logId, userId, status, reps, tx);
     if (validated !== null) {
-      await replaceSets(conn, logId, userId, validated);
+      await replaceSets(tx, logId, userId, validated);
     }
-    await recordCalories(conn, userId, logId);
-    const [[updated]] = await conn.execute(
-      `SELECT id, workout_type, rep_count, start_time, end_time, status, duration_seconds, paused_seconds,
-              calories_burned
-             FROM workout_logs WHERE id = ? AND user_id = ?`,
-      [logId, userId]
-    );
-    await conn.query('COMMIT');
-    if (!updated) return { outcome: 'not_found' };
-    if (updated.status === 'completed' && formScore !== null) {
-      await saveFormScore(userId, logId, formScore);
-      updated.form_score = formScore;
-    }
-    if (updated.status === 'completed') {
-      tasks.notifyTask(userId, { category: 'TRAINING', message: tasks.workoutMessage(updated) });
-    }
-    return { outcome: 'ok', log: updated };
-  } catch (err) {
-    try { await conn.query('ROLLBACK'); } catch { /* noop */ }
-    throw err;
-  } finally {
-    try { conn.release(); } catch { /* noop */ }
+    await recordCalories(tx, userId, logId);
+    return WorkoutLogRepo.findSummary(logId, userId, tx);
+  });
+  if (!updated) return { outcome: 'not_found' };
+  if (updated.status === 'completed' && formScore !== null) {
+    await saveFormScore(userId, logId, formScore);
+    updated.form_score = formScore;
   }
+  if (updated.status === 'completed') {
+    tasks.notifyTask(userId, { category: 'TRAINING', message: tasks.workoutMessage(updated) });
+  }
+  return { outcome: 'ok', log: updated };
 }
 
 // Revision #4: technique signal for progression. Best effort — a database
 // without migration 061 (no form_score column) must never fail a workout.
 async function saveFormScore(userId, logId, formScore) {
   try {
-    await db.execute('UPDATE workout_logs SET form_score = ? WHERE id = ? AND user_id = ?', [formScore, logId, userId]);
+    await WorkoutLogRepo.setFormScore(logId, userId, formScore);
   } catch (err) {
-    if (err?.errno !== 1054) console.warn('[workoutLogs] form_score not saved:', err?.message);
+    console.warn('[workoutLogs] form_score not saved:', err?.message);
   }
 }
 
@@ -282,28 +211,15 @@ async function updateFeedback(userId, logId, { difficulty_rating, session_notes 
     notes = session_notes.trim().slice(0, 500) || null;
   }
 
-  const [[existing]] = await db.execute(
-    `SELECT id, status FROM workout_logs WHERE id = ? AND user_id = ?`,
-    [logId, userId]
-  );
+  const existing = await WorkoutLogRepo.findOwnedState(logId, userId);
   if (!existing) return { outcome: 'not_found' };
   if (existing.status !== 'completed') {
     throw new AppError('Feedback can only be saved for completed sessions', 409, 'SESSION_NOT_COMPLETED');
   }
 
-  await db.execute(
-    `UPDATE workout_logs
-          SET difficulty_rating = COALESCE(?, difficulty_rating),
-              session_notes     = COALESCE(?, session_notes)
-        WHERE id = ? AND user_id = ? AND status = 'completed'`,
-    [rating, notes, logId, userId]
-  );
-  // A harder session burns more: re-estimate with the new rating.
-  if (rating !== null) await recordCalories(db, userId, logId);
-  const [[updated]] = await db.execute(
-    `SELECT id, difficulty_rating, session_notes, calories_burned FROM workout_logs WHERE id = ? AND user_id = ?`,
-    [logId, userId]
-  );
+  await WorkoutLogRepo.saveFeedback(logId, userId, { rating, notes });
+  if (rating !== null) await recordCalories(undefined, userId, logId);
+  const updated = await WorkoutLogRepo.findFeedback(logId, userId);
   return { outcome: 'ok', log: updated };
 }
 
@@ -342,78 +258,38 @@ async function createManualWorkout(userId, { workout_type, duration_minutes, rep
 
   const validated = validateSets(sets);
 
-  const conn = await db.getConnection();
-  try {
-    await conn.beginTransaction();
-    const [result] = await conn.execute(
-      `INSERT INTO workout_logs
-          (user_id, workout_type, status, rep_count, start_time, end_time, duration_seconds)
-        VALUES (?, ?, 'completed', ?, ?, DATE_ADD(?, INTERVAL ? SECOND), ?)`,
-      [userId, cleaned, reps, startTime, startTime, mins * 60, mins * 60]
-    );
-    const logId = result.insertId;
+  const log = await withTransaction(async (tx) => {
+    const { id: logId } = await WorkoutLogRepo.insertCompleted({
+      userId, workoutType: cleaned, reps, startTime, durationSeconds: mins * 60,
+    }, tx);
     if (validated !== null && validated.length > 0) {
-      await replaceSets(conn, logId, userId, validated);
+      await replaceSets(tx, logId, userId, validated);
       if (reps === null) {
-        // Rep count not supplied — derive from logged sets so day stats match.
-        const sumReps = validated.reduce((s, x) => s + (x.reps || 0), 0);
+        const sumReps = validated.reduce((acc, x) => acc + (x.reps || 0), 0);
         if (sumReps > 0) {
-          await conn.execute(`UPDATE workout_logs SET rep_count = ? WHERE id = ? AND user_id = ?`, [sumReps, logId, userId]);
+          await WorkoutLogRepo.setRepCount(logId, userId, sumReps, tx);
         }
       }
     }
-    await recordCalories(conn, userId, logId);
-    const [[log]] = await conn.execute(
-      `SELECT id, workout_type, rep_count, start_time, end_time, status, duration_seconds, paused_seconds,
-              calories_burned
-          FROM workout_logs WHERE id = ? AND user_id = ?`,
-      [logId, userId]
-    );
-    await conn.query('COMMIT');
-    if (log) tasks.notifyTask(userId, { category: 'TRAINING', message: tasks.workoutMessage(log, { manual: true }) });
-    return log;
-  } catch (err) {
-    try { await conn.query('ROLLBACK'); } catch { /* noop */ }
-    throw err;
-  } finally {
-    try { conn.release(); } catch { /* noop */ }
-  }
+    await recordCalories(tx, userId, logId);
+    return WorkoutLogRepo.findSummary(logId, userId, tx);
+  });
+  if (log) tasks.notifyTask(userId, { category: 'TRAINING', message: tasks.workoutMessage(log, { manual: true }) });
+  return log;
 }
 
 /** Session detail with its set rows, ordered per the saved order. */
 async function getWorkoutDetail(userId, logId) {
-  const [[log]] = await db.execute(
-    `SELECT id, workout_type, rep_count, start_time, end_time, status,
-               duration_seconds, paused_seconds, difficulty_rating, session_notes, calories_burned
-          FROM workout_logs WHERE id = ? AND user_id = ?`,
-    [logId, userId]
-  );
+  const log = await WorkoutLogRepo.findDetail(logId, userId);
   if (!log) return null;
-  const [sets] = await db.execute(
-    `SELECT id, exercise_name, set_number, reps, weight_kg, duration_seconds, distance_meters
-          FROM workout_sets WHERE workout_log_id = ? AND user_id = ?
-         ORDER BY exercise_name, set_number, id`,
-    [logId, userId]
-  );
+  const sets = await WorkoutSetRepo.listForLog(logId, userId);
   return { ...log, sets };
 }
 
 /** Attach a per-log set rollup (set count, volume, best weight, exercises). */
 async function attachSetSummary(userId, logs) {
   if (logs.length === 0) return logs;
-  const ids = logs.map((l) => l.id);
-  const placeholders = ids.map(() => '?').join(',');
-  const [rows] = await db.execute(
-    `SELECT workout_log_id,
-              COUNT(*) AS set_rows,
-              ROUND(SUM(weight_kg * reps)) AS volume_kg,
-              MAX(weight_kg) AS best_weight_kg,
-              COUNT(DISTINCT exercise_name) AS exercise_count
-         FROM workout_sets
-        WHERE workout_log_id IN (${placeholders}) AND user_id = ?
-        GROUP BY workout_log_id`,
-    [...ids, userId]
-  );
+  const rows = await WorkoutSetRepo.summarizeForLogs(logs.map((l) => l.id), userId);
   const byLog = new Map(rows.map((r) => [r.workout_log_id, r]));
   return logs.map((l) => {
     const s = byLog.get(l.id);
@@ -429,18 +305,9 @@ async function attachSetSummary(userId, logs) {
   });
 }
 
-const LOG_COLUMNS = `id, workout_type, rep_count, start_time, end_time, status,
-               duration_seconds, paused_seconds, difficulty_rating, session_notes, calories_burned`;
-
 /** Legacy list: latest 50 sessions (Dashboard, Plans). Unchanged contract. */
 async function listWorkouts(userId, { with_sets = false } = {}) {
-  const [logs] = await db.execute(
-    `SELECT ${LOG_COLUMNS}
-          FROM workout_logs
-         WHERE user_id = ?
-         ORDER BY start_time DESC LIMIT 50`,
-    [userId]
-  );
+  const logs = await WorkoutLogRepo.listLatest(userId, 50);
   return with_sets ? attachSetSummary(userId, logs) : logs;
 }
 
@@ -467,36 +334,13 @@ function parseHistoryQuery(query = {}) {
 /** One page of sessions + totals for the whole filter (all pages).
  *  page beyond the end is clamped to the last page. */
 async function listWorkoutsPage(userId, { page = 1, limit = PAGE_LIMIT_DEFAULT, date = null, with_sets = false } = {}) {
-  const where = ['user_id = ?'];
-  const params = [userId];
-  if (date) {
-    // Range (not DATE(start_time)=?) so the user_id/start_time index is used.
-    where.push('start_time >= ? AND start_time < DATE_ADD(?, INTERVAL 1 DAY)');
-    params.push(`${date} 00:00:00`, `${date} 00:00:00`);
-  }
-  const whereSql = where.join(' AND ');
-
-  const [[agg]] = await db.query(
-    `SELECT COUNT(*) AS total,
-            COALESCE(SUM(rep_count), 0) AS reps,
-            COALESCE(SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END), 0) AS completed
-       FROM workout_logs WHERE ${whereSql}`,
-    params
-  );
-  const total = Number(agg?.total) || 0;
+  const agg = await WorkoutLogRepo.aggregate(userId, date);
+  const total = Number(agg.total) || 0;
   const pageCount = Math.max(1, Math.ceil(total / limit));
   const current = Math.min(page, pageCount);
   const offset = (current - 1) * limit;
 
-  // db.query (not execute): some MySQL versions reject prepared LIMIT/OFFSET.
-  const [rows] = await db.query(
-    `SELECT ${LOG_COLUMNS}
-       FROM workout_logs
-      WHERE ${whereSql}
-      ORDER BY start_time DESC, id DESC
-      LIMIT ? OFFSET ?`,
-    [...params, limit, offset]
-  );
+  const rows = await WorkoutLogRepo.listPage(userId, date, limit, offset);
   const logs = with_sets ? await attachSetSummary(userId, rows) : rows;
 
   return {
@@ -506,7 +350,7 @@ async function listWorkoutsPage(userId, { page = 1, limit = PAGE_LIMIT_DEFAULT, 
     total,
     pageCount,
     date,
-    stats: { sessions: total, reps: Number(agg?.reps) || 0, completed: Number(agg?.completed) || 0 },
+    stats: { sessions: total, reps: Number(agg.reps) || 0, completed: Number(agg.completed) || 0 },
   };
 }
 
@@ -516,15 +360,7 @@ async function listWorkoutDays(userId, month) {
   const key = typeof month === 'string' && ISO_MONTH.test(month)
     ? month
     : `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-  const [rows] = await db.query(
-    `SELECT DISTINCT DATE_FORMAT(start_time, '%Y-%m-%d') AS day
-       FROM workout_logs
-      WHERE user_id = ?
-        AND start_time >= ? AND start_time < DATE_ADD(?, INTERVAL 1 MONTH)
-      ORDER BY day ASC`,
-    [userId, `${key}-01 00:00:00`, `${key}-01 00:00:00`]
-  );
-  return { month: key, days: rows.map((r) => r.day) };
+  return { month: key, days: await WorkoutLogRepo.listDaysInMonth(userId, key) };
 }
 
 module.exports = {

@@ -4,13 +4,13 @@
 const { describe, it, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 
-const db = require('../../src/config/db');
+const repo = require('../../src/repositories/UserNutrientGoalRepo');
 const nutrient = require('../../src/services/nutrientGoals.service');
 const ai = require('../../src/services/ai.service');
 
-const realExecute = db.execute;
-afterEach(() => { db.execute = realExecute; });
-const stubRows = (rows) => { db.execute = async () => [rows]; };
+const real = { ...repo };
+afterEach(() => { Object.assign(repo, real); });
+const stubRows = (rows) => { repo.listActivePlanTargets = async () => rows; };
 
 describe('effective macro targets', () => {
   it('override wins over the plan value (140 beats 154)', async () => {
@@ -39,7 +39,7 @@ describe('effective macro targets', () => {
   });
 
   it('fails soft when the table is missing', async () => {
-    db.execute = async () => { throw Object.assign(new Error('no table'), { code: 'ER_NO_SUCH_TABLE' }); };
+    repo.listActivePlanTargets = async () => { throw Object.assign(new Error('no table'), { code: 'P2021' }); };
     const rec = { proteinG: 154 };
     assert.deepEqual(await nutrient.applyTargetOverrides(1, rec), rec);
   });
@@ -57,17 +57,17 @@ describe('effective macro targets', () => {
     assert.equal(await nutrient.applyTargetOverridesToRow(1, null), null);
   });
 
-  it('clearPlanOverrides deactivates only the four plan-derived nutrients', async () => {
-    let sql = ''; let args = null;
-    await nutrient.clearPlanOverrides({ execute: async (q, a) => { sql = q; args = a; return [{}]; } }, 7);
-    assert.match(sql, /is_active = 0/);
-    assert.match(sql, /'CALORIES','PROTEIN','CARBOHYDRATES','FAT'/);
-    assert.doesNotMatch(sql, /STEPS/);
-    assert.deepEqual(args, [7]);
+  it('clearPlanOverrides retires the plan overrides for that user, inside the given transaction', async () => {
+    let seen;
+    repo.deactivatePlanOverrides = async (userId, tx) => { seen = { userId, tx }; };
+    const tx = { marker: 'tx' };
+    await nutrient.clearPlanOverrides(tx, 7);
+    assert.deepEqual(seen, { userId: 7, tx });
   });
 
   it('clearPlanOverrides never throws', async () => {
-    await assert.doesNotReject(nutrient.clearPlanOverrides({ execute: async () => { throw new Error('boom'); } }, 7));
+    repo.deactivatePlanOverrides = async () => { throw new Error('boom'); };
+    await assert.doesNotReject(nutrient.clearPlanOverrides(undefined, 7));
   });
 });
 
@@ -107,37 +107,68 @@ describe('AI summary applies credited exercise burn', () => {
 });
 
 describe('adaptive recalibration keeps adapting', () => {
+  // goals.service reaches the DB only through repositories; the transaction is
+  // stubbed so nothing touches a real database.
+  const prisma = require('../../src/config/prisma');
+  const fitnessRepo = require('../../src/repositories/FitnessGoalRepo');
+  const bmiRepo = require('../../src/repositories/BmiRecordRepo');
+  const originals = [fitnessRepo, bmiRepo].map((r) => [r, { ...r }]);
+  const realTransaction = prisma.$transaction;
+  afterEach(() => {
+    for (const [r, o] of originals) Object.assign(r, o);
+    prisma.$transaction = realTransaction;
+  });
+
+  const activeGoal = (over = {}) => ({
+    id: 5, goal_type: 'LOSE_WEIGHT', height_cm: '170.0', weight_kg: '90.0', dob: new Date(1995, 0, 1), sex: 'female',
+    activity_level: 'MODERATE', pace: 'steady', status: 'active', secondary_goals: '', ...over,
+  });
+
   it('weight drift recalculates targets AND retires stale overrides', async () => {
     const goals = require('../../src/services/goals.service');
     const calls = [];
-    db.execute = async (sql, args) => {
-      calls.push(String(sql));
-      if (/SELECT \* FROM fitness_goals WHERE user_id/.test(sql)) {
-        return [[{ id: 5, goal_type: 'LOSE_WEIGHT', height_cm: 170, weight_kg: 90, dob: '1995-01-01', sex: 'female', activity_level: 'MODERATE', pace: 'steady', status: 'active', secondary_goals: '' }]];
-      }
-      if (/FROM bmi_records/.test(sql)) return [[{ weight_kg: 84 }]];
-      if (/calibrated_weight_kg FROM/.test(sql)) return [[{ calibrated_weight_kg: null }]];
-      if (/SELECT \* FROM fitness_goals WHERE id/.test(sql)) return [[{ id: 5, goal_type: 'LOSE_WEIGHT', daily_kcal: 1700, protein_g: 150 }]];
-      return [{}];
+    prisma.$transaction = async (fn) => fn('TX');
+    fitnessRepo.findActive = async () => activeGoal();
+    fitnessRepo.findCalibratedWeight = async () => null;
+    fitnessRepo.applyRecalibration = async (id, plan, weight, tx) => {
+      calls.push({ op: 'recalibrate', id, weight, tx, kcal: plan.dailyKcal });
+      return { id, goal_type: 'LOSE_WEIGHT', daily_kcal: plan.dailyKcal, protein_g: plan.proteinG };
     };
+    bmiRepo.latestWeightKg = async () => 84;
+    repo.deactivatePlanOverrides = async (userId, tx) => { calls.push({ op: 'retire', userId, tx }); };
+
     const out = await goals.recalibrateGoal(1);
     assert.equal(out.recalibrated, true);
-    assert.ok(calls.some((q) => /UPDATE fitness_goals SET daily_kcal/.test(q)), 'targets recomputed');
-    assert.ok(calls.some((q) => /UPDATE user_nutrient_goals SET is_active = 0/.test(q)), 'stale overrides retired');
+    assert.equal(out.reason, 'DRIFT');
+    const recal = calls.find((c) => c.op === 'recalibrate');
+    assert.ok(recal, 'targets recomputed');
+    assert.equal(recal.weight, 84);
+    assert.equal(recal.tx, 'TX', 'runs inside the transaction');
+    assert.ok(calls.some((c) => c.op === 'retire' && c.userId === 1 && c.tx === 'TX'), 'stale overrides retired');
   });
 
   it('small weight change does nothing (threshold kept)', async () => {
     const goals = require('../../src/services/goals.service');
     const calls = [];
-    db.execute = async (sql) => {
-      calls.push(String(sql));
-      if (/SELECT \* FROM fitness_goals WHERE user_id/.test(sql)) return [[{ id: 5, goal_type: 'LOSE_WEIGHT', height_cm: 170, weight_kg: 90 }]];
-      if (/FROM bmi_records/.test(sql)) return [[{ weight_kg: 89 }]];
-      if (/calibrated_weight_kg FROM/.test(sql)) return [[{ calibrated_weight_kg: null }]];
-      return [{}];
-    };
+    prisma.$transaction = async () => { throw new Error('must not write'); };
+    fitnessRepo.findActive = async () => activeGoal();
+    fitnessRepo.findCalibratedWeight = async () => null;
+    fitnessRepo.applyRecalibration = async () => { calls.push('recalibrate'); };
+    bmiRepo.latestWeightKg = async () => 89;
+    repo.deactivatePlanOverrides = async () => { calls.push('retire'); };
+
     const out = await goals.recalibrateGoal(1);
     assert.equal(out.recalibrated, false);
-    assert.ok(!calls.some((q) => /user_nutrient_goals/.test(q)));
+    assert.equal(out.reason, 'BELOW_THRESHOLD');
+    assert.deepEqual(calls, []);
+  });
+
+  it('reports why when there is nothing to recalibrate from', async () => {
+    const goals = require('../../src/services/goals.service');
+    fitnessRepo.findActive = async () => null;
+    assert.equal((await goals.recalibrateGoal(1)).reason, 'NO_ACTIVE_GOAL');
+    fitnessRepo.findActive = async () => activeGoal();
+    bmiRepo.latestWeightKg = async () => null;
+    assert.equal((await goals.recalibrateGoal(1)).reason, 'NO_WEIGH_IN');
   });
 });

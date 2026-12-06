@@ -63,6 +63,11 @@ const pool = mysql.createPool({
   connectTimeout: 10000,
   enableKeepAlive: true,
   keepAliveInitialDelay: 0,
+  // Recycle surplus idle sockets quickly: a long-idle TCP connection to a
+  // remote DB is the one a NAT/ISP silently drops (-> "read ECONNRESET" on the
+  // next query), and each one also counts against the server's max_connections.
+  maxIdle: parseInt(process.env.DB_POOL_MAX_IDLE, 10) || 5,
+  idleTimeout: 30000,
   charset: 'utf8mb4',
 });
 

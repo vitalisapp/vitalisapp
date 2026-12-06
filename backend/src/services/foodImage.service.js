@@ -4,7 +4,7 @@
 // calls. Without PEXELS_API_KEY everything still works: the UI shows a
 // category icon instead.
 //   PEXELS_API_KEY=...        (backend/.env)
-const db = require('../config/db');
+const FoodCatalogRepo = require('../repositories/FoodCatalogRepo');
 const { isRecord } = require('../utils/isRecord');
 
 const API = 'https://api.pexels.com/v1/search';
@@ -68,10 +68,7 @@ async function fillOne(row) {
   try {
     const photo = await fetchPhoto(searchQuery(row));
     if (photo === undefined) return null; // transient: don't cache
-    await db.execute(
-      'UPDATE food_catalog SET image_url = ?, image_credit = ?, image_link = ?, image_checked_at = NOW() WHERE name = ?',
-      [photo?.url || null, photo?.credit || null, photo?.link || null, row.name]
-    );
+    await FoodCatalogRepo.saveImage(row.name, { url: photo?.url || null, credit: photo?.credit || null, link: photo?.link || null });
     return photo;
   } catch {
     return null;
@@ -104,7 +101,7 @@ function fillInBackground(rows, max = 6) {
  */
 async function fillAll({ limit = HOURLY_BUDGET, log = () => {} } = {}) {
   if (!configured()) throw new Error('PEXELS_API_KEY is not set in backend/.env');
-  const [rows] = await db.query('SELECT name, image_url, image_checked_at FROM food_catalog ORDER BY id');
+  const rows = await FoodCatalogRepo.listImageState();
   const todo = rows.filter(needsImage).slice(0, limit);
   let found = 0;
   for (const row of todo) {

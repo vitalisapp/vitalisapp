@@ -8,7 +8,10 @@
 //   PUSH_DELIVERY_RETENTION_DAYS=30       per-device delivery log
 //   PUSH_STALE_SUBSCRIPTION_DAYS=90       devices not seen for this long (or already failed)
 // Disable entirely with NOTIFICATION_MAINTENANCE=false (also off when NODE_ENV=test).
-const db = require('../config/db');
+const NotificationRepo = require('../repositories/NotificationRepo');
+const PushDeliveryRepo = require('../repositories/PushDeliveryRepo');
+const PushSubscriptionRepo = require('../repositories/PushSubscriptionRepo');
+const { isMissingTable } = require('../repositories/_helpers');
 
 const EVERY_MS = 6 * 60 * 60 * 1000;
 const FIRST_RUN_MS = 5 * 60 * 1000;
@@ -23,16 +26,18 @@ function days(name, fallback) {
   return Number.isFinite(n) && n >= 7 ? n : fallback; // never below a week: a typo must not wipe history
 }
 
-async function purge(sql, params) {
+// Runs one bounded delete (<= BATCH rows) repeatedly until a batch comes back short.
+async function purge(deleteOneBatch) {
   let total = 0;
   for (let i = 0; i < MAX_BATCHES; i += 1) {
-    const [res] = await db.execute(sql, params);
-    const n = Number(res?.affectedRows) || 0;
+    const n = Number(await deleteOneBatch()) || 0;
     total += n;
     if (n < BATCH) break;
   }
   return total;
 }
+
+const ago = (nDays) => new Date(Date.now() - nDays * 24 * 60 * 60 * 1000);
 
 async function runOnce() {
   const readDays = days('NOTIFICATION_READ_RETENTION_DAYS', 90);
@@ -40,19 +45,14 @@ async function runOnce() {
   const deliveryDays = days('PUSH_DELIVERY_RETENTION_DAYS', 30);
   const staleDays = days('PUSH_STALE_SUBSCRIPTION_DAYS', 90);
   const out = {};
-  out.read = await purge(
-    `DELETE FROM notifications WHERE is_read = TRUE AND created_at < DATE_SUB(NOW(), INTERVAL ${readDays} DAY) LIMIT ${BATCH}`, []);
-  out.old = await purge(
-    `DELETE FROM notifications WHERE created_at < DATE_SUB(NOW(), INTERVAL ${maxDays} DAY) LIMIT ${BATCH}`, []);
+  out.read = await purge(() => NotificationRepo.purgeOlderThan(ago(readDays), { readOnly: true, limit: BATCH }));
+  out.old = await purge(() => NotificationRepo.purgeOlderThan(ago(maxDays), { limit: BATCH }));
   try {
-    out.deliveries = await purge(
-      `DELETE FROM push_deliveries WHERE created_at < DATE_SUB(NOW(), INTERVAL ${deliveryDays} DAY) LIMIT ${BATCH}`, []);
-    out.subscriptions = await purge(
-      `DELETE FROM push_subscriptions WHERE last_seen_at < DATE_SUB(NOW(), INTERVAL ${staleDays} DAY) LIMIT ${BATCH}`, []);
-    out.failedSubscriptions = await purge(
-      `DELETE FROM push_subscriptions WHERE status <> 'active' AND last_seen_at < DATE_SUB(NOW(), INTERVAL 7 DAY) LIMIT ${BATCH}`, []);
+    out.deliveries = await purge(() => PushDeliveryRepo.purgeOlderThan(ago(deliveryDays), BATCH));
+    out.subscriptions = await purge(() => PushSubscriptionRepo.purgeNotSeenSince(ago(staleDays), { limit: BATCH }));
+    out.failedSubscriptions = await purge(() => PushSubscriptionRepo.purgeNotSeenSince(ago(7), { inactiveOnly: true, limit: BATCH }));
   } catch (e) {
-    if (!(e.errno === 1146 || e.code === 'ER_NO_SUCH_TABLE')) throw e; // push tables not migrated yet
+    if (!isMissingTable(e)) throw e; // push tables not migrated yet
   }
   return out;
 }

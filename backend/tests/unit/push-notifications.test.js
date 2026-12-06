@@ -2,7 +2,11 @@
 const { describe, it, afterEach, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 
-const db = require('../../src/config/db');
+// Services reach the DB only through repositories, so the repositories are the stubbed seam.
+const prefRepo = require('../../src/repositories/NotificationPreferenceRepo');
+const subRepo = require('../../src/repositories/PushSubscriptionRepo');
+const deliveryRepo = require('../../src/repositories/PushDeliveryRepo');
+const notifRepo = require('../../src/repositories/NotificationRepo');
 const push = require('../../src/services/push.service');
 const prefs = require('../../src/services/notificationPrefs.service');
 const notifications = require('../../src/services/notification.service');
@@ -11,8 +15,8 @@ const { describePush, safeUrl } = require('../../src/utils/notificationTemplates
 const schema = require('../../src/validations/notification.schema');
 const rules = require('../../src/utils/reminderRules');
 
-const realExecute = db.execute;
-afterEach(() => { db.execute = realExecute; push._reset(); });
+const realRepos = [prefRepo, subRepo, deliveryRepo, notifRepo].map((r) => [r, { ...r }]);
+afterEach(() => { for (const [r, original] of realRepos) Object.assign(r, original); push._reset(); });
 
 describe('templates', () => {
   it('never pushes self-logged confirmations', () => {
@@ -82,13 +86,24 @@ describe('quiet hours', () => {
 
 describe('preferences', () => {
   it('missing table falls back to defaults', async () => {
-    db.execute = async () => { const e = new Error('no table'); e.errno = 1146; throw e; };
+    prefRepo.findByUserId = async () => { throw Object.assign(new Error('no table'), { code: 'P2021' }); };
     assert.deepEqual(await prefs.getPrefs(1), { ...prefs.DEFAULTS });
   });
   it('rejects half-set quiet hours and unknown zones', async () => {
-    db.execute = async () => [[]];
+    prefRepo.findByUserId = async () => null;
     await assert.rejects(prefs.savePrefs(1, { quiet_start: 60 }), /both a start and an end/);
     await assert.rejects(prefs.savePrefs(1, { timezone: 'Mars/Base' }), /Unknown time zone/);
+  });
+  it('saves the merged preferences through the repository', async () => {
+    let saved;
+    prefRepo.findByUserId = async () => null;
+    prefRepo.upsert = async (userId, values) => { saved = { userId, values }; };
+    const out = await prefs.savePrefs(3, { push_goals: false, quiet_start: 0, quiet_end: 420 });
+    assert.equal(saved.userId, 3);
+    assert.equal(saved.values.push_goals, false);
+    assert.equal(saved.values.push_messages, true);
+    assert.equal(saved.values.quiet_end, 420);
+    assert.equal(out.push_goals, false);
   });
   it('schema validates ranges and requires something to update', () => {
     assert.equal(schema.preferencesSchema.safeParse({}).success, false);
@@ -110,12 +125,12 @@ describe('dispatch gating', () => {
   const fakeSender = (behaviour) => ({ sendNotification: async (sub, body, opts) => { sent.push({ sub, body: JSON.parse(body), opts }); return behaviour ? behaviour(sub) : { statusCode: 201 }; } });
   const mockDb = (row, subs = [{ id: 1, endpoint: 'https://fcm.googleapis.com/a', p256dh: 'k', auth: 'a', failure_count: 0 }]) => {
     const log = [];
-    db.execute = async (sql, args) => {
-      log.push({ sql, args });
-      if (/FROM notification_preferences/.test(sql)) return [[prefRow(row)]];
-      if (/FROM push_subscriptions WHERE user_id/.test(sql)) return [subs];
-      return [{ affectedRows: 1 }];
-    };
+    prefRepo.findByUserId = async () => prefRow(row);
+    subRepo.listActive = async () => subs;
+    subRepo.deleteById = async (id) => { log.push({ op: 'deleteById', id }); };
+    subRepo.markSuccess = async (id) => { log.push({ op: 'markSuccess', id }); };
+    subRepo.markFailure = async (id, after) => { log.push({ op: 'markFailure', id, after }); };
+    deliveryRepo.record = async (d) => { log.push({ op: 'record', ...d }); };
     return log;
   };
   beforeEach(() => { sent = []; });
@@ -155,8 +170,8 @@ describe('dispatch gating', () => {
     const log = mockDb();
     const r = await dispatch(1, { id: 5, source: 'message', category: 'SOCIAL' });
     assert.equal(r.summary.expired, 1);
-    assert.ok(log.some((l) => /DELETE FROM push_subscriptions WHERE id/.test(l.sql)));
-    assert.ok(log.some((l) => /INSERT INTO push_deliveries/.test(l.sql) && l.args[2] === 'expired'));
+    assert.ok(log.some((l) => l.op === 'deleteById' && l.id === 1));
+    assert.ok(log.some((l) => l.op === 'record' && l.status === 'expired' && l.notificationId === 5));
   });
   it('permanent client errors are not retried; failures are counted', async () => {
     let calls = 0;
@@ -165,35 +180,31 @@ describe('dispatch gating', () => {
     const r = await dispatch(1, { id: 5, source: 'message', category: 'SOCIAL' });
     assert.equal(calls, 1);
     assert.equal(r.summary.failed, 1);
-    assert.ok(log.some((l) => /failure_count = failure_count \+ 1/.test(l.sql)));
+    assert.ok(log.some((l) => l.op === 'markFailure' && l.id === 1));
   });
   it('a dispatch error never throws to the caller', async () => {
     push._reset(fakeSender());
-    db.execute = async () => { throw new Error('db down'); };
+    prefRepo.findByUserId = async () => { throw new Error('db down'); };
     assert.equal((await dispatch(1, { source: 'message', category: 'SOCIAL' })).reason, 'error');
   });
 });
 
 describe('createNotification extras', () => {
   it('stores title/url/priority and returns the id', async () => {
-    let args;
-    db.execute = async (sql, a) => { args = a; return [{ insertId: 9, affectedRows: 1 }]; };
+    let row;
+    notifRepo.insertExtended = async (r) => { row = r; return { id: 9 }; };
     const r = await notifications.createNotification(1, 'hi', 'info', 'SOCIAL', 'message', { title: 'T', url: '/community', priority: 'high' });
     assert.deepEqual(r, { category: 'SOCIAL', id: 9 });
-    assert.equal(args[5], 'T'); assert.equal(args[6], '/community'); assert.equal(args[7], 'high');
+    assert.equal(row.title, 'T'); assert.equal(row.url, '/community'); assert.equal(row.priority, 'high');
   });
   it('reports a duplicate when the dedupe key already exists', async () => {
-    db.execute = async () => [{ insertId: 0, affectedRows: 0 }];
+    notifRepo.insertExtended = async () => ({ id: null, duplicate: true });
     const r = await notifications.createNotification(1, 'hi', 'info', 'SOCIAL', 'friend', { dedupeKey: 'k' });
     assert.equal(r.duplicate, true);
   });
   it('falls back to the legacy insert before the migration is applied', async () => {
-    let call = 0;
-    db.execute = async () => {
-      call += 1;
-      if (call === 1) { const e = new Error('no col'); e.code = 'ER_BAD_FIELD_ERROR'; throw e; }
-      return [{ insertId: 12 }];
-    };
+    notifRepo.insertExtended = async () => null; // repo signals "extended columns missing"
+    notifRepo.insertBasic = async () => ({ id: 12 });
     const r = await notifications.createNotification(1, 'hi', 'info', 'SOCIAL', 'message', { url: '/community' });
     assert.equal(r.id, 12);
   });

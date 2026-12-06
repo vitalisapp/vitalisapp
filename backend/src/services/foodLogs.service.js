@@ -1,6 +1,12 @@
 // Food logs — business logic + DB access.
 // (AI analysis, plan suggestion, persistence, listing.)
-const db = require("../config/db");
+const FoodLogRepo = require("../repositories/FoodLogRepo");
+const FoodCatalogRepo = require("../repositories/FoodCatalogRepo");
+const FoodNutritionCacheRepo = require("../repositories/FoodNutritionCacheRepo");
+const PlanRepo = require("../repositories/PlanRepo");
+const FitnessGoalRepo = require("../repositories/FitnessGoalRepo");
+const UserRepo = require("../repositories/UserRepo");
+const { dbToday, isMissingTable } = require("../repositories/_helpers");
 const crypto = require("crypto");
 const {
   analyzeFoodImage,
@@ -239,37 +245,11 @@ async function suggestPlan(userId, body) {
     Number(clientSoFar) >= 0 &&
     Number(clientSoFar) <= 100000;
 
-  // db.execute resolves [rows, fields]; the .then below unwraps to rows, so
-  // `plans` and `gRows` are ARRAYS of rows. Destructuring them as `[plans]`
-  // used to leave a single plan object, and plans.map() then threw — the
-  // 500 that made Macro Coach look broken.
-  const [[{ caloriesSoFar }], plans, gRows] = await Promise.all([
-    clientValid
-      ? Promise.resolve([{ caloriesSoFar: Math.round(Number(clientSoFar)) }])
-      : db
-          .execute(
-            `SELECT COALESCE(SUM(calories), 0) AS caloriesSoFar
-             FROM food_logs WHERE user_id = ? AND logged_at >= CURDATE() AND logged_at < CURDATE() + INTERVAL 1 DAY`,
-            [userId],
-          )
-          .then(([r]) => r),
-    db
-      .execute(
-        `SELECT p.*, IF(up.user_id IS NULL, 0, 1) AS is_enrolled
-         FROM plans p
-         LEFT JOIN user_plans up ON p.id = up.plan_id AND up.user_id = ?
-         WHERE p.owner_user_id IS NULL OR p.owner_user_id = ?
-         ORDER BY p.id ASC`,
-        [userId, userId],
-      )
-      .then(([r]) => r),
-    db
-      .execute(
-        "SELECT daily_kcal FROM fitness_goals WHERE user_id = ? AND status = ? ORDER BY id DESC LIMIT 1",
-        [userId, "active"],
-      )
-      .then(([r]) => r)
-      .catch(() => []),
+  const [caloriesSoFar, plans, gRows] = await Promise.all([
+    clientValid ? Math.round(Number(clientSoFar)) : FoodLogRepo.caloriesToday(userId),
+    PlanRepo.listVisibleWithEnrollment(userId),
+    // A missing goal (or a failed lookup) just means the default 2000 kcal target.
+    FitnessGoalRepo.findActiveTargets(userId).then((g) => (g ? [g] : [])).catch(() => []),
   ]);
 
   const meal = {
@@ -325,44 +305,27 @@ async function suggestPlan(userId, body) {
 // ─── AI DENSITY ESTIMATE (per 100 g) ───
 // Best-effort cache: a database that has not run 044 still gets estimates, it
 // just cannot reuse them. Never let a cache failure block the user's estimate.
-function isMissingTableError(err) {
-  return Boolean(err) && (err.code === "ER_NO_SUCH_TABLE" || err.errno === 1146);
-}
 
 async function readDensityCache(nameNormalized) {
   try {
-    const [[row]] = await db.execute(
-      `SELECT display_name, calories, protein, carbs, fat, source
-         FROM food_nutrition_cache WHERE name_normalized = ? LIMIT 1`,
-      [nameNormalized],
-    );
+    const row = await FoodNutritionCacheRepo.findByName(nameNormalized);
     if (!row) return null;
     const per100 = sanitizeDensity(row);
     if (!per100) return null;
     return { name: row.display_name, per100, source: row.source || "ai" };
   } catch (err) {
-    if (isMissingTableError(err)) return null;
+    if (isMissingTable(err)) return null;
     throw err;
   }
 }
 
 async function writeDensityCache(nameNormalized, displayName, per100) {
   try {
-    await db.execute(
-      `INSERT INTO food_nutrition_cache
-         (name_normalized, display_name, calories, protein, carbs, fat, source)
-       VALUES (?, ?, ?, ?, ?, ?, 'ai')
-       ON DUPLICATE KEY UPDATE
-         display_name = VALUES(display_name),
-         calories = VALUES(calories),
-         protein = VALUES(protein),
-         carbs = VALUES(carbs),
-         fat = VALUES(fat),
-         hit_count = hit_count + 1`,
-      [nameNormalized, displayName, per100.calories, per100.protein, per100.carbs, per100.fat],
-    );
+    await FoodNutritionCacheRepo.saveEstimate({
+      nameNormalized, displayName, calories: per100.calories, protein: per100.protein, carbs: per100.carbs, fat: per100.fat,
+    });
   } catch (err) {
-    if (isMissingTableError(err)) return;
+    if (isMissingTable(err)) return;
     console.warn("[food-density] cache write failed:", err.code || err.message);
   }
 }
@@ -470,93 +433,31 @@ async function saveFoodLog(userId, body) {
   const sugarNorm = sugar != null && sugar !== "" && Number.isFinite(Number(sugar)) ? round1(sugar) : null;
   const sodiumNorm = sodium != null && sodium !== "" && Number.isFinite(Number(sodium)) ? Math.round(Number(sodium)) : null;
 
-  let insertId;
-  // Section 6 schema (sugar + sodium); falls through to the older shapes.
-  try {
-    const [result] = await db.execute(
-      `INSERT INTO food_logs (user_id, food_name, serving, grams, meal_type, calories, protein, carbs, fat, sugar, sodium, saturated_fat, trans_fat, polyunsaturated_fat, monounsaturated_fat, image_url, logged_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())`,
-      [userId, foodNameNorm, servingText, gramsNorm, mealTypeNorm, calories || 0, protein || 0, carbs || 0, fat || 0,
-        sugarNorm, sodiumNorm, sFat, tFat, pFat, mFat, image_url || null],
-    );
-    return { insertId: result.insertId };
-  } catch (colErr) {
-    if (colErr.code !== "ER_BAD_FIELD_ERROR") throw colErr;
-  }
-  // Try full pre-053 schema (with grams + fat breakdown)
-  try {
-    const [result] = await db.execute(
-      `INSERT INTO food_logs (user_id, food_name, serving, grams, meal_type, calories, protein, carbs, fat, saturated_fat, trans_fat, polyunsaturated_fat, monounsaturated_fat, image_url, logged_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())`,
-      [
-        userId,
-        foodNameNorm,
-        servingText,
-        gramsNorm,
-        mealTypeNorm,
-        calories || 0,
-        protein || 0,
-        carbs || 0,
-        fat || 0,
-        sFat,
-        tFat,
-        pFat,
-        mFat,
-        image_url || null,
-      ],
-    );
-    insertId = result.insertId;
-  } catch (colErr) {
-    if (colErr.code !== "ER_BAD_FIELD_ERROR") throw colErr;
-    // Fallback: without grams + fat breakdown columns (pre-043 schema)
-    try {
-      const [result] = await db.execute(
-        `INSERT INTO food_logs (user_id, food_name, serving, meal_type, calories, protein, carbs, fat, image_url, logged_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())`,
-        [userId, foodNameNorm, servingText, mealTypeNorm, calories || 0, protein || 0, carbs || 0, fat || 0, image_url || null],
-      );
-      insertId = result.insertId;
-    } catch (e2) {
-      if (e2.code !== "ER_BAD_FIELD_ERROR") throw e2;
-      // Fallback: minimal schema
-      try {
-        const [result] = await db.execute(
-          `INSERT INTO food_logs (user_id, food_name, meal_type, calories, protein, carbs, fat, image_url, logged_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())`,
-          [userId, foodNameNorm, mealTypeNorm, calories || 0, protein || 0, carbs || 0, fat || 0, image_url || null],
-        );
-        insertId = result.insertId;
-      } catch (e3) {
-        if (e3.code !== "ER_BAD_FIELD_ERROR") throw e3;
-        throw new AppError(
-          "Database schema mismatch — cannot insert food log",
-          500,
-          "SCHEMA_MISMATCH",
-        );
-      }
-    }
-  }
-
-  return { insertId };
+  const { id } = await FoodLogRepo.insert({
+    userId,
+    foodName: foodNameNorm,
+    serving: servingText,
+    grams: gramsNorm,
+    mealType: mealTypeNorm,
+    calories: calories || 0,
+    protein: protein || 0,
+    carbs: carbs || 0,
+    fat: fat || 0,
+    sugar: sugarNorm,
+    sodium: sodiumNorm,
+    saturatedFat: sFat,
+    transFat: tFat,
+    polyunsaturatedFat: pFat,
+    monounsaturatedFat: mFat,
+    imageUrl: image_url || null,
+  });
+  return { insertId: id };
 }
 
 async function getMealContext(userId) {
-  const [[user]] = await db.execute("SELECT email FROM users WHERE id = ?", [userId]);
-  const [[summary]] = await db.execute(
-    `SELECT
-       COALESCE(SUM(calories), 0) AS calories,
-       COALESCE(SUM(protein),  0) AS protein,
-       COALESCE(SUM(carbs),    0) AS carbs,
-       COALESCE(SUM(fat),      0) AS fat,
-       COALESCE(SUM(saturated_fat), 0) AS saturated_fat,
-       COALESCE(SUM(trans_fat), 0) AS trans_fat,
-       COALESCE(SUM(polyunsaturated_fat), 0) AS polyunsaturated_fat,
-       COALESCE(SUM(monounsaturated_fat), 0) AS monounsaturated_fat
-     FROM food_logs
-     WHERE user_id = ? AND logged_at >= CURDATE() AND logged_at < CURDATE() + INTERVAL 1 DAY`,
-    [userId],
-  );
-  return { email: user?.email || null, summary };
+  const email = await UserRepo.findEmailById(userId);
+  const summary = await FoodLogRepo.sumToday(userId);
+  return { email: email || null, summary };
 }
 
 /**
@@ -568,17 +469,12 @@ async function getMealContext(userId) {
  */
 async function getRemainingToday(userId, summary) {
   try {
-    const [[g]] = await db.execute(
-      `SELECT daily_kcal, protein_g, carbs_g, fat_g FROM fitness_goals
-        WHERE user_id = ? AND status = 'active' ORDER BY id DESC LIMIT 1`,
-      [userId],
-    );
+    const g = await FitnessGoalRepo.findActiveTargets(userId);
     if (!g) return null;
     const goal = await applyTargetOverridesToRow(userId, g);
     let creditedKcal = 0;
     try {
-      const [[day]] = await db.execute(`SELECT DATE_FORMAT(CURDATE(), '%Y-%m-%d') AS today`);
-      const burn = await getBurnForDay(userId, day.today);
+      const burn = await getBurnForDay(userId, await dbToday());
       creditedKcal = Math.round(Number(/** @type {any} */ (burn)?.credited) || 0);
     } catch { creditedKcal = 0; }
     return remainingToday({ goal, summary, creditedKcal });
@@ -588,49 +484,9 @@ async function getRemainingToday(userId, summary) {
 }
 
 async function listFoodLogs(userId, limit, offset) {
-  let rows;
-  // NOTE: db.query (not execute) — server-side prepares reject placeholders in
-  // LIMIT/OFFSET on some MySQL versions.
-  try {
-    [rows] = await db.query(
-      `SELECT id, food_name, serving, grams, meal_type, calories, protein, carbs, fat, sugar, sodium, saturated_fat, trans_fat, polyunsaturated_fat, monounsaturated_fat, image_url,
-                DATE_FORMAT(logged_at, '%Y-%m-%d %H:%i') AS logged_at
-         FROM food_logs WHERE user_id = ? ORDER BY logged_at DESC LIMIT ? OFFSET ?`,
-      [userId, limit, offset],
-    );
-  } catch (colErr) {
-    if (colErr.code !== "ER_BAD_FIELD_ERROR") throw colErr;
-    try {
-      [rows] = await db.query(
-        `SELECT id, food_name, serving, grams, meal_type, calories, protein, carbs, fat, saturated_fat, trans_fat, polyunsaturated_fat, monounsaturated_fat, image_url,
-                  DATE_FORMAT(logged_at, '%Y-%m-%d %H:%i') AS logged_at
-           FROM food_logs WHERE user_id = ? ORDER BY logged_at DESC LIMIT ? OFFSET ?`,
-        [userId, limit, offset],
-      );
-    } catch (e1) {
-      if (e1.code !== "ER_BAD_FIELD_ERROR") throw e1;
-    try {
-      [rows] = await db.query(
-        `SELECT id, food_name, serving, meal_type, calories, protein, carbs, fat, image_url,
-                  DATE_FORMAT(logged_at, '%Y-%m-%d %H:%i') AS logged_at
-           FROM food_logs WHERE user_id = ? ORDER BY logged_at DESC LIMIT ? OFFSET ?`,
-        [userId, limit, offset],
-      );
-    } catch (e2) {
-      if (e2.code !== "ER_BAD_FIELD_ERROR") throw e2;
-      [rows] = await db.query(
-        `SELECT id, food_name, meal_type, calories, protein, carbs, fat, image_url,
-                  DATE_FORMAT(logged_at, '%Y-%m-%d %H:%i') AS logged_at
-           FROM food_logs WHERE user_id = ? ORDER BY logged_at DESC LIMIT ? OFFSET ?`,
-        [userId, limit, offset],
-      );
-    }
-    }
-  }
-  const [[countRow]] = await db.execute("SELECT COUNT(*) AS total FROM food_logs WHERE user_id = ?", [
-    userId,
-  ]);
-  return { records: rows, total: countRow?.total ?? 0 };
+  const rows = await FoodLogRepo.listPage(userId, limit, offset);
+  const total = await FoodLogRepo.countForUser(userId);
+  return { records: rows, total };
 }
 
 // Module 4 — food catalog autocomplete (GET /api/food-logs/food-catalog?q=).
@@ -642,38 +498,7 @@ async function searchFoodCatalog(q, limit = 20, opts = {}) {
   const cap = Math.min(Math.max(Number(limit) || 20, 1), 50);
   const category = typeof opts.category === "string" && CATEGORIES[opts.category] ? opts.category : null;
   if (term.length < 2 && !category) return [];
-  const like = `%${term}%`;
-  const where = [term.length >= 2 ? "name LIKE ?" : "1=1", category ? "category = ?" : null].filter(Boolean).join(" AND ");
-  const params = [...(term.length >= 2 ? [like] : []), ...(category ? [category] : []), `${term}%`];
-  const order = `ORDER BY name LIKE CONCAT(?) DESC, name LIMIT ${cap}`;
-  let rows;
-  try {
-    // Section 6 schema: sugar, sodium, descriptions and cached photo.
-    [rows] = await db.query(
-      `SELECT name, serving_label, serving_grams, calories, protein, carbs, fat, sugar, sodium,
-              category, prep_method, description, image_url, image_credit, image_link, image_checked_at
-         FROM food_catalog WHERE ${where} ${order}`,
-      params,
-    );
-  } catch (e053) {
-    if (e053.code !== "ER_BAD_FIELD_ERROR") throw e053;
-    if (category) return [];
-    try {
-      [rows] = await db.query(
-        `SELECT name, serving_label, serving_grams, calories, protein, carbs, fat
-           FROM food_catalog WHERE name LIKE ? ${order}`,
-        [like, `${term}%`],
-      );
-    } catch (colErr) {
-      if (colErr.code !== "ER_BAD_FIELD_ERROR") throw colErr;
-      // Pre-043 catalog: still serve autocomplete, just without weight scaling.
-      [rows] = await db.query(
-        `SELECT name, serving_label, calories, protein, carbs, fat
-           FROM food_catalog WHERE name LIKE ? ${order}`,
-        [like, `${term}%`],
-      );
-    }
-  }
+  const rows = await FoodCatalogRepo.search({ term, category, limit: cap });
   if ("image_checked_at" in (rows[0] || {})) foodImages.fillInBackground(rows);
   return rows.map((row) => {
     const grams = Number(row.serving_grams);
@@ -698,22 +523,14 @@ async function searchFoodCatalog(q, limit = 20, opts = {}) {
 /** Active goal type for goal-fit notes (null when none / table missing). */
 async function activeGoalType(userId) {
   try {
-    const [[g]] = await db.execute(
-      "SELECT goal_type FROM fitness_goals WHERE user_id = ? AND status = 'active' ORDER BY id DESC LIMIT 1",
-      [userId],
-    );
-    return g?.goal_type || null;
+    return await FitnessGoalRepo.findActiveGoalType(userId);
   } catch {
     return null;
   }
 }
 
 async function deleteFoodLog(userId, mealId) {
-  const [result] = await db.execute("DELETE FROM food_logs WHERE id = ? AND user_id = ?", [
-    mealId,
-    userId,
-  ]);
-  return result.affectedRows > 0;
+  return FoodLogRepo.deleteOwned(mealId, userId);
 }
 
 module.exports = {

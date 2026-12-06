@@ -1,6 +1,6 @@
 // Training preferences — Module 5 personalization inputs (equipment, preferred
 // days, session length, location). Pure logic + DB; controller stays thin.
-const db = require('../config/db');
+const TrainingPreferenceRepo = require('../repositories/TrainingPreferenceRepo');
 const { AppError } = require('../utils/errors');
 const { EXCLUSION_KEYS } = require('../utils/workoutRecommender');
 
@@ -116,40 +116,14 @@ async function save(userId, body) {
     : null;
   const exclCats = prefs.excluded_categories ?? current?.excludedCategories ?? [];
   const exclEx = prefs.excluded_exercises ?? current?.excludedExercises ?? [];
-  const baseParams = [
-    userId,
-    JSON.stringify(prefs.equipment),
-    JSON.stringify(prefs.preferred_days),
-    prefs.session_duration_mins,
-    prefs.workout_location,
-  ];
-  try {
-    await db.execute(
-      `INSERT INTO training_preferences (user_id, equipment, preferred_days, session_duration_mins, workout_location, excluded_categories, excluded_exercises)
-         VALUES (?, CAST(? AS JSON), CAST(? AS JSON), ?, ?, CAST(? AS JSON), CAST(? AS JSON))
-       ON DUPLICATE KEY UPDATE
-         equipment = VALUES(equipment),
-         preferred_days = VALUES(preferred_days),
-         session_duration_mins = VALUES(session_duration_mins),
-         workout_location = VALUES(workout_location),
-         excluded_categories = VALUES(excluded_categories),
-         excluded_exercises = VALUES(excluded_exercises)`,
-      [...baseParams, JSON.stringify(exclCats), JSON.stringify(exclEx)]
-    );
-  } catch (err) {
-    // Pre-050 database: save the original fields only.
-    if (err.errno !== 1054 && err.code !== 'ER_BAD_FIELD_ERROR') throw err;
-    await db.execute(
-      `INSERT INTO training_preferences (user_id, equipment, preferred_days, session_duration_mins, workout_location)
-         VALUES (?, CAST(? AS JSON), CAST(? AS JSON), ?, ?)
-       ON DUPLICATE KEY UPDATE
-         equipment = VALUES(equipment),
-         preferred_days = VALUES(preferred_days),
-         session_duration_mins = VALUES(session_duration_mins),
-         workout_location = VALUES(workout_location)`,
-      baseParams
-    );
-  }
+  await TrainingPreferenceRepo.upsert(userId, {
+    equipment: prefs.equipment,
+    preferredDays: prefs.preferred_days,
+    sessionDurationMins: prefs.session_duration_mins,
+    workoutLocation: prefs.workout_location,
+    excludedCategories: exclCats,
+    excludedExercises: exclEx,
+  });
   return get(userId);
 }
 
@@ -172,21 +146,7 @@ async function setExerciseExcluded(userId, name, excluded) {
 
 /** Returns null when the user hasn't set preferences yet. */
 async function get(userId) {
-  let row;
-  try {
-    [[row]] = await db.execute(
-      `SELECT equipment, preferred_days, session_duration_mins, workout_location, excluded_categories, excluded_exercises, updated_at
-         FROM training_preferences WHERE user_id = ? LIMIT 1`,
-      [userId]
-    );
-  } catch (err) {
-    if (err.errno !== 1054 && err.code !== 'ER_BAD_FIELD_ERROR') throw err;
-    [[row]] = await db.execute(
-      `SELECT equipment, preferred_days, session_duration_mins, workout_location, updated_at
-         FROM training_preferences WHERE user_id = ? LIMIT 1`,
-      [userId]
-    );
-  }
+  const row = await TrainingPreferenceRepo.findByUserId(userId);
   if (!row) return null;
   return {
     equipment: safeParse(row.equipment),

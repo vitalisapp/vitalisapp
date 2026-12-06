@@ -1,6 +1,7 @@
 // BMI — business logic + DB access.
 // (BMI calculation, profile sync, AI suggestion, record listing.)
-const db = require('../config/db');
+const BmiRecordRepo = require('../repositories/BmiRecordRepo');
+const UserProfileRepo = require('../repositories/UserProfileRepo');
 const tasks = require('../utils/taskNotifications');
 const { callGeminiWithFallback } = require('../config/gemini');
 // Single BMI category source — matches planEngine (Onboarding) and the master plan.
@@ -21,31 +22,17 @@ async function saveBmi(userId, { weight, height, bmi, age, gender }) {
   // Previous reading, for the "+/- kg since last time" notification.
   let previousKg = null;
   try {
-    const [[prev]] = await db.execute(
-      'SELECT weight_kg FROM bmi_records WHERE user_id = ? AND weight_kg IS NOT NULL ORDER BY recorded_at DESC, id DESC LIMIT 1',
-      [userId],
-    );
-    previousKg = prev ? Number(prev.weight_kg) : null;
+    previousKg = await BmiRecordRepo.findPreviousWeightKg(userId);
   } catch (_) { /* optional */ }
 
-  const [result] = await db.execute(
-    `INSERT INTO bmi_records (user_id, weight_kg, height_cm, bmi, bmi_category, recorded_at)
-     VALUES (?, ?, ?, ?, ?, NOW())`,
-    [userId, weight, height, bmi, category]
-  );
+  const result = await BmiRecordRepo.insert({ userId, weightKg: weight, heightCm: height, bmi, category });
   tasks.notifyTask(userId, { category: 'PROGRESS', message: tasks.weighInMessage(weight, previousKg) });
 
   // FIX: keep user_profiles.height_cm / weight_kg in sync with the
   // latest BMI log, so the Profile page (which computes BMI live
   // from user_profiles) reflects this calculation immediately.
   // Requires a UNIQUE constraint on user_profiles.user_id.
-  await db.execute(`
-      INSERT INTO user_profiles (user_id, height_cm, weight_kg)
-      VALUES (?, ?, ?)
-      ON DUPLICATE KEY UPDATE
-          height_cm = VALUES(height_cm),
-          weight_kg = VALUES(weight_kg)
-  `, [userId, height, weight]);
+  await UserProfileRepo.upsertBody(userId, { heightCm: height, weightKg: weight });
 
   // Adaptive recalibration (Module 8): if the active goal's kcal/macros were
   // computed from a materially different body weight (>2 kg / >5% drift from
@@ -89,28 +76,13 @@ async function saveBmi(userId, { weight, height, bmi, age, gender }) {
     aiSuggestion = 'Focus on balanced nutrition and consistent activity to optimize your body composition.';
   }
 
-  return { id: result.insertId, bmi, category, aiSuggestion, degraded: aiDegraded, recalibration };
+  return { id: result.id, bmi, category, aiSuggestion, degraded: aiDegraded, recalibration };
 }
 
 async function listRecords(userId, limit, offset) {
-  // NOTE: db.query (not execute) — mysql2 server-side prepares reject
-  // placeholders in LIMIT/OFFSET on some MySQL versions.
-  const [rows] = await db.query(
-    `SELECT id, weight_kg, height_cm, bmi, bmi_category,
-            DATE_FORMAT(recorded_at, '%Y-%m-%d %H:%i') AS recorded_at
-     FROM bmi_records
-     WHERE user_id = ?
-     ORDER BY recorded_at DESC
-     LIMIT ? OFFSET ?`,
-    [userId, limit, offset]
-  );
-
-  const [[countRow]] = await db.execute(
-    `SELECT COUNT(*) AS total FROM bmi_records WHERE user_id = ?`,
-    [userId]
-  );
-
-  return { records: rows, total: countRow?.total ?? 0 };
+  const rows = await BmiRecordRepo.listPage(userId, limit, offset);
+  const total = await BmiRecordRepo.countForUser(userId);
+  return { records: rows, total };
 }
 
 
@@ -175,13 +147,7 @@ function summarizeYears(rows, now = new Date()) {
 }
 
 async function yearlySummary(userId) {
-  const [rows] = await db.query(
-    `SELECT bmi, weight_kg, DATE_FORMAT(recorded_at, '%Y-%m-%d') AS recorded_on
-     FROM bmi_records WHERE user_id = ?
-     ORDER BY recorded_at ASC, id ASC LIMIT 5000`,
-    [userId]
-  );
-  return summarizeYears(rows);
+  return summarizeYears(await BmiRecordRepo.listForYearlySummary(userId));
 }
 
 module.exports = { computeBmi, saveBmi, listRecords, yearlySummary, summarizeYears };
