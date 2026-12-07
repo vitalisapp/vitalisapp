@@ -118,6 +118,8 @@ export default function AppRoutes() {
         <Route path="/messenger" element={<LegacyMemberRedirect />} />
         <Route path="/reset-password" element={<ForgotPassword />} />
         <Route path="/forgot-password" element={<Navigate to="/reset-password" replace />} />
+        <Route path="/activity" element={<Navigate to="/activity-map" replace />} />
+        <Route path="/settings" element={<Navigate to="/preferences" replace />} />
         <Route path="/404" element={<NotFound />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

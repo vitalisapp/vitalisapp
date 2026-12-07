@@ -162,9 +162,17 @@ function withService(scenario, run) {
   return Promise.resolve(run({ service: require(servicePath), plans: require(plansPath), calls, raised, recorded })).finally(restore);
 }
 
-const level1User = { progression: { progression_level: 1, progression_seen: 1 }, sessions: 2, dates: [iso(0)], ratings: [], forms: [], experience: 'BEGINNER' };
+// The service reads the real clock (no injected "today"), so its fixtures must be
+// relative to now — the frozen TODAY above is only for the pure evaluate() tests.
+const nowIso = (daysAgo) => {
+  const now = new Date();
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysAgo);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+const level1User = { progression: { progression_level: 1, progression_seen: 1 }, sessions: 2, dates: [nowIso(0)], ratings: [], forms: [], experience: 'BEGINNER' };
 const level2User = {
-  progression: { progression_level: 1, progression_seen: 1 }, sessions: 9, dates: [iso(0), iso(7), iso(14)],
+  progression: { progression_level: 1, progression_seen: 1 }, sessions: 9, dates: [nowIso(0), nowIso(7), nowIso(14)],
   ratings: [3, 3, 3], forms: [80, 75, 78], experience: 'INTERMEDIATE',
 };
 

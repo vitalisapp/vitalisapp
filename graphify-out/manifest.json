@@ -1206,9 +1206,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/routes/AppRoutes.jsx": {
-    "mtime": 1795679761.1347601,
-    "seen": 1795770914.4775662,
-    "ast_hash": "b3f6f1d1f8ba7e37cc3b3fe16d814993",
+    "mtime": 1796633289.7135334,
+    "seen": 1796633380.5500407,
+    "ast_hash": "d25d4fdcd689ca3028d996e460c84932",
     "semantic_hash": ""
   },
   "frontend/src/app/routes/index.jsx": {
@@ -3834,9 +3834,9 @@
     "semantic_hash": ""
   },
   "backend/tests/unit/progression.test.js": {
-    "mtime": 1796522443.281014,
-    "seen": 1796542812.3431885,
-    "ast_hash": "3c9e220999c0984c5c00b9d6a479fc71",
+    "mtime": 1796632958.4074154,
+    "seen": 1796633139.0867164,
+    "ast_hash": "5a7a640837039f03c8a06f073e08212c",
     "semantic_hash": ""
   },
   "frontend/src/features/user/Progression/hooks/useProgression.js": {
@@ -7587,6 +7587,108 @@
     "mtime": 1796624735.4921033,
     "seen": 1796625226.8275037,
     "ast_hash": "a04ecc26d2d64001308be898ccaaf79a",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-12-07T08-21-00-317Z.yml": {
+    "mtime": 1796631660.3547525,
+    "seen": 1796633138.9439623,
+    "ast_hash": "d206344f465e865407b298d1f87dae7c",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-12-07T08-22-45-064Z.yml": {
+    "mtime": 1796631765.0819037,
+    "seen": 1796633138.9439695,
+    "ast_hash": "2a7d44bc7fdfd1caf950b287d1df816b",
+    "semantic_hash": ""
+  },
+  ".playwright-mcp/page-2026-12-07T08-25-05-989Z.yml": {
+    "mtime": 1796631906.0041595,
+    "seen": 1796633138.943975,
+    "ast_hash": "799296bbfe4d03f134c0b251e796ea45",
+    "semantic_hash": ""
+  },
+  "QA_AUDIT/01_EXECUTIVE_SUMMARY.md": {
+    "mtime": 1796631988.3360898,
+    "seen": 1796633139.2349696,
+    "ast_hash": "14500e3ebd9142edcfbdd91fcdcb4d60",
+    "semantic_hash": ""
+  },
+  "QA_AUDIT/02_SYSTEM_INVENTORY.md": {
+    "mtime": 1796631178.3181822,
+    "seen": 1796633139.2349815,
+    "ast_hash": "86de467dffae7be96f15c4e40c1176e1",
+    "semantic_hash": ""
+  },
+  "QA_AUDIT/03_FUNCTIONAL_TEST_RESULTS.md": {
+    "mtime": 1796632651.8881092,
+    "seen": 1796633139.2349892,
+    "ast_hash": "12ed4fdb4c32d4f69f5f8a4ec52de0bc",
+    "semantic_hash": ""
+  },
+  "QA_AUDIT/04_BUSINESS_LOGIC_AND_EDGE_CASES.md": {
+    "mtime": 1796631244.5897408,
+    "seen": 1796633139.2349942,
+    "ast_hash": "52955561448617ce9ace90200f582c0a",
+    "semantic_hash": ""
+  },
+  "QA_AUDIT/05_CALCULATION_ACCURACY.md": {
+    "mtime": 1796631265.420251,
+    "seen": 1796633139.2349985,
+    "ast_hash": "bfd95b8ca0d93e69d3fe8cd065ad38e0",
+    "semantic_hash": ""
+  },
+  "QA_AUDIT/06_AI_AND_CAMERA_AUDIT.md": {
+    "mtime": 1796632040.7737012,
+    "seen": 1796633139.2350035,
+    "ast_hash": "b528e43992afa6d262f934272451f3e8",
+    "semantic_hash": ""
+  },
+  "QA_AUDIT/07_SECURITY_AUDIT.md": {
+    "mtime": 1796631322.744743,
+    "seen": 1796633139.235007,
+    "ast_hash": "090be717664ded014c989ea6805ae84c",
+    "semantic_hash": ""
+  },
+  "QA_AUDIT/08_DATABASE_INTEGRITY.md": {
+    "mtime": 1796631337.6747794,
+    "seen": 1796633139.2350109,
+    "ast_hash": "fe0fe4c7c5becb9f4d121c613a47e50f",
+    "semantic_hash": ""
+  },
+  "QA_AUDIT/09_UI_UX_AND_PERFORMANCE.md": {
+    "mtime": 1796631352.4057894,
+    "seen": 1796633139.2350154,
+    "ast_hash": "7cbeffa008e14125b90575415dfea372",
+    "semantic_hash": ""
+  },
+  "QA_AUDIT/10_PWA_AND_RELIABILITY.md": {
+    "mtime": 1796631365.7208343,
+    "seen": 1796633139.2350192,
+    "ast_hash": "e292d0d6be4e0b768b226b8bde9d28aa",
+    "semantic_hash": ""
+  },
+  "QA_AUDIT/11_PANELIST_QUESTIONS_AND_ANSWERS.md": {
+    "mtime": 1796631391.3154078,
+    "seen": 1796633139.23505,
+    "ast_hash": "2c272eb2bc6869529c846104f04938ea",
+    "semantic_hash": ""
+  },
+  "QA_AUDIT/12_PRIORITIZED_FIX_PLAN.md": {
+    "mtime": 1796631402.8704338,
+    "seen": 1796633139.2350724,
+    "ast_hash": "71805e88c9ecb1fb087cd38151f1ea3f",
+    "semantic_hash": ""
+  },
+  "QA_AUDIT/13_DEFENSE_READINESS_REPORT.md": {
+    "mtime": 1796632667.3285596,
+    "seen": 1796633139.2350848,
+    "ast_hash": "f4edeb2ec419fdea7434860f198857f6",
+    "semantic_hash": ""
+  },
+  "QA_AUDIT/evidence/dashboard_after_login_2026-12-07.png": {
+    "mtime": 1796632168.2395685,
+    "seen": 1796633139.2442143,
+    "ast_hash": "ee45f715c5182a8335ced33972cee235",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {
