@@ -2442,9 +2442,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/Landing/components/LandingWidgets.jsx": {
-    "mtime": 1796625166.2380586,
-    "seen": 1796625226.728612,
-    "ast_hash": "afb29459e3bde175800337ad29f622f3",
+    "mtime": 1796629234.1924775,
+    "seen": 1796629291.4311314,
+    "ast_hash": "e0004c6c17967812d9a8fbb44f2caf10",
     "semantic_hash": ""
   },
   "frontend/src/pages/Landing/landingData.js": {

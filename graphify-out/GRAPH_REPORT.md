@@ -1,7 +1,7 @@
 # Graph Report - vitalisapp  (2026-12-07)
 
 ## Corpus Check
-- 955 files · ~1,182,524 words
+- 956 files · ~1,269,700 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 35 file(s) not represented in the graph (top: .css 25, (none) 3, .example 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4262eeec`
+- Built from commit: `9178634e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
