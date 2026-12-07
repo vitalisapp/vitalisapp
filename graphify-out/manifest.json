@@ -2442,9 +2442,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/Landing/components/LandingWidgets.jsx": {
-    "mtime": 1796522442.5696826,
-    "seen": 1796542812.4802628,
-    "ast_hash": "65fe8e7b0f0b9b47608e6928e52c823a",
+    "mtime": 1796625166.2380586,
+    "seen": 1796625226.728612,
+    "ast_hash": "afb29459e3bde175800337ad29f622f3",
     "semantic_hash": ""
   },
   "frontend/src/pages/Landing/landingData.js": {
@@ -7581,6 +7581,12 @@
     "mtime": 1796522442.5624123,
     "seen": 1796542812.5747762,
     "ast_hash": "e3e3b076a46a2ef8bddd5a9ca955f4de",
+    "semantic_hash": ""
+  },
+  "frontend/public/landing/video-demo.mp4": {
+    "mtime": 1796624735.4921033,
+    "seen": 1796625226.8275037,
+    "ast_hash": "a04ecc26d2d64001308be898ccaaf79a",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {

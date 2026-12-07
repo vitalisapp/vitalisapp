@@ -389,6 +389,7 @@ export const DownloadPhoneSet = () => (
 export const ProductTour = ({ open = undefined, onClose = undefined, onPrimary = undefined, isAuthenticated = undefined }) => {
   const closeRef = useRef(null);
   const [step, setStep] = useState(0);
+  const [showVideo, setShowVideo] = useState(false);
   const steps = [
     {
       icon: "restaurant",
@@ -456,6 +457,21 @@ export const ProductTour = ({ open = undefined, onClose = undefined, onPrimary =
         </div>
         <h2 id="nn-tour-title">One app.<br />Your whole day.</h2>
 
+        {showVideo ? (
+          <div className="nn-tour-video">
+            <video
+              src="/landing/video-demo.mp4"
+              controls
+              autoPlay
+              playsInline
+              preload="metadata"
+              aria-label="Vitalis product demo video"
+            />
+            <button type="button" className="nn-tour-video-back" onClick={() => setShowVideo(false)}>
+              <Icon name="arrow_back" style={{ fontSize: 16 }} /> Back to tour
+            </button>
+          </div>
+        ) : (
         <div className="nn-tour">
           <div className="nn-tour-visual">
             <Icon name={active.icon} />
@@ -476,8 +492,15 @@ export const ProductTour = ({ open = undefined, onClose = undefined, onPrimary =
             </div>
             <h3>{active.title}</h3>
             <p>{active.copy}</p>
+            {step === steps.length - 1 && (
+              <button type="button" className="nn-tour-demo" onClick={() => setShowVideo(true)}>
+                <Icon name="play_arrow" />
+                <span>Watch demo</span>
+              </button>
+            )}
           </div>
         </div>
+        )}
 
         <div className="nn-tour-actions">
           <button type="button" className="nn-tour-cta" onClick={onPrimary}>

@@ -1,7 +1,7 @@
-# Graph Report - vitalisapp  (2026-12-06)
+# Graph Report - vitalisapp  (2026-12-07)
 
 ## Corpus Check
-- 954 files · ~770,285 words
+- 955 files · ~1,182,524 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 35 file(s) not represented in the graph (top: .css 25, (none) 3, .example 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e25b9e67`
+- Built from commit: `4262eeec`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -230,9 +230,9 @@
   README.md → backend/src/app.js
 - `Principles` --references--> `ApiError`  [INFERRED]
   frontend/docs/architecture.md → frontend/src/lib/apiClient.js
-- `Scheduling` --references--> `notifyUser()`  [INFERRED]
-  backend/docs/NOTIFICATIONS.md → backend/src/controllers/notification.controller.js
 - `Backend (Jest + Supertest)` --references--> `requireAdmin()`  [INFERRED]
+  README.md → backend/src/middleware/verifyUser.js
+- `Backend (Jest + Supertest)` --references--> `requireMember()`  [INFERRED]
   README.md → backend/src/middleware/verifyUser.js
 
 ## Import Cycles
@@ -1001,16 +1001,16 @@ Nodes (4): installChunkErrorRecovery(), isChunkLoadError(), lazyWithReload(), re
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `react-router-dom` connect `react-router-dom` to `Log.jsx`, `Landing.jsx`, `main.jsx`, `Sidebar.jsx`, `AppRoutes.jsx`, `lib/avatar.js`, `VerifyPhone.jsx`, `ActivityMap.jsx`, `Profile.jsx`, `frontend/package.json`, `Modal`, `workoutGuide.js`, `AdminOverview.jsx`, `DayTracker.jsx`, `useAuth`, `useUrlFilters`, `Onboarding.jsx`, `Topbar.jsx`, `ForgotPassword.jsx`, `react`, `Notifications.jsx`, `ActivityMap.jsx`, `Register.jsx`, `CameraWorkout.jsx`, `apiGet`, `Dashboard.jsx`, `lib/progression.js`, `MealTracker.jsx`?**
-  _High betweenness centrality (0.090) - this node is a cross-community bridge._
+  _High betweenness centrality (0.088) - this node is a cross-community bridge._
 - **What connects `./jsconfig.json` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `validation-schemas.test.js` be split into smaller, more focused modules?**
   _Cohesion score 0.06456456456456457 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `react` to `apiPost`, `apiClient.js`, `usePoseEngine.js`, `Log.jsx`, `lib/goalSetup.js`, `Icon`, `Landing.jsx`, `main.jsx`, `AppRoutes.jsx`, `Sidebar.jsx`, `react-router-dom`, `lib/avatar.js`, `ActivityMap.jsx`, `VerifyPhone.jsx`, `ProgressOverviewChart.jsx`, `Profile.jsx`, `frontend/package.json`, `MealTrackerDiary.jsx`, `Modal`, `workoutGuide.js`, `RoutinePlayer.jsx`, `StreakJourney.jsx`, `ScanResult.jsx`, `RightPanel.jsx`, `AdminOverview.jsx`, `DayTracker.jsx`, `useAuth`, `bmi.js`, `Explore.jsx`, `WeekCalendarCard.jsx`, `useUrlFilters`, `Onboarding.jsx`, `MealTrackerQuickLog.jsx`, `LegalModals.jsx`, `MacroCoachCard.jsx`, `Topbar.jsx`, `ForgotPassword.jsx`, `lazyWithReload.js`, `ForgotPasswordModal.jsx`, `Notifications.jsx`, `ActivityMap.jsx`, `HistoryTab.jsx`, `MessengerPanel.jsx`, `Register.jsx`, `CameraWorkout.jsx`, `CommunityFeed.jsx`, `apiGet`, `goalSelection.js`, `Dashboard.jsx`, `mapAdapter.js`, `WebcamFeed.jsx`, `MealTracker.jsx`, `useToastStore`?**
-  _High betweenness centrality (0.077) - this node is a cross-community bridge._
+  _High betweenness centrality (0.063) - this node is a cross-community bridge._
 - **Should `_helpers.js` be split into smaller, more focused modules?**
   _Cohesion score 0.10052910052910052 - nodes in this community are weakly interconnected._
 - **Why does `Icon()` connect `Icon` to `apiPost`, `Log.jsx`, `lib/goalSetup.js`, `AppRoutes.jsx`, `Sidebar.jsx`, `react-router-dom`, `foodInfo.test.js`, `ProgressOverviewChart.jsx`, `MealTrackerDiary.jsx`, `Modal`, `workoutGuide.js`, `RoutinePlayer.jsx`, `StreakJourney.jsx`, `ScanResult.jsx`, `RightPanel.jsx`, `AdminOverview.jsx`, `DayTracker.jsx`, `useAuth`, `bmi.js`, `Explore.jsx`, `WeekCalendarCard.jsx`, `Onboarding.jsx`, `MealTrackerQuickLog.jsx`, `LegalModals.jsx`, `MacroCoachCard.jsx`, `ForgotPasswordModal.jsx`, `react`, `Notifications.jsx`, `ActivityMap.jsx`, `HistoryTab.jsx`, `MessengerPanel.jsx`, `CameraWorkout.jsx`, `CommunityFeed.jsx`, `apiGet`, `goalSelection.js`, `mapAdapter.js`, `WebcamFeed.jsx`, `lib/progression.js`, `MealTracker.jsx`, `useToastStore`?**
-  _High betweenness centrality (0.049) - this node is a cross-community bridge._
+  _High betweenness centrality (0.045) - this node is a cross-community bridge._
 - **Should `env` be split into smaller, more focused modules?**
   _Cohesion score 0.04878048780487805 - nodes in this community are weakly interconnected._
