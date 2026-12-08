@@ -151,25 +151,15 @@ module.exports = (io) => {
         const id = Number(payload?.id);
         if (!Number.isInteger(id) || id <= 0) return;
 
-        const db = require("../config/db");
-        const { SENT_TS_COL, toWireMessage } = require("../utils/messageTime");
-        const [rows] = await db.execute(
-          `SELECT id, sender_id, receiver_id, content, ${SENT_TS_COL}
-           FROM messages WHERE id = ? LIMIT 1`,
-          [id],
-        );
-        const row = toWireMessage(rows[0]);
+        const messenger = require("../services/messenger.service");
+        // Re-read through the same loader REST uses so reply previews and activity
+        // cards (already privacy-sanitized) ride along. Never trust client content.
+        const row = await messenger.getWireMessageById(id, me);
         if (!row) return;
         // A socket may only relay messages it actually sent.
         if (String(row.sender_id) !== String(me)) return;
 
-        const msg = {
-          id: row.id,
-          sender_id: row.sender_id,
-          receiver_id: row.receiver_id,
-          content: row.content,
-          sent_at: row.sent_at, // ISO UTC — client formats in viewer's timezone
-        };
+        const { isMe: _ignored, latitude: _lat, longitude: _lng, is_read: _read, ...msg } = row;
         io.to(String(row.receiver_id)).emit("receive-chat", { ...msg, isMe: 0 });
         io.to(String(row.receiver_id)).emit("typing:stop", { from: String(me) });
         // Keep the sender's other tabs/devices in sync (excludes this socket).

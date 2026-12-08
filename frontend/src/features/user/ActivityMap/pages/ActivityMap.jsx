@@ -86,6 +86,8 @@ const ActivityMap = () => {
   // Snapshot of finished-run data — populated from refs once run completes,
   // so JSX never reads .current during render (fixes eslint react-hooks/refs).
   const [finishedRun, setFinishedRun] = useState(null);
+  // Set once the run is saved: the summary stays up (Share / Done) and Save is gone, so a run can't be saved twice.
+  const [savedRun, setSavedRun] = useState(null);
 
   const { isLargeScreen }    = useWindowWidth();
   const { showToast } = useToast();
@@ -165,7 +167,14 @@ const ActivityMap = () => {
     activeTab,
     showToast,
     setRunAnalysis,
-    onSaveSuccess: () => { rc_handleDiscard(DEFAULT_MAP_CENTER); setActiveTab('run'); },
+    onSaveSuccess: (savedId) => {
+      if (savedId) {
+        setSavedRun({ id: savedId, created_at: new Date().toISOString() });
+        return; // summary stays; "Done" resets the run view
+      }
+      rc_handleDiscard(DEFAULT_MAP_CENTER);
+      setActiveTab('run');
+    },
   });
 
   // ─── Offline queue flush ────────────────────────────────────────────────────
@@ -362,9 +371,10 @@ const ActivityMap = () => {
                 metrics={finishedRun.metrics}
                 splits={finishedRun.splits}
                 formatTime={formatTime}
-                route={finishedRun.path}
+                savedRun={savedRun}
                 onSave={handleSave}
                 onDiscard={() => rc_handleDiscard(DEFAULT_MAP_CENTER)}
+                onDone={() => { setSavedRun(null); rc_handleDiscard(DEFAULT_MAP_CENTER); setActiveTab('run'); }}
                 isSaving={isSaving}
               />
             </div>

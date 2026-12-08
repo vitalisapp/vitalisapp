@@ -9,14 +9,14 @@ async function compressImageToBase64(dataUrl) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
-      // 1024px@0.85 keeps portion cues the estimator needs; 512px blurred them.
-      const MAX_WIDTH = 1024;
+      // 1600px@0.88 keeps portion cues (and small dishes on wide shots) the estimator needs.
+      const MAX_WIDTH = 1600;
       const scale = img.width > MAX_WIDTH ? MAX_WIDTH / img.width : 1;
       const canvas = document.createElement("canvas");
       canvas.width  = Math.round(img.width  * scale);
       canvas.height = Math.round(img.height * scale);
       canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-      resolve(canvas.toDataURL("image/jpeg", 0.85).split(",")[1]);
+      resolve(canvas.toDataURL("image/jpeg", 0.88).split(",")[1]);
     };
     img.onerror = () => reject(new Error("Image compression failed"));
     img.src = dataUrl;
@@ -39,7 +39,7 @@ function dataUrlToBlob(dataUrl) {
 // abort fired while the backend was still working and looked like "AI broken".
 const ANALYZE_TIMEOUT_MS = 150000;
 
-async function apiAnalyzeFoodImage(dataUrl) {
+async function apiAnalyzeFoodImage(dataUrl, { force = false } = {}) {
   // Downscale client-side when the browser can decode the format (JPG/PNG/
   // WebP/GIF/JFIF). HEIC, AVIF, and TIFF often cannot be decoded by <img>, so
   // fall back to the ORIGINAL bytes and let sharp normalize them server-side.
@@ -52,6 +52,7 @@ async function apiAnalyzeFoodImage(dataUrl) {
   }
   const form = new FormData();
   form.append("image", blob, "meal.jpg");
+  if (force) form.append("force_quality", "1"); // "Use anyway" after a quality warning
   return apiFetch(`/api/food-logs/analyze-pic`, {
     method: "POST",
     body: form,
@@ -174,6 +175,8 @@ function toScanResult(data) {
         custom: false,
       })),
       suggestion: typeof data.suggestion === 'string' ? data.suggestion : '',
+      scene: data.scene === 'shared_table' ? 'shared_table' : 'single_meal',
+      reliabilityNotes: Array.isArray(data.reliability?.notes) ? data.reliability.notes.filter((n) => typeof n === 'string') : [],
       // Lets the UI show "busy, retry" instead of a silent 0-kcal food.
       retryable: Boolean(data.retryable),
       imageUrl: typeof data.image_url === 'string' ? data.image_url : null,
@@ -230,13 +233,13 @@ export function useNutritionTracker(USER_ID) {
     if (res.error && import.meta.env.DEV) console.error(res.error);
   }, [USER_ID, refetchHistory]);
 
-  const handleAnalyze = async (dataUrl) => {
+  const handleAnalyze = async (dataUrl, { force = false } = {}) => {
     if (dataUrl) lastScanRef.current = dataUrl;
     setIsAnalyzing(true);
     setResult(null);
     setScanError(null);
     try {
-      const data = await apiAnalyzeFoodImage(dataUrl);
+      const data = await apiAnalyzeFoodImage(dataUrl, { force });
       const scan = toScanResult(data);
       if (!scan || scan.items.length === 0) {
         setScanError({
@@ -274,9 +277,11 @@ export function useNutritionTracker(USER_ID) {
       setScanError({
         code,
         message: err?.message || 'The AI scan could not complete. Please try again.',
-        retryable,
+        retryable: retryable || code === 'ANALYSIS_UNRELIABLE',
+        // Severe photo-quality verdict: the user may still send it ("Use anyway").
+        canForce: code === 'IMAGE_UNSUITABLE',
       });
-      showToast("❌ " + (err?.message || 'Scan failed'));
+      if (code !== 'IMAGE_UNSUITABLE') showToast("❌ " + (err?.message || 'Scan failed'));
     } finally {
       setIsAnalyzing(false);
     }
@@ -286,6 +291,18 @@ export function useNutritionTracker(USER_ID) {
     if (lastScanRef.current) handleAnalyze(lastScanRef.current);
     // handleAnalyze is stable enough for a user-triggered retry; it only reads
     // the ref and setters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Gallery/camera pre-check said the photo is unsuitable: show the advice without an upload.
+  const rejectImage = useCallback((dataUrl, message) => {
+    lastScanRef.current = dataUrl;
+    setResult(null);
+    setScanError({ code: 'IMAGE_UNSUITABLE', message, retryable: false, canForce: true });
+  }, []);
+
+  const forceAnalyze = useCallback(() => {
+    if (lastScanRef.current) handleAnalyze(lastScanRef.current, { force: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -487,7 +504,7 @@ export function useNutritionTracker(USER_ID) {
 
   return {
     result, isAnalyzing, isLogging,
-    scanError, retryAnalyze,
+    scanError, retryAnalyze, rejectImage, forceAnalyze,
     history, historyLoading, historyError, loadHistory,
     toast, summarySeed,
     lastLoggedMeal,

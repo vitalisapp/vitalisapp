@@ -1,14 +1,19 @@
 import { useState, useEffect, useCallback } from 'react';
 import { apiGet, apiPost } from '../../../../lib/apiClient.js';
+import { newClientToken } from '../../../../lib/clientToken.js';
+import { toReplyPreview } from '../replyPreview.js';
 
 export const useMessages = (userId, activeContact, socketRef) => {
   const [messages,    setMessages]    = useState([]);
   const [inputValue,  setInputValue]  = useState('');
   const [isSending, setIsSending] = useState(false);
   const [loadingMsgs, setLoadingMsgs] = useState(false);
+  // Message being replied to (preview only). Cleared on send and when the chat changes.
+  const [replyTo, setReplyTo] = useState(null);
 
   // ── Load message history when active contact changes ─────────────────────
   useEffect(() => {
+    setReplyTo(null); // a reply never follows you into another chat
     if (!activeContact) return;
 
     // `silent` = background resync: no loader, and keep what we have on error.
@@ -62,7 +67,11 @@ export const useMessages = (userId, activeContact, socketRef) => {
     if (!inputValue.trim() || !activeContact || isSending) return;
 
     const content = inputValue.trim();
+    const reply = replyTo;
+    // One token per send attempt: the server returns the same row if this request is retried.
+    const cid = newClientToken();
     setInputValue('');
+    setReplyTo(null);
     setIsSending(true);
 
     // Optimistic UI: show message immediately before server confirms
@@ -71,16 +80,24 @@ export const useMessages = (userId, activeContact, socketRef) => {
       sent_at: new Date().toISOString(),
       isMe:  1,
       _temp: true,
+      _cid: cid,
+      ...(reply ? { reply_to: reply } : {}),
     };
     setMessages(prev => [...prev, optimistic]);
 
     // ── Human path: save to DB first, then socket emit ────────────────────
     try {
-      const saved = await apiPost('/api/messages', { sender_id: userId, receiver_id: activeContact.id, content });
+      const saved = await apiPost('/api/messages', {
+        sender_id: userId,
+        receiver_id: activeContact.id,
+        content,
+        client_token: cid,
+        ...(reply ? { reply_to_id: reply.id } : {}),
+      });
 
       // Replace optimistic with DB-confirmed message (has real id + timestamp)
       setMessages(prev =>
-        prev.map(m => (m._temp && m.content === content) ? { ...saved, isMe: 1 } : m)
+        prev.map(m => (m._cid === cid) ? { ...saved, isMe: 1 } : m)
       );
 
       // Broadcast to receiver's socket room
@@ -93,12 +110,12 @@ export const useMessages = (userId, activeContact, socketRef) => {
       if (import.meta.env.DEV) console.error('Send message error:', err);
       // Mark the optimistic message as failed
       setMessages(prev =>
-        prev.map(m => (m._temp && m.content === content) ? { ...m, failed: true } : m)
+        prev.map(m => (m._cid === cid) ? { ...m, failed: true } : m)
       );
     } finally {
       setIsSending(false);
     }
-  }, [inputValue, activeContact, userId, socketRef, isSending]);
+  }, [inputValue, activeContact, userId, socketRef, isSending, replyTo]);
 
   return {
     messages,
@@ -107,5 +124,7 @@ export const useMessages = (userId, activeContact, socketRef) => {
     isSending,
     loadingMsgs,
     handleSendMessage,
+    replyTo,
+    setReplyTo,
   };
 };

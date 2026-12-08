@@ -16,7 +16,8 @@ const {
   callGeminiWithFallback,
 } = require("../config/gemini");
 const { AppError } = require("../utils/errors");
-const { buildFoodDensityPrompt } = require("../constants/foodAnalysisPrompt");
+const { buildFoodDensityPrompt, MAX_SCAN_ITEMS } = require("../constants/foodAnalysisPrompt");
+const { validateAnalysis, dropImpossibleItems, buildCorrectionNote } = require("../utils/nutritionValidation");
 const {
   per100FromServing,
   normalizeGrams,
@@ -132,10 +133,12 @@ function clampReview(it) {
   return out;
 }
 
-async function analyzeAndClamp(base64Image) {
+// One AI pass: call the vision chain, parse, clamp. `correction` (optional) is the single retry's
+// instruction. Throws only when the model's text cannot be parsed as JSON at all.
+async function analyzeOnce(base64Image, correction = "") {
   // analyzeFoodImage returns a JSON string (never throws for provider failures —
   // it returns a coded failure object; throws only on timeout/bug).
-  const raw = await analyzeFoodImage(base64Image);
+  const raw = await analyzeFoodImage(base64Image, "image/jpeg", { correction });
 
   let parsed;
   try {
@@ -195,7 +198,7 @@ async function analyzeAndClamp(base64Image) {
       : {}),
   });
   if (Array.isArray(parsed.items)) {
-    parsed.items = parsed.items.filter(Boolean).slice(0, 8).map(clampItem);
+    parsed.items = parsed.items.filter(Boolean).slice(0, MAX_SCAN_ITEMS).map(clampItem);
     if (typeof parsed.suggestion === "string") parsed.suggestion = parsed.suggestion.slice(0, 200);
   } else {
     const suggestion = typeof parsed.suggestion === "string" ? parsed.suggestion : "";
@@ -204,6 +207,67 @@ async function analyzeAndClamp(base64Image) {
   parsed.success = true;
   parsed.detected = parsed.items.length > 0;
   return parsed;
+}
+
+// A result that failed validation twice must never reach the user or the diary.
+const unreliable = () => ({
+  success: false,
+  detected: false,
+  items: [],
+  code: "ANALYSIS_UNRELIABLE",
+  retryable: true,
+  suggestion: "We couldn't get a reliable estimate from this photo. Try a clearer photo, or enter the meal manually.",
+});
+
+const isParseFailure = (err) => /could not parse ai response/i.test(String(err?.message || ""));
+
+// Validated analysis: AI pass → centralized validation → (only for hard failures) ONE correction
+// retry → validate again → drop physically impossible items → else a friendly failure.
+// Totals and reliability notes are computed here, never taken from the model.
+async function analyzeAndClamp(base64Image) {
+  let parsed;
+  let check;
+  try {
+    parsed = await analyzeOnce(base64Image);
+  } catch (err) {
+    if (!isParseFailure(err)) throw err;
+    parsed = null; // unparseable: treated as a hard failure below
+  }
+  if (parsed && parsed.success === false) return parsed; // coded AI failure / not food: pass through
+  check = parsed ? validateAnalysis(parsed) : { severe: ["malformed_payload"], items: [] };
+
+  if (check.severe.length) {
+    // At most ONE extra AI call per photo (bounded cost); the correction names the problem, not the items.
+    try {
+      const retry = await analyzeOnce(base64Image, buildCorrectionNote(check.severe));
+      if (retry && retry.success !== false) {
+        const again = validateAnalysis(retry);
+        if (!parsed || again.severe.length < check.severe.length) { parsed = retry; check = again; }
+      } else if (retry && retry.code === "NO_FOOD_DETECTED") {
+        return retry;
+      }
+    } catch (err) {
+      if (!isParseFailure(err)) throw err;
+    }
+  }
+  if (!parsed) return unreliable();
+
+  if (check.severe.length) {
+    // Still failing: never show or save impossible numbers. Merely noisy energy gaps stay (flagged).
+    check = validateAnalysis(dropImpossibleItems(parsed));
+    if (check.items.length === 0 || check.severe.some((c) => ["malformed_payload", "no_valid_items", "empty_items"].includes(c))) {
+      return unreliable();
+    }
+  }
+  return {
+    ...parsed,
+    items: check.items,
+    totals: check.totals,
+    scene: check.scene,
+    reliability: { notes: check.notes },
+    success: true,
+    detected: check.items.length > 0,
+  };
 }
 
 // Returns { result, cached, joined }. result.success === false means the AI
@@ -536,6 +600,7 @@ async function deleteFoodLog(userId, mealId) {
 module.exports = {
   imageHash,
   analyzeImage,
+  analyzeAndClamp,
   suggestPlan,
   saveFoodLog,
   getMealContext,

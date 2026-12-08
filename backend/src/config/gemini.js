@@ -315,6 +315,7 @@ async function callGeminiWithFallback(prompt) {
 // Prompt extracted to constants/foodAnalysisPrompt.js (clean separation).
 // The compact variant exists because Groq's free tier caps input at 7k tokens.
 const {
+  MAX_SCAN_ITEMS,
   FOOD_ANALYSIS_PROMPT,
   FOOD_ANALYSIS_PROMPT_COMPACT,
 } = require("../constants/foodAnalysisPrompt");
@@ -778,7 +779,7 @@ function parseNutritionJSON(raw) {
 
   const scraped = scrapeItemBlocks(clean);
   if (scraped.length > 0) {
-    return { items: scraped.slice(0, 8), suggestion: "" };
+    return { items: scraped.slice(0, MAX_SCAN_ITEMS), suggestion: "" };
   }
 
   const extract = (key) => {
@@ -849,7 +850,7 @@ function visionOutcome(raw) {
   if (Array.isArray(parsed.items)) {
     const items = parsed.items
       .filter(Boolean)
-      .slice(0, 8)
+      .slice(0, MAX_SCAN_ITEMS)
       .map(validateAndCorrectMacros)
       .filter((it) => it && !isPlaceholderItem(it));
     if (items.length === 0) {
@@ -865,6 +866,7 @@ function visionOutcome(raw) {
       status: "ok",
       result: {
         items,
+        ...(typeof parsed.scene === "string" ? { scene: parsed.scene.slice(0, 20) } : {}),
         suggestion:
           typeof parsed.suggestion === "string"
             ? parsed.suggestion.slice(0, 200)
@@ -907,7 +909,7 @@ function visionGenerationConfig(modelName, allowThinkingConfig = true) {
 // Models that 400-rejected thinkingConfig at least once (degrade without it).
 const thinkingRejected = new Set();
 
-async function analyzeWithGeminiVision(base64Data, mimeType, modelName) {
+async function analyzeWithGeminiVision(base64Data, mimeType, modelName, extra = "") {
   devLog(`[VITALIS IMAGE] Trying ${modelName}...`);
   const genAI = getGenAI();
   const call = async (allowThinkingConfig) => genAI
@@ -916,7 +918,7 @@ async function analyzeWithGeminiVision(base64Data, mimeType, modelName) {
       generationConfig: visionGenerationConfig(modelName, allowThinkingConfig),
     })
     .generateContent([
-      FOOD_ANALYSIS_PROMPT,
+      FOOD_ANALYSIS_PROMPT + extra,
       { inlineData: { data: base64Data, mimeType } },
     ]);
 
@@ -961,7 +963,7 @@ const VISION_GEMINI_BUDGET_MS = Number.parseInt(process.env.AI_VISION_GEMINI_BUD
 // Groq vision fallback: chat.completions with a base64 data-URI image part.
 // JSON mode is safe here — the prompt explicitly asks for JSON. Groq's free
 // tier caps input at 7k tokens/minute, so the compact prompt is mandatory.
-async function analyzeWithGroqVision(base64Data, mimeType, modelName, prompt = FOOD_ANALYSIS_PROMPT_COMPACT) {
+async function analyzeWithGroqVision(base64Data, mimeType, modelName, prompt = FOOD_ANALYSIS_PROMPT_COMPACT, extra = "") {
   devLog(`[VITALIS IMAGE] Trying Groq ${modelName}...`);
   const completion = await withTimeout(
     getGroq().chat.completions.create({
@@ -970,7 +972,7 @@ async function analyzeWithGroqVision(base64Data, mimeType, modelName, prompt = F
         {
           role: "user",
           content: [
-            { type: "text", text: prompt },
+            { type: "text", text: prompt + extra },
             {
               type: "image_url",
               image_url: { url: `data:${mimeType};base64,${base64Data}` },
@@ -994,11 +996,11 @@ async function analyzeWithGroqVision(base64Data, mimeType, modelName, prompt = F
 
 // OpenRouter vision leg — last real attempt. Uses the full prompt: the free
 // models have a 1M-token context window, so the anchor list fits comfortably.
-async function analyzeWithOpenRouterVision(base64Data, mimeType, modelName, prompt = FOOD_ANALYSIS_PROMPT) {
+async function analyzeWithOpenRouterVision(base64Data, mimeType, modelName, prompt = FOOD_ANALYSIS_PROMPT, extra = "") {
   devLog(`[VITALIS IMAGE] Trying OpenRouter ${modelName}...`);
   const text = await callOpenRouter({
     model: modelName,
-    prompt,
+    prompt: prompt + extra,
     base64Data,
     mimeType,
     timeoutMs: AI_OPENROUTER_TIMEOUT_MS,
@@ -1024,7 +1026,10 @@ function visionFailure(code, retryable, suggestion) {
   });
 }
 
-async function analyzeFoodImage(base64Data, mimeType = "image/jpeg") {
+// `correction` (optional) is one short instruction appended to the prompt for the single
+// correction retry after a result failed validation (see utils/nutritionValidation.js).
+async function analyzeFoodImage(base64Data, mimeType = "image/jpeg", { correction = "" } = {}) {
+  const extra = typeof correction === "string" ? correction.slice(0, 700) : "";
   // Normalize: callers may send a full data-URI or raw base64. Strip prefix
   // so vision payloads and cache keys are stable either way.
   const cleanBase64 = String(base64Data || "").includes(",")
@@ -1099,7 +1104,7 @@ async function analyzeFoodImage(base64Data, mimeType = "image/jpeg") {
     for (const modelName of getVisionModels()) {
       if (Date.now() >= geminiDeadline) break;
       const json = await attempt(modelName, () =>
-        analyzeWithGeminiVision(cleanBase64, mimeType, modelName),
+        analyzeWithGeminiVision(cleanBase64, mimeType, modelName, extra),
       );
       if (json) return json;
     }
@@ -1110,7 +1115,7 @@ async function analyzeFoodImage(base64Data, mimeType = "image/jpeg") {
     for (const groqModel of getGroqVisionModels()) {
       if (Date.now() >= totalDeadline) break;
       const json = await attempt(`Groq ${groqModel}`, () =>
-        analyzeWithGroqVision(cleanBase64, mimeType, groqModel),
+        analyzeWithGroqVision(cleanBase64, mimeType, groqModel, undefined, extra),
       );
       if (json) return json;
     }
@@ -1122,7 +1127,7 @@ async function analyzeFoodImage(base64Data, mimeType = "image/jpeg") {
     for (const orModel of getOpenRouterVisionModels()) {
       if (Date.now() >= totalDeadline) break;
       const json = await attempt(`OpenRouter ${orModel}`, () =>
-        analyzeWithOpenRouterVision(cleanBase64, mimeType, orModel),
+        analyzeWithOpenRouterVision(cleanBase64, mimeType, orModel, undefined, extra),
       );
       if (json) return json;
     }

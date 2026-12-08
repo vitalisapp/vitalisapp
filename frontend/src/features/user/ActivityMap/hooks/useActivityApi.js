@@ -90,7 +90,7 @@ export const useActivityApi = ({ userId, activeTab, showToast, setRunAnalysis, o
       qc.invalidateQueries({ queryKey: qk.dashboard(userId) });
 
       // ✅ Reset the map/run view after successful save
-      onSaveSuccess?.();
+      onSaveSuccess?.(data.id);
 
     } catch (err) {
       showToast(`⚠ Save failed — ${err.message}`, 'error');

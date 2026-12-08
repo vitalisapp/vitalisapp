@@ -36,6 +36,7 @@
     "db:status": "node scripts/prisma-cli.js migrate status",
     "db:create": "node src/db/create-migration.js",
     "db:sql": "node scripts/build-database-sql.js",
+    "verify:share": "node scripts/verify-activity-share.js",
     "foods:images": "node scripts/fillFoodImages.js",
     "push:keys": "node scripts/generate-vapid-keys.js",
     "eval:filipino": "node scripts/eval-filipino-scans.js",

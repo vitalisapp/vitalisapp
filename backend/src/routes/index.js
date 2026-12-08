@@ -32,6 +32,10 @@ const reminderRoutes = require('./reminder.routes');
 const { requireMember } = require('../middleware/verifyUser');
 
 function mountRoutes(app) {
+  // Server-rendered Open Graph page for shared runs (outside /api so crawlers get real HTML).
+  const shareCtl = require('../controllers/activityShare.controller');
+  const { makeLimiter } = require('../middleware/rateLimits');
+  app.get('/share/activity/:token', makeLimiter({ windowMs: 15 * 60 * 1000, limit: 120, message: 'Too many requests. Try again later.' }), shareCtl.publicPage);
   app.use('/api/public', publicRoutes); // no-auth aggregates (landing page)
   app.use('/api/goals', goalsRoutes);
   app.use('/api/nutrient-goals', nutrientGoalsRoutes);

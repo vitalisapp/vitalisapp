@@ -24,9 +24,11 @@ export function useNotificationNavigation({ onMarkRead, onBeforeNavigate } = {})
         .catch(() => {})
         .finally(() => { inflight.current.delete(n.id); });
     }
-    const { to } = resolveNotificationDestination(n);
+    const { to, senderName } = resolveNotificationDestination(n);
     if (!to) return;
     onBeforeNavigate?.();
-    navigate(to);
+    // Router state (not the URL) tells the destination page this visit came from a notification:
+    // Messenger then never "restores the last chat" over it, and can pick the chat by sender name.
+    navigate(to, { state: { fromNotification: true, ...(senderName ? { senderName } : {}) } });
   }, [navigate, onMarkRead, onBeforeNavigate]);
 }

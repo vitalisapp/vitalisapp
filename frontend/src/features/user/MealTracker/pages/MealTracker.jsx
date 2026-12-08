@@ -8,6 +8,7 @@ import MacroCoachCard from "../components/MacroCoachCard.jsx";
 import SugarSodiumCard from "../components/SugarSodiumCard.jsx";
 import ScanResult from "../components/ScanResult.jsx";
 import CameraScanner from "../components/CameraScanner.jsx";
+import { assessFile } from "../../../../lib/imageQualityDom.js";
 import MealDiary from "../components/MealTrackerDiary.jsx";
 import {
   DailySummaryCard,
@@ -347,6 +348,8 @@ export default function MealTracker() {
     isLogging,
     scanError,
     retryAnalyze,
+    rejectImage,
+    forceAnalyze,
     history,
     historyLoading,
     historyError,
@@ -830,8 +833,15 @@ export default function MealTracker() {
     event.target.value = "";
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
       setPreview(reader.result);
+      // Same measurements as the live camera. null = the browser can't decode it (e.g. HEIC):
+      // let the server decide. Only SEVERE problems stop the upload; "Use anyway" overrides.
+      const verdict = await assessFile(file);
+      if (verdict?.state === 'unsuitable') {
+        rejectImage(reader.result, verdict.message);
+        return;
+      }
       handleAnalyze(reader.result);
     };
     reader.readAsDataURL(file);
@@ -972,6 +982,7 @@ export default function MealTracker() {
               hasResult={Boolean(result?.items?.length)}
               scanError={scanError}
               onRetry={retryAnalyze}
+              onForce={forceAnalyze}
               manualOpen={showManual}
               onCamera={() => setShowScanner(true)}
               onUpload={() => fileRef.current?.click()}

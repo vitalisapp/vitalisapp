@@ -3,7 +3,9 @@ const tasks = require("../utils/taskNotifications");
 const service = require("../services/foodLogs.service");
 const allergiesService = require("../services/allergies.service");
 const { sendMealSummaryEmail } = require("../services/email.service");
+const fs = require("node:fs");
 const { AppError } = require("../utils/errors");
+const { assessImage, summarize } = require("../utils/imageQuality");
 const {
   compressAndStore,
   compressBufferAndStore,
@@ -17,12 +19,40 @@ const { imageHash } = service;
 // the legacy JSON { base64Image }. Both paths: compress to a ≤1600px JPEG
 // before the AI call, and store the photo so the response includes a stable
 // /uploads URL the meal log can reference (no more 8MB dataURLs in the DB).
+// Quality gate on the ORIGINAL image (before compression discards resolution). Only severe problems
+// reject, and the user can override with force_quality=1 ("Use anyway"). A decode failure here is
+// left to the existing compress step so its error handling stays the single source of truth.
+async function gateImageQuality(source, force) {
+  try {
+    const a = await assessImage(source);
+    return { quality: summarize(a), reject: a.state === "unsuitable" && !force, message: a.message };
+  } catch {
+    return { quality: null, reject: false, message: "" };
+  }
+}
+const truthy = (v) => v === true || v === "1" || v === "true";
+
 async function postanalyzePic(req, res, next) {
   try {
     let aiImage = null; // base64 for Gemini
     let imageUrl = null; // /uploads/food/... — returned to the client
+    let quality = null;
+    const force = truthy(req.body?.force_quality) || truthy(req.query?.force_quality);
+    const reject = (g) => res.status(422).json({
+      error: g.message,
+      code: "IMAGE_UNSUITABLE",
+      retryable: true,
+      detected: false,
+      image_quality: g.quality,
+    });
 
     if (req.file) {
+      const gate = await gateImageQuality(req.file.path || req.file.buffer, force);
+      quality = gate.quality;
+      if (gate.reject) {
+        if (req.file.path) fs.promises.unlink(req.file.path).catch(() => {});
+        return reject(gate);
+      }
       try {
         const stored = await compressAndStore(req.file, "food");
         aiImage = stored.buffer.toString("base64");
@@ -48,6 +78,9 @@ async function postanalyzePic(req, res, next) {
         }
       }
       base64 = String(base64).includes(",") ? String(base64).split(",").pop() : String(base64);
+      const gate = await gateImageQuality(Buffer.from(base64, "base64"), force);
+      quality = gate.quality;
+      if (gate.reject) return reject(gate);
       try {
         const stored = await compressBufferAndStore(Buffer.from(base64, "base64"), "food");
         aiImage = stored.buffer.toString("base64");
@@ -75,6 +108,7 @@ async function postanalyzePic(req, res, next) {
         const status =
           code === "NO_FOOD_DETECTED" ? 422 :
           code === "INVALID_IMAGE" ? 400 :
+          code === "ANALYSIS_UNRELIABLE" ? 422 :
           503;
         return res.status(status).json({
           error: result.suggestion || "The AI scan could not complete. Please try again.",
@@ -84,7 +118,13 @@ async function postanalyzePic(req, res, next) {
         });
       }
 
-      const payload = { ...result, ...(imageUrl ? { image_url: imageUrl } : {}) };
+      const advisory = quality && quality.issues.length > 0;
+      const payload = {
+        ...result,
+        ...(imageUrl ? { image_url: imageUrl } : {}),
+        ...(quality ? { image_quality: quality } : {}),
+        ...(advisory ? { reliability: { notes: [...new Set([...(result.reliability?.notes || []), "image_quality"])] } } : {}),
+      };
 
       if (cached) {
         if (process.env.NODE_ENV !== "production")

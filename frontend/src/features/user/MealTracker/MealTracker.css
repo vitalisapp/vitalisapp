@@ -2400,6 +2400,13 @@
 .meal-tracker .mt-result-rescan-icon {
   font-size: 13px;
 }
+.meal-tracker .mt-result-reliability {
+  margin: 8px 0 0;
+  padding: 0 0 0 14px;
+  color: var(--text-secondary);
+  font-size: 9px;
+  line-height: 1.5;
+}
 .meal-tracker .mt-result-suggestion {
   display: flex;
   align-items: flex-start;

@@ -6,6 +6,7 @@ import {
   resolveNotificationDestination as resolve,
   readMessengerIntent,
   chatPath,
+  senderNameOf,
 } from "../../src/features/user/Notifications/notificationNavigation.js";
 
 describe("sanitizeAppUrl (open-redirect / injection guard)", () => {
@@ -86,5 +87,26 @@ describe("messenger helpers", () => {
   it("chatPath falls back to the inbox for bad ids", () => {
     assert.equal(chatPath(3), "/community/messages?with=3");
     assert.equal(chatPath("nope"), "/community/messages");
+  });
+});
+
+describe("legacy message notifications (no sender id)", () => {
+  it("extracts the sender name from the saved text", () => {
+    assert.equal(senderNameOf({ message: "User5: are we still on for 6?" }), "User5");
+    assert.equal(senderNameOf({ message: "Jo Ann Lee: hi: there" }), "Jo Ann Lee");
+    for (const m of ["no prefix here", ": starts with colon", "", null, undefined, `${"x".repeat(80)}: too long`]) {
+      assert.equal(senderNameOf({ message: m }), null, String(m));
+    }
+  });
+  it("adds a senderName hint only when the row has no sender id", () => {
+    const legacy = resolve({ source: "message", url: "/community/messages", message: "User5: hey" });
+    assert.equal(legacy.to, "/community/messages");
+    assert.equal(legacy.senderName, "User5");
+    const modern = resolve({ source: "message", related_type: "user", related_id: 5, message: "User5: hey" });
+    assert.equal(modern.to, "/community/messages?with=5");
+    assert.equal("senderName" in modern, false);
+    const withLink = resolve({ source: "message", url: "/community/messages?with=5", message: "User5: hey" });
+    assert.equal("senderName" in withLink, false);
+    assert.equal("senderName" in resolve({ source: "reminder", message: "Plan: today" }), false);
   });
 });

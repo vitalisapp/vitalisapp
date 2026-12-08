@@ -75,8 +75,13 @@ async function postmessages(req, res, next) {
         && (await messengerService.getFriendStatus(sender_id, receiver_id)) !== 'friends') {
         return res.status(403).json({ error: 'You can only message your friends' });
       }
-      const row = await messengerService.createMessage(sender_id, receiver_id, content);
+      const row = await messengerService.createMessage(sender_id, receiver_id, content, {
+        replyToId: validId(req.body?.reply_to_id),
+        clientToken: typeof req.body?.client_token === 'string' ? req.body.client_token : null,
+      });
       if (!row) return res.status(404).json({ error: 'Recipient not found' });
+      // A retried send returns the original row: no second notification, same 200 shape.
+      if (row.duplicate) return res.status(200).json(row);
 
       // Message notification — same pattern as friend requests (SOCIAL, SSE fan-out).
       // Fail-soft: a notification hiccup must never fail the send itself.

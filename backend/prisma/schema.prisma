@@ -62,6 +62,7 @@ model activity_logs {
   local_date      DateTime?                     @db.Date
   calories_source activity_logs_calories_source @default(estimated)
   activity_kudos  activity_kudos[]
+  activity_shares activity_shares[]
   users           users                         @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "activity_logs_ibfk_1")
 
   @@index([user_id, local_date], map: "idx_activity_logs_user_local_date")
@@ -392,6 +393,13 @@ model messages {
   longitude                         Decimal?  @db.Decimal(10, 8)
   is_read                           Boolean?  @default(false)
   sent_at                           DateTime? @default(now()) @db.DateTime(0)
+  message_type                      String    @default("text") @db.VarChar(16)
+  reply_to_id                       Int?
+  activity_share_id                 Int?
+  client_token                      String?   @db.VarChar(64)
+  reply_to                          messages?        @relation("messages_reply", fields: [reply_to_id], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "messages_reply_fk")
+  replies                           messages[]       @relation("messages_reply")
+  activity_share                    activity_shares? @relation(fields: [activity_share_id], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "messages_activity_share_fk")
   users_messages_sender_idTousers   users     @relation("messages_sender_idTousers", fields: [sender_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "messages_ibfk_1")
   users_messages_receiver_idTousers users     @relation("messages_receiver_idTousers", fields: [receiver_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "messages_ibfk_2")
 
@@ -400,6 +408,29 @@ model messages {
   @@index([receiver_id, is_read, sent_at], map: "idx_receiver_read_sent")
   @@index([sender_id], map: "idx_sender_id")
   @@index([sent_at], map: "idx_sent_at")
+  @@index([reply_to_id], map: "idx_messages_reply_to")
+  @@index([activity_share_id], map: "idx_messages_activity_share")
+  @@unique([sender_id, client_token], map: "uq_messages_sender_token")
+}
+
+model activity_shares {
+  id             Int           @id @default(autoincrement())
+  activity_id    Int
+  user_id        Int
+  kind           String        @db.VarChar(16)
+  recipient_id   Int?
+  token          String?       @unique(map: "uq_activity_shares_token") @db.Char(43)
+  hide_endpoints Boolean       @default(true)
+  created_at     DateTime      @default(now()) @db.DateTime(0)
+  revoked_at     DateTime?     @db.DateTime(0)
+  activity_logs  activity_logs @relation(fields: [activity_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "activity_shares_activity_fk")
+  owner          users         @relation("activity_shares_owner", fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "activity_shares_user_fk")
+  recipient      users?        @relation("activity_shares_recipient", fields: [recipient_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "activity_shares_recipient_fk")
+  messages       messages[]
+
+  @@index([activity_id, kind, revoked_at], map: "idx_activity_shares_activity")
+  @@index([recipient_id], map: "idx_activity_shares_recipient")
+  @@index([user_id], map: "idx_activity_shares_user")
 }
 
 model notifications {
@@ -762,6 +793,8 @@ model users {
   friendships_friendships_friend_idTousers           friendships[]             @relation("friendships_friend_idTousers")
   messages_messages_sender_idTousers                 messages[]                @relation("messages_sender_idTousers")
   messages_messages_receiver_idTousers               messages[]                @relation("messages_receiver_idTousers")
+  activity_shares_owned                              activity_shares[]         @relation("activity_shares_owner")
+  activity_shares_received                           activity_shares[]         @relation("activity_shares_recipient")
   notification_preferences                           notification_preferences?
   notifications                                      notifications[]
   password_reset_otps                                password_reset_otps[]

@@ -65,10 +65,12 @@ export function QuickLogCard({
   onManual = undefined,
   onClear = undefined,
   onRetry = undefined,
+  onForce = undefined,
 }) {
   const hasPreview = Boolean(preview) || isAnalyzing;
   const failed = Boolean(scanError) && !isAnalyzing && !hasResult;
   const noFood = failed && scanError?.code === 'NO_FOOD_DETECTED';
+  const unsuitable = failed && scanError?.code === 'IMAGE_UNSUITABLE';
 
   return (
     <section className="mt-log mt-panel" aria-labelledby="mt-log-title">
@@ -99,6 +101,8 @@ export function QuickLogCard({
                   ? 'Photo ready'
                   : noFood
                     ? 'This isn’t food'
+                    : unsuitable
+                    ? 'Photo needs a retake'
                     : failed
                       ? 'AI scan unavailable'
                       : 'Scan didn\u2019t complete'}
@@ -121,6 +125,22 @@ export function QuickLogCard({
                 <Icon name="photo_camera" className="mt-photo-retry-icon" />
                 Scan a different photo
               </button>
+            )}
+            {unsuitable && (
+              <>
+                {onClear && (
+                  <button type="button" className="mt-photo-retry" onClick={onClear}>
+                    <Icon name="photo_camera" className="mt-photo-retry-icon" />
+                    Retake photo
+                  </button>
+                )}
+                {scanError?.canForce && onForce && (
+                  <button type="button" className="mt-photo-retry" onClick={onForce}>
+                    <Icon name="check" className="mt-photo-retry-icon" />
+                    Use anyway
+                  </button>
+                )}
+              </>
             )}
             {failed && scanError?.retryable && onRetry && (
               <button

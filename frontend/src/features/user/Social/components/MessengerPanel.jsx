@@ -6,6 +6,9 @@ import Icon from '../../../../components/Icon.jsx';
 import { useAuth } from '../../../../hooks/useAuth.jsx';
 import { useContacts } from '../hooks/useContact.js';
 import { useMessages } from '../hooks/useMessages.js';
+import { toReplyPreview } from '../replyPreview.js';
+import ActivityMessageCard from './ActivityMessageCard.jsx';
+import { readLastChat, saveLastChat, clearLastChat, findContactBySenderName } from '../lastChat.js';
 import { useTypingIndicator } from '../hooks/useTypingIndicator.js';
 import TypingIndicator from './TypingIndicator.jsx';
 import { useNotificationStream } from '../../../../context/NotificationStream.jsx';
@@ -179,6 +182,8 @@ const MessengerPanel = ({ headerSlot = null }) => {
     isSending,
     loadingMsgs,
     handleSendMessage,
+    replyTo,
+    setReplyTo,
   } = useMessages(userId, activeContact, socketRef);
 
   // Live "is typing" over the shared socket: sends our state, returns the contact's.
@@ -220,6 +225,30 @@ const MessengerPanel = ({ headerSlot = null }) => {
     el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
   };
 
+  // ── Reply (like a real messenger: quote the message instead of stacking) ──────────
+  const startReply = useCallback((msg) => {
+    if (!msg?.id || msg._temp || msg.failed) return;
+    setReplyTo(toReplyPreview(msg));
+    textareaRef.current?.focus();
+  }, [setReplyTo]);
+
+  // Jump to the quoted message when it is loaded; otherwise say so (never a silent no-op).
+  const jumpToMessage = useCallback((id) => {
+    const el = scrollRef.current?.querySelector(`[data-msg-id="${Number(id)}"]`);
+    if (!el) {
+      useToastStore.getState().addToast('That message is older than what is loaded.', 'info');
+      return;
+    }
+    stickRef.current = false;
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.classList.add('vmsg-msg-flash');
+    setTimeout(() => el.classList.remove('vmsg-msg-flash'), 1600);
+  }, []);
+
+  const replyAuthor = useCallback((authorId) => (
+    Number(authorId) === Number(userId) ? 'You' : (activeContact?.name || 'them')
+  ), [userId, activeContact]);
+
   // Composer: grow with content (CSS caps the height).
   useLayoutEffect(() => {
     const el = textareaRef.current;
@@ -241,7 +270,8 @@ const MessengerPanel = ({ headerSlot = null }) => {
     setSeenCount(0);
     setActiveContact(contact);
     setShowContactPanel(false);
-  }, []);
+    saveLastChat(userId, contact?.id); // survives a reload
+  }, [userId]);
 
   const acceptThenMaybeOpen = async (requesterId) => {
     await handleAccept(requesterId);
@@ -249,11 +279,44 @@ const MessengerPanel = ({ headerSlot = null }) => {
     if (who) openChat(who);
   };
 
+  // ── Reload / return visit: reopen the chat that was open last ──────────────────
+  // Waits for the viewer's own contact list (so only a current friend can be restored), never
+  // overrides a notification deep link, and forgets a friend who is no longer a contact.
+  const { pathname, search, state: navState } = useLocation();
+  const navigate = useNavigate();
+  const fromNotification = Boolean(navState?.fromNotification);
+  const restoredRef = useRef(false);
+  useEffect(() => {
+    if (restoredRef.current || !userId) return;
+    const { withId, panel } = readMessengerIntent(search);
+    if (withId || panel || fromNotification) { restoredRef.current = true; return; } // a notification / link decides, never the saved chat
+    if (loadingContacts) return;
+    if (contactsError && contacts.length === 0) return; // could not load: keep the saved chat for next time
+    restoredRef.current = true;
+    const lastId = readLastChat(userId);
+    if (!lastId) return;
+    const contact = contacts.find((c) => Number(c.id) === lastId);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (contact) openChat(contact);
+    else clearLastChat(userId);
+  }, [userId, search, fromNotification, loadingContacts, contactsError, contacts, openChat]);
+
+  // Notification without a sender id (saved before notifications carried one): pick the chat by the
+  // sender's name among the viewer's own contacts. No unique match -> stay on the inbox, no guessing.
+  useEffect(() => {
+    if (!fromNotification) return;
+    const { withId, panel } = readMessengerIntent(search);
+    if (withId || panel) return; // handled by the link effect below
+    if (loadingContacts) return;
+    const match = findContactBySenderName(contacts, navState?.senderName);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (match) openChat(match);
+    navigate(pathname, { replace: true, state: null }); // consume the one-shot hint
+  }, [fromNotification, navState, search, pathname, navigate, loadingContacts, contacts, openChat]);
+
   // ── Deep links from notifications: /community/messages?with=<userId>|?panel=requests ──
   // `with` only opens a chat for someone in the viewer's own contacts list (loaded
   // through the authenticated API), so a forged id can never open a stranger's thread.
-  const { pathname, search } = useLocation();
-  const navigate = useNavigate();
   const handledIntentRef = useRef('');
   const reloadedForRef = useRef(new Set());
   const requestsRef = useRef(null);
@@ -454,7 +517,7 @@ const MessengerPanel = ({ headerSlot = null }) => {
                 <button
                   type="button"
                   className="vmsg-back inline-flex md:hidden"
-                  onClick={() => setShowContactPanel(true)}
+                  onClick={() => { setShowContactPanel(true); clearLastChat(userId); }}
                   aria-label="Back to conversations"
                 >
                   <span className="material-symbols-outlined" aria-hidden="true">arrow_back</span>
@@ -495,12 +558,34 @@ const MessengerPanel = ({ headerSlot = null }) => {
                       return (
                         <div key={item.key} className={`vmsg-group ${item.isMe ? 'is-me' : 'is-them'}`}>
                           {item.messages.map((msg) => (
-                            <div
-                              key={msg._key}
-                              title={formatMessageTooltip(msg) || undefined}
-                              className={`vmsg-bubble${msg.failed ? ' is-failed' : msg._temp ? ' is-pending' : ''}`}
-                            >
-                              {msg.content}
+                            <div key={msg._key} className="vmsg-msg" data-msg-id={msg.id ?? undefined}>
+                              <div className="vmsg-msg-main">
+                                {msg.reply_to && (
+                                  msg.reply_to.deleted ? (
+                                    <div className="vmsg-quote is-deleted">Original message unavailable</div>
+                                  ) : (
+                                    <button type="button" className="vmsg-quote" onClick={() => jumpToMessage(msg.reply_to.id)} aria-label="Go to the original message">
+                                      <span className="vmsg-quote-name">{replyAuthor(msg.reply_to.sender_id)}</span>
+                                      <span className="vmsg-quote-text">{msg.reply_to.content}</span>
+                                    </button>
+                                  )
+                                )}
+                                {msg.message_type === 'activity' ? (
+                                  <ActivityMessageCard activity={msg.activity} />
+                                ) : (
+                                  <div
+                                    title={formatMessageTooltip(msg) || undefined}
+                                    className={`vmsg-bubble${msg.failed ? ' is-failed' : msg._temp ? ' is-pending' : ''}`}
+                                  >
+                                    {msg.content}
+                                  </div>
+                                )}
+                              </div>
+                              {msg.id && !msg._temp && !msg.failed && (
+                                <button type="button" className="vmsg-reply-btn" onClick={() => startReply(msg)} aria-label="Reply to this message" title="Reply">
+                                  <span className="material-symbols-outlined" aria-hidden="true">reply</span>
+                                </button>
+                              )}
                             </div>
                           ))}
                           {last.failed ? (
@@ -529,6 +614,18 @@ const MessengerPanel = ({ headerSlot = null }) => {
               </div>
 
               <footer className="vmsg-composer">
+                {replyTo && (
+                  <div className="vmsg-replybar" role="status">
+                    <span className="material-symbols-outlined" aria-hidden="true">reply</span>
+                    <div className="vmsg-replybar-body">
+                      <span className="vmsg-replybar-name">Replying to {replyAuthor(replyTo.sender_id)}</span>
+                      <span className="vmsg-replybar-text">{replyTo.content}</span>
+                    </div>
+                    <button type="button" className="vmsg-icon-btn vmsg-chip" onClick={() => setReplyTo(null)} aria-label="Cancel reply">
+                      <span className="material-symbols-outlined" aria-hidden="true">close</span>
+                    </button>
+                  </div>
+                )}
                 <div className="vmsg-input">
                   <textarea
                     ref={textareaRef}
@@ -540,6 +637,7 @@ const MessengerPanel = ({ headerSlot = null }) => {
                     onChange={(e) => setInputValue(e.target.value)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSendMessage(); }
+                      if (e.key === 'Escape' && replyTo) { e.preventDefault(); setReplyTo(null); }
                     }}
                   />
                   <button

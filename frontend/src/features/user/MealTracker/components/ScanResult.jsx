@@ -4,6 +4,7 @@ import Button from '../../../../components/ui/Button.jsx';
 import { MEAL_SLOTS, suggestMealSlot } from '../utils/mealSlots.js';
 import { itemsNeedingReview, needsReview, reviewReasons, REASON_TEXT } from '../../../../lib/scanReview.js';
 import ScanItemEditor from './ScanItemEditor.jsx';
+import { reliabilityLines } from '../utils/scanReliability.js';
 
 // Reference-style result sheet: dish title, kcal ring, macro bars,
 // tappable ingredient chips (toggle include), custom add, Add meal.
@@ -448,6 +449,14 @@ export default function ScanResult({
         <Icon name="photo_camera" className="mt-result-rescan-icon" />
         Scan again
       </button>
+
+      {reliabilityLines(result?.reliabilityNotes).length > 0 && (
+        <ul className="mt-result-reliability" aria-label="How reliable is this estimate">
+          {reliabilityLines(result.reliabilityNotes).map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      )}
 
       {result?.suggestion && (
         <p className="mt-result-suggestion">

@@ -92,10 +92,23 @@ const CATEGORY_DESTINATIONS = {
 };
 
 /**
+ * Sender name of a message notification ("Alex: see you at 6" -> "Alex"), for older rows that
+ * were saved before notifications carried the sender's id. Only a hint: Messenger matches it
+ * against the viewer's own contacts and acts only on a single exact match.
+ */
+export function senderNameOf(n) {
+  const text = String(n?.message || '');
+  const i = text.indexOf(': ');
+  if (i < 1 || i > 60) return null;
+  return text.slice(0, i).trim() || null;
+}
+
+/**
  * Resolve the destination of a notification.
  * Order: source rule → validated stored url → category fallback → none.
  * @param {{ source?: string|null, category?: string, url?: string|null, related_type?: string|null, related_id?: number|null }} n
- * @returns {{ to: string|null, actionable: boolean }}
+ * @returns {{ to: string|null, actionable: boolean, senderName?: string }} senderName is set only for
+ *   message notifications without a sender id (legacy rows), to pick the chat dynamically.
  */
 export function resolveNotificationDestination(n) {
   if (!n || typeof n !== 'object') return { to: null, actionable: false };
@@ -105,7 +118,9 @@ export function resolveNotificationDestination(n) {
     || sanitizeAppUrl(n.url)
     || CATEGORY_DESTINATIONS[String(n.category || '').toUpperCase()]
     || null;
-  return { to, actionable: Boolean(to) };
+  const legacyMessage = source === 'message' && !(n.related_type === 'user' && positiveId(n.related_id));
+  const senderName = legacyMessage && to && !to.includes('?with=') ? senderNameOf(n) : null;
+  return { to, actionable: Boolean(to), ...(senderName ? { senderName } : {}) };
 }
 
 /** Parse the `?with=` / `?panel=` params of the messages route (already-validated ints only). */

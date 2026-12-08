@@ -14,6 +14,7 @@ const Plans = lazy(() => import('../../features/user/Plan/pages/Plans.jsx'));
 const CameraWorkout = lazy(() => import('../../features/user/CameraWorkout/pages/CameraWorkout.jsx'));
 const Log = lazy(() => import('../../features/user/Log/pages/Log.jsx'));
 const Landing = lazy(() => import('../../pages/Landing/Landing.jsx'));
+const SharedActivityPage = lazy(() => import('../../pages/SharedActivity/SharedActivityPage.jsx'));
 const NutritionTracker = lazy(() => import('../../features/user/MealTracker/pages/MealTracker.jsx'));
 const Onboarding = lazy(() => import('../../features/user/Onboarding/pages/Onboarding.jsx'));
 const Community = lazy(() => import('../../features/user/Community/pages/Community.jsx'));
@@ -63,6 +64,8 @@ export default function AppRoutes() {
     <Suspense fallback={<RouteFallback />}>
       <Routes>
         <Route path="/" element={user ? <Navigate to={authenticatedHome} replace /> : <Landing />} />
+        {/* Public, read-only shared run (token-gated server-side; works without an account). */}
+        <Route path="/share/activity/:token" element={<SharedActivityPage />} />
         <Route path="/login" element={user ? <PostLoginRedirect /> : <PublicRoute><Login /></PublicRoute>} />
         <Route path="/register" element={user ? <PostLoginRedirect /> : <PublicRoute><Register /></PublicRoute>} />
         {/* Member app — MemberRoute bounces admins back to their console. */}

@@ -1,13 +1,10 @@
-import React, { useId } from 'react';
+import React, { Suspense, useId, useState } from 'react';
 import Icon from '../../../../components/Icon.jsx';
-import { useToastStore } from '../../../../stores/toastStore.js';
-import {
-  activityTitle,
-  formatShareDate,
-  parseRoutePoints,
-  renderShareCanvas,
-  shareActivityImage,
-} from '../utils/activityShare.js';
+import { lazyWithReload as lazy } from '../../../../lib/lazyWithReload.js';
+import { activityTitle, parseRoutePoints } from '../utils/activityShare.js';
+
+// Share dialog (server-rendered image, Messenger, link) loads on first open only.
+const ShareActivityModal = lazy(() => import('./ShareActivityModal.jsx'));
 
 // Activity feed: one clean card per run, with the route as the visual anchor.
 // Distance / time / pace stay scannable; social actions stay quiet.
@@ -238,33 +235,7 @@ const HistoryTab = ({
   onToggleKudos = undefined,
   userName = undefined,
 }) => {
-  const handleShare = async (activity) => {
-    try {
-      const canvas = renderShareCanvas({
-        title: activityTitle(activity.created_at),
-        dateStr: formatShareDate(activity.created_at),
-        distanceKm: activity.distance,
-        durationSec: activity.duration,
-        pace: activity.pace,
-        route: activity.route,
-      });
-      const slug = activityTitle(activity.created_at).toLowerCase().replace(/\s+/g, '-');
-      const result = await shareActivityImage(canvas, {
-        filename: `vitalis-${slug}.png`,
-        title: activityTitle(activity.created_at),
-        text: `${activityTitle(activity.created_at)} — ${parseFloat(activity.distance || 0).toFixed(2)} km on Vitalis`,
-      });
-      useToastStore
-        .getState()
-        .addToast(
-          result === 'shared' ? 'Shared!' : 'Image downloaded — share it anywhere.',
-          'success'
-        );
-    } catch (err) {
-      if (err?.name === 'AbortError') return; // user dismissed the sheet
-      useToastStore.getState().addToast('Could not create share image.', 'error');
-    }
-  };
+  const [shareTarget, setShareTarget] = useState(null);
 
   const refreshButton = (
     <button
@@ -342,13 +313,18 @@ const HistoryTab = ({
                 kudosOn={!!activity.kudos_given}
                 kudosCount={Number(activity.kudos_count) || 0}
                 onToggleKudos={() => onToggleKudos?.(activity.id)}
-                onShare={() => handleShare(activity)}
+                onShare={() => setShareTarget(activity)}
                 onDelete={onDelete}
               />
             ))}
           </div>
         )}
       </div>
+      {shareTarget && (
+        <Suspense fallback={null}>
+          <ShareActivityModal activity={shareTarget} isOpen onClose={() => setShareTarget(null)} />
+        </Suspense>
+      )}
     </div>
   );
 };

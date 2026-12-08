@@ -1,7 +1,7 @@
 // activity.schema.js — GPS/manual activity logs.
 // Only shape and range are checked here. The "implausible speed" check needs both
 // values together and stays a business rule in activity.service.isPlausibleActivity.
-const { z, idParam, numberInRange, emptyToUndefined } = require('./common.schema');
+const { z, positiveInt, idParam, numberInRange, emptyToUndefined } = require('./common.schema');
 
 const idParams = idParam('id', 'Invalid activity id');
 
@@ -36,4 +36,17 @@ const editSchema = z.object({
   measured_calories: emptyToUndefined(nullableNumber(0, 3000, EDIT_RANGE_MSG)),
 });
 
-module.exports = { idParams, saveSchema, editSchema };
+const { clientToken } = require('./messenger.schema');
+
+const sharedParams = idParam('shareId', 'Invalid share id');
+const linkSchema = z.object({ hide_endpoints: z.boolean().optional() });
+const shareMessageSchema = z.object({
+  receiver_id: positiveInt('receiver_id', 'Choose who to share with'),
+  hide_endpoints: z.boolean().optional(),
+  client_token: clientToken.nullable().optional(),
+  reply_to_id: positiveInt('reply_to_id', 'Invalid reply target').nullable().optional(),
+});
+const imageQuery = z.object({ hide: z.enum(['0', '1']).optional(), format: z.enum(['og', 'portrait']).optional() }).passthrough();
+const tokenParams = z.object({ token: z.string().regex(/^[A-Za-z0-9_-]{43}$/, 'Invalid link') });
+
+module.exports = { idParams, saveSchema, editSchema, sharedParams, linkSchema, shareMessageSchema, tokenParams, imageQuery };

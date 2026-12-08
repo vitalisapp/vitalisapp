@@ -1,46 +1,19 @@
-import React, { useState } from 'react';
-import { useToastStore } from '../../../../stores/toastStore.js';
-import {
-  activityTitle,
-  formatShareDate,
-  renderShareCanvas,
-  shareActivityImage,
-} from '../utils/activityShare.js';
+import React, { Suspense, useState } from 'react';
+import { lazyWithReload as lazy } from '../../../../lib/lazyWithReload.js';
 
-// Post-run card: floating white summary sheet over the replayed
-// route, accent Save. No logic changes.
-const RunSummaryOverlay = ({ metrics = undefined, splits = undefined, formatTime = undefined, route = undefined, onSave = undefined, onDiscard = undefined, isSaving = undefined }) => {
-  const [sharing, setSharing] = useState(false);
+// Loaded on first open only: image/share code stays out of the run screen's bundle.
+const ShareActivityModal = lazy(() => import('./ShareActivityModal.jsx'));
 
-  const handleShare = async () => {
-    if (sharing) return;
-    setSharing(true);
-    try {
-      const now = new Date().toISOString();
-      const canvas = renderShareCanvas({
-        title: activityTitle(now),
-        dateStr: formatShareDate(now),
-        distanceKm: metrics.distance,
-        durationSec: metrics.time,
-        pace: metrics.pace,
-        route,
-      });
-      const result = await shareActivityImage(canvas, {
-        filename: `vitalis-${activityTitle(now).toLowerCase().replace(/\s+/g, '-')}.png`,
-        title: activityTitle(now),
-        text: `${activityTitle(now)} — ${(metrics.distance || 0).toFixed(2)} km on Vitalis`,
-      });
-      useToastStore.getState().addToast(
-        result === 'shared' ? 'Shared!' : 'Image downloaded — share it anywhere.',
-        'success',
-      );
-    } catch (err) {
-      if (err?.name !== 'AbortError') {
-        useToastStore.getState().addToast('Could not create share image.', 'error');
-      }
-    } finally {
-      setSharing(false);
-    }
+// Post-run card: floating white summary sheet over the replayed route, accent Save.
+// After a successful save the same sheet turns into "Run saved" with Share / Done.
+const RunSummaryOverlay = ({ metrics = undefined, splits = undefined, formatTime = undefined, savedRun = null, onSave = undefined, onDiscard = undefined, onDone = undefined, isSaving = undefined }) => {
+  const [shareOpen, setShareOpen] = useState(false);
+  const shareActivity = savedRun && {
+    id: savedRun.id,
+    created_at: savedRun.created_at,
+    distance: metrics.distance,
+    duration: metrics.time,
+    pace: metrics.pace,
   };
 
   return (
@@ -50,7 +23,7 @@ const RunSummaryOverlay = ({ metrics = undefined, splits = undefined, formatTime
       <div className="flex items-start justify-center pt-3 sm:pt-4 px-4">
         <div className="bg-[var(--bg-card)] border border-[var(--border-light)] shadow-[var(--shadow-lg)] rounded-full px-4 sm:px-5 py-2 text-center">
           <p className="text-[length:var(--fs-11)] sm:text-[length:var(--fs-12)] font-bold text-[var(--text-primary)]">
-            Nice work — run complete
+            {savedRun ? 'Run saved' : 'Nice work — run complete'}
           </p>
         </div>
       </div>
@@ -96,34 +69,49 @@ const RunSummaryOverlay = ({ metrics = undefined, splits = undefined, formatTime
             </div>
           )}
 
-          <div className="flex gap-2 sm:gap-3 mt-4">
-            <button
-              onClick={onDiscard}
-              disabled={isSaving}
-              className="px-5 py-3 rounded-full text-[length:var(--fs-13)] font-bold text-[var(--text-muted)] hover:text-[var(--error)] transition-colors disabled:opacity-40"
-            >
-              Discard
-            </button>
-            <button
-              onClick={handleShare}
-              disabled={isSaving || sharing}
-              aria-label="Share activity"
-              className="w-12 h-12 rounded-full border border-[var(--border-light)] flex items-center justify-center text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-95 transition-all disabled:opacity-40 shrink-0 self-center"
-            >
-              <span className="material-symbols-outlined text-[length:var(--fs-20)]">share</span>
-            </button>
-            <button
-              onClick={onSave}
-              disabled={isSaving}
-              className="flex-1 bg-[var(--accent)] text-[var(--text-inverse)] rounded-full py-3 text-[length:var(--fs-14)] font-bold hover:brightness-110 active:scale-[0.98] transition-all disabled:opacity-60 flex items-center justify-center gap-2"
-            >
-              {isSaving && <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
-              {isSaving ? 'Saving…' : 'Save Activity'}
-            </button>
-          </div>
+          {savedRun ? (
+            <div className="flex gap-2 sm:gap-3 mt-4">
+              <button
+                onClick={() => setShareOpen(true)}
+                className="flex-1 bg-[var(--accent)] text-[var(--text-inverse)] rounded-full py-3 text-[length:var(--fs-14)] font-bold hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+              >
+                <span className="material-symbols-outlined text-[length:var(--fs-20)]" aria-hidden="true">ios_share</span>
+                Share activity
+              </button>
+              <button
+                onClick={onDone}
+                className="px-5 py-3 rounded-full border border-[var(--border-light)] text-[length:var(--fs-13)] font-bold text-[var(--text-primary)] hover:border-[var(--accent)] transition-colors"
+              >
+                Done
+              </button>
+            </div>
+          ) : (
+            <div className="flex gap-2 sm:gap-3 mt-4">
+              <button
+                onClick={onDiscard}
+                disabled={isSaving}
+                className="px-5 py-3 rounded-full text-[length:var(--fs-13)] font-bold text-[var(--text-muted)] hover:text-[var(--error)] transition-colors disabled:opacity-40"
+              >
+                Discard
+              </button>
+              <button
+                onClick={onSave}
+                disabled={isSaving}
+                className="flex-1 bg-[var(--accent)] text-[var(--text-inverse)] rounded-full py-3 text-[length:var(--fs-14)] font-bold hover:brightness-110 active:scale-[0.98] transition-all disabled:opacity-60 flex items-center justify-center gap-2"
+              >
+                {isSaving && <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
+                {isSaving ? 'Saving…' : 'Save Activity'}
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>
+    {shareOpen && shareActivity && (
+      <Suspense fallback={null}>
+        <ShareActivityModal activity={shareActivity} isOpen={shareOpen} onClose={() => setShareOpen(false)} />
+      </Suspense>
+    )}
   </div>
   );
 };

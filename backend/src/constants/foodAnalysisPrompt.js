@@ -1,3 +1,7 @@
+// Largest number of dishes one photo may return (a fiesta table has many). Shared with the
+// response clamp in gemini.js / foodLogs.service.js and the validator.
+const MAX_SCAN_ITEMS = 12;
+
 const FOOD_ANALYSIS_PROMPT = `You are an AI nutrition estimator that approximates food portions and macronutrients from photographs.
 Estimates are approximate general fitness info only — not medical or dietetic advice.
 
@@ -29,12 +33,13 @@ FOOD CHECK FIRST: only analyze food or drink meant to be eaten. If the photo doe
       low_confidence      – boolean: true when portion, piece count or identity is uncertain; omit or false otherwise.
     }
   ],
+  "scene" – "single_meal" | "shared_table" (see SCENE RULES),
   "suggestion" – string: one practical health tip about this meal (≤ 15 words)
 }
 
 ITEMIZATION RULES
 A. One array entry per DISTINCT visible food (e.g. chicken + rice + broccoli = 3 items). Group identical pieces (e.g. "3 pcs nuggets" = 1 item with count in food_name).
-B. Maximum 8 items — merge tiny garnishes/sauces into the nearest main item.
+B. Maximum ${MAX_SCAN_ITEMS} items — merge tiny garnishes/sauces into the nearest main item.
 C. Every item independently follows the PORTION, MACRO, and FAT BREAKDOWN rules below.
 
 COUNTING PROTOCOL (do this BEFORE estimating any weight or calories)
@@ -395,8 +400,16 @@ FAT BREAKDOWN RULES
 10. Fried/fast food → higher saturated/trans; nuts/oil/fish → higher poly/mono; estimate visibly fatty foods accordingly.
 11. If unsure, split remaining fat after saturated/trans as 40% mono, 35% poly, remainder.
 
+SCENE RULES (single meal vs shared table)
+- "scene":"single_meal" = one person's serving: a plate, bowl, tray, a few dishes for one person, a snack or a drink.
+- "scene":"shared_table" = food for several people: buffet, fiesta/handaan table, family-style platters, many separate dishes.
+- Wide photos are valid. Dishes may look small in the frame: itemize each dish you can actually recognise, ONCE each (a platter is one item, never listed twice), sized by what is VISIBLE in that dish. Do not assume anyone ate everything shown.
+- If a dish is too small, hidden or blurry to identify, leave it out or give a generic name with low_confidence:true. Never invent dishes to fill the table and never present a guess as a confirmed ingredient.
+- Sauces, toppings and add-ons (gravy, cheese, egg, chicharon, bagoong, calamansi or soy dips) belong to the nearest dish unless served in their own bowl; a separate dip bowl is counted once. Do not count a composite dish and its own ingredients twice.
+- Tell food from plates, utensils, containers and the background; ignore non-food objects.
+
 OUTPUT FORMAT (raw JSON only — no markdown, no prose, no code fences):
-{"items":[{"food_name":"...","piece_locations":[],"piece_count":null,"per_piece_g":null,"serving":"...","estimated_weight_g":0,"calories":0,"protein":0,"carbs":0,"fat":0,"saturated_fat":0,"trans_fat":0,"polyunsaturated_fat":0,"monounsaturated_fat":0,"sugar":0,"sodium":0,"possible_allergens":[],"dish_confidence":"high","alternatives":[]}],"suggestion":"..."}`;
+{"items":[{"food_name":"...","piece_locations":[],"piece_count":null,"per_piece_g":null,"serving":"...","estimated_weight_g":0,"calories":0,"protein":0,"carbs":0,"fat":0,"saturated_fat":0,"trans_fat":0,"polyunsaturated_fat":0,"monounsaturated_fat":0,"sugar":0,"sodium":0,"possible_allergens":[],"dish_confidence":"high","alternatives":[]}],"scene":"single_meal","suggestion":"..."}`;
 
 // Compact variant for providers with tight input budgets (Groq free tier:
 // 7,000 tokens/minute). Keeps the rules that drive accuracy — visible-portion
@@ -406,11 +419,12 @@ const FOOD_ANALYSIS_PROMPT_COMPACT = `You are an AI nutrition estimator. Estimat
 Estimates are approximate general fitness info only — not medical advice.
 
 TASK
-List EVERY distinct food as its own item. Maximum 8. Group identical pieces (e.g. "3 pcs nuggets").
+List EVERY distinct food as its own item. Maximum ${MAX_SCAN_ITEMS}. Group identical pieces (e.g. "3 pcs nuggets").
 FOOD CHECK FIRST: only analyze food or drink meant to be eaten. If the photo does NOT clearly show real food or drink — e.g. a person, face or selfie, body part, pet/animal, screen, document, room, scenery, vehicle, everyday object, empty plate/packaging, toy or fake food, or a blank/blurry image — return ONLY {"items":[],"not_food":true,"subject":"<2-5 words: what the photo shows>","suggestion":"This doesn't look like food."} — never invent a dish and never guess food from a person, logo or object. A person holding or eating real food still counts as food: analyze the food only.
 Output ONLY raw JSON, no markdown or prose:
-{"items":[{"food_name":"...","piece_locations":[],"piece_count":null,"per_piece_g":null,"serving":"1 cup","estimated_weight_g":0,"calories":0,"protein":0,"carbs":0,"fat":0,"saturated_fat":0,"trans_fat":0,"polyunsaturated_fat":0,"monounsaturated_fat":0,"sugar":0,"sodium":0,"possible_allergens":[],"dish_confidence":"high","alternatives":[]}],"suggestion":"one short tip"}
+{"items":[{"food_name":"...","piece_locations":[],"piece_count":null,"per_piece_g":null,"serving":"1 cup","estimated_weight_g":0,"calories":0,"protein":0,"carbs":0,"fat":0,"saturated_fat":0,"trans_fat":0,"polyunsaturated_fat":0,"monounsaturated_fat":0,"sugar":0,"sodium":0,"possible_allergens":[],"dish_confidence":"high","alternatives":[]}],"scene":"single_meal","suggestion":"one short tip"}
 dish_confidence = how sure you are of the dish identity (high/medium/low); alternatives = up to 3 other dishes it could be ([] when high).
+scene = "shared_table" for a buffet / fiesta / family-style table with food for several people, else "single_meal". List each recognisable dish once, sized by what is visible; do not assume everything shown was eaten; never invent dishes or ingredients you cannot see.
 
 COUNTING (before any weight or calories) — count EXACTLY, not high and not low (3 empanadas must not become 2 or 5):
 - For countable food (empanada, lumpia, siomai, siopao, puto, kutsinta, pandesal, fish ball, kwek-kwek, BBQ sticks, banana cue, turon, eggs, nuggets, wings, slices) count only the serving being logged (its plate, box or hand), not food on another plate.
@@ -516,6 +530,7 @@ CALIBRATION (per 100 g, as eaten)
 }
 
 module.exports = {
+  MAX_SCAN_ITEMS,
   FOOD_ANALYSIS_PROMPT,
   FOOD_ANALYSIS_PROMPT_COMPACT,
   buildFoodDensityPrompt,
