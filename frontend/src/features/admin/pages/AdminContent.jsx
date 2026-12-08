@@ -11,6 +11,7 @@ import { useAdminToast } from '../hooks/useAdminToast.jsx';
 import { fmtNum, fmtWhen, initials } from '../utils/format.js';
 import ExportMenu from '../components/ExportMenu.jsx';
 import { fetchAllRows } from '../utils/exportTable.js';
+import { userMessage } from '../../../lib/errorMessages.js';
 
 const PLAN_EXPORT_COLUMNS = [
   { header: 'ID', value: (p) => p.id, type: 'number', width: 8 },
@@ -72,7 +73,7 @@ export default function AdminContent() {
       setPendingDelete(null);
       posts.reload();
     } catch (err) {
-      setDeleteError(err.message);
+      setDeleteError(userMessage(err));
     } finally {
       setBusy(false);
     }

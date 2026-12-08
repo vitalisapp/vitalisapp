@@ -2,15 +2,13 @@ import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Icon from './Icon.jsx';
 import WarningBadge from './WarningBadge.jsx';
-import { apiGet, apiFetch } from '../lib/apiClient.js';
+import { apiGet } from '../lib/apiClient.js';
 import { resolveAvatar, capitalizeName } from '../lib/avatar.js';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { useProfileWarnings } from '../hooks/useProfileWarnings.js';
 import { useNotification } from '../stores/toastStore.js';
 import { useNotificationStream } from '../context/NotificationStream.jsx';
-import { notificationSound } from '../lib/notificationSound.js';
-import { updateAppBadge } from '../lib/appBadge.js';
-import { updateTabTitle } from '../lib/tabTitle.js';
+import { useNotificationStore } from '../stores/notificationStore.js';
 import { resolveAuthedUserId } from '../lib/authedUserId.js';
 import { getSettingsItems } from '../constants/nav.js';
 import { createPortal } from 'react-dom';
@@ -18,7 +16,8 @@ import ThemeToggle from './ThemeToggle.jsx';
 import { usePresence } from '../hooks/usePresence.js';
 import FeedbackModal from './FeedbackModal.jsx';
 import LogoutConfirmDialog from './ui/LogoutConfirmDialog.jsx';
-import { NotificationCard, NotificationEmpty } from '../features/user/Notifications/components/NotificationParts.jsx';
+import SeasonalLogo from '../features/seasonal/SeasonalLogo.jsx';
+import { NotificationCard, NotificationEmpty, NotificationSkeleton } from '../features/user/Notifications/components/NotificationParts.jsx';
 import { groupByDay } from '../features/user/Notifications/notificationPresentation.js';
 import { useNotificationNavigation } from '../features/user/Notifications/useNotificationNavigation.js';
 
@@ -30,7 +29,7 @@ import { useNotificationNavigation } from '../features/user/Notifications/useNot
    Mobile (<768px): bottom sheet in a portal (#notif-portal — the
    Topbar outside-click handler relies on that id).
 ══════════════════════════════════════════════════════════════ */
-function NotificationOverlay({ notifications = undefined, onOpen = undefined, onMarkAllRead = undefined, onClose = undefined, onViewAll = undefined, closing = false }) {
+function NotificationOverlay({ onOpen = undefined, onMarkAllRead = undefined, onClose = undefined, onViewAll = undefined, closing = false, admin = false }) {
   const closingCls = closing ? ' is-closing' : '';
   const [filter, setFilter] = useState('all');
   const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' ? window.innerWidth < 768 : false);
@@ -62,9 +61,24 @@ function NotificationOverlay({ notifications = undefined, onOpen = undefined, on
     }
   }, [isMobile]);
 
-  const unreadCount = notifications.filter(n => !n.is_read).length;
-  const displayed = filter === 'unread' ? notifications.filter(n => !n.is_read) : notifications;
-  const groups = groupByDay(displayed);
+  // Header modal = a quick look at TODAY + YESTERDAY, max 10 (the server enforces both). The totals
+  // shown here are the account-wide ones from the store, not counts of what is on screen.
+  const unread = useNotificationStore((st) => st.unread);
+  const recentUnread = useNotificationStore((st) => st.recentUnread);
+  const view = useNotificationStore((st) => st.recent[filter]);
+  const dayTick = useNotificationStore((st) => st.dayTick);
+  const loadRecent = useNotificationStore((st) => st.loadRecent);
+  // One request when opened (none while the cached list is fresh); the Unread tab is filtered on the server.
+  useEffect(() => { loadRecent({ status: filter }); }, [loadRecent, filter]);
+
+  const items = view.items;
+  // dayTick is not read inside: it only re-runs the grouping when local midnight moves Today/Yesterday.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const groups = useMemo(() => groupByDay(items), [items, dayTick]);
+  const unreadTotal = unread ?? 0;
+  const olderUnread = Math.max(0, unreadTotal - recentUnread); // exact: the window is counted in full, not just the 10 shown
+  const loading = view.status === 'loading' && items.length === 0;
+  const failed = view.status === 'error' && items.length === 0;
 
   const innerContent = (
     <>
@@ -73,10 +87,17 @@ function NotificationOverlay({ notifications = undefined, onOpen = undefined, on
       <div className="vn-panel__head">
         <div className="vn-panel__title-wrap">
           <h2 className="vn-panel__title" id="vn-panel-title">Notifications</h2>
-          {unreadCount > 0 && <span className="vn-badge" aria-label={`${unreadCount} unread`}>{unreadCount}</span>}
+          {unreadTotal > 0 && <span className="vn-badge" aria-label={`${unreadTotal} unread`}>{unreadTotal}</span>}
         </div>
         <div className="vn-panel__actions">
-          <button type="button" className="vn-text-btn" onClick={onMarkAllRead} disabled={unreadCount === 0}>
+          <button
+            type="button"
+            className="vn-text-btn"
+            onClick={onMarkAllRead}
+            disabled={unreadTotal === 0}
+            title="Marks every unread notification as read, including older ones"
+            aria-label={unreadTotal > 0 ? `Mark all ${unreadTotal} unread notifications as read, including older ones` : 'Mark all read'}
+          >
             Mark all read
           </button>
           <button type="button" onClick={onClose} aria-label="Close notifications" className="vn-icon-btn">
@@ -88,8 +109,8 @@ function NotificationOverlay({ notifications = undefined, onOpen = undefined, on
       <div className="vn-panel__tabs">
         <div className="vn-tabs" role="group" aria-label="Filter notifications">
           {[
-            { key: 'all', label: 'All', n: notifications.length },
-            { key: 'unread', label: 'Unread', n: unreadCount },
+            { key: 'all', label: 'All', n: null },
+            { key: 'unread', label: 'Unread', n: unreadTotal },
           ].map(tab => (
             <button
               key={tab.key}
@@ -99,18 +120,29 @@ function NotificationOverlay({ notifications = undefined, onOpen = undefined, on
               className="vn-tab"
             >
               {tab.label}
-              <span className="vn-count">{tab.n}</span>
+              {tab.n != null && <span className="vn-count">{tab.n}</span>}
             </button>
           ))}
         </div>
       </div>
 
       <div className="vn-panel__body">
-        {displayed.length === 0 ? (
-          filter === 'unread' && notifications.length > 0 ? (
-            <NotificationEmpty compact icon="done_all" title="You're all caught up" message="No unread notifications right now." />
+        {loading ? (
+          <NotificationSkeleton rows={3} compact />
+        ) : failed ? (
+          <NotificationEmpty
+            compact
+            icon="cloud_off"
+            title="Couldn't load notifications"
+            action={<button type="button" className="vn-text-btn" onClick={() => loadRecent({ status: filter, force: true })}>Try again</button>}
+          />
+        ) : items.length === 0 ? (
+          filter === 'unread' ? (
+            unreadTotal === 0
+              ? <NotificationEmpty compact icon="done_all" title="You're all caught up" message="No unread notifications right now." />
+              : <NotificationEmpty compact icon="done_all" title="Nothing unread from today or yesterday" message="Older unread notifications are in your full history." />
           ) : (
-            <NotificationEmpty compact icon="notifications" title="No notifications yet" message="Log a workout or meal to get AI Coach insights here." />
+            <NotificationEmpty compact icon="notifications" title="No recent notifications." message="Today's and yesterday's notifications appear here." />
           )
         ) : (
           groups.map(group => (
@@ -119,7 +151,7 @@ function NotificationOverlay({ notifications = undefined, onOpen = undefined, on
               <ul className="vn-list">
                 {group.items.map(notif => (
                   <li key={notif.id}>
-                    <NotificationCard notification={notif} onOpen={onOpen} compact />
+                    <NotificationCard notification={notif} onOpen={onOpen} compact admin={admin} />
                   </li>
                 ))}
               </ul>
@@ -129,6 +161,11 @@ function NotificationOverlay({ notifications = undefined, onOpen = undefined, on
       </div>
 
       <div className="vn-panel__foot">
+        {olderUnread > 0 && (
+          <p className="vn-older-note">
+            {olderUnread} older unread notification{olderUnread === 1 ? '' : 's'} in your full history
+          </p>
+        )}
         <button type="button" className="vn-view-all" onClick={onViewAll}>
           View all notifications
           <Icon name="arrow_forward" weight={400} />
@@ -180,6 +217,7 @@ function NotificationOverlay({ notifications = undefined, onOpen = undefined, on
 // without this each nav refires GET dashboard + notifications. Same data,
 // fewer requests. Auth user still wins via userData useMemo above.
 const _profileCache = new Map(); // userId -> { at, data }
+const _toasted = new Set(); // notification ids already toasted (a repeated SSE event must not toast twice)
 const getCachedProfile = (uid) => {
   const e = _profileCache.get(uid);
   if (e && Date.now() - e.at < 30000) return e.data;
@@ -192,7 +230,7 @@ const setCachedProfile = (uid, data) => {
 const Topbar = ({ sidebarExpanded = false, userId = undefined, leftSlot = null, leftOffsetClass = undefined, topbarClassName = '' }) => {
   const navigate = useNavigate();
   const { addToast } = useNotification();
-  const { subscribe, subscribeSync } = useNotificationStream();
+  const { subscribe } = useNotificationStream();
   const { logout, user, sessionValid } = useAuth();
   // Only fire authed polls when the session cookie is proven — pages pass
   // a (possibly stale) userId prop, which alone 401-spams on dead sessions.
@@ -230,8 +268,8 @@ const Topbar = ({ sidebarExpanded = false, userId = undefined, leftSlot = null, 
       : (user?.fitness_goal || user?.goalType || 'Member'),
   }), [user?.name, user?.avatar, user?.fitness_goal, user?.goalType, user?.role, profileData, isUserLoading]);
 
-  const [notifCount,     setNotifCount]     = useState(0);
-  const [notifications,  setNotifications]  = useState([]);
+  // Account-wide unread total (authoritative, from the shared store; survives this component remounting per page).
+  const notifCount = useNotificationStore((st) => st.unread) ?? 0;
   const [notifOpen,      setNotifOpen]      = useState(false);
   const [settingsOpen,   setSettingsOpen]   = useState(false);
   const [showFeedback,   setShowFeedback]   = useState(false);
@@ -246,30 +284,7 @@ const Topbar = ({ sidebarExpanded = false, userId = undefined, leftSlot = null, 
 
   // Auth user arrives async after mount — derived via useMemo above, no effect needed.
 
-  // Topbar remounts per page with count 0: don't touch the tab title until a fetch landed.
-  const countLoadedRef = useRef(false);
-
-  const fetchNotifications = useCallback(async () => {
-    if (!authedUserId) return;
-    try {
-      const data = await apiGet(`/api/notifications/${authedUserId}`);
-      countLoadedRef.current = true;
-      setNotifCount(data.count || 0);
-      setNotifications(data.notifications || []);
-      // Unread that were already waiting (e.g. arrived while the app was closed):
-      // one sound each, once per device. Fire-and-forget, never throws.
-      notificationSound.announceUnread(data.notifications, authedUserId).catch(() => {});
-    } catch (err) {
-      if (import.meta.env.DEV) console.error('Notif fetch error:', err);
-    }
-  }, [authedUserId]);
-
-  // Installed PWA: show the unread count on the app icon (no-op where unsupported).
-  useEffect(() => {
-    if (!authedUserId) return;
-    updateAppBadge(notifCount);
-    if (countLoadedRef.current) updateTabTitle(notifCount); // same count in the browser tab title
-  }, [notifCount, authedUserId]);
+  // Unread total, tab title and app badge are kept by <NotificationSync/> (mounted once for the app).
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -310,51 +325,33 @@ const Topbar = ({ sidebarExpanded = false, userId = undefined, leftSlot = null, 
       }
     };
     fetchTopbarData();
-    // Async network fetch — setState runs in promise callback, not sync render cascade.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchNotifications();
     return () => { cancelled = true; };
-  }, [authedUserId, fetchNotifications]);
+  }, [authedUserId]);
 
-  // Live notifications arrive via the app-wide SSE stream
-  // (NotificationStreamProvider) which survives in-app navigation — Topbar
-  // only subscribes because it remounts on every dashboard/* page.
+  // Live notifications reach the shared store through <NotificationSync/> (one SSE listener for the app,
+  // no list refetch). The Topbar only shows the toast, once per notification id.
   useEffect(() => subscribe((notif) => {
-    setNotifCount(prev => prev + 1);
+    if (notif?.id != null) {
+      if (_toasted.has(notif.id)) return;
+      _toasted.add(notif.id);
+      if (_toasted.size > 200) _toasted.delete(_toasted.values().next().value);
+    }
     addToast(notif.message, notif.type);
-    fetchNotifications();
-  }), [subscribe, addToast, fetchNotifications]);
-
-  // Read state changed in another tab/device, or the stream reconnected (missed events).
-  useEffect(() => subscribeSync((ev) => {
-    // The server echoes read-sync to the originating tab too, so refetch (idempotent)
-    // instead of decrementing locally, which would double count there.
-    if (ev?.type === 'read' || ev?.type === 'resync') fetchNotifications();
-  }), [subscribeSync, fetchNotifications]);
+  }), [subscribe, addToast]);
 
   const handleMarkRead = useCallback(async (id) => {
-    try {
-      await apiFetch(`/api/notifications/${id}/read`, { method: 'PUT' });
-      setNotifications(prev => prev.map(n => n.id === id ? { ...n, is_read: true } : n));
-      setNotifCount(prev => Math.max(0, prev - 1));
-    } catch (err) {
-      if (import.meta.env.DEV) console.error('Mark read failed', err);
-    }
-  }, []);
+    const ok = await useNotificationStore.getState().markRead(id);
+    if (!ok) addToast('Could not mark the notification as read. Try again.', 'error');
+  }, [addToast]);
 
   // Click on a notification: mark read, close the panel, go to its destination.
   const closeNotifPanel = useCallback(() => setNotifOpen(false), []);
-  const openNotification = useNotificationNavigation({ onMarkRead: handleMarkRead, onBeforeNavigate: closeNotifPanel });
+  const openNotification = useNotificationNavigation({ onMarkRead: handleMarkRead, onBeforeNavigate: closeNotifPanel, admin: user?.role === 'admin' });
 
   const handleMarkAllRead = async () => {
     if (!authedUserId) return;
-    try {
-      await apiFetch(`/api/notifications/read-all/${authedUserId}`, { method: 'PUT' });
-      setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
-      setNotifCount(0);
-    } catch (err) {
-      if (import.meta.env.DEV) console.error('Mark all read failed', err);
-    }
+    const ok = await useNotificationStore.getState().markAllRead();
+    if (!ok) addToast('Could not mark notifications as read. Try again.', 'error');
   };
 
   const handleLogout = async () => {
@@ -415,7 +412,7 @@ const Topbar = ({ sidebarExpanded = false, userId = undefined, leftSlot = null, 
               aria-label="Go to dashboard"
               className="flex items-center gap-2 bg-transparent border-none cursor-pointer p-0"
             >
-              <img src="/pwa-192x192.png" alt="Vitalis logo" className="w-7 h-7 rounded-lg shrink-0" />
+              <SeasonalLogo alt="Vitalis logo" className="w-7 h-7 rounded-lg shrink-0" />
               <span className="font-['Manrope'] text-[length:var(--fs-16)] sm:text-[length:var(--fs-18)] font-extrabold tracking-[-0.01em] text-(--text-primary) hover:text-(--accent) transition-colors">
                 Vitalis
               </span>
@@ -433,10 +430,7 @@ const Topbar = ({ sidebarExpanded = false, userId = undefined, leftSlot = null, 
               aria-haspopup="dialog"
               aria-expanded={notifOpen}
               className="relative w-11 h-11 flex items-center justify-center rounded-xl cursor-pointer group bg-transparent border-none transition-all duration-200 hover:bg-(--bg-hover)"
-              onClick={() => {
-                setNotifOpen(prev => !prev);
-                fetchNotifications();
-              }}
+              onClick={() => setNotifOpen(prev => !prev)}
             >
               <Icon name="notifications" className={`text-[length:var(--fs-20)] sm:text-[length:var(--fs-21)] transition-colors ${notifOpen ? 'text-(--accent)' : 'text-(--text-muted) group-hover:text-(--accent)'}`} />
               {notifCount > 0 && (
@@ -445,11 +439,11 @@ const Topbar = ({ sidebarExpanded = false, userId = undefined, leftSlot = null, 
             </button>
             {notifPresence.mounted && (
               <NotificationOverlay
-                notifications={notifications}
                 onOpen={openNotification}
                 onMarkAllRead={handleMarkAllRead}
                 onClose={() => setNotifOpen(false)}
                 closing={notifPresence.closing}
+                admin={user?.role === 'admin'}
                 onViewAll={() => { setNotifOpen(false); navigate(`${accountBase}/notifications`); }}
               />
             )}

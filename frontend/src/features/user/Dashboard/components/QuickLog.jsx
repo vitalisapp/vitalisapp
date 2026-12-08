@@ -4,6 +4,7 @@ import { apiGet, apiPost } from '../../../../lib/apiClient.js';
 import { useToastStore } from '../../../../stores/toastStore.js';
 import Button from '../../../../components/ui/Button.jsx';
 import Modal from '../../../../components/ui/Modal.jsx';
+import { userMessage } from '../../../../lib/errorMessages.js';
 
 // MyFitnessPal-inspired quick log: one tap → the right logging surface.
 // Weight logs inline; everything else deep-links to its module.
@@ -37,8 +38,8 @@ const QuickLog = ({ userId = undefined, onWeightLogged = undefined }) => {
       close();
     } catch (err) {
       // Surface stays open on failure so the value isn't lost
-      setWeightError(err.message || 'Could not log weight.');
-      useToastStore.getState().addToast(err.message || 'Could not log weight.', 'error');
+      setWeightError(userMessage(err, 'Could not log weight.'));
+      useToastStore.getState().addToast(userMessage(err, 'Could not log weight.'), 'error');
       setWeighing(false);
     } finally {
       setWeighing(false);

@@ -5,6 +5,7 @@ import { GOOGLE_CLIENT_ID } from '../../../../../app/config/env.js';
 import { apiPost } from '../../../../../lib/apiClient.js';
 import { safeGet } from '../../../../../lib/storage.js';
 import { useAuth } from '../../../../../hooks/useAuth.jsx';
+import { userMessage } from '../../../../../lib/errorMessages.js';
 
 export const useLogin = () => {
   const [error,   setError]   = useState('');
@@ -137,7 +138,7 @@ export const useLogin = () => {
         setError('This account is deactivated. Reactivate to continue.');
         return;
       }
-      setError(err.message);
+      setError(userMessage(err));
     } finally {
       setLoading(false);
     }
@@ -158,7 +159,7 @@ export const useLogin = () => {
       setDeactivated(null);
       await attemptLogin(saved.email, saved.password);
     } catch (err) {
-      setError(err.message || 'Could not reactivate. Check your password and try again.');
+      setError(userMessage(err, 'Could not reactivate. Check your password and try again.'));
     } finally {
       setReactivating(false);
     }
@@ -177,7 +178,7 @@ export const useLogin = () => {
       routeAfterAuth(user);
     } catch (err) {
       if (import.meta.env.DEV) console.error('Google Login Error:', err);
-      setError(err.message);
+      setError(userMessage(err));
     } finally {
       setLoading(false);
     }
@@ -191,7 +192,7 @@ export const useLogin = () => {
   const loginWithGoogle = () => {
     if (!GOOGLE_CLIENT_ID) {
       setError(
-        'Google login is not configured on this device. Add VITE_GOOGLE_CLIENT_ID to frontend/.env (same value as backend GOOGLE_CLIENT_ID), then restart the dev server.'
+        "Google sign-in isn't available right now. Please use your email and password instead."
       );
       return;
     }

@@ -60,7 +60,7 @@ async function searchUsers(q) {
   return results;
 }
 
-module.exports = { getDashboard, searchUsers };
+module.exports = { getDashboard, searchUsers, getWeekCalendar, getDaySnapshot };
 
 // ─── Week calendar (Module 7.5-ish dashboard addition) ────────────────
 // The dashboard week card: Monday–Sunday of the CURRENT week, each day with
@@ -279,5 +279,3 @@ async function getDaySnapshot(userId, dateStr) {
   };
 }
 
-module.exports.getWeekCalendar = getWeekCalendar;
-module.exports.getDaySnapshot = getDaySnapshot;

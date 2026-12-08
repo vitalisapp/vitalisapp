@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { apiPost, apiPatch } from '../../../../lib/apiClient.js';
+import { userMessage } from '../../../../lib/errorMessages.js';
 
 export function useWorkoutSession() {
   const [sessionId,     setSessionId]     = useState(null);
@@ -25,7 +26,7 @@ export function useWorkoutSession() {
       })
       .catch((err) => {
         if (import.meta.env.DEV) console.error('[useWorkoutSession] startSession failed:', err.message);
-        setSessionError(err.message);
+        setSessionError(userMessage(err));
         return null;
       })
       .finally(() => {
@@ -81,7 +82,7 @@ export function useWorkoutSession() {
       return data;
     } catch (err) {
       if (import.meta.env.DEV) console.error('[useWorkoutSession] endSession failed:', err.message);
-      setSessionError(err.message);
+      setSessionError(userMessage(err));
       // Don't rethrow — caller is fire-and-forget
       return null;
     } finally {

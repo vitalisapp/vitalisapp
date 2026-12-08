@@ -1,5 +1,6 @@
 import { io } from 'socket.io-client';
 import { SOCKET_URL } from '../app/config/env.js';
+import { setRealtime } from './connectionState.js';
 
 /** @typedef {import('socket.io-client').Socket} Socket */
 let socket = null;
@@ -22,10 +23,27 @@ export function getSocket() {
       randomizationFactor: 0.5,
       timeout: 10000,
     });
-    // Stale-sid 400 after backend restart re-handshakes alone: stay quiet.
-    socket.on('connect_error', () => {});
+    // No toasts from here: a stale-sid 400 after a backend restart re-handshakes alone. The
+    // shared connection state drives ONE subtle banner (NetworkStatus), debounced there.
+    socket.on('connect', () => setRealtime('connected'));
+    socket.on('connect_error', () => { if (refCount > 0) setRealtime('reconnecting'); });
     socket.on('error', () => {});
-    socket.on('disconnect', () => { lastJoinKey = null; });
+    socket.io.on('reconnect_attempt', () => setRealtime('reconnecting'));
+    // Attempts exhausted: stop claiming we're reconnecting. Missed items are recovered by the
+    // existing notification/message sync when the screen next loads or the device is back online.
+    socket.io.on('reconnect_failed', () => setRealtime('idle'));
+    socket.on('disconnect', (reason) => {
+      lastJoinKey = null;
+      // 'io client disconnect' (we left) and 'io server disconnect' (server ended it) don't retry.
+      setRealtime(reason === 'io client disconnect' || reason === 'io server disconnect' ? 'idle' : 'reconnecting');
+    });
+    // The server verified (token_version in the DB) that this session was revoked / signed out
+    // elsewhere: take the same path as an HTTP session-loss 401 → useAuth clears the session.
+    // Deliberately NOT wired to the handshake `unauthorized` event: that also fires when only
+    // the websocket handshake lacked the cookie while REST still works.
+    socket.on('session_revoked', () => {
+      try { window.dispatchEvent(new CustomEvent('vitalis:unauthorized')); } catch { /* noop */ }
+    });
     if (typeof window !== 'undefined' && !onlineHandler) {
       onlineHandler = () => {
         try { if (refCount > 0 && socket && !socket.connected) socket.connect(); } catch { /* noop */ }

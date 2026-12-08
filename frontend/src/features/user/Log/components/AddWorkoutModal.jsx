@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import Modal from "../../../../components/ui/Modal.jsx";
 import { apiPost } from "../../../../lib/apiClient.js";
 import { useToastStore } from "../../../../stores/toastStore.js";
+import { userMessage } from '../../../../lib/errorMessages.js';
 import "./addWorkout.css";
 
 // ── Manual workout entry (Module 5) ─────────────────────────────────────────
@@ -128,7 +129,7 @@ export default function AddWorkoutModal({ onClose = undefined, onSaved = undefin
       onSaved?.(log);
       setOpen(false);
     } catch (err) {
-      setError(err.message || 'Could not save workout. Please try again.');
+      setError(userMessage(err, 'Could not save workout. Please try again.'));
     } finally {
       setSaving(false);
     }

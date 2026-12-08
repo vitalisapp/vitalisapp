@@ -5,6 +5,7 @@ import Icon from './Icon.jsx';
 import { NAV_ITEMS, NAV_GROUPS, SIDEBAR_BOTTOM_NAV } from '../constants/nav.js';
 import FeedbackModal from './FeedbackModal.jsx';
 import LogoutConfirmDialog from './ui/LogoutConfirmDialog.jsx';
+import SeasonalLogo from '../features/seasonal/SeasonalLogo.jsx';
 import { safeSet } from '../lib/storage.js';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { resolveAvatar, capitalizeName } from '../lib/avatar.js';
@@ -192,9 +193,7 @@ const Sidebar = ({ onClick = undefined, collapsed = false, onToggle = undefined 
       >
         <div className="v-sidebar__head">
           <Link to="/dashboard" className="v-sidebar__brand" aria-label="Vitalis dashboard">
-            <span className="v-sidebar__brand-mark">
-              <img src="/pwa-192x192.png" alt="" />
-            </span>
+            <SeasonalLogo markClassName="v-sidebar__brand-mark" />
             <span className="v-sidebar__brand-copy" aria-hidden={collapsed ? 'true' : undefined}>
               Vitalis
             </span>

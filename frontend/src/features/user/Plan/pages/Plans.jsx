@@ -23,6 +23,7 @@ import Explore from '../components/Explore.jsx';
 import LevelsPanel from '../../Progression/components/LevelsPanel.jsx';
 import UnlockCelebration from '../../Progression/components/UnlockCelebration.jsx';
 import { useRefreshProgression } from '../../Progression/hooks/useProgression.js';
+import { userMessage } from '../../../../lib/errorMessages.js';
 import '../plans.css';
 
 // MAIN PLANS PAGE COMPONENT
@@ -88,7 +89,7 @@ const Plans = () => {
       return saved ?? {};
     } catch (e) {
       setActionOk(null);
-      setActionError(e.message || 'Could not save training preferences');
+      setActionError(userMessage(e, 'Could not save training preferences'));
       return null;
     }
   };
@@ -203,7 +204,7 @@ const Plans = () => {
         ? `${name} won't be recommended again. Rebuild your goal plans to swap it out.`
         : `${name} can be recommended again.`);
     } catch (e) {
-      setActionError(e?.message || 'Could not update your exercise list.');
+      setActionError(userMessage(e, 'Could not update your exercise list.'));
     }
   };
 

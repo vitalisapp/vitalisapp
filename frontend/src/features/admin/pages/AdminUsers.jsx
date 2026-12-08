@@ -14,6 +14,7 @@ import { fmtNum, fmtWhen, initials, verificationMeta } from '../utils/format.js'
 import ExportMenu from '../components/ExportMenu.jsx';
 import { fetchAllRows } from '../utils/exportTable.js';
 import { StatusDot } from '../components/StatusDot.jsx';
+import { userMessage } from '../../../lib/errorMessages.js';
 
 // +639059335613 -> "0905 933 5613"; anything else passes through.
 const exportPhone = (value) => {
@@ -141,7 +142,7 @@ export default function AdminUsers() {
           <StateBlock
             kind="error"
             title="Could not load accounts"
-            note={error.message}
+            note={userMessage(error)}
             action={<button type="button" className="adm-btn is-sm is-primary" onClick={reload}><Icon name="refresh" /> Retry</button>}
           />
         )}

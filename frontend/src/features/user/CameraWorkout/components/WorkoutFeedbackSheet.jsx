@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import Icon from "../../../../components/Icon.jsx";
 import { apiPatch } from "../../../../lib/apiClient.js";
+import { userMessage } from '../../../../lib/errorMessages.js';
 
 // ── Post-workout self-report (Module 5) ─────────────────────────────────────
 // Rating + optional note, shown after the Workout Complete summary.
@@ -37,7 +38,7 @@ export default function WorkoutFeedbackSheet({ logId = undefined, onClose = unde
       });
       onClose?.();
     } catch (e) {
-      setSaveErr(e.message || 'Could not save feedback');
+      setSaveErr(userMessage(e, 'Could not save feedback'));
     } finally {
       setSaving(false);
     }

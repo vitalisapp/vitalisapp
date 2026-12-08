@@ -11,6 +11,7 @@ import { SLEEP_CHOICES } from '../../../../lib/bmi.js';
 import { ageOn } from '../../../../lib/age.js';
 import SleepNote from '../../../../components/health/SleepNote.jsx';
 import ActivityDetail from '../../../../components/health/ActivityDetail.jsx';
+import { userMessage } from '../../../../lib/errorMessages.js';
 
 // Common allergens offered as toggle chips; "Something else?" adds free text.
 // Mirrors onboarding's ALLERGEN_PRESETS so the two screens stay in sync.
@@ -116,7 +117,7 @@ export default function PersonalizationSection({ userId = undefined, onboarding 
       onSaved?.(data?.goal);
       showToast?.('Personalization saved — plan updated');
     } catch (err) {
-      setError(err.message || 'Could not save. Try again.');
+      setError(userMessage(err, 'Could not save. Try again.'));
     } finally {
       setSaving(false);
     }

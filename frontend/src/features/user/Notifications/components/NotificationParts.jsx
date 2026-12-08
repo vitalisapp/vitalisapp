@@ -16,14 +16,14 @@ import '../notifications.css';
  *   calls onOpen(notification) — mark read + navigate, see useNotificationNavigation.
  * - Without it (legacy): unread cards are a <button> that only marks read; read cards are static.
  */
-export function NotificationCard({ notification = undefined, onMarkRead = undefined, onOpen = undefined, compact = false }) {
+export function NotificationCard({ notification = undefined, onMarkRead = undefined, onOpen = undefined, compact = false, admin = false }) {
   const n = notification;
   const meta = getNotificationMeta(n);
   const { title, body } = splitTitle(n.message, meta.label);
   const unread = !n.is_read;
   const time = formatRelativeTime(n.created_at);
   const fullTime = formatFullTime(n.created_at);
-  const { actionable } = resolveNotificationDestination(n);
+  const { actionable } = resolveNotificationDestination(n, { admin });
   const hint = actionable ? 'Open' : unread ? 'Mark as read' : '';
 
   const content = (

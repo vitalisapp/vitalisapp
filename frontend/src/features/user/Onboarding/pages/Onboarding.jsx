@@ -21,6 +21,7 @@ import {
   EXERCISE_FREQ,
   goalLabel, humanizeOption,
 } from '../constants/goals.js';
+import { userMessage } from '../../../../lib/errorMessages.js';
 import '../Onboarding.css';
 
 const TOTAL_STEPS = 8;
@@ -334,7 +335,7 @@ const Onboarding = () => {
         setPlan(data);
         setTimeout(() => setStep(7), 220);
       } catch (e) {
-        setError(e.message);
+        setError(userMessage(e));
       } finally {
         setSaving(false);
       }
@@ -357,7 +358,7 @@ const Onboarding = () => {
       apiPost('/api/plans/auto-from-goal', { all: true, regenerate: true }).catch(() => {});
       navigate('/plans?tab=my-plans');
     } catch (e) {
-      setError(e?.message || 'Could not finish. Check connection and try again — you can skip for now.');
+      setError(userMessage(e, 'Could not finish. Check connection and try again — you can skip for now.'));
     } finally {
       setSaving(false);
     }

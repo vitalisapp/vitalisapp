@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Icon from '../../../../components/Icon.jsx';
 import { apiFetch, apiGet, apiPost } from '../../../../lib/apiClient.js';
 import { usePushSubscription } from '../../../../hooks/usePushSubscription.js';
+import { userMessage } from '../../../../lib/errorMessages.js';
 
 // Push notification controls: enable/disable on this device, per-category switches,
 // quiet hours and a real test push. Reuses the Preferences design system classes.
@@ -41,7 +42,7 @@ export default function PushNotificationSettings() {
     let alive = true;
     apiGet('/api/notifications/preferences')
       .then((d) => { if (alive) { setPrefs(d?.prefs || null); setDefaultTz(d?.defaultTimeZone || ''); } })
-      .catch((e) => { if (alive) setError(e?.message || 'Could not load notification settings.'); });
+      .catch((e) => { if (alive) setError(userMessage(e, 'Could not load notification settings.')); });
     return () => { alive = false; };
   }, []);
 
@@ -55,7 +56,7 @@ export default function PushNotificationSettings() {
       setPrefs(d?.prefs || { ...before, ...patch });
     } catch (e) {
       setPrefs(before);
-      setError(e?.message || 'Could not save that setting.');
+      setError(userMessage(e, 'Could not save that setting.'));
     } finally {
       setBusyKey('');
     }
@@ -79,7 +80,7 @@ export default function PushNotificationSettings() {
           ? 'Saved in your notifications, but no device is registered yet. Turn push on first.'
           : 'Saved in your notifications. Push was not delivered (check the switches above).');
     } catch (e) {
-      setError(e?.message || 'Could not send a test notification.');
+      setError(userMessage(e, 'Could not send a test notification.'));
     } finally {
       setBusyKey('');
     }

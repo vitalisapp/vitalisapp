@@ -217,7 +217,7 @@ async function postregister(req, res, next) {
       }
       res.status(201).json(payload);
     } catch (err) {
-      if (err.isOperational) return res.status(err.status).json({ error: err.message, code: err.code, details: err.details });
+      if (err.isOperational) return next(err);
       console.error("Register error:", err.code || err.message);
       next(err);
     }
@@ -255,7 +255,8 @@ async function postlogin(req, res, next) {
       });
     } catch (err) {
       if (err.isOperational) {
-        const body = { error: err.message };
+        // `code` lets the client tell a bad login (INVALID_CREDENTIALS) from an expired session.
+        const body = { success: false, error: err.message, code: err.code, requestId: req.id };
         if (err.code === "RATE_LIMITED" && err.details?.retryAfter) {
           body.retryAfter = err.details.retryAfter;
         }
@@ -310,7 +311,7 @@ async function postgoogleLogin(req, res, next) {
       // Known provider states keep their specific message; anything else is
       // masked so tokens/audience details never leak to the client.
       if (err.isOperational && err.code !== "GOOGLE_AUTH_FAILED") {
-        return res.status(err.status).json({ error: err.message });
+        return next(err);
       }
       console.error("Google Login Error:", err.code || err.message);
       return res
@@ -380,7 +381,7 @@ async function postchangePassword(req, res, next) {
         emailSent,
       });
     } catch (err) {
-      if (err.isOperational) return res.status(err.status).json({ error: err.message });
+      if (err.isOperational) return next(err);
       console.error("Change Password Error:", err.code || err.message);
       next(err);
     }
@@ -452,7 +453,7 @@ async function postsmsOtp(req, res, next) {
     });
   } catch (err) {
     if (err.isOperational) {
-      return res.status(err.status).json({ error: err.message, code: err.code, details: err.details });
+      return next(err);
     }
     console.error("SMS OTP send error:", err.code || err.message);
     next(err);
@@ -502,7 +503,7 @@ async function postsmsVerify(req, res, next) {
     });
   } catch (err) {
     if (err.isOperational) {
-      return res.status(err.status).json({ error: err.message, code: err.code, details: err.details });
+      return next(err);
     }
     console.error("SMS OTP verify error:", err.code || err.message);
     next(err);
@@ -530,7 +531,7 @@ async function getverifyEmail(req, res, next) {
         ...(sessionUser ? { user: sessionUser } : {}),
       });
     } catch (err) {
-      if (err.isOperational) return res.status(err.status).json({ error: err.message, code: err.code });
+      if (err.isOperational) return next(err);
       next(err);
     }
   } catch (e) {
@@ -565,7 +566,7 @@ async function patchchangeEmail(req, res, next) {
       if (!emailed && DEV_VERIFY_FALLBACK) payload.devVerificationLink = link;
       res.json(payload);
     } catch (err) {
-      if (err.isOperational) return res.status(err.status).json({ error: err.message });
+      if (err.isOperational) return next(err);
       console.error("Change Email Error:", err.code || err.message);
       next(err);
     }
@@ -605,7 +606,7 @@ async function postDeactivate(req, res, next) {
     });
   } catch (err) {
     if (err.isOperational) {
-      return res.status(err.status).json({ error: err.message, code: err.code });
+      return next(err);
     }
     next(err);
   }

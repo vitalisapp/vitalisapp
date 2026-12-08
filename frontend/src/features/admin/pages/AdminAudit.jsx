@@ -8,6 +8,7 @@ import {
 import { useAdminToast } from '../hooks/useAdminToast.jsx';
 import { fmtNum, fmtWhen } from '../utils/format.js';
 import { metaForAction } from '../utils/actionMeta.js';
+import { userMessage } from '../../../lib/errorMessages.js';
 
 const PAGE_SIZE = 20;
 
@@ -67,11 +68,11 @@ export default function AdminAudit() {
               kind="error"
               icon="storage"
               title="Audit table not installed"
-              note="Migration 039_admin_audit.sql has not been applied on this database yet. Run `npm run db:migrate` in the backend, then refresh."
+              note="The audit log is not available on this server yet. Please contact your administrator."
               action={<button type="button" className="adm-btn is-sm is-primary" onClick={reload}><Icon name="refresh" /> Re-check</button>}
             />
           ) : (
-            <StateBlock kind="error" title="Could not load the audit trail" note={error.message}
+            <StateBlock kind="error" title="Could not load the audit trail" note={userMessage(error)}
               action={<button type="button" className="adm-btn is-sm is-primary" onClick={reload}><Icon name="refresh" /> Retry</button>} />
           )
         )}

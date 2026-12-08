@@ -8,6 +8,7 @@ import { dayPartTitle, formatDate, formatDuration } from '../../../../components
 import {
   enableShareLink, fetchShareImage, getShareLink, newClientToken, revokeShareLink, shareToFriend,
 } from '../utils/activitySharingApi.js';
+import { userMessage } from '../../../../lib/errorMessages.js';
 
 const toast = (msg, type = 'success') => useToastStore.getState().addToast(msg, type);
 
@@ -124,7 +125,7 @@ export default function ShareActivityModal({ activity, isOpen, onClose }) {
         toast('Copy was blocked — the link is shown below.', 'info');
       }
     } catch (e) {
-      toast(e?.message || 'Could not create the link.', 'error');
+      toast(userMessage(e, 'Could not create the link.'), 'error');
     }
   });
 
@@ -134,7 +135,7 @@ export default function ShareActivityModal({ activity, isOpen, onClose }) {
       setLink({ loaded: true, active: false, url: null }); setManualUrl(null);
       toast('Link turned off. Copies people already saved can’t be recalled.', 'info');
     } catch (e) {
-      toast(e?.message || 'Could not turn the link off.', 'error');
+      toast(userMessage(e, 'Could not turn the link off.'), 'error');
     }
   });
 
@@ -161,7 +162,7 @@ export default function ShareActivityModal({ activity, isOpen, onClose }) {
       toast(`Sent to ${friend.name}.`);
       onClose?.();
     } catch (e) {
-      toast(e?.message || 'Could not send. Please try again.', 'error');
+      toast(userMessage(e, 'Could not send. Please try again.'), 'error');
     }
   });
 

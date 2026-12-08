@@ -11,13 +11,27 @@ function userOrIpKey(req) {
 
 // Extra options (keyGenerator, skipSuccessfulRequests, …) pass through to
 // express-rate-limit for limiters that need a custom bucket key.
+// One 429 envelope for every limiter: stable code + retryable flag + requestId.
+function rateLimitHandler(message) {
+  return (req, res) => {
+    res.status(429).json({
+      success: false,
+      error: message,
+      message,
+      code: 'RATE_LIMITED',
+      retryable: true,
+      ...(req.id ? { requestId: req.id } : {}),
+    });
+  };
+}
+
 function makeLimiter({ windowMs, limit, message, ...options }) {
   return rateLimit({
     windowMs,
     limit,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
-    message: { error: message },
+    handler: rateLimitHandler(message),
     keyGenerator: userOrIpKey,
     ...options,
   });
@@ -35,4 +49,4 @@ const meLimiter = () => makeLimiter({ windowMs: 60 * 1000, limit: 300, message: 
 const loginLimiter = () => makeLimiter({ windowMs: 60 * 1000, limit: 10, message: 'Too many login attempts. Try again in a minute.' });
 const logoutLimiter = () => makeLimiter({ windowMs: 15 * 60 * 1000, limit: 60, message: 'Too many logout attempts. Try again later.' });
 
-module.exports = { makeLimiter, userOrIpKey, aiLimiter, coachLimiter, feedbackLimiter, settingsLimiter, writeLimiter, messageLimiter, meLimiter, loginLimiter, logoutLimiter };
+module.exports = { rateLimitHandler, makeLimiter, userOrIpKey, aiLimiter, coachLimiter, feedbackLimiter, settingsLimiter, writeLimiter, messageLimiter, meLimiter, loginLimiter, logoutLimiter };

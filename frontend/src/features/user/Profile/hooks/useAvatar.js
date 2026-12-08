@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import { useToastStore } from '../../../../stores/toastStore.js';
 import { compressAvatarFile } from '../utils/compressAvatar.js';
+import { userMessage } from '../../../../lib/errorMessages.js';
 
 // Avatar edits stay as a local draft until the user confirms them, so the
 // profile photo never changes (or saves) by accident.
@@ -33,7 +34,7 @@ export const useAvatar = () => {
         setDraftAvatar({ type: 'upload', value: base64 });
       })
       .catch((err) => {
-        useToastStore.getState().addToast(err?.message || 'Could not process that image.', 'error');
+        useToastStore.getState().addToast(userMessage(err, 'Could not process that image.'), 'error');
       });
   };
 

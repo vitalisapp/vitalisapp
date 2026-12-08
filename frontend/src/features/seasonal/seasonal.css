@@ -1,0 +1,211 @@
+/* Seasonal appearance: a decorative layer ON TOP of the app. It defines no theme colours, changes no
+   layout, and every rule is scoped to the .vsl / .vsb / data-seasonal hooks below. With no season
+   active none of these elements or attributes exist, so the original UI is untouched. */
+
+/* ── Logo accessory ─────────────────────────────────────────────────────────────────────────── */
+/* Bare <img> logos: wrapper adds no size (line-height 0, shrink-0); the img keeps its own classes. */
+.vsl {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  line-height: 0;
+}
+/* Sidebar brand marks clip their children (overflow hidden + radius). While decorated, let the
+   accessory overhang and move the rounding onto the image itself, so the mark looks identical. */
+[data-seasonal].v-sidebar__brand-mark {
+  position: relative;
+  overflow: visible;
+}
+[data-seasonal].v-sidebar__brand-mark > img {
+  border-radius: inherit;
+}
+
+.vsl-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none; /* never blocks clicks/taps on the logo or what is under it */
+  user-select: none;
+}
+
+/* Preview tile used in Settings (the real logo + accessory, independent of the active season). */
+.vsl-preview {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  line-height: 0;
+}
+.vsl-preview > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 22%;
+  object-fit: cover;
+}
+
+/* Slow sun rays (summer): transform only, and only while motion is allowed. */
+@keyframes vsl-spin { to { transform: rotate(360deg); } }
+[data-motion='on'] .vsl-spin,
+.vsb[data-motion='on'] .vsl-spin {
+  animation: vsl-spin 40s linear infinite;
+}
+
+/* ── Dashboard banner ───────────────────────────────────────────────────────────────────────── */
+.vsb {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  overflow: hidden; /* particles and art stay inside the strip */
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  isolation: isolate; /* own stacking context: nothing leaks over menus or dialogs */
+}
+.vsb-copy {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  flex: 1;
+}
+.vsb-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.vsb-text {
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.vsb-art {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  width: 150px;
+  height: 44px;
+  pointer-events: none;
+}
+@media (max-width: 480px) {
+  .vsb { padding: 9px 12px; }
+  .vsb-art { width: 92px; height: 34px; }
+  .vsb-text { -webkit-line-clamp: 1; }
+}
+@media (max-width: 340px) {
+  .vsb-art { display: none; }
+}
+
+/* ── Contained motion (transform + opacity only) ────────────────────────────────────────────── */
+.vsb-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.vsb-fx i {
+  position: absolute;
+  top: -12px;
+  width: var(--s, 6px);
+  height: var(--s, 6px);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+@keyframes vsb-fall {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  12% { opacity: 0.85; }
+  100% { transform: translate3d(12px, 80px, 0); opacity: 0; }
+}
+@keyframes vsb-rise {
+  0% { transform: translate3d(0, 70px, 0) scale(0.8); opacity: 0; }
+  20% { opacity: 0.55; }
+  100% { transform: translate3d(8px, -16px, 0) scale(1.05); opacity: 0; }
+}
+@keyframes vsb-confetti {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translate3d(14px, 84px, 0) rotate(360deg); opacity: 0; }
+}
+@keyframes vsb-fly {
+  0% { transform: translate3d(-24px, 0, 0); opacity: 0; }
+  15% { opacity: 0.7; }
+  85% { opacity: 0.7; }
+  100% { transform: translate3d(260px, 10px, 0); opacity: 0; }
+}
+
+.vsb-fx--snow i { border-radius: 50%; background: #cfe3f5; animation: vsb-fall linear infinite; }
+.vsb-fx--hearts i {
+  top: auto; bottom: -10px; background: #e5566f;
+  clip-path: path('M5 9C-3 3 0-3 5 1C10-3 13 3 5 9Z'); width: 10px; height: 10px;
+  animation: vsb-rise ease-in infinite;
+}
+.vsb-fx--confetti i { border-radius: 1px; animation: vsb-confetti 3.2s ease-out 1 forwards; }
+.vsb-fx--confetti i[data-h='0'] { background: #f4c430; }
+.vsb-fx--confetti i[data-h='1'] { background: #e5566f; }
+.vsb-fx--confetti i[data-h='2'] { background: #c7f464; }
+.vsb-fx--confetti i[data-h='3'] { background: #6fb7e9; }
+.vsb-fx--bats i {
+  top: 18%; width: 14px; height: 7px; background: #33284f;
+  clip-path: path('M7 2C5 0 2 0 0 2C2 2 3 4 4 7C5 5 6 4 7 4C8 4 9 5 10 7C11 4 12 2 14 2C12 0 9 0 7 2Z');
+  animation: vsb-fly linear infinite;
+}
+
+/* Belt and braces: the provider already withholds motion for reduced-motion users. */
+@media (prefers-reduced-motion: reduce) {
+  .vsl-spin,
+  .vsb-fx i { animation: none !important; }
+  .vsb-fx { display: none; }
+}
+
+/* ── Settings section (layout helpers only; the section/choice/switch look is the Preferences page's) ── */
+.vsa-mode { padding-bottom: 6px; }
+.vsa-hint, .vsa-dates {
+  padding: 0 6px 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.25;
+  text-align: center;
+}
+.vsa-grid { margin-top: 14px; }
+.vsa-grid.is-locked .pref-choice { cursor: not-allowed; }
+.vsa-grid.is-locked .pref-choice-card { opacity: 0.55; }
+.vsa-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 18px 8px 10px;
+  background: var(--bg-secondary);
+}
+.vsa-name { padding-top: 8px; padding-bottom: 0; }
+.vsa-card .vsa-dates { padding-top: 2px; }
+.vsa-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 14px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.vsa-status .material-symbols-outlined { flex: 0 0 auto; color: var(--accent); font-size: 18px; }
+.vsa-note { margin: 10px 0 0; color: var(--text-muted); font-size: 12px; }
+.vsa-feedback { min-height: 1.2em; margin: 10px 0 0; color: var(--text-muted); font-size: 12px; }
+.vsa-feedback .is-error { color: var(--danger, #e5484d); }
+fieldset.pref-fieldset:disabled { min-inline-size: 0; }
+@media (max-width: 380px) {
+  .vsa-tile { padding: 16px 4px 8px; }
+  .vsa-grid { gap: 6px; }
+}

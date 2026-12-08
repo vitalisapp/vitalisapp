@@ -6,6 +6,7 @@ import Icon from '../../../components/Icon.jsx';
 import { Badge, ConfirmDialog, MiniStat, StateBlock, TableSkeleton } from './AdminBits.jsx';
 import { fmtNum, fmtPhone, fmtWhen, initials, verificationMeta } from '../utils/format.js';
 import { StatusDot } from './StatusDot.jsx';
+import { userMessage } from '../../../lib/errorMessages.js';
 
 const humanize = (value) => String(value || '—')
   .toLowerCase()
@@ -64,7 +65,7 @@ export default function UserDrawer({ userId = undefined, currentAdminId = undefi
       if (closeAfter) onClose?.();
       else reload();
     } catch (err) {
-      setActionError(err?.message || 'Action failed.');
+      setActionError(userMessage(err, 'Action failed.'));
     } finally {
       setBusy(false);
     }
@@ -105,7 +106,7 @@ export default function UserDrawer({ userId = undefined, currentAdminId = undefi
             <StateBlock
               kind="error"
               title="Could not load this account"
-              note={error.message}
+              note={userMessage(error)}
               action={<button type="button" className="adm-btn is-sm" onClick={reload}><Icon name="refresh" /> Retry</button>}
             />
           )}

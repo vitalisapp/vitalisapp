@@ -50,11 +50,28 @@ async function putPreferences(req, res, next) {
 
 async function history(req, res, next) {
   try {
-    const { limit, before, filter, category } = req.query;
-    const data = await notificationService.listHistory(req.user.id, {
-      limit, beforeId: before || null, unreadOnly: filter === 'unread', category: category || null,
-    });
-    res.json({ notifications: data.items, nextCursor: data.nextCursor, count: await notificationService.unreadCount(req.user.id) });
+    const { limit, before, filter, category, scope, cursor } = req.query;
+    // Legacy id-cursor callers (and only them) keep the old shape and ordering.
+    if (before && !cursor && scope !== 'recent' && filter !== 'read') {
+      const data = await notificationService.listHistory(req.user.id, {
+        limit, beforeId: before, unreadOnly: filter === 'unread', category: category || null,
+      });
+      return res.json({ notifications: data.items, nextCursor: data.nextCursor, count: await notificationService.unreadCount(req.user.id) });
+    }
+    // The list and the totals are independent reads: issue them together so the request costs one round
+    // trip to the database, not three in a row.
+    const first = !cursor; // "load more" does not recount
+    const [data, count, recentUnread] = await Promise.all([
+      notificationService.listPage(req.user.id, { scope, limit, cursor: cursor || null, status: filter, category: category || null }),
+      first ? notificationService.unreadCount(req.user.id) : null,
+      // Header modal: how many unread fall in Today + Yesterday, so the client can state the number of
+      // OLDER unread notifications exactly (global minus this).
+      first && scope === 'recent' ? notificationService.recentUnreadCount(req.user.id) : null,
+    ]);
+    const body = { notifications: data.items, nextCursor: data.nextCursor, hasMore: data.hasMore };
+    if (count !== null) body.count = count; // authoritative unread total rides along with a FIRST page only
+    if (recentUnread !== null) body.recentUnread = recentUnread;
+    res.json(body);
   } catch (e) { next(e); }
 }
 

@@ -5,6 +5,7 @@ import ChangeGoalModal from '../../Profile/components/ChangeGoalModal.jsx';
 import { useToastStore } from '../../../../stores/toastStore.js';
 import { apiPost } from '../../../../lib/apiClient.js';
 import Modal from '../../../../components/ui/Modal.jsx';
+import { userMessage } from '../../../../lib/errorMessages.js';
 
 const goalIcon = (goalType) => GOAL_TYPES.find((g) => g.key === goalType)?.icon || 'flag';
 
@@ -38,7 +39,7 @@ export default function GoalDetailSheet({ userId = undefined, goal = undefined, 
       );
       onUpdated?.(data?.goal);
     } catch (err) {
-      addToast(err?.message || 'Recalibration failed — try again.', 'error');
+      addToast(userMessage(err, 'Recalibration failed — try again.'), 'error');
     } finally {
       setRecalBusy(false);
     }

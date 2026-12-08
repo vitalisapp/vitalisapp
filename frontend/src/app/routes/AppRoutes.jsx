@@ -56,11 +56,13 @@ function LegacyMemberRedirect() {
 export default function AppRoutes() {
   const { user, loading } = useAuth();
   usePushClickNavigation(Boolean(user));
+  const { pathname } = useLocation();
   if (loading) return <RouteFallback />;
   // Logged-in home: admins go straight to the console (Module 7).
   const authenticatedHome = user?.role === 'admin' ? '/admin' : '/dashboard';
   return (
-    <ErrorBoundary>
+    // resetKey: leaving a crashed page clears the boundary instead of leaving the app stuck.
+    <ErrorBoundary level="route" resetKey={pathname}>
     <Suspense fallback={<RouteFallback />}>
       <Routes>
         <Route path="/" element={user ? <Navigate to={authenticatedHome} replace /> : <Landing />} />

@@ -5,6 +5,7 @@ import { useActiveGoal } from '../../Onboarding/hooks/useActiveGoal.js';
 import { useTodayMeals } from '../../Dashboard/hooks/useTodayMeals.js';
 import { macroCoachMessage } from '../../Dashboard/utils/macroCoach.js';
 import { goalLabel } from '../../Onboarding/constants/goals.js';
+import { userMessage } from '../../../../lib/errorMessages.js';
 
 // Macro Coach — lives inside Nutrition, powered by actual logged data vs goal targets.
 // "View Suggestions" calls the AI suggest-plan endpoint for the latest meal and
@@ -38,7 +39,7 @@ const MacroCoachCard = ({ userId = undefined, lastMeal = undefined }) => {
       }, { timeoutMs: 60000 });
       setSuggestion(data);
     } catch (e) {
-      setError(e.message);
+      setError(userMessage(e));
     } finally {
       setLoading(false);
     }

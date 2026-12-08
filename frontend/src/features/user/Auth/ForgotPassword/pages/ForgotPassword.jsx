@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { apiPost } from '../../../../../lib/apiClient.js';
 import { checkPassword, getPasswordStrength, MIN_LENGTH } from '../../../../../lib/passwordPolicy.js';
 import PasswordChecklist from '../../../../../components/password/PasswordChecklist.jsx';
+import { userMessage } from '../../../../../lib/errorMessages.js';
 
 const post = async (url, body) => apiPost(url, body, { skipAuthRedirect: true });
 
@@ -146,7 +147,7 @@ const ForgotPassword = () => {
       setStep(1);
       setResendTimer(60);
     } catch (err) {
-      setError(err.message);
+      setError(userMessage(err));
     } finally {
       setLoading(false);
     }
@@ -161,7 +162,7 @@ const ForgotPassword = () => {
       setResetToken(data.resetToken);
       setStep(2);
     } catch (err) {
-      setError(err.message);
+      setError(userMessage(err));
     } finally {
       setLoading(false);
     }
@@ -175,7 +176,7 @@ const ForgotPassword = () => {
       setOtp('');
       setResendTimer(60);
     } catch (err) {
-      setError(err.message);
+      setError(userMessage(err));
     } finally {
       setLoading(false);
     }
@@ -192,7 +193,7 @@ const ForgotPassword = () => {
       setDone(true);
       setTimeout(() => navigate('/login'), 3000);
     } catch (err) {
-      setError(err.message);
+      setError(userMessage(err));
     } finally {
       setLoading(false);
     }

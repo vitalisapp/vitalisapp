@@ -3,6 +3,7 @@ import Icon from '../../../../components/Icon.jsx';
 import Spinner from '../../../../components/ui/Spinner.jsx';
 import ErrorState from '../../../../components/feedback/ErrorState.jsx';
 import { resolveAssetUrl } from '../../../../app/config/env.js';
+import { userMessage } from '../../../../lib/errorMessages.js';
 
 const MEAL_META = {
   Breakfast: { icon: 'free_breakfast', className: 'breakfast' },
@@ -166,7 +167,7 @@ export default function MealDiary({
       ) : error ? (
         <div className="mt-diary-error">
           <ErrorState
-            message={error.message || 'Could not load meal history.'}
+            message={userMessage(error, 'Could not load meal history.')}
             onRetry={onRetry}
           />
         </div>

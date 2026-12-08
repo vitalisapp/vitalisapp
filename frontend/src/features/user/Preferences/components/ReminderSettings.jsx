@@ -3,6 +3,7 @@ import Icon from '../../../../components/Icon.jsx';
 import { apiFetch, apiGet, apiPost } from '../../../../lib/apiClient.js';
 import { useAuth } from '../../../../hooks/useAuth.jsx';
 import { notificationSound } from '../../../../lib/notificationSound.js';
+import { userMessage } from '../../../../lib/errorMessages.js';
 
 // Section 5 — smart reminder switches. Saves each switch immediately.
 const ROWS = [
@@ -32,7 +33,7 @@ export default function ReminderSettings() {
     let alive = true;
     apiGet('/api/reminders/prefs')
       .then((d) => { if (alive) { setPrefs(d?.prefs || null); setTz(d?.timeZone || 'Asia/Manila'); } })
-      .catch((e) => { if (alive) setError(e?.message || 'Could not load reminder settings.'); });
+      .catch((e) => { if (alive) setError(userMessage(e, 'Could not load reminder settings.')); });
     return () => { alive = false; };
   }, []);
 
@@ -47,7 +48,7 @@ export default function ReminderSettings() {
       setPrefs(d?.prefs || next);
     } catch (e) {
       setPrefs(prefs);
-      setError(e?.message || 'Could not save that setting.');
+      setError(userMessage(e, 'Could not save that setting.'));
     } finally {
       setBusyKey('');
     }
@@ -69,7 +70,7 @@ export default function ReminderSettings() {
       await apiPost('/api/reminders/test', { kind });
       setNote('Test reminder sent. Check your notifications.');
     } catch (e) {
-      setError(e?.message || 'Could not send a test reminder.');
+      setError(userMessage(e, 'Could not send a test reminder.'));
     } finally {
       setBusyKey('');
     }

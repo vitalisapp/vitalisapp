@@ -1,5 +1,7 @@
 // AI — thin controller. Logic + DB live in services/ai.service.js.
 const aiService = require('../services/ai.service');
+const { AppError } = require('../utils/errors');
+const logger = require('../utils/logger');
 
 // AI POSE ANALYSIS
 async function postanalyzePose(req,res,next){
@@ -7,16 +9,18 @@ async function postanalyzePose(req,res,next){
         try {
             const { image, metadata } = req.body;
             if (!image || typeof image !== 'string' || !image.includes(',')) {
-              return res.status(400).json({ error: 'Valid base64 image (data:mime;base64,...) is required' });
+              return res.status(400).json({ error: 'We could not read that image. Please try again.', code: 'IMAGE_DECODE_FAILED' });
             }
             if (image.length > 10 * 1024 * 1024) {
-              return res.status(413).json({ error: 'Image payload too large (max 10MB).' });
+              return res.status(413).json({ error: 'That image is too large. Please try again.', code: 'IMAGE_TOO_LARGE' });
             }
             const base64 = image.split(',')[1];
-            if (!base64) return res.status(400).json({ error: 'Could not decode image' });
+            if (!base64) return res.status(400).json({ error: 'We could not read that image. Please try again.', code: 'IMAGE_DECODE_FAILED' });
             const result = await aiService.analyzePose(base64, metadata);
             if (result.notConfigured) {
-              return res.status(503).json({ error: 'AI vision is not configured. Set GEMINI_API_KEY.', code: 'AI_NOT_CONFIGURED' });
+              // Config detail ("set GEMINI_API_KEY") stays in the logs; users just see "unavailable".
+              logger.error('AI vision is not configured (GEMINI_API_KEY missing)');
+              return next(new AppError('AI vision is not configured', 503, 'AI_NOT_CONFIGURED'));
             }
             if (result.degraded) return res.json({ suggestion: result.suggestion, degraded: true });
             return res.json({ suggestion: result.suggestion });

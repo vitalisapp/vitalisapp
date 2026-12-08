@@ -31,6 +31,7 @@ import {
   scaleFromPer100,
   toInputValue,
 } from "../../../../lib/nutrition.js";
+import { userMessage } from '../../../../lib/errorMessages.js';
 import "../MealTracker.css";
 
 const FALLBACK_CALORIE_GOAL = 2000;
@@ -662,7 +663,7 @@ export default function MealTracker() {
         if (controller.signal.aborted || err?.code === "ABORTED") return;
         if (token !== estimateTokenRef.current) return;
         setDensityError(
-          err?.message || "Could not estimate nutrition for that food. Enter the values manually.",
+          userMessage(err, "Could not estimate nutrition for that food. Enter the values manually."),
         );
       } finally {
         if (estimateAbortRef.current === controller) estimateAbortRef.current = null;

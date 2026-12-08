@@ -64,7 +64,7 @@ async function putupdate(req,res,next){
               try {
                 await profileService.updatePhone(userId, phoneValue);
               } catch (err) {
-                if (err.isOperational) return res.status(err.status).json({ error: err.message, code: err.code });
+                if (err.isOperational) return next(err);
                 throw err;
               }
             }

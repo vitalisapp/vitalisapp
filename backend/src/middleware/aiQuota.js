@@ -47,5 +47,5 @@ async function aiQuota(req, res, next) {
   }
 }
 
+aiQuota.DAILY_AI_LIMIT = DAILY_AI_LIMIT;
 module.exports = aiQuota;
-module.exports.DAILY_AI_LIMIT = DAILY_AI_LIMIT;

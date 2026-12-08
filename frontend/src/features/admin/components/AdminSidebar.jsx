@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import Icon from '../../../components/Icon.jsx';
 import LogoutConfirmDialog from '../../../components/ui/LogoutConfirmDialog.jsx';
+import SeasonalLogo from '../../seasonal/SeasonalLogo.jsx';
 import { useAuth } from '../../../hooks/useAuth.jsx';
 import { SidebarSection, SidebarAccount } from '../../../components/Sidebar.jsx';
 import { capitalizeName } from '../../../lib/avatar.js';
@@ -142,9 +143,7 @@ export default function AdminSidebar({ items = undefined, collapsed = false, onT
       >
         <div className="v-sidebar__head">
           <Link to="/admin" className="v-sidebar__brand" aria-label="Vitalis admin home">
-            <span className="v-sidebar__brand-mark">
-              <img src="/pwa-192x192.png" alt="" />
-            </span>
+            <SeasonalLogo markClassName="v-sidebar__brand-mark" />
             <span className="v-sidebar__brand-copy adm-sidebar__brand-copy" aria-hidden={collapsed ? 'true' : undefined}>
               <span className="adm-sidebar__brand-name">Vitalis</span>
               <span className="adm-sidebar__brand-sub">Admin console</span>

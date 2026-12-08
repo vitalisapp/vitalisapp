@@ -124,5 +124,5 @@ function mountRoutes(app) {
   });
 }
 
+mountRoutes.mountRoutes = mountRoutes;
 module.exports = mountRoutes;
-module.exports.mountRoutes = mountRoutes;

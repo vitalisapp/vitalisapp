@@ -3,6 +3,7 @@
 // in feature hooks). Silent degradation: prefs/insights never block plans.
 import { useState, useEffect, useCallback } from 'react';
 import { apiFetch, apiGet, apiPost } from '../../../../lib/apiClient.js';
+import { userMessage } from '../../../../lib/errorMessages.js';
 
 export function useTrainingPrefs() {
   const [prefs, setPrefs]             = useState(null);
@@ -18,7 +19,7 @@ export function useTrainingPrefs() {
       setOptions(data?.options ?? { equipment: [], locations: [], days: [] });
       setError(null);
     } catch (e) {
-      setError(e.message);
+      setError(userMessage(e));
     } finally {
       setLoading(false);
     }

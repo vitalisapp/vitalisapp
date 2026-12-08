@@ -18,6 +18,7 @@ import { metaForAction } from '../utils/actionMeta.js';
 import { fmtAgo, localDayKey } from '../utils/time.js';
 import { fmtNum } from '../utils/format.js';
 import { STATUS_META } from '../components/StatusDot.jsx';
+import { userMessage } from '../../../lib/errorMessages.js';
 
 const OVERVIEW_PATH = '/api/admin/overview';
 const WINDOWS = [7, 14, 30];
@@ -317,7 +318,7 @@ export default function AdminOverview() {
           <StateBlock
             kind="error"
             title="Could not load platform stats"
-            note={overview.error.message || 'The admin service did not respond.'}
+            note={userMessage(overview.error, 'The admin service did not respond.')}
             action={(
               <button type="button" className="adm-btn is-primary" onClick={overview.reload}>
                 <Icon name="refresh" /> Retry
@@ -423,7 +424,7 @@ export default function AdminOverview() {
                 <div className="adm-chart-empty">
                   <Icon name="query_stats" />
                   <b>AI activity unavailable</b>
-                  <span>{usage.error.message || 'The usage ledger did not respond.'}</span>
+                  <span>{userMessage(usage.error, 'The usage ledger did not respond.')}</span>
                   <button type="button" className="adm-btn is-sm is-ghost" onClick={usage.reload}>
                     <Icon name="refresh" /> Retry
                   </button>
@@ -579,7 +580,7 @@ export default function AdminOverview() {
               <div className="adm-feed__empty">
                 <Icon name="history_toggle_off" />
                 <b>Audit feed unavailable</b>
-                <span>{audit.error.message || 'The audit endpoint did not respond.'}</span>
+                <span>{userMessage(audit.error, 'The audit endpoint did not respond.')}</span>
                 <Link to="/admin/audit" className="adm-textlink">Open audit trail <Icon name="arrow_forward" /></Link>
               </div>
             )}

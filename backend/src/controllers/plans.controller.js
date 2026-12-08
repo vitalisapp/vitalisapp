@@ -5,15 +5,9 @@ const plansService = require('../services/plans.service');
 const { AppError } = require('../utils/errors');
 
 // Domain errors thrown by the service carry their own HTTP status + message.
-// Only these two codes are surfaced to clients (client-actionable) — every
-// other error keeps the original { error } shape or falls through to next().
+// The central errorHandler builds the response (it sanitises 5xx text such as migration
+// hints and keeps `code`/`details`, e.g. LEVEL_LOCKED), so this only forwards.
 function sendPlanError(err, res, next) {
-    if (err instanceof AppError) {
-        const body = { error: err.message };
-        if (err.code === 'NO_ACTIVE_GOAL' || err.code === 'NEEDS_MIGRATION_032' || err.code === 'LEVEL_LOCKED') body.code = err.code;
-        if (err.code === 'LEVEL_LOCKED' && err.details) body.details = err.details;
-        return res.status(err.statusCode).json(body);
-    }
     return next(err);
 }
 

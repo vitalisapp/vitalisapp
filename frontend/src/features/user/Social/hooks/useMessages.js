@@ -62,6 +62,40 @@ export const useMessages = (userId, activeContact, socketRef) => {
 
   }, [activeContact, userId, socketRef]);
 
+  // Save to DB first (the source of truth), then relay over the socket. A message is only shown
+  // as delivered after the server confirms it; any failure keeps the bubble, flagged for retry.
+  const deliver = useCallback(async (cid, { content, replyToId, receiverId }) => {
+    try {
+      const saved = await apiPost('/api/messages', {
+        sender_id: userId,
+        receiver_id: receiverId,
+        content,
+        client_token: cid,
+        ...(replyToId != null ? { reply_to_id: replyToId } : {}),
+      });
+
+      // Replace optimistic with DB-confirmed message (has real id + timestamp)
+      setMessages(prev =>
+        prev.map(m => (m._cid === cid) ? { ...saved, isMe: 1 } : m)
+      );
+
+      // Broadcast to receiver's socket room
+      socketRef.current?.emit('send-chat', {
+        ...saved,
+        sender_id:   userId,
+        receiver_id: receiverId,
+      });
+      return true;
+    } catch (err) {
+      if (import.meta.env.DEV) console.error('Send message error:', err);
+      setMessages(prev =>
+        prev.map(m => (m._cid === cid) ? { ...m, failed: true, _temp: false } : m)
+      );
+      // Feedback is inline on the bubble ("Tap to retry"), not a toast.
+      return false;
+    }
+  }, [userId, socketRef]);
+
   // ── Send message ──────────────────────────────────────────────────────────
   const handleSendMessage = useCallback(async () => {
     if (!inputValue.trim() || !activeContact || isSending) return;
@@ -74,48 +108,34 @@ export const useMessages = (userId, activeContact, socketRef) => {
     setReplyTo(null);
     setIsSending(true);
 
-    // Optimistic UI: show message immediately before server confirms
+    // Optimistic UI: show message immediately before server confirms. `_retry` keeps what is
+    // needed to resend it unchanged — the user's text is never lost on a failed send.
     const optimistic = {
       content,
       sent_at: new Date().toISOString(),
       isMe:  1,
       _temp: true,
       _cid: cid,
+      _retry: { content, replyToId: reply?.id ?? null, receiverId: activeContact.id },
       ...(reply ? { reply_to: reply } : {}),
     };
     setMessages(prev => [...prev, optimistic]);
 
-    // ── Human path: save to DB first, then socket emit ────────────────────
     try {
-      const saved = await apiPost('/api/messages', {
-        sender_id: userId,
-        receiver_id: activeContact.id,
-        content,
-        client_token: cid,
-        ...(reply ? { reply_to_id: reply.id } : {}),
-      });
-
-      // Replace optimistic with DB-confirmed message (has real id + timestamp)
-      setMessages(prev =>
-        prev.map(m => (m._cid === cid) ? { ...saved, isMe: 1 } : m)
-      );
-
-      // Broadcast to receiver's socket room
-      socketRef.current?.emit('send-chat', {
-        ...saved,
-        sender_id:   userId,
-        receiver_id: activeContact.id,
-      });
-    } catch (err) {
-      if (import.meta.env.DEV) console.error('Send message error:', err);
-      // Mark the optimistic message as failed
-      setMessages(prev =>
-        prev.map(m => (m._cid === cid) ? { ...m, failed: true } : m)
-      );
+      await deliver(cid, optimistic._retry);
     } finally {
       setIsSending(false);
     }
-  }, [inputValue, activeContact, userId, socketRef, isSending, replyTo]);
+  }, [inputValue, activeContact, isSending, replyTo, deliver]);
+
+  // Resend a failed bubble. SAFE against duplicates: the server keeps one row per
+  // (sender, client_token), so if the first attempt actually reached it the same row comes back.
+  const retryMessage = useCallback(async (cid) => {
+    const failed = messages.find((m) => m._cid === cid && m.failed);
+    if (!failed?._retry) return;
+    setMessages(prev => prev.map(m => (m._cid === cid ? { ...m, failed: false, _temp: true } : m)));
+    await deliver(cid, failed._retry);
+  }, [messages, deliver]);
 
   return {
     messages,
@@ -124,6 +144,7 @@ export const useMessages = (userId, activeContact, socketRef) => {
     isSending,
     loadingMsgs,
     handleSendMessage,
+    retryMessage,
     replyTo,
     setReplyTo,
   };

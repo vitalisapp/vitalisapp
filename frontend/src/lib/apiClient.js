@@ -1,4 +1,6 @@
 import { API_BASE_URL } from "../app/config/env.js";
+import { GLOBAL_MESSAGES, KIND, classify, safeApiMessage } from "./errorMessages.js";
+import { reportApiSuccess, reportApiUnreachable } from "./connectionState.js";
 
 const DEFAULT_TIMEOUT_MS = 15000;
 
@@ -7,24 +9,33 @@ function isJsonResponse(res) {
   return ct.includes("application/json");
 }
 
+// One session-expired event per outage: a dashboard firing five requests into an expired
+// session must not log out / toast five times. Re-armed by the next successful response.
+let sessionEventFired = false;
+
 export class ApiError extends Error {
   /**
+   * `message` is ALWAYS safe to show a person (see errorMessages.safeApiMessage). Technical
+   * detail never rides on it; `requestId` lets support find the matching server log line.
    * @param {string} message
-   * @param {{ status?: number, code?: string | null, details?: unknown }} [opts]
+   * @param {{ status?: number, code?: string | null, details?: unknown, requestId?: string | null, retryable?: boolean | null }} [opts]
    */
-  constructor(message, { status = 0, code = null, details = null } = {}) {
+  constructor(message, { status = 0, code = null, details = null, requestId = null, retryable = null } = {}) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
     this.details = details;
+    this.requestId = requestId;
+    this.retryable = retryable;
+    this.kind = classify({ status, code });
   }
 }
 
 const inflightGets = new Map();
 
 function abortError() {
-  return new ApiError("Request aborted.", { status: 0, code: "ABORTED" });
+  return new ApiError("Request cancelled.", { status: 0, code: "ABORTED" });
 }
 
 function sharedGet(key, makeRequest, userSignal) {
@@ -157,16 +168,38 @@ async function doFetch(
       },
     });
     let data = null;
+    let parseFailed = false;
     try {
       // Proxy 502s are JSON; static-host HTML stays null (tells 204 apart from wrong host).
       data = isJsonResponse(res) ? await res.json() : null;
     } catch {
       data = null;
+      parseFailed = true;
+    }
+    const requestId = data?.requestId || res.headers?.get?.("x-request-id") || null;
+    // A proxy/host answered instead of our API (no request id): that is "server unreachable",
+    // not an application error. Our own 5xx (with an id) still prove the server is reachable.
+    const fromProxy = !requestId && (res.status === 502 || res.status === 503 || res.status === 504);
+    if (fromProxy) reportApiUnreachable();
+    else {
+      reportApiSuccess();
+      if (res.ok) sessionEventFired = false;
+    }
+    if (res.ok) {
+      const ct = res.headers?.get?.("content-type") || "";
+      // 200 with HTML (SPA fallback on a wrong host) or a broken JSON body is not a success.
+      if (res.status !== 204 && (parseFailed || ct.includes("text/html"))) {
+        throw new ApiError(GLOBAL_MESSAGES[KIND.MALFORMED], { status: res.status, code: "MALFORMED_RESPONSE", requestId });
+      }
     }
     if (!res.ok) {
+      // Only a SESSION-loss 401 ends the session. Wrong password / invalid credentials are
+      // ordinary form errors and must not log the user out.
       if (
         res.status === 401 &&
         !skipAuthRedirect &&
+        classify({ status: 401, code: data?.code }) === KIND.SESSION &&
+        !sessionEventFired &&
         typeof window !== "undefined"
       ) {
         const p = window.location.pathname;
@@ -182,20 +215,24 @@ async function doFetch(
             "/check-email",
           ].includes(p)
         ) {
+          sessionEventFired = true;
           window.dispatchEvent(new CustomEvent("vitalis:unauthorized"));
         }
       }
+      // 502/503/504 = backend/proxy down: code 'UPSTREAM' (kind: unavailable).
+      const code =
+        data?.code ||
+        (res.status === 502 || res.status === 503 || res.status === 504 ? "UPSTREAM" : null);
       throw new ApiError(
-        data?.error || data?.message || `Request failed: ${res.status}`,
+        // Safe copy only: server text for 4xx the backend wrote for users, generic otherwise.
+        // Never "Request failed: 500" and never raw server/provider text on a 5xx.
+        safeApiMessage({ status: res.status, code, text: data?.error || data?.message }),
         {
           status: res.status,
-          // 502/503/504 = backend/proxy down: callers show "offline".
-          code:
-            data?.code ||
-            (res.status === 502 || res.status === 503 || res.status === 504
-              ? 'UPSTREAM'
-              : null),
+          code,
           details: data?.details || null,
+          requestId,
+          retryable: typeof data?.retryable === "boolean" ? data.retryable : null,
         },
       );
     }
@@ -203,7 +240,7 @@ async function doFetch(
   } catch (err) {
     if (err?.name === "AbortError") {
       if (timedOut) {
-        throw new ApiError("Request timed out. Please try again.", {
+        throw new ApiError(GLOBAL_MESSAGES[KIND.TIMEOUT], {
           status: 0,
           code: "TIMEOUT",
         });
@@ -211,13 +248,13 @@ async function doFetch(
       throw abortError();
     }
     // fetch() rejects with a bare TypeError when the network is unreachable.
-    // Give users a plain-language reason instead of "Failed to fetch".
+    // Give users a plain-language reason instead of "Failed to fetch". `navigator.onLine`
+    // is only a hint: when it says online we report "server unreachable", not "offline".
     if (err instanceof TypeError && !(err instanceof ApiError)) {
       const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+      if (!offline) reportApiUnreachable();
       throw new ApiError(
-        offline
-          ? "You're offline. Check your internet connection and try again."
-          : "Can't reach the VITALIS server right now. Please try again in a moment.",
+        GLOBAL_MESSAGES[offline ? KIND.OFFLINE : KIND.NETWORK],
         { status: 0, code: offline ? "OFFLINE" : "NETWORK" },
       );
     }

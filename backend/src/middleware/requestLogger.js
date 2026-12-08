@@ -1,18 +1,24 @@
-// Logs: METHOD path -> status (duration ms) | userId if authed
-// Enable with DEBUG=1 or NODE_ENV!=production (default on in dev)
-// Uses res 'finish' event (not res.end patch) so SSE/streams stay intact.
+// Access log: METHOD path -> status (duration ms) | userId if authed.
+// Uses the res 'finish' event (not a res.end patch) so SSE/streams stay intact.
+//   development: every request.
+//   production : only failures (>= 500) and slow requests, unless DEBUG is set — keeps hosting
+//                logs small while still surfacing what matters. Errors themselves are logged,
+//                with stack + requestId, by errorHandler.
+const logger = require('../utils/logger');
+
+const SLOW_MS = 3000;
+
 module.exports = function requestLogger(req, res, next) {
-  if (process.env.NODE_ENV === 'production' && !process.env.DEBUG) return next();
+  const prod = process.env.NODE_ENV === 'production' && !process.env.DEBUG;
   const start = Date.now();
   res.on('finish', () => {
-    // Skip SSE stream setup noise after initial 200 (still log the handshake once)
     const ms = Date.now() - start;
-    const user = req.user?.id ? ` uid=${req.user.id}` : '';
     const status = res.statusCode;
-    const tag = status >= 500 ? 'ERR' : status >= 400 ? 'WARN' : 'OK';
+    if (prod && status < 500 && ms < SLOW_MS) return;
     // Never log secrets: email-verify tokens and OTPs must not land in logs.
     const safeUrl = String(req.originalUrl || '').replace(/([?&](token|otp|resetToken)=)[^&]*/gi, '$1[REDACTED]');
-    console.log(`[http] ${tag} ${req.method} ${safeUrl} -> ${status} ${ms}ms${user}`);
+    const level = status >= 500 ? 'error' : status >= 400 || ms >= SLOW_MS ? 'warn' : 'info';
+    logger[level]('http', { method: req.method, url: safeUrl, status, ms, uid: req.user?.id, slow: ms >= SLOW_MS || undefined });
   });
   next();
 };

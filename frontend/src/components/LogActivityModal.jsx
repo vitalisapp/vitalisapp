@@ -3,6 +3,7 @@ import Modal from './ui/Modal.jsx';
 import Input from './ui/Input.jsx';
 import Button from './ui/Button.jsx';
 import { EMPTY_ACTIVITY_FORM, validateActivityForm } from '../lib/activityForm.js';
+import { userMessage } from '../lib/errorMessages.js';
 
 const LogActivityModal = ({ isOpen = undefined, onClose = undefined, onSave = undefined }) => {
   const [formData, setFormData] = useState(EMPTY_ACTIVITY_FORM);
@@ -31,7 +32,7 @@ const LogActivityModal = ({ isOpen = undefined, onClose = undefined, onSave = un
       setFormData(EMPTY_ACTIVITY_FORM);
       onClose();
     } catch (err) {
-      setError(err?.message || 'Could not save. Try again.');
+      setError(userMessage(err, 'Could not save. Try again.'));
     } finally {
       setSaving(false);
     }

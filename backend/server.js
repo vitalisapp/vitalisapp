@@ -68,14 +68,15 @@ server.listen(PORT, () => {
   }
 });
 
+// Fatal safety net. Dev keeps running so the bug is visible; prod exits (the host restarts it)
+// because state after an uncaught throw is undefined. Details go to the redacted logger.
+const logger = require("./src/utils/logger");
 process.on("unhandledRejection", (reason) => {
-  console.error("[unhandledRejection] Fix the promise above — dev continues so you can see it, prod exits.");
-  console.error(reason);
+  logger.fatal("unhandledRejection — fix the promise; dev continues, prod exits", { err: reason });
   if (process.env.NODE_ENV === "production") process.exit(1);
 });
 process.on("uncaughtException", (err) => {
-  console.error("[uncaughtException] Fix the throw above — dev continues so you can see it, prod exits.");
-  console.error(err);
+  logger.fatal("uncaughtException — fix the throw; dev continues, prod exits", { err });
   if (process.env.NODE_ENV === "production") process.exit(1);
 });
 

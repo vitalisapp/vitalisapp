@@ -1,6 +1,7 @@
 // Section 4 — personal coach week for the dashboard card.
 import { useCallback, useEffect, useState } from 'react';
 import { apiGet, apiPost } from '../../../../lib/apiClient.js';
+import { userMessage } from '../../../../lib/errorMessages.js';
 
 export function useCoachWeek(enabled = true) {
   const [data, setData] = useState(null);
@@ -15,7 +16,7 @@ export function useCoachWeek(enabled = true) {
       setData(await apiGet('/api/coach/week'));
       setError('');
     } catch (e) {
-      setError(e?.message || 'Could not load your coach.');
+      setError(userMessage(e, 'Could not load your coach.'));
     } finally {
       setLoading(false);
     }
@@ -30,7 +31,7 @@ export function useCoachWeek(enabled = true) {
       setError('');
       return true;
     } catch (e) {
-      setError(e?.message || 'Could not update your week.');
+      setError(userMessage(e, 'Could not update your week.'));
       return false;
     } finally {
       setBusy(false);

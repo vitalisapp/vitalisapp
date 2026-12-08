@@ -14,6 +14,7 @@ import { apiGet } from '../../../lib/apiClient.js';
 import { fmtNum, initials } from '../utils/format.js';
 import { fmtAgo } from '../utils/time.js';
 import { STATUS_META, StatusDot } from '../components/StatusDot.jsx';
+import { userMessage } from '../../../lib/errorMessages.js';
 
 // ── Section 10: user activity monitoring (GREEN / YELLOW / RED) ─────────────
 // The backend classifies every member (utils/activityStatus.js) and returns
@@ -221,7 +222,7 @@ export default function AdminMonitoring() {
           <StateBlock
             kind="error"
             title="Could not load the activity report"
-            note={error.message}
+            note={userMessage(error)}
             action={<button type="button" className="adm-btn is-sm is-primary" onClick={reload}><Icon name="refresh" /> Retry</button>}
           />
         )}

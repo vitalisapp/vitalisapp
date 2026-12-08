@@ -4,6 +4,7 @@ import { apiFetch, apiPost } from '../../../../lib/apiClient.js';
 import { qk } from '../../../../lib/queries.js';
 import { acquireSocket, releaseSocket, joinUserRoom } from '../../../../lib/socket.js';
 import { localTodayIso } from '../lib/dashboardFormat.js';
+import { KIND, isCancelled } from '../../../../lib/errorMessages.js';
 
 export const useDashboardData = (USER_ID) => {
   // Stale-while-revalidate without changing the fetch/socket logic below:
@@ -98,22 +99,16 @@ export const useDashboardData = (USER_ID) => {
 
       } catch (error) {
         if (controllers.size === 0) return; // unmounted
-        const isNetwork = error?.status === 0 || error?.code === 'TIMEOUT';
+        if (isCancelled(error)) return; // superseded/aborted: not a failure, show nothing
+        // One automatic retry for transient link failures. Safe: this is an idempotent GET.
+        const isNetwork = error?.kind === KIND.NETWORK || error?.kind === KIND.TIMEOUT;
         if (isNetwork && !isRetry) {
           await new Promise((r) => setTimeout(r, 1500));
           return fetchDashboardData(true);
         }
-        let hint = error;
-        if (isNetwork) {
-          try {
-            await trackFetch('/api/health', { skipAuthRedirect: true, timeoutMs: 5000 });
-            hint = new Error('Dashboard request timed out, but the server is up. It may be a slow query — try again.');
-          } catch {
-            hint = new Error("Backend unreachable. Start it with 'npm run dev' in backend/ and check VITE_API_URL.");
-          }
-          hint.cause = error;
-        }
-        setDashboardError(hint);
+        // `error` is an ApiError whose message is already safe; Dashboard renders it through
+        // the central layer (context "dashboard"). No server/dev instructions reach the UI.
+        setDashboardError(error);
         setLoaded(true);
         if (import.meta.env.DEV) {
           console.error('Fetch Error:', error);

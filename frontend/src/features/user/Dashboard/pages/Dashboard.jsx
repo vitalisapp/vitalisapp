@@ -1,3 +1,4 @@
+import SeasonalBanner from '../../../seasonal/SeasonalBanner.jsx';
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../../hooks/useAuth.jsx';
@@ -437,10 +438,12 @@ const Dashboard = () => {
 
       <main className="vdash-main">
         <div className="vd-container">
+          <SeasonalBanner />
           {dashboardError && (
             <div className="mb-4">
               <ErrorState
-                message={dashboardError.message || 'Could not load your dashboard.'}
+                error={dashboardError}
+                context="dashboard"
                 onRetry={refreshAll}
               />
             </div>

@@ -9,6 +9,7 @@ import {
   Badge, ConfirmDialog, Kpi, PageHero, Panel, StateBlock, TableSkeleton,
 } from '../components/AdminBits.jsx';
 import { fmtNum, fmtWhen } from '../utils/format.js';
+import { userMessage } from '../../../lib/errorMessages.js';
 
 /**
  * Access QR codes for designated groups (IT evaluators, panel, Day 1 testers).
@@ -104,7 +105,7 @@ function GroupForm({ initial = undefined, onClose = undefined, onSaved = undefin
         : await apiPost('/api/admin/access-groups', body);
       onSaved(data.record, editing);
     } catch (err) {
-      setError(err.message || 'Could not save this QR.');
+      setError(userMessage(err, 'Could not save this QR.'));
       setBusy(false);
     }
   };
@@ -191,7 +192,7 @@ function MembersModal({ group = undefined, onClose = undefined }) {
   return (
     <Modal isOpen onClose={onClose} title={`Joined via ${group.label}`} subtitle={`${fmtNum(group.signups)} account${group.signups === 1 ? '' : 's'}`} icon="group" size="xl">
       {loading && <TableSkeleton rows={4} />}
-      {error && <StateBlock kind="error" icon="error" title="Could not load members" note={error.message} />}
+      {error && <StateBlock kind="error" icon="error" title="Could not load members" note={userMessage(error)} />}
       {!loading && !error && rows.length === 0 && (
         <StateBlock icon="person_off" title="No sign-ups yet" note="Accounts created by scanning this QR will appear here." />
       )}
@@ -312,7 +313,7 @@ export default function AdminAccess() {
       show(group.isActive ? `${group.label} turned off` : `${group.label} turned on`);
       reload();
     } catch (err) {
-      show(err.message || 'Could not update this QR.', 'error');
+      show(userMessage(err, 'Could not update this QR.'), 'error');
     }
   };
 
@@ -325,7 +326,7 @@ export default function AdminAccess() {
       setDeleting(null);
       reload();
     } catch (err) {
-      setDeleteError(err.message || 'Could not delete this QR.');
+      setDeleteError(userMessage(err, 'Could not delete this QR.'));
     } finally {
       setDeleteBusy(false);
     }
@@ -367,12 +368,12 @@ export default function AdminAccess() {
       >
         {loading && <TableSkeleton rows={4} />}
         {error && (
-          <StateBlock kind="error" icon="error" title="Could not load QR codes" note={error.message}
+          <StateBlock kind="error" icon="error" title="Could not load QR codes" note={userMessage(error)}
             action={<button type="button" className="adm-btn is-sm" onClick={reload}>Try again</button>} />
         )}
         {notReady && (
           <StateBlock icon="database" title="Database update needed"
-            note="Run the database migration (npm run db:migrate in the backend) to enable access QR codes." />
+            note="Access QR codes are not available on this server yet. Please contact your administrator." />
         )}
         {!loading && !error && !notReady && records.length === 0 && (
           <StateBlock icon="qr_code_2" title="No QR codes yet"

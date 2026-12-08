@@ -5,6 +5,7 @@ import BottomNav from '../../../../components/BottomNav.jsx';
 import { useAuth } from '../../../../hooks/useAuth.jsx';
 import CommunityFeed from '../components/CommunityFeed.jsx';
 import MessengerPanel from '../../Social/components/MessengerPanel.jsx';
+import { ErrorBoundary } from '../../../../components/ErrorBoundary.jsx';
 import '../community-hub.css';
 
 const COMMUNITY_FEED_PATH = '/community';
@@ -56,16 +57,18 @@ const Community = () => {
         contentClassName="vhub-work"
         bottomNav={<BottomNav />}
       >
-        <MessengerPanel
-          headerSlot={(
-            <div className="vhub-bar">
-              <div className="min-w-0">
-                <span className="app-eyebrow">Community</span>
+        <ErrorBoundary level="section" resetKey={pathname}>
+          <MessengerPanel
+            headerSlot={(
+              <div className="vhub-bar">
+                <div className="min-w-0">
+                  <span className="app-eyebrow">Community</span>
+                </div>
+                <SectionTabs active="messages" />
               </div>
-              <SectionTabs active="messages" />
-            </div>
-          )}
-        />
+            )}
+          />
+        </ErrorBoundary>
       </AppShell>
     );
   }

@@ -35,6 +35,7 @@ import { useAICoach } from '../hooks/useAiCoach.js';
 import { usePoseEngine } from '../hooks/usePoseEngine.js';
 import EarlyExitDialog from '../components/EarlyExitDialog.jsx';
 import WorkoutChooser from '../components/WorkoutChooser.jsx';
+import { userMessage } from '../../../../lib/errorMessages.js';
 
 // ── Minimum reps required to count a session as complete ─────────────────────
 const MIN_REPS_DEFAULT = 5;
@@ -294,7 +295,7 @@ const CameraWorkout = () => {
         setChallengeResult({ loading: true });
         apiPost(`/api/progression/challenges/${encodeURIComponent(challenge.key)}/complete`, { workoutLogId: log.id })
           .then((r) => { setChallengeResult(r); refreshProgression(); })
-          .catch((err) => setChallengeResult({ error: err?.message || 'Could not check the challenge.' }));
+          .catch((err) => setChallengeResult({ error: userMessage(err, 'Could not check the challenge.') }));
       })
       .catch(err => {
         if (import.meta.env.DEV) console.warn('[endSession] background error:', err);

@@ -20,7 +20,7 @@ async function authenticate(req, res, next) {
   const token = req.cookies?.[COOKIE_NAME];
 
   if (!token) {
-    return res.status(401).json({ error: 'Unauthorized' });
+    return res.status(401).json({ success: false, error: 'Unauthorized', code: 'UNAUTHORIZED', requestId: req.id });
   }
 
   let decoded;
@@ -28,11 +28,11 @@ async function authenticate(req, res, next) {
     decoded = verifySession(jwt, token);
     if (!decoded?.id) {
       clearSessionCookie(req, res);
-      return res.status(401).json({ error: 'Invalid session' });
+      return res.status(401).json({ success: false, error: 'Invalid session', code: 'INVALID_SESSION', requestId: req.id });
     }
   } catch (err) {
     clearSessionCookie(req, res);
-    return res.status(401).json({ error: 'Invalid session' });
+    return res.status(401).json({ success: false, error: 'Invalid session', code: 'INVALID_SESSION', requestId: req.id });
   }
 
   // Enforces token_version (logout/password change revokes cookies) + soft-
@@ -45,7 +45,7 @@ async function authenticate(req, res, next) {
     );
     if (rows.length === 0) {
       clearSessionCookie(req, res);
-      return res.status(401).json({ error: 'Invalid session' });
+      return res.status(401).json({ success: false, error: 'Invalid session', code: 'INVALID_SESSION', requestId: req.id });
     }
     const u = rows[0];
     if (u.status === 'deactivated') {

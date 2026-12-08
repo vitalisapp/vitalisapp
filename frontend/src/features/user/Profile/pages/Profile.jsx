@@ -23,6 +23,7 @@ import WarningBadge from '../../../../components/WarningBadge.jsx';
 import { resolveAvatar, capitalizeName } from '../../../../lib/avatar.js';
 import { apiFetch } from '../../../../lib/apiClient.js';
 import { goalLabel, activityLabel, GOAL_TYPES } from '../../Onboarding/constants/goals.js';
+import { userMessage } from '../../../../lib/errorMessages.js';
 import '../profile.css';
 
 // Editors are opened on demand. Keeping them out of the initial Profile chunk
@@ -224,7 +225,7 @@ const BodyMetricsPanel = ({ USER_ID = undefined, initialWeight = undefined, init
         : 'Metrics saved — BMI updated', identityFailed ? 'error' : 'success');
       setEditing(false);
       onMetricsSaved?.();
-    } catch (e) { showToast?.(e.message || 'Save failed', 'error'); } finally { setIsSaving(false); }
+    } catch (e) { showToast?.(userMessage(e, 'Save failed'), 'error'); } finally { setIsSaving(false); }
   };
 
   const hasResult = bmi != null && tdee != null;

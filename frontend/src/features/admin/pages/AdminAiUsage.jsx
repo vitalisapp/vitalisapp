@@ -9,6 +9,7 @@ import {
 import AdminUsageChart from '../components/AdminUsageChart.jsx';
 import { buildUsageSeries } from '../utils/usage.js';
 import { fmtNum, fmtDay, initials } from '../utils/format.js';
+import { userMessage } from '../../../lib/errorMessages.js';
 
 const PAGE_SIZE = 10;
 const WINDOWS = [7, 14, 30, 90];
@@ -60,7 +61,7 @@ export default function AdminAiUsage() {
 
       {error && !loading && (
         <Panel>
-          <StateBlock kind="error" title="Could not load the AI ledger" note={error.message}
+          <StateBlock kind="error" title="Could not load the AI ledger" note={userMessage(error)}
             action={<button type="button" className="adm-btn is-sm is-primary" onClick={reload}><Icon name="refresh" /> Retry</button>} />
         </Panel>
       )}

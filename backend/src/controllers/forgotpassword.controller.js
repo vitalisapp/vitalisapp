@@ -37,7 +37,7 @@ async function postverifyOtp(req, res, next) {
       res.json({ success: true, resetToken });
     } catch (err) {
       if (err.isOperational) {
-        return res.status(err.status).json({ error: err.message });
+        return next(err);
       }
       console.error("VERIFY OTP ERROR:", err);
       next(err);
@@ -67,7 +67,7 @@ async function postresetPassword(req, res, next) {
       res.json({ success: true, message: "Password updated successfully." });
     } catch (err) {
       if (err.isOperational) {
-        return res.status(err.status).json({ error: err.message });
+        return next(err);
       }
       console.error("RESET PASSWORD ERROR:", err);
       next(err);

@@ -182,6 +182,7 @@ const MessengerPanel = ({ headerSlot = null }) => {
     isSending,
     loadingMsgs,
     handleSendMessage,
+    retryMessage,
     replyTo,
     setReplyTo,
   } = useMessages(userId, activeContact, socketRef);
@@ -440,7 +441,7 @@ const MessengerPanel = ({ headerSlot = null }) => {
               <p className="vmsg-section">{query ? 'Conversations' : presenceFilter === 'online' ? 'Online now' : 'All conversations'}</p>
 
               {contactsError && contacts.length === 0 && (
-                <div className="px-2 py-2"><ErrorState message={contactsError.message || 'Could not load contacts.'} onRetry={reloadContacts} /></div>
+                <div className="px-2 py-2"><ErrorState error={contactsError} context="messenger" onRetry={reloadContacts} /></div>
               )}
 
               {loadingContacts && contacts.length === 0 ? (
@@ -589,9 +590,14 @@ const MessengerPanel = ({ headerSlot = null }) => {
                             </div>
                           ))}
                           {last.failed ? (
-                            <span className="vmsg-time is-failed">
-                              <span className="material-symbols-outlined" aria-hidden="true">error</span>Failed to send
-                            </span>
+                            <button
+                              type="button"
+                              className="vmsg-time is-failed"
+                              style={{ background: 'none', border: 0, cursor: 'pointer', minHeight: 32 }}
+                              onClick={() => retryMessage(last._cid)}
+                            >
+                              <span className="material-symbols-outlined" aria-hidden="true">error</span>Your message could not be sent. Tap to retry.
+                            </button>
                           ) : last._temp ? (
                             <span className="vmsg-time">Sending…</span>
                           ) : (

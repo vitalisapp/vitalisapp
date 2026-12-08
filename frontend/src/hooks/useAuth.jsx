@@ -3,6 +3,8 @@ import { apiFetch, ApiError, cancelInflightRequests } from '../lib/apiClient.js'
 import { safeGet, safeGetJSON, safeSet, safeSetJSON, safeRemove } from '../lib/storage.js';
 import { disconnectSocket } from '../lib/socket.js';
 import { queryClient } from '../lib/queryClient.js';
+import { useToastStore } from '../stores/toastStore.js';
+import { GLOBAL_MESSAGES, KIND } from '../lib/errorMessages.js';
 
 // Wipes cached user + query caches so the next account on a shared device
 // never sees the previous user's data.
@@ -145,6 +147,12 @@ export const AuthProvider = ({ children = undefined }) => {
     }
     // Central 401 → logout so every apiClient call converges on one path
     const onUnauthorized = () => {
+      // Only announce when someone WAS signed in (a stray event on a signed-out screen is
+      // noise). Identical toasts merge in toastStore, so racing requests show it once; the
+      // route guard remembers the current page so sign-in returns the user to it.
+      if (safeGetJSON('vitalis_user', null)) {
+        useToastStore.getState().addToast(GLOBAL_MESSAGES[KIND.SESSION], 'info', 6000);
+      }
       setUser(null);
       setSessionValid(false);
       purgeClientSession();

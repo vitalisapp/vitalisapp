@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import SeasonalLogo from '../../../../seasonal/SeasonalLogo.jsx';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLogin } from '../hooks/useLogin.js';
 import { GOOGLE_CLIENT_ID } from '../../../../../app/config/env.js';
@@ -163,7 +164,7 @@ const Login = () => {
 
             {/* Logo */}
             <div className="v-card-logo flex items-center gap-3 mb-9">
-              <img src="/pwa-192x192.png" alt="Vitalis logo" className="w-9 h-9 rounded-lg" />
+              <SeasonalLogo alt="Vitalis logo" className="w-9 h-9 rounded-lg" />
               <span className="font-['Bebas_Neue'] text-[22px] tracking-[0.12em]">VITALIS</span>
             </div>
 
@@ -274,7 +275,7 @@ const Login = () => {
                 type="button"
                 onClick={() => loginWithGoogle()}
                 disabled={loading || !googleEnabled}
-                title={!googleEnabled ? 'Google login disabled — set VITE_GOOGLE_CLIENT_ID in frontend/.env and restart' : 'Sign in with Google'}
+                title={!googleEnabled ? 'Google sign-in is unavailable right now' : 'Sign in with Google'}
                 className="v-card-google w-full bg-white/5 border border-white/10 rounded-xl text-[11px] font-semibold tracking-widest uppercase p-3.5 flex items-center justify-center gap-2.5 hover:bg-white/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24">

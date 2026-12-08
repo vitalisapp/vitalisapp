@@ -7,6 +7,7 @@ import { useAuth } from '../../../../hooks/useAuth.jsx';
 import { apiGet, apiPost, apiDelete } from '../../../../lib/apiClient.js';
 import { resolveAvatar } from '../../../../lib/avatar.js';
 import { useToastStore } from '../../../../stores/toastStore.js';
+import { userMessage } from '../../../../lib/errorMessages.js';
 import '../community-feed.css';
 
 const TAGS = ['General', 'Training', 'Nutrition', 'Recovery'];
@@ -194,7 +195,7 @@ const CommunityFeed = ({ header = null }) => {
       setPosts(list);
       setTotal(Number(data.total) || list.length);
     } catch (err) {
-      setPageError(err.message || 'Could not load the community feed.');
+      setPageError(userMessage(err, 'Could not load the community feed.'));
     } finally {
       setPageLoading(false);
     }
@@ -219,7 +220,7 @@ const CommunityFeed = ({ header = null }) => {
       });
       if (data.total != null) setTotal(Number(data.total));
     } catch (err) {
-      addToast(err.message || 'Could not load more posts.', 'error');
+      addToast(userMessage(err, 'Could not load more posts.'), 'error');
     } finally {
       setLoadingMore(false);
     }
@@ -239,7 +240,7 @@ const CommunityFeed = ({ header = null }) => {
       setScope((s) => (s === 'liked' ? 'all' : s));
       addToast('Posted to the community feed.', 'success');
     } catch (err) {
-      addToast(err.message || 'Could not publish your post.', 'error');
+      addToast(userMessage(err, 'Could not publish your post.'), 'error');
     } finally {
       setPublishing(false);
     }
@@ -257,7 +258,7 @@ const CommunityFeed = ({ header = null }) => {
         setPosts((ps) => ps.map((p) => (p.id === post.id ? { ...p, liked_by_me: true, likes: data.likes } : p)));
       }
     } catch (err) {
-      addToast(err.message || 'Could not update like.', 'error');
+      addToast(userMessage(err, 'Could not update like.'), 'error');
     } finally {
       setLiking((m) => ({ ...m, [post.id]: false }));
     }
@@ -272,7 +273,7 @@ const CommunityFeed = ({ header = null }) => {
         const data = await apiGet(`/api/community/${post.id}/comments?limit=30`);
         setCommentsCache((m) => ({ ...m, [post.id]: data.comments || [] }));
       } catch (err) {
-        addToast(err.message || 'Could not load comments.', 'error');
+        addToast(userMessage(err, 'Could not load comments.'), 'error');
       } finally {
         setLoadingComments((m) => ({ ...m, [post.id]: false }));
       }
@@ -289,7 +290,7 @@ const CommunityFeed = ({ header = null }) => {
       setPosts((ps) => ps.map((p) => (p.id === post.id ? { ...p, comments: Number(p.comments) + 1 } : p)));
       setCommentDrafts((m) => ({ ...m, [post.id]: '' }));
     } catch (err) {
-      addToast(err.message || 'Could not add comment.', 'error');
+      addToast(userMessage(err, 'Could not add comment.'), 'error');
     } finally {
       setSubmittingComment((m) => ({ ...m, [post.id]: false }));
     }
@@ -306,7 +307,7 @@ const CommunityFeed = ({ header = null }) => {
       addToast('Post deleted.', 'success');
       setPendingDelete(null);
     } catch (err) {
-      addToast(err.message || 'Could not delete post.', 'error');
+      addToast(userMessage(err, 'Could not delete post.'), 'error');
     } finally {
       setDeletingPost((m) => ({ ...m, [post.id]: false }));
     }

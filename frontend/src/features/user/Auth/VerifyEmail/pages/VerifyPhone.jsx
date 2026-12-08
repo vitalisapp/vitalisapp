@@ -8,6 +8,7 @@ import { isValidPhMobile, livePhoneError, PHONE_INVALID_MSG, PHONE_RETRY_CODES }
 import VerificationLayout from '../components/VerificationLayout.jsx';
 import NetworkNotice from '../components/NetworkNotice.jsx';
 import OtpInput from '../../../Profile/components/OtpInput.jsx';
+import { userMessage } from '../../../../../lib/errorMessages.js';
 import '../../../Profile/password-ui.css';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -74,7 +75,7 @@ const VerifyPhone = () => {
       if (data.mocked && !import.meta.env.PROD) setMockMode(true);
       setSuccess(`A new 6-digit code was sent to ${data.phoneMasked || 'your phone'}.`);
     } catch (err) {
-      setError(err.message || 'We could not send a code right now. Try again.');
+      setError(userMessage(err, 'We could not send a code right now. Try again.'));
       if (err?.details?.retryAfter) setCooldown(Number(err.details.retryAfter) || 0);
       // Bad format, number in use, or a network our sender can't reach:
       // open the number form so the user can switch to a Globe/TM/DITO SIM.
@@ -110,7 +111,7 @@ const VerifyPhone = () => {
       }
       setSuccess(data.message || 'Phone verified. Sign in to continue.');
     } catch (err) {
-      setError(err.message || 'That code could not be verified.');
+      setError(userMessage(err, 'That code could not be verified.'));
       if (err?.code === 'OTP_EXPIRED' || err?.code === 'OTP_LOCKED') setCode('');
     } finally {
       setBusy(false);

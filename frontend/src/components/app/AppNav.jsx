@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import SeasonalLogo from '../../features/seasonal/SeasonalLogo.jsx';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Icon from '../Icon.jsx';
 import { NAV_ITEMS, SIDEBAR_BOTTOM_NAV } from '../../constants/nav.js';
@@ -147,7 +148,7 @@ export function AppMobileTitle({ title = undefined }) {
   const label = title ?? getPageTitle(pathname);
   return (
     <div className="app-mobile-title">
-      <img src="/pwa-192x192.png" alt="" className="app-mobile-logo" />
+      <SeasonalLogo className="app-mobile-logo" />
       <span className="app-mobile-title-text">{label}</span>
     </div>
   );

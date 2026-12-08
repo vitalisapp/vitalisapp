@@ -385,7 +385,7 @@ const Landing = () => {
       : systemStatus === "checking"
         ? "Checking status…"
         : systemStatus === "offline"
-          ? "Backend unreachable"
+          ? "Service temporarily unavailable"
           : "Degraded — try again soon";
 
   const statusClass =

@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { apiGet, apiPost, apiPatch, apiDelete } from '../../../../lib/apiClient.js';
 import { qk } from '../../../../lib/queries.js';
 import { localTodayIso } from '../../Dashboard/lib/dashboardFormat.js';
+import { userMessage, getUserFriendlyError } from '../../../../lib/errorMessages.js';
 
 const formatTime = (seconds) => {
   const s = parseInt(seconds) || 0;
@@ -30,7 +31,7 @@ export const useActivityApi = ({ userId, activeTab, showToast, setRunAnalysis, o
       const d = await apiGet(`/api/activity/${userId}`);
       setHistory(Array.isArray(d) ? d : []);
     } catch (err) {
-      setHistoryError(err.message);
+      setHistoryError(userMessage(err));
     } finally {
       if (!silent) setHistoryLoading(false);
     }
@@ -46,7 +47,7 @@ export const useActivityApi = ({ userId, activeTab, showToast, setRunAnalysis, o
       const d = await apiGet(`/api/activity/stats/${userId}`);
       setStats(d?.stats ?? d ?? null);
     } catch (err) {
-      setStatsError(err.message);
+      setStatsError(userMessage(err));
     } finally {
       if (!silent) setStatsLoading(false);
     }
@@ -93,7 +94,10 @@ export const useActivityApi = ({ userId, activeTab, showToast, setRunAnalysis, o
       onSaveSuccess?.(data.id);
 
     } catch (err) {
-      showToast(`⚠ Save failed — ${err.message}`, 'error');
+      // The finished run (metrics + GPS path refs) is untouched on failure: the user stays on
+      // the summary with Save available, so nothing recorded is lost and they can retry.
+      const msg = getUserFriendlyError(err, { context: 'jogging' });
+      if (msg) showToast(`⚠ ${msg}`, 'error');
     } finally {
       setIsSaving(false);
     }
@@ -108,7 +112,8 @@ export const useActivityApi = ({ userId, activeTab, showToast, setRunAnalysis, o
       fetchStats(true);
       qc.invalidateQueries({ queryKey: qk.dashboard(userId) });
     } catch (err) {
-      showToast(`⚠ Delete failed — ${err.message}`, 'error');
+      const msg = getUserFriendlyError(err, { fallback: 'Unable to delete this activity. Please try again.' });
+      if (msg) showToast(`⚠ ${msg}`, 'error');
     }
   };
 
@@ -140,12 +145,8 @@ export const useActivityApi = ({ userId, activeTab, showToast, setRunAnalysis, o
         : a)));
     } catch (err) {
       if (prev) setHistory(prev);
-      showToast(
-        err?.status >= 500
-          ? '⚠ Kudos unavailable — run `npm run db:migrate` in backend/ and reload.'
-          : `⚠ Kudos failed — ${err.message}`,
-        'error',
-      );
+      const msg = getUserFriendlyError(err, { fallback: 'Could not update kudos. Please try again.' });
+      if (msg) showToast(`⚠ ${msg}`, 'error');
     }
   }, [showToast]);
 

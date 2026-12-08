@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { apiPost } from '../../../../lib/apiClient.js';
 import { checkPassword } from '../../../../lib/passwordPolicy.js';
+import { userMessage } from '../../../../lib/errorMessages.js';
 
 // Forgot-password logic hook — REUSES the same email-OTP reset endpoints and
 // rules as the auth ForgotPassword page (Auth/ForgotPassword):
@@ -41,7 +42,7 @@ export const useForgotPassword = ({ initialEmail = '' } = {}) => {
       setResendTimer(60);
       return true;
     } catch (err) {
-      setError(err.message);
+      setError(userMessage(err));
       return false;
     } finally {
       setLoading(false);
@@ -64,7 +65,7 @@ export const useForgotPassword = ({ initialEmail = '' } = {}) => {
       setStep(2);
       return true;
     } catch (err) {
-      setError(err.message);
+      setError(userMessage(err));
       return false;
     } finally {
       setLoading(false);
@@ -80,7 +81,7 @@ export const useForgotPassword = ({ initialEmail = '' } = {}) => {
       setResendTimer(60);
       return true;
     } catch (err) {
-      setError(err.message);
+      setError(userMessage(err));
       return false;
     } finally {
       setLoading(false);
@@ -103,7 +104,7 @@ export const useForgotPassword = ({ initialEmail = '' } = {}) => {
       setStep(3);
       return true;
     } catch (err) {
-      setError(err.message);
+      setError(userMessage(err));
       return false;
     } finally {
       setLoading(false);

@@ -6,6 +6,9 @@ const helmet = require("helmet").default;
 const { rateLimit } = require("express-rate-limit");
 const { corsOptions, isAllowed } = require("./config/cors");
 const errorHandler = require("./middleware/errorHandler");
+const { notFoundHandler } = errorHandler;
+const requestContext = require("./middleware/requestContext");
+const { rateLimitHandler } = require("./middleware/rateLimits");
 const requestLogger = require("./middleware/requestLogger");
 const mountRoutes = require("./routes");
 const { UPLOAD_ROOT } = require("./utils/upload");
@@ -21,6 +24,8 @@ function createApp(io) {
   const app = express();
 
   app.set("trust proxy", 1);
+  // First: every later middleware, log line and error response shares one request id.
+  app.use(requestContext);
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: "same-origin" },
@@ -53,7 +58,7 @@ function createApp(io) {
       const origin = req.headers.origin;
       if (!origin) return next();
       if (isAllowed(origin)) return next();
-      return res.status(403).json({ error: 'Forbidden origin', code: 'CSRF_BLOCKED' });
+      return res.status(403).json({ success: false, error: 'Forbidden origin', code: 'CSRF_BLOCKED', requestId: req.id });
     } catch {
       return next();
     }
@@ -99,7 +104,7 @@ function createApp(io) {
       limit: GLOBAL_RATE_LIMIT,
       standardHeaders: "draft-7",
       legacyHeaders: false,
-      message: { error: "Too many requests, please slow down." },
+      handler: rateLimitHandler("Too many requests, please slow down."),
       skip: (req) =>
         req.path === "/api/auth/me" ||
         req.path === "/api/health" ||
@@ -145,14 +150,12 @@ function createApp(io) {
   mountRoutes(app);
 
   // 404 for unknown /api
-  app.use("/api", (req, res) =>
-    res.status(404).json({ error: "Not found", path: req.originalUrl }),
-  );
+  app.use("/api", notFoundHandler);
 
   app.use(errorHandler);
 
   return app;
 }
 
+createApp.createApp = createApp;
 module.exports = createApp;
-module.exports.createApp = createApp;

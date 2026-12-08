@@ -4,6 +4,7 @@ import { apiGet } from '../../../../../lib/apiClient.js';
 import { useAuth } from '../../../../../hooks/useAuth.jsx';
 import VerificationLayout from '../components/VerificationLayout.jsx';
 import { postVerifyRoute } from '../utils/postVerifyRoute.js';
+import { userMessage } from '../../../../../lib/errorMessages.js';
 
 const VerifyEmail = () => {
   const navigate = useNavigate();
@@ -45,7 +46,7 @@ const VerifyEmail = () => {
           token, attempt, state: 'failed', code: err.code || '',
           error: err.code === 'TIMEOUT'
             ? 'The server is taking too long to respond. Please try again.'
-            : err.message || 'Could not reach the server. Please try again.',
+            : userMessage(err, 'Could not reach the server. Please try again.'),
         });
       }
     })();

@@ -6,6 +6,7 @@ import Icon from '../../../../components/Icon.jsx';
 import PasswordField from './PasswordField.jsx';
 import PasswordStrength from './PasswordStrength.jsx';
 import { checkPassword, MIN_LENGTH } from '../../../../lib/passwordPolicy.js';
+import { userMessage } from '../../../../lib/errorMessages.js';
 import '../password-ui.css';
 
 /**
@@ -95,7 +96,7 @@ export default function ChangePasswordModal({ onClose = undefined, onSuccess = u
       onSuccess?.();
       onClose?.();
     } catch (error) {
-      const message = error?.message || 'Could not update your password. Please try again.';
+      const message = userMessage(error, 'Could not update your password. Please try again.');
 
       // A wrong current password is a credential check, not an expired session.
       if (error?.status === 401 && /current password/i.test(message)) {

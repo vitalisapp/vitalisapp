@@ -1,6 +1,7 @@
 import React, { createContext, useState, useEffect, useCallback, useRef } from 'react';
 import { flushSync } from 'react-dom';
-import { apiGet, apiFetch } from '../lib/apiClient.js';
+import { apiFetch } from '../lib/apiClient.js';
+import { fetchSettingsShared } from '../lib/settingsFetch.js';
 import { safeGet, safeSet } from '../lib/storage.js';
 import { useAuth } from '../hooks/useAuth.jsx';
 
@@ -24,7 +25,7 @@ if (typeof window !== 'undefined') {
 
 const fetchServerTheme = async () => {
   try {
-    const data = await apiGet('/api/settings', { skipAuthRedirect: true });
+    const data = await fetchSettingsShared();
     serverSessionKnownGood = true;
     const t = data?.settings?.theme;
     return t === 'light' || t === 'dark' || t === 'system' ? t : null;

@@ -3,6 +3,7 @@ import {
   disablePush, enablePush, getCurrentSubscription, getPermission, getPushConfig,
   isPushSupported, needsHomeScreenInstall,
 } from '../lib/pushNotifications.js';
+import { userMessage } from '../lib/errorMessages.js';
 
 /**
  * State + actions for this device's push subscription. Reconciles three sources of
@@ -38,7 +39,7 @@ export function usePushSubscription() {
     try {
       await fn();
     } catch (e) {
-      setError(e?.message || 'Something went wrong. Please try again.');
+      setError(userMessage(e, 'Something went wrong. Please try again.'));
     } finally {
       await refresh();
       setBusy(false);

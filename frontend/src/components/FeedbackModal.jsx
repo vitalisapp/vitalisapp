@@ -3,6 +3,7 @@ import Modal from './ui/Modal.jsx';
 import Input from './ui/Input.jsx';
 import Button from './ui/Button.jsx';
 import { apiPost } from '../lib/apiClient.js';
+import { userMessage } from '../lib/errorMessages.js';
 
 export default function FeedbackModal({ onClose = undefined }) {
   // Callers mount this conditionally; close locally first so the Modal exit
@@ -42,7 +43,7 @@ export default function FeedbackModal({ onClose = undefined }) {
       await apiPost('/api/feedback', { name: form.name.trim(), email: form.email.trim(), message: form.message.trim().slice(0, MAX_MSG) }, { skipAuthRedirect: true });
       setSubmitted(true);
     } catch (err) {
-      setError(err.message);
+      setError(userMessage(err));
     } finally {
       setLoading(false);
     }

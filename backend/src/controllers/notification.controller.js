@@ -130,7 +130,8 @@ async function putIdRead(req, res, next) {
     const updated = await notificationService.markRead(id, req.user.id);
     if (!updated) return res.status(404).json({ error: 'Notification not found' });
     broadcastEvent(String(req.user.id), 'read-sync', { id });
-    res.json({ success: true });
+    // Authoritative unread total so every open view can reconcile instead of guessing a decrement.
+    res.json({ success: true, count: await notificationService.unreadCount(req.user.id) });
   } catch (err) { next(err); }
 }
 
@@ -141,7 +142,7 @@ async function putreadAllUserId(req, res, next) {
     if (userId !== req.user.id) return res.status(403).json({ error: 'Forbidden' });
     await notificationService.markAllRead(userId);
     broadcastEvent(String(userId), 'read-sync', { all: true });
-    res.json({ success: true });
+    res.json({ success: true, count: await notificationService.unreadCount(userId) });
   } catch (err) { next(err); }
 }
 
@@ -185,6 +186,7 @@ async function notifyUser(userId, { message, type = 'info', category = 'SYSTEM',
     // uses id to dedupe the alert sound across tabs and source to stay silent
     // for self-logged confirmations ('task').
     const payload = { id, message: text, type, category: cat, source: source || null };
+    if (created.created_at instanceof Date) payload.created_at = created.created_at.toISOString();
     if (extra.title) payload.title = extra.title;
     if (extra.url) payload.url = extra.url;
     if (extra.priority) payload.priority = extra.priority;
@@ -202,7 +204,4 @@ async function notifyUser(userId, { message, type = 'info', category = 'SYSTEM',
   }
 }
 
-module.exports = { stream, getUserId, post, putIdRead, putreadAllUserId, notifyUser };
-module.exports.clients = clients;
-module.exports.broadcast = broadcast;
-module.exports.broadcastEvent = broadcastEvent;
+module.exports = { stream, getUserId, post, putIdRead, putreadAllUserId, notifyUser, clients, broadcast, broadcastEvent };

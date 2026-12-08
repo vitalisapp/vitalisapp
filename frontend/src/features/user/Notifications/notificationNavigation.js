@@ -91,6 +91,11 @@ const CATEGORY_DESTINATIONS = {
   SOCIAL: '/community/messages',
 };
 
+/** Community/Messenger live only in the member app; admins are bounced from them. */
+function isMemberOnlySocialPath(to) {
+  return typeof to === 'string' && (to === '/community' || to.startsWith('/community/'));
+}
+
 /**
  * Sender name of a message notification ("Alex: see you at 6" -> "Alex"), for older rows that
  * were saved before notifications carried the sender's id. Only a hint: Messenger matches it
@@ -107,10 +112,12 @@ export function senderNameOf(n) {
  * Resolve the destination of a notification.
  * Order: source rule → validated stored url → category fallback → none.
  * @param {{ source?: string|null, category?: string, url?: string|null, related_type?: string|null, related_id?: number|null }} n
+ * @param {{ admin?: boolean }} [opts] admin: the console has no Messenger/Community, so social
+ *   destinations resolve to none (the notification is just read in place) instead of bouncing the admin.
  * @returns {{ to: string|null, actionable: boolean, senderName?: string }} senderName is set only for
  *   message notifications without a sender id (legacy rows), to pick the chat dynamically.
  */
-export function resolveNotificationDestination(n) {
+export function resolveNotificationDestination(n, { admin = false } = {}) {
   if (!n || typeof n !== 'object') return { to: null, actionable: false };
   const source = String(n.source || '').toLowerCase();
   const rule = Object.prototype.hasOwnProperty.call(SOURCE_RULES, source) ? SOURCE_RULES[source] : null;
@@ -118,6 +125,7 @@ export function resolveNotificationDestination(n) {
     || sanitizeAppUrl(n.url)
     || CATEGORY_DESTINATIONS[String(n.category || '').toUpperCase()]
     || null;
+  if (admin && isMemberOnlySocialPath(to)) return { to: null, actionable: false };
   const legacyMessage = source === 'message' && !(n.related_type === 'user' && positiveId(n.related_id));
   const senderName = legacyMessage && to && !to.includes('?with=') ? senderNameOf(n) : null;
   return { to, actionable: Boolean(to), ...(senderName ? { senderName } : {}) };

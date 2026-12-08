@@ -37,6 +37,8 @@
     "db:create": "node src/db/create-migration.js",
     "db:sql": "node scripts/build-database-sql.js",
     "verify:share": "node scripts/verify-activity-share.js",
+    "verify:seasonal": "node scripts/verify-seasonal-settings.js",
+    "verify:notifications": "node scripts/verify-notification-paging.js",
     "foods:images": "node scripts/fillFoodImages.js",
     "push:keys": "node scripts/generate-vapid-keys.js",
     "eval:filipino": "node scripts/eval-filipino-scans.js",

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import SeasonalLogo from '../../../../seasonal/SeasonalLogo.jsx';
 import { Link, useNavigate } from 'react-router-dom';
 import { useRegister } from '../hooks/useRegister.js';
 import { useAccessInvite } from '../hooks/useAccessInvite.js';
@@ -127,7 +128,7 @@ const Register = () => {
 
             {/* Logo */}
             <div className="flex items-center gap-2.5 mb-7">
-              <img src="/pwa-192x192.png" alt="Vitalis logo" className="w-[34px] h-[34px] rounded-lg" />
+              <SeasonalLogo alt="Vitalis logo" className="w-[34px] h-[34px] rounded-lg" />
               <span className="font-['Bebas_Neue',sans-serif] text-[21px] tracking-[0.12em]">VITALIS</span>
             </div>
 
@@ -363,7 +364,7 @@ const Register = () => {
               type="button"
               onClick={() => signupWithGoogle()}
               disabled={loading || !googleEnabled}
-              title={!googleEnabled ? 'Google sign-up disabled — set VITE_GOOGLE_CLIENT_ID in frontend/.env and restart' : 'Sign up with Google'}
+              title={!googleEnabled ? 'Google sign-up is unavailable right now' : 'Sign up with Google'}
               className="w-full bg-white/5 border border-white/10 rounded-xl text-[11px] font-semibold tracking-widest uppercase p-3.5 flex items-center justify-center gap-2.5 hover:bg-white/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-3"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">

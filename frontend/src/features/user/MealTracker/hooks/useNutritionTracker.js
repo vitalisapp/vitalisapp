@@ -4,6 +4,7 @@ import { apiFetch } from '../../../../lib/apiClient.js';
 import { qk, queryFns, swr } from '../../../../lib/queries.js';
 import { useToastStore } from '../../../../stores/toastStore.js';
 import { scalePortion } from '../../../../lib/nutrition.js';
+import { userMessage, getUserFriendlyError } from '../../../../lib/errorMessages.js';
 
 async function compressImageToBase64(dataUrl) {
   return new Promise((resolve, reject) => {
@@ -274,14 +275,20 @@ export function useNutritionTracker(USER_ID) {
         code === 'AI_ANALYZE_FAILED' ||
         code === 'TIMEOUT' ||
         code === 'UPSTREAM';
+      // Context copy: a busy/unavailable analysis service says so ("currently busy"), a failure
+      // that isn't the service's fault says "couldn't analyze your image"; photo-quality verdicts
+      // (IMAGE_UNSUITABLE) keep their specific server text. The picked photo stays in
+      // lastScanRef, so "Try again" never asks the user to re-take it.
+      const message = getUserFriendlyError(err, { context: 'scan' });
+      if (!message) return; // cancelled: nothing to report
       setScanError({
         code,
-        message: err?.message || 'The AI scan could not complete. Please try again.',
+        message,
         retryable: retryable || code === 'ANALYSIS_UNRELIABLE',
         // Severe photo-quality verdict: the user may still send it ("Use anyway").
         canForce: code === 'IMAGE_UNSUITABLE',
       });
-      if (code !== 'IMAGE_UNSUITABLE') showToast("❌ " + (err?.message || 'Scan failed'));
+      if (code !== 'IMAGE_UNSUITABLE') showToast("❌ " + message);
     } finally {
       setIsAnalyzing(false);
     }
@@ -440,7 +447,7 @@ export function useNutritionTracker(USER_ID) {
       if (saved === 0) throw lastErr || new Error('Failed to save. Try again.');
       const sum = (k) => selected.slice(0, saved).reduce((a, it) => a + (Number(it[k]) || 0), 0);
       const names = selected.slice(0, saved).map(it => it.food_name).join(' + ');
-      showToast(saved < selected.length ? `✓ ${saved}/${selected.length} saved (${(lastErr?.message || 'one failed')}). Retry the rest.` : `✓ ${selected.length} item${selected.length > 1 ? 's' : ''} saved!`);
+      showToast(saved < selected.length ? `✓ ${saved}/${selected.length} saved (${(userMessage(lastErr, 'one failed'))}). Retry the rest.` : `✓ ${selected.length} item${selected.length > 1 ? 's' : ''} saved!`);
       setResult(null);
       setLastLoggedMeal({
         food_name: names,
@@ -456,7 +463,7 @@ export function useNutritionTracker(USER_ID) {
       await loadHistory();
       setSummarySeed((s) => s + 1);
     } catch (err) {
-      showToast("❌ " + err.message);
+      { const m = getUserFriendlyError(err, { context: 'food' }); if (m) showToast("❌ " + m); }
     } finally {
       setIsLogging(false);
     }
@@ -477,7 +484,7 @@ export function useNutritionTracker(USER_ID) {
       setSummarySeed((s) => s + 1);
       return true;
     } catch (err) {
-      showToast("❌ " + err.message);
+      { const m = getUserFriendlyError(err, { context: 'food' }); if (m) showToast("❌ " + m); }
       return false;
     } finally {
       setIsLogging(false);
@@ -498,7 +505,7 @@ export function useNutritionTracker(USER_ID) {
       setSummarySeed((s) => s + 1);
       showToast("🗑️ Meal deleted");
     } catch (err) {
-      showToast("❌ " + err.message);
+      { const m = getUserFriendlyError(err, { fallback: 'Your meal could not be deleted. Please try again.' }); if (m) showToast("❌ " + m); }
     }
   };
 

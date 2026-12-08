@@ -7,6 +7,7 @@ import Icon from '../../../../components/Icon.jsx';
 import Button from '../../../../components/ui/Button.jsx';
 import ErrorState from '../../../../components/feedback/ErrorState.jsx';
 import { apiGet, apiPost, apiFetch } from '../../../../lib/apiClient.js';
+import { userMessage } from '../../../../lib/errorMessages.js';
 
 const FIELDS = [
   { key: 'weight_kg',    label: 'Weight',     unit: 'kg', min: 20,  max: 500, step: '0.1' },
@@ -61,7 +62,7 @@ export default function BodyMeasurementsPanel({ userId = undefined }) {
       const data = await apiGet('/api/progress/measurements');
       setRows(Array.isArray(data?.measurements) ? data.measurements : []);
     } catch (err) {
-      setError(err.message);
+      setError(userMessage(err));
     }
   };
 
@@ -99,7 +100,7 @@ export default function BodyMeasurementsPanel({ userId = undefined }) {
       setForm(EMPTY);
       await load();
     } catch (err) {
-      setFormErr(err.message);
+      setFormErr(userMessage(err));
     } finally {
       setSaving(false);
     }
@@ -110,7 +111,7 @@ export default function BodyMeasurementsPanel({ userId = undefined }) {
       await apiFetch(`/api/progress/measurements/${id}`, { method: 'DELETE' });
       await load();
     } catch (err) {
-      setError(err.message);
+      setError(userMessage(err));
     }
   };
 

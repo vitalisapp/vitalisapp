@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { apiGet, apiPost } from '../../../../lib/apiClient.js';
 import { useToastStore } from '../../../../stores/toastStore.js';
+import { userMessage } from '../../../../lib/errorMessages.js';
 
 /**
  * Contacts, user search and the Facebook-style friend-request flow.
@@ -91,7 +92,7 @@ export const useContacts = (userId) => {
       setSearchResults((prev) => prev.map((u) => (
         u.id === friendUser.id ? { ...u, outgoing_status: null } : u
       )));
-      useToastStore.getState().addToast(err.message || 'Could not send friend request.', 'error');
+      useToastStore.getState().addToast(userMessage(err, 'Could not send friend request.'), 'error');
     }
   };
 
@@ -102,7 +103,7 @@ export const useContacts = (userId) => {
       await reloadContacts();
       useToastStore.getState().addToast('Friend request accepted.', 'success');
     } catch (err) {
-      useToastStore.getState().addToast(err.message || 'Could not accept request.', 'error');
+      useToastStore.getState().addToast(userMessage(err, 'Could not accept request.'), 'error');
     }
   };
 
@@ -111,7 +112,7 @@ export const useContacts = (userId) => {
       await apiPost('/api/friends/decline', { requesterId });
       setRequests((prev) => prev.filter((r) => r.id !== requesterId));
     } catch (err) {
-      useToastStore.getState().addToast(err.message || 'Could not decline request.', 'error');
+      useToastStore.getState().addToast(userMessage(err, 'Could not decline request.'), 'error');
     }
   };
 

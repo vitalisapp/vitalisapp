@@ -33,11 +33,21 @@ const preferencesSchema = z
   .partial()
   .refine((v) => Object.keys(v).length > 0, { message: 'Nothing to update.' });
 
-const historyQuerySchema = z.object({
-  limit: intInRange('limit', 1, 50).optional().default(20),
-  before: positiveInt('before').optional(),
-  filter: oneOf(['all', 'unread'], 'filter').optional().default('all'),
-  category: z.string().trim().toUpperCase().pipe(z.enum(CATEGORIES)).optional(),
-});
+// GET /api/notifications/history
+//   scope=recent        header modal: Today + Yesterday, max 10, no paging
+//   (default)           full history, `limit` per page (default 20, max 50)
+//   cursor              opaque (created_at,id) marker from the previous page's nextCursor
+//   before              legacy id cursor (kept for older callers; ignored when `cursor` is given)
+// Defaults for limit are applied by the service because they depend on the scope.
+const historyQuerySchema = z
+  .object({
+    limit: intInRange('limit', 1, 50).optional(),
+    scope: oneOf(['recent', 'all'], 'scope').optional().default('all'),
+    cursor: z.string().trim().min(1).max(120).optional(),
+    before: positiveInt('before').optional(),
+    filter: oneOf(['all', 'unread', 'read'], 'filter').optional().default('all'),
+    category: z.string().trim().toUpperCase().pipe(z.enum(CATEGORIES)).optional(),
+  })
+  .refine((q) => !(q.scope === 'recent' && (q.cursor || q.before)), { message: 'The recent view is not paginated.' });
 
 module.exports = { subscribeSchema, unsubscribeSchema, preferencesSchema, historyQuerySchema };

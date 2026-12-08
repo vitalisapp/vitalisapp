@@ -6,18 +6,21 @@ import { useState } from 'react';
 import Icon from '../../../../components/Icon.jsx';
 import Button from '../../../../components/ui/Button.jsx';
 import { API_BASE_URL } from '../../../../app/config/env.js';
+import { userMessage, safeApiMessage } from '../../../../lib/errorMessages.js';
+import { ApiError } from '../../../../lib/apiClient.js';
 
 // Raw fetch (not apiClient — apiFetch only returns parsed JSON bodies) with
 // cookie credentials, then a triggered client-side download.
 async function downloadTextFile(url, filename) {
   const res = await fetch(`${API_BASE_URL}${url}`, { credentials: 'include' });
   if (!res.ok) {
-    let msg = `Request failed: ${res.status}`;
-    try {
-      const data = await res.json();
-      if (data?.error) msg = data.error;
-    } catch { /* plain-text error path */ }
-    throw new Error(msg);
+    let data = null;
+    try { data = await res.json(); } catch { /* plain-text error path */ }
+    // Same contract as apiClient: authored 4xx text passes, anything technical becomes safe copy.
+    throw new ApiError(
+      safeApiMessage({ status: res.status, code: data?.code, text: data?.error }),
+      { status: res.status, code: data?.code || null, requestId: data?.requestId || res.headers.get('x-request-id') },
+    );
   }
   const text = await res.text();
   const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
@@ -51,7 +54,7 @@ export default function ExportTab({ userId = undefined }) {
         setDone('Progress diary downloaded.');
       }
     } catch (err) {
-      setError(err.message || 'Download failed');
+      setError(userMessage(err, 'Download failed'));
     } finally {
       setBusy(null);
     }

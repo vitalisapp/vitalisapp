@@ -3,6 +3,7 @@ import Icon from '../../../../components/Icon.jsx';
 import {
   REASON_TEXT, reviewReasons, needsReview, recalcForGrams, applyDish,
 } from '../../../../lib/scanReview.js';
+import { userMessage } from '../../../../lib/errorMessages.js';
 
 // Confirm / correct one scanned item before it is saved (Revision #2):
 // dish name (+ "Did you mean…" chips), serving, visible weight and nutrients.
@@ -127,7 +128,7 @@ export default function ScanItemEditor({
       applyChosenDish({ name: data.source === 'reference' ? data.name : dishName, per100: data.per100 });
     } catch (err) {
       if (controller.signal.aborted || err?.name === 'AbortError') return;
-      setEstimate({ loading: false, error: err?.message || 'Could not estimate this dish. Enter values manually.' });
+      setEstimate({ loading: false, error: userMessage(err, 'Could not estimate this dish. Enter values manually.') });
     }
   };
 

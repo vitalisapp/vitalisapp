@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import Icon from '../../../components/Icon.jsx';
 import Topbar from '../../../components/Topbar.jsx';
+import { ErrorBoundary } from '../../../components/ErrorBoundary.jsx';
 import { useAuth } from '../../../hooks/useAuth.jsx';
 import { useSidebarCollapsed } from '../../../hooks/useSidebarCollapsed.js';
 import AdminSidebar from './AdminSidebar.jsx';
@@ -80,7 +81,10 @@ export default function AdminShell() {
         <main id="admin-main" className="adm-content">
           {/* Keyed wrapper: content fades in on each console route change. */}
           <div key={pathname} className="v-page-enter">
-            <Outlet />
+            {/* A crash in one console page keeps the sidebar/topbar usable; navigating resets it. */}
+            <ErrorBoundary level="section" resetKey={pathname}>
+              <Outlet />
+            </ErrorBoundary>
           </div>
         </main>
 

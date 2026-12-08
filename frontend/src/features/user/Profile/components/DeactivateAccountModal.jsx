@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Modal from '../../../../components/ui/Modal.jsx';
 import Button from '../../../../components/ui/Button.jsx';
 import { apiFetch } from '../../../../lib/apiClient.js';
+import { userMessage } from '../../../../lib/errorMessages.js';
 
 // Module 1 — soft account deactivation (Profile → Security → Danger Zone).
 // Password-confirmed; the server revokes every session and keeps all data.
@@ -26,7 +27,7 @@ export default function DeactivateAccountModal({ onClose = undefined, onDeactiva
       });
       onDeactivated?.();
     } catch (err) {
-      setError(err.message || 'Could not deactivate. Check your password and try again.');
+      setError(userMessage(err, 'Could not deactivate. Check your password and try again.'));
       setBusy(false);
     }
   };

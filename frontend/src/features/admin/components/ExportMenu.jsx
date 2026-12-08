@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { createPortal } from 'react-dom';
 import Icon from '../../../components/Icon.jsx';
 import { exportCsv, exportXlsx } from '../utils/exportTable.js';
+import { getUserFriendlyError } from '../../../lib/errorMessages.js';
 
 const MENU_GAP = 6;
 const VIEWPORT_PAD = 8;
@@ -109,7 +110,7 @@ export default function ExportMenu({ getRows = undefined, columns = undefined, f
       else await exportXlsx(rows, columns, fileName, sheetName);
       onToast?.(`Exported ${rows.length.toLocaleString('en-US')} row${rows.length === 1 ? '' : 's'} as ${kind === 'csv' ? 'CSV' : 'Excel'}.`);
     } catch (err) {
-      onToast?.(err?.message ? `Export failed: ${err.message}` : 'Export failed.', 'error');
+      onToast?.(getUserFriendlyError(err, { context: 'report' }) || 'Unable to generate the report. Please try again.', 'error');
     } finally {
       setBusy('');
     }

@@ -12,11 +12,11 @@ async function get(req, res, next) {
   } catch (e) { next(e); }
 }
 
-// PUT /api/settings {units?, step_goal?, theme?} — upsert (validated by Zod)
+// PUT /api/settings {units?, step_goal?, theme?, seasonal_*?} — upsert (validated by Zod).
+// Always the caller's own row (req.user.id); there is no way to address another account.
 async function put(req, res, next) {
   try {
-    const { units, step_goal, theme } = req.body;
-    const settings = await service.upsertSettings(req.user.id, { units, step_goal, theme });
+    const settings = await service.upsertSettings(req.user.id, req.body);
     res.json({ success: true, settings });
   } catch (e) { next(e); }
 }

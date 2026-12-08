@@ -2,6 +2,7 @@ import Icon from '../../../components/Icon.jsx';
 import AdminUsageChart from './AdminUsageChart.jsx';
 import { fmtNum } from '../utils/format.js';
 import { fmtAgo } from '../utils/time.js';
+import { userMessage } from '../../../lib/errorMessages.js';
 
 const LEVEL = {
   ok: { label: 'Healthy', icon: 'check_circle', cls: 'is-ok' },
@@ -54,7 +55,7 @@ export default function AdminSmsPanel({ resource = undefined, windowDays = undef
         <div className="adm-chart-empty">
           <Icon name="sms_failed" />
           <b>SMS stats unavailable</b>
-          <span>{error.message || 'The SMS endpoint did not respond.'}</span>
+          <span>{userMessage(error, 'The SMS endpoint did not respond.')}</span>
           <button type="button" className="adm-btn is-sm is-ghost" onClick={reload}>
             <Icon name="refresh" /> Retry
           </button>

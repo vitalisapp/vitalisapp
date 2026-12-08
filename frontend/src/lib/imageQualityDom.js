@@ -15,9 +15,12 @@ function scratchCanvas(w, h) {
  * @param {CanvasImageSource} source
  * @param {number} srcW source width in px
  * @param {number} srcH source height in px
+ * @param {{ sx:number, sy:number, sw:number, sh:number }} [crop] measure only this region of the
+ *   source (e.g. the selected camera framing); srcW/srcH are then ignored for sizing
  * @returns {ReturnType<typeof measureGray> | null} null when the source cannot be read
  */
-export function measureSource(source, srcW, srcH) {
+export function measureSource(source, srcW, srcH, crop = null) {
+  if (crop) { srcW = crop.sw; srcH = crop.sh; }
   if (!srcW || !srcH) return null;
   const k = Math.min(1, ANALYSIS_LONG_SIDE / Math.max(srcW, srcH));
   const w = Math.max(8, Math.round(srcW * k));
@@ -27,7 +30,8 @@ export function measureSource(source, srcW, srcH) {
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     ctx.fillStyle = '#fff'; // transparent images → white, like the server
     ctx.fillRect(0, 0, w, h);
-    ctx.drawImage(source, 0, 0, w, h);
+    if (crop) ctx.drawImage(source, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, w, h);
+    else ctx.drawImage(source, 0, 0, w, h);
     const { data } = ctx.getImageData(0, 0, w, h);
     return measureGray(rgbaToGray(data, w, h), w, h);
   } catch {

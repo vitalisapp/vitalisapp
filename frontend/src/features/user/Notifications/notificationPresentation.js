@@ -2,6 +2,7 @@
 // Derives icon / tone / title / time labels from the fields the API already
 // returns ({ id, message, type, category, is_read, created_at }). Pure logic —
 // no React, no DOM — so it is unit-testable with node --test.
+import { dayDiff } from '../../../lib/notificationTime.js';
 
 // Filter chips. RECOVERY is not listed (sleep/recovery logging was removed)
 // but old RECOVERY rows still render with their own meta below.
@@ -88,12 +89,9 @@ export function parseDate(value) {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-
-/** Whole local calendar days between date and now (0 = today). DST-safe via rounding. */
-export function dayDiff(date, now = new Date()) {
-  return Math.round((startOfDay(now) - startOfDay(date)) / 86400000);
-}
+// Calendar days are counted in the notification timezone (Asia/Manila), the same rule the server uses
+// for the header's Today/Yesterday window, so both sides always agree on which day a row belongs to.
+export { dayDiff };
 
 /** "Just now", "5m ago", "3h ago", "Yesterday", "3d ago", or a short date. */
 export function formatRelativeTime(value, now = new Date()) {
@@ -122,12 +120,12 @@ export function formatFullTime(value) {
 const GROUPS = [
   { key: 'today', label: 'Today' },
   { key: 'yesterday', label: 'Yesterday' },
-  { key: 'week', label: 'Earlier this week' },
-  { key: 'older', label: 'Older' },
+  { key: 'week', label: 'Last 7 days' },
+  { key: 'older', label: 'Earlier' },
 ];
 
 /**
- * Bucket notifications into Today / Yesterday / Earlier this week / Older,
+ * Bucket notifications into Today / Yesterday / Last 7 days / Earlier,
  * preserving the incoming order inside each bucket. Missing or invalid
  * timestamps land in Older. Empty buckets are omitted.
  */

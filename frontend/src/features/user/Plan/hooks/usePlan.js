@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { apiGet, apiPost, apiPatch, apiDelete } from '../../../../lib/apiClient.js';
+import { userMessage } from '../../../../lib/errorMessages.js';
 
 const usePlans = () => {
   const [userId, setUserId]               = useState(null);
@@ -89,7 +90,7 @@ const usePlans = () => {
     } catch (err) {
       if (import.meta.env.DEV) console.error('Enrollment failed:', err);
       if (err?.code === 'ALREADY_ENROLLED') { await fetchMarketplace(); return true; }
-      setActionError(err?.message || 'Could not start this plan.');
+      setActionError(userMessage(err, 'Could not start this plan.'));
       return false;
     }
   };
@@ -152,7 +153,7 @@ const usePlans = () => {
       await fetchMarketplace();
       return data;
     } catch (err) {
-      setActionError(err?.message || 'Could not create plan. Try again.');
+      setActionError(userMessage(err, 'Could not create plan. Try again.'));
       return null;
     } finally {
       setActing(false);
@@ -168,7 +169,7 @@ const usePlans = () => {
       await fetchMarketplace();
       return data;
     } catch (err) {
-      setActionError(err?.message || 'Could not update plan. Try again.');
+      setActionError(userMessage(err, 'Could not update plan. Try again.'));
       return null;
     } finally {
       setActing(false);
@@ -191,7 +192,7 @@ const usePlans = () => {
       await fetchMarketplace();
       return data;
     } catch (err) {
-      setActionError(err?.message || 'Could not generate plan. Complete onboarding first.');
+      setActionError(userMessage(err, 'Could not generate plan. Complete onboarding first.'));
       return null;
     } finally {
       setActing(false);
@@ -207,7 +208,7 @@ const usePlans = () => {
       await fetchMarketplace();
       return data;
     } catch (err) {
-      setActionError(err?.message || 'Could not switch your active plan.');
+      setActionError(userMessage(err, 'Could not switch your active plan.'));
       return null;
     } finally {
       setActing(false);
@@ -223,7 +224,7 @@ const usePlans = () => {
       await fetchMarketplace();
       return true;
     } catch (err) {
-      setActionError(err?.message || 'Could not delete plan.');
+      setActionError(userMessage(err, 'Could not delete plan.'));
       return false;
     } finally {
       setActing(false);

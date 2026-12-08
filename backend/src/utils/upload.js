@@ -121,12 +121,15 @@ function makeUploader(category) {
 function normalizeMulterError(err, _req, _res, next) {
   if (!err) return next();
   if (err instanceof multer.MulterError) {
-    const msg =
-      err.code === 'LIMIT_FILE_SIZE' ? 'Image too large (max 20MB).' :
-      err.code === 'LIMIT_FILE_COUNT' ? 'Only one image per request.' :
-      err.code === 'LIMIT_UNEXPECTED_FILE' ? 'Unexpected file field. Use "image".' :
-      'Upload failed: ' + err.code;
-    return next(new AppError(msg, 413, 'UPLOAD_ERROR'));
+    // 413 only for size; the rest are malformed requests (400). No field names / internal
+    // multer codes in user copy.
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      return next(new AppError('That image is too large (max 20MB). Please choose a smaller one.', 413, 'UPLOAD_ERROR'));
+    }
+    const msg = err.code === 'LIMIT_FILE_COUNT'
+      ? 'Please upload one image at a time.'
+      : "We couldn't upload that file. Please try again.";
+    return next(new AppError(msg, 400, 'UPLOAD_ERROR'));
   }
   return next(err);
 }

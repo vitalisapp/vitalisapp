@@ -18,6 +18,7 @@ import {
 import { Line } from 'react-chartjs-2';
 import Icon from '../../../../components/Icon.jsx';
 import { apiFetch } from '../../../../lib/apiClient.js';
+import { userMessage } from '../../../../lib/errorMessages.js';
 import './progressOverview.css';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip);
@@ -163,7 +164,7 @@ export default function ProgressOverviewChart({ userId = undefined }) {
       setData(res);
     } catch (err) {
       if (requestId !== requestRef.current) return;
-      setError(err.message || 'Could not load your progress.');
+      setError(userMessage(err, 'Could not load your progress.'));
     } finally {
       if (requestId === requestRef.current) setLoading(false);
     }

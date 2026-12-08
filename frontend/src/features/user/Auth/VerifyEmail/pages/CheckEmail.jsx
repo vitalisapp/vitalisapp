@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { apiPost, apiPatch } from '../../../../../lib/apiClient.js';
 import VerificationLayout from '../components/VerificationLayout.jsx';
+import { userMessage } from '../../../../../lib/errorMessages.js';
 
 // CHECK YOUR EMAIL — shown after register or when an unverified user signs in.
 // Resend link, change email, back to sign in. Unverified users cannot proceed.
@@ -81,7 +82,7 @@ const CheckEmail = () => {
       const data = await apiPost('/api/auth/send-verification', { email: trimmed });
       applyDelivery(data);
     } catch (e) {
-      setError(e.message);
+      setError(userMessage(e));
     } finally {
       setBusy(false);
     }
@@ -104,7 +105,7 @@ const CheckEmail = () => {
       setChanging(false); setPassword(''); setNewEmail('');
       applyDelivery(data);
     } catch (err) {
-      setError(err.message);
+      setError(userMessage(err));
     } finally {
       setBusy(false);
     }

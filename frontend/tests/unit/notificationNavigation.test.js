@@ -110,3 +110,20 @@ describe("legacy message notifications (no sender id)", () => {
     assert.equal("senderName" in resolve({ source: "reminder", message: "Plan: today" }), false);
   });
 });
+
+describe("admin console (no Messenger / Community)", () => {
+  const admin = { admin: true };
+  it("social notifications are read in place, never routed to /community", () => {
+    assert.deepEqual(resolve({ source: "message", related_type: "user", related_id: 7 }, admin), { to: null, actionable: false });
+    assert.deepEqual(resolve({ source: "friend" }, admin), { to: null, actionable: false });
+    assert.deepEqual(resolve({ category: "SOCIAL" }, admin), { to: null, actionable: false });
+    assert.deepEqual(resolve({ url: "/community/messages?with=3" }, admin), { to: null, actionable: false });
+  });
+  it("non-social notifications still navigate for admins", () => {
+    assert.equal(resolve({ source: "auth" }, admin).to, "/profile");
+  });
+  it("members are unaffected", () => {
+    assert.equal(resolve({ source: "friend" }).to, "/community/messages?panel=requests");
+    assert.equal(resolve({ source: "message", related_type: "user", related_id: 7 }, { admin: false }).to, "/community/messages?with=7");
+  });
+});

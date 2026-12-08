@@ -14,6 +14,8 @@ import { useToastStore } from '../../../../stores/toastStore.js';
 import '../preferences.css';
 import ReminderSettings from '../components/ReminderSettings.jsx';
 import PushNotificationSettings from '../components/PushNotificationSettings.jsx';
+import SeasonalAppearanceSettings from '../../../seasonal/SeasonalAppearanceSettings.jsx';
+import { userMessage } from '../../../../lib/errorMessages.js';
 
 const THEME_OPTIONS = [
   { value: 'light', label: 'Light', icon: 'light_mode', preview: 'light', radioLabel: 'Light theme' },
@@ -79,7 +81,7 @@ const Preferences = ({ embedded = false }) => {
       }
       setUnits(safeGet('vitalis:units', 'metric') || 'metric');
       setStepGoal(Number(safeGet('vitalis:stepGoal', '8000')) || 8000);
-      setPageError(err.message || 'Could not load your preferences.');
+      setPageError(userMessage(err, 'Could not load your preferences.'));
     } finally {
       setPageLoading(false);
     }
@@ -120,7 +122,7 @@ const Preferences = ({ embedded = false }) => {
         navigate('/login');
         return;
       }
-      addToast(err.message || 'Could not save preferences.', 'error');
+      addToast(userMessage(err, 'Could not save preferences.'), 'error');
     } finally {
       setSaving(false);
     }
@@ -262,6 +264,8 @@ const Preferences = ({ embedded = false }) => {
               </div>
             </div>
           </section>
+
+          <SeasonalAppearanceSettings />
 
           <section className="pref-section" aria-labelledby="pref-units-title">
             <div className="pref-section-head">

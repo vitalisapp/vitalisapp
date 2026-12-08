@@ -5,6 +5,7 @@ import Modal from '../../../../components/ui/Modal.jsx';
 import { PACES, goalLabel } from '../../Onboarding/constants/goals.js';
 import { checkTargetDate, targetDateBounds, cleanExtraGoals } from '../../../../lib/goalSetup.js';
 import GoalMultiSelect from '../../../../components/goals/GoalMultiSelect.jsx';
+import { userMessage } from '../../../../lib/errorMessages.js';
 
 // Change Goal modal (master plan §12) — switch the active goal without replaying
 // onboarding. Body profile is carried forward server-side (PATCH /:userId/change).
@@ -105,7 +106,7 @@ const ChangeGoalModal = ({ userId = undefined, currentGoal = undefined, identity
         onClose();
       }
     } catch (err) {
-      setError(err.message);
+      setError(userMessage(err));
     } finally {
       setSaving(false);
     }

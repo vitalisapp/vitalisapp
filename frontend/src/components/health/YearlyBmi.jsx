@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Icon from '../Icon.jsx';
 import { apiGet } from '../../lib/apiClient.js';
 import { BMI_CLASSES } from '../../lib/bmi.js';
+import { userMessage } from '../../lib/errorMessages.js';
 import './health.css';
 
 const TONE = Object.fromEntries(BMI_CLASSES.map((c) => [c.key, c.tone]));
@@ -19,7 +20,7 @@ export default function YearlyBmi({ userId = undefined }) {
     let alive = true;
     apiGet(`/api/bmi/${userId}/yearly`)
       .then((data) => { if (alive) setState({ loading: false, data, error: '' }); })
-      .catch((err) => { if (alive) setState({ loading: false, data: null, error: err.message || 'Could not load yearly BMI.' }); });
+      .catch((err) => { if (alive) setState({ loading: false, data: null, error: userMessage(err, 'Could not load yearly BMI.') }); });
     return () => { alive = false; };
   }, [userId]);
 

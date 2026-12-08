@@ -8,6 +8,7 @@ import Modal from '../../../../components/ui/Modal.jsx';
 import Button from '../../../../components/ui/Button.jsx';
 import { apiGet, apiPost, apiFetch } from '../../../../lib/apiClient.js';
 import { compressImage } from '../utils/compressImage.js';
+import { userMessage } from '../../../../lib/errorMessages.js';
 
 const POSES = [
   { key: 'front', label: 'Front', hint: 'Face the camera, arms relaxed' },
@@ -55,7 +56,7 @@ export default function ProgressPhotosTab({ userId = undefined }) {
       const data = await apiGet('/api/progress/photos');
       setPhotos(Array.isArray(data?.photos) ? data.photos : []);
     } catch (err) {
-      setError(err.message);
+      setError(userMessage(err));
     }
   };
 
@@ -71,7 +72,7 @@ export default function ProgressPhotosTab({ userId = undefined }) {
       await apiFetch('/api/progress/cadence', { method: 'PUT', body: JSON.stringify({ cadence: next }) });
       setCadenceState(await apiGet('/api/progress/cadence'));
     } catch (err) {
-      setError(err.message);
+      setError(userMessage(err));
     } finally {
       setCadenceBusy(false);
     }
@@ -121,7 +122,7 @@ export default function ProgressPhotosTab({ userId = undefined }) {
       await load();
       if (priorCount >= 1) runCompare();
     } catch (err) {
-      setError(err.message || 'Upload failed');
+      setError(userMessage(err, 'Upload failed'));
     } finally {
       setAnalyzingId(null);
       setBusy(false);
@@ -135,7 +136,7 @@ export default function ProgressPhotosTab({ userId = undefined }) {
       await apiPost(`/api/progress/photos/${photo.id}/analyze`, {});
       await load();
     } catch (err) {
-      setError(err.message);
+      setError(userMessage(err));
     } finally {
       setAnalyzingId(null);
     }
@@ -147,7 +148,7 @@ export default function ProgressPhotosTab({ userId = undefined }) {
       setViewing(null);
       await load();
     } catch (err) {
-      setError(err.message);
+      setError(userMessage(err));
     }
   };
 
@@ -157,7 +158,7 @@ export default function ProgressPhotosTab({ userId = undefined }) {
       const result = await apiPost('/api/progress/compare', { pose });
       setCompare({ open: true, busy: false, result, error: '' });
     } catch (err) {
-      setCompare({ open: true, busy: false, result: null, error: err.message });
+      setCompare({ open: true, busy: false, result: null, error: userMessage(err) });
     }
   };
 

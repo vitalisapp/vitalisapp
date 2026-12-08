@@ -15,6 +15,7 @@ import ProgressPhotosTab from "../components/ProgressPhotosTab.jsx";
 import BodyMeasurementsPanel from "../components/BodyMeasurementsPanel.jsx";
 import ExportTab from "../components/ExportTab.jsx";
 import { SummaryStats, SummaryInsights } from "../components/ProgressSummary.jsx";
+import { userMessage } from '../../../../lib/errorMessages.js';
 import "../log.css";
 
 // Progress page (/logs).
@@ -89,7 +90,7 @@ function usePanelData(url) {
       setData(res);
       setDataUrl(url);
     } catch (e) {
-      setError(e.message);
+      setError(userMessage(e));
     } finally {
       setLoading(false);
     }

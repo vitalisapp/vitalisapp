@@ -5,6 +5,7 @@ import { apiGet, apiFetch } from '../../../../lib/apiClient.js';
 import { useAuth } from '../../../../hooks/useAuth.jsx';
 import { getAvatarUrl } from '../utils/avatar.js';
 import { goalLabel, GOAL_TYPES } from '../../Onboarding/constants/goals.js';
+import { getUserFriendlyError } from '../../../../lib/errorMessages.js';
 
 // Raw goal enums (e.g. BUILD_MUSCLE) must never leak into the Bio textbox.
 // Normalize once at load so both a saved enum and the user.goal fallback
@@ -289,10 +290,11 @@ export const useProfile = () => {
       showToast('Profile saved');
     } catch (err) {
       if (import.meta.env.DEV) console.error('Save error:', err);
-      // Validation errors (e.g. number already linked / invalid) carry a
-      // readable server message; network failures keep the generic one.
-      const clientError = Number(err?.status) >= 400 && Number(err?.status) < 500 && err?.message;
-      showToast(clientError ? err.message : 'Save failed — check your connection', 'error');
+      // Validation errors (e.g. number already linked / invalid) keep their readable server
+      // message; connectivity vs server failures get accurate copy (a server error is never
+      // blamed on the user's connection).
+      const msg = getUserFriendlyError(err, { context: 'profile' });
+      if (msg) showToast(msg, 'error');
     } finally {
       setIsSaving(false);
     }
@@ -329,8 +331,8 @@ export const useProfile = () => {
       return true;
     } catch (err) {
       if (import.meta.env.DEV) console.error('Avatar save error:', err);
-      const clientError = Number(err?.status) >= 400 && Number(err?.status) < 500 && err?.message;
-      showToast(clientError ? err.message : 'Could not update your photo — check your connection', 'error');
+      const msg = getUserFriendlyError(err, { fallback: 'Could not update your photo. Please try again.' });
+      if (msg) showToast(msg, 'error');
       return false;
     } finally {
       setIsSaving(false);

@@ -7,6 +7,7 @@ import { isValidPhMobile, PHONE_INVALID_MSG } from '../../../../../lib/phone.js'
 import { useAuth } from '../../../../../hooks/useAuth.jsx';
 import { getAccessCode } from './useAccessInvite.js';
 import { checkPassword } from '../../../../../lib/passwordPolicy.js';
+import { userMessage } from '../../../../../lib/errorMessages.js';
 
 export const useRegister = () => {
   const [loading, setLoading] = useState(false);
@@ -145,7 +146,7 @@ export const useRegister = () => {
       }
       routeAfterRegister(user);
     } catch (err) {
-      setError(err.message);
+      setError(userMessage(err));
     } finally {
       setLoading(false);
     }
@@ -171,7 +172,7 @@ export const useRegister = () => {
       }
       routeAfterRegister(user);
     } catch (err) {
-      setError(err.message || 'Google sign-up failed.');
+      setError(userMessage(err, 'Google sign-up failed.'));
     } finally {
       setLoading(false);
     }
@@ -186,7 +187,7 @@ export const useRegister = () => {
   const signupWithGoogle = () => {
     if (!GOOGLE_CLIENT_ID) {
       setError(
-        'Google sign-up is not configured on this device. Add VITE_GOOGLE_CLIENT_ID to frontend/.env (same value as backend GOOGLE_CLIENT_ID), then restart the dev server.'
+        "Google sign-up isn't available right now. Please sign up with your email instead."
       );
       return;
     }
