@@ -10,6 +10,12 @@ import {
   pathToLineFeatureCollection,
   boundsOf,
   carryOverVitalisLayers,
+  darkPaintFor,
+  withDarkContrast,
+  DARK_ROAD_COLORS,
+  DARK_BUILDING_OUTLINE,
+  themeTransform,
+  DARK_LABEL_TEXT,
   mapStyleUrl,
   MAP_STYLE_URLS,
   VITALIS_PREFIX,
@@ -167,5 +173,62 @@ describe("accuracyCircleFeatureCollection", () => {
     const { haversineMeters } = await import("../../src/features/user/ActivityMap/utils/geo.js");
     const [lng, lat] = accuracyCircleFeatureCollection(MANILA, 1e6).features[0].geometry.coordinates[0][0];
     assert.ok(Math.abs(haversineMeters(MANILA, [lat, lng]) - ACCURACY_MAX_RADIUS_M) < 50);
+  });
+});
+
+describe("dark contrast (labels, roads, outlines)", () => {
+  const road = { id: "highway_name", type: "symbol", layout: { "text-field": "{name}" }, paint: { "text-color": "#555" } };
+  it("lifts text layers to light text with a dark halo, keeping other paint", () => {
+    const p = darkPaintFor(road);
+    assert.equal(p["text-color"], DARK_LABEL_TEXT);
+    assert.ok(p["text-halo-width"] >= 1.2);
+  });
+  it("keeps a wider existing halo", () => {
+    assert.equal(darkPaintFor({ ...road, paint: { "text-halo-width": 2 } })["text-halo-width"], 2);
+  });
+  it("ignores non-text layers, icon-only symbols and Vitalis layers", () => {
+    assert.equal(darkPaintFor({ id: "boundary_state", type: "line", paint: {} }), null);
+    assert.equal(darkPaintFor({ id: "poi", type: "symbol", layout: { "icon-image": "x" } }), null);
+    assert.equal(darkPaintFor({ ...road, id: `${VITALIS_PREFIX}label` }), null);
+    assert.equal(darkPaintFor(null), null);
+  });
+  it("withDarkContrast does not mutate its input", () => {
+    const style = { layers: [road, { id: "bg", type: "background" }] };
+    const out = withDarkContrast(style);
+    assert.equal(style.layers[0].paint["text-color"], "#555");
+    assert.equal(out.layers[0].paint["text-color"], DARK_LABEL_TEXT);
+    assert.equal(out.layers[1], style.layers[1]);
+  });
+  it("themeTransform brightens labels only for the dark theme and still carries Vitalis layers", () => {
+    const prev = { sources: { [`${VITALIS_PREFIX}route`]: {} }, layers: [{ id: `${VITALIS_PREFIX}core`, type: "line" }] };
+    const next = { sources: {}, layers: [road] };
+    const dark = themeTransform(true)(prev, next);
+    assert.equal(dark.layers[0].paint["text-color"], DARK_LABEL_TEXT);
+    assert.ok(dark.layers.some((l) => l.id === `${VITALIS_PREFIX}core`));
+    assert.equal(themeTransform(false)(prev, next).layers[0].paint["text-color"], "#555");
+  });
+
+  const line = (id, extra = {}) => ({ id, type: "line", "source-layer": "transportation", paint: { "line-color": "#222" }, ...extra });
+  it("brightens roads by importance and gives casings a visible outline color", () => {
+    assert.equal(darkPaintFor(line("highway_motorway_inner"))["line-color"], DARK_ROAD_COLORS.major);
+    assert.equal(darkPaintFor(line("highway_secondary_tertiary"))["line-color"], DARK_ROAD_COLORS.medium);
+    assert.equal(darkPaintFor(line("highway_minor"))["line-color"], DARK_ROAD_COLORS.minor);
+    assert.equal(darkPaintFor(line("highway_motorway_casing"))["line-color"], DARK_ROAD_COLORS.casing);
+    assert.equal(darkPaintFor(line("bridge_street_casing"))["line-color"], DARK_ROAD_COLORS.casing);
+    assert.notEqual(DARK_ROAD_COLORS.casing, DARK_ROAD_COLORS.minor);
+  });
+  it("raises a dimmed road opacity but leaves expressions and strong values alone", () => {
+    assert.equal(darkPaintFor(line("road_x", { paint: { "line-opacity": 0.4 } }))["line-opacity"], 0.95);
+    assert.equal("line-opacity" in darkPaintFor(line("road_x", { paint: { "line-opacity": 1 } })), false);
+    assert.equal("line-opacity" in darkPaintFor(line("road_x", { paint: { "line-opacity": ["interpolate", ["linear"], ["zoom"], 5, 0.2, 9, 1] } })), false);
+  });
+  it("lifts building outlines and ignores road-name labels and unrelated lines", () => {
+    assert.equal(darkPaintFor({ id: "building", type: "fill", "source-layer": "building", paint: {} })["fill-outline-color"], DARK_BUILDING_OUTLINE);
+    assert.equal(darkPaintFor({ id: "water", type: "fill", "source-layer": "water" }), null);
+    assert.equal(darkPaintFor({ id: "boundary_country", type: "line", "source-layer": "boundary" }), null);
+    assert.equal(darkPaintFor({ id: "highway_name_other", type: "line", "source-layer": "transportation_name" }), null);
+  });
+  it("never touches Vitalis route layers", () => {
+    assert.equal(darkPaintFor(line(`${VITALIS_PREFIX}core`)), null);
   });
 });

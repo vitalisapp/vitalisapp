@@ -51,22 +51,42 @@ self.addEventListener('push', (event) => {
   })());
 });
 
+// Ask an open tab to route inside the SPA (no reload, keeps state). Resolves true when the
+// app acknowledged; false for tabs running an older build that doesn't listen.
+function askClientToNavigate(client, path, id) {
+  return new Promise((resolve) => {
+    let settled = false;
+    const done = (ok) => { if (!settled) { settled = true; resolve(ok); } };
+    try {
+      const channel = new MessageChannel();
+      channel.port1.onmessage = () => done(true);
+      client.postMessage({ type: 'vitalis:navigate', url: path, id }, [channel.port2]);
+      setTimeout(() => done(false), 800);
+    } catch (_) { done(false); }
+  });
+}
+
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const path = safeAppPath(event.notification.data && event.notification.data.url) || '/notifications';
+  const data = event.notification.data || {};
+  const path = safeAppPath(data.url) || '/notifications';
   const target = new URL(path, self.location.origin).href;
 
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const w of windows) {
-      if (new URL(w.url).origin !== self.location.origin) continue;
+    const sameOrigin = windows.filter((w) => new URL(w.url).origin === self.location.origin);
+    // Prefer a visible/focused tab so we never open a duplicate.
+    const w = sameOrigin.find((c) => c.focused) || sameOrigin.find((c) => c.visibilityState === 'visible') || sameOrigin[0];
+    if (w) {
       try { await w.focus(); } catch (_) { /* focus can be refused */ }
+      if (await askClientToNavigate(w, path, data.id)) return;
       if ('navigate' in w) {
         try { await w.navigate(target); } catch (_) { /* fall back to the focused window as-is */ }
       }
       return;
     }
-    // No window: open the app. Route guards send signed-out users to /login.
+    // No window: open the app. Route guards send signed-out users to /login and
+    // the post-login redirect brings them back to this destination.
     await self.clients.openWindow(target);
   })());
 });

@@ -9,7 +9,8 @@ const { client, inTx, deleteBatch, isMissingColumn, isUniqueViolation } = requir
 const LEGACY_SELECT = {
   id: true, user_id: true, message: true, type: true, category: true, source: true, is_read: true, created_at: true,
 };
-const EXTENDED_SELECT = { ...LEGACY_SELECT, title: true, url: true, priority: true, read_at: true };
+const EXTENDED_SELECT = { ...LEGACY_SELECT, title: true, url: true, priority: true, read_at: true,
+  related_type: true, related_id: true };
 
 async function countUnread(userId, tx) {
   return client(tx).notifications.count({ where: { user_id: userId, is_read: false } });

@@ -5,7 +5,7 @@ import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import Icon from '../../../../components/Icon.jsx';
 import { VitalisMapContext, markMapRemoved } from '../hooks/useVitalisMap.js';
-import { carryOverVitalisLayers, mapStyleUrl, toLngLat } from '../utils/mapAdapter.js';
+import { applyDarkContrast, mapStyleUrl, themeTransform, toLngLat } from '../utils/mapAdapter.js';
 
 setWorkerUrl(maplibreWorkerUrl);
 
@@ -72,6 +72,7 @@ const VitalisMap = ({
     let lastErrorLog = 0;
     const onLoad = () => {
       loaded = true;
+      if (init.isDark) applyDarkContrast(instance); // labels, roads and outlines stay readable
       setMap(instance);
       setStatus('ready');
     };
@@ -126,7 +127,7 @@ const VitalisMap = ({
   useEffect(() => {
     if (!map || appliedDarkRef.current === isDark) return;
     appliedDarkRef.current = isDark;
-    map.setStyle(mapStyleUrl(isDark), { transformStyle: carryOverVitalisLayers });
+    map.setStyle(mapStyleUrl(isDark), { transformStyle: themeTransform(isDark) });
   }, [map, isDark]);
 
   const notice =

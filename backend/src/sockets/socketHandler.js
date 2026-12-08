@@ -1,5 +1,6 @@
 const jwt = require("jsonwebtoken");
 const { COOKIE_NAME } = require("../utils/cookies");
+const { registerTyping } = require("./typing");
 
 function parseCookies(header) {
   const out = {};
@@ -170,12 +171,16 @@ module.exports = (io) => {
           sent_at: row.sent_at, // ISO UTC — client formats in viewer's timezone
         };
         io.to(String(row.receiver_id)).emit("receive-chat", { ...msg, isMe: 0 });
+        io.to(String(row.receiver_id)).emit("typing:stop", { from: String(me) });
         // Keep the sender's other tabs/devices in sync (excludes this socket).
         socket.to(String(me)).emit("receive-chat", { ...msg, isMe: 1 });
       } catch (e) {
         console.warn("[socket] send-chat failed:", e.message);
       }
     });
+
+    // Typing indicator (ephemeral relay, see sockets/typing.js).
+    registerTyping(io, socket);
 
     socket.on("disconnect", () => {
       clearInterval(reverifyTimer);

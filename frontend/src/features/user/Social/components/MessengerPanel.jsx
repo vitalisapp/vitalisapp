@@ -1,8 +1,13 @@
-import { useState, useRef, useEffect, useLayoutEffect, useMemo } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { readMessengerIntent } from '../../Notifications/notificationNavigation.js';
+import { useToastStore } from '../../../../stores/toastStore.js';
 import Icon from '../../../../components/Icon.jsx';
 import { useAuth } from '../../../../hooks/useAuth.jsx';
 import { useContacts } from '../hooks/useContact.js';
 import { useMessages } from '../hooks/useMessages.js';
+import { useTypingIndicator } from '../hooks/useTypingIndicator.js';
+import TypingIndicator from './TypingIndicator.jsx';
 import { useNotificationStream } from '../../../../context/NotificationStream.jsx';
 import { acquireSocket, releaseSocket, joinUserRoom } from '../../../../lib/socket.js';
 import { resolveAvatar } from '../../../../lib/avatar.js';
@@ -176,6 +181,9 @@ const MessengerPanel = ({ headerSlot = null }) => {
     handleSendMessage,
   } = useMessages(userId, activeContact, socketRef);
 
+  // Live "is typing" over the shared socket: sends our state, returns the contact's.
+  const { typingIds, peerTyping } = useTypingIndicator({ socketRef, contactId: activeContact?.id, inputValue });
+
   // Live: when a SOCIAL notification arrives (friend request / accept), refresh.
   useEffect(() => subscribe((n) => {
     if (String(n?.category || '').toUpperCase() === 'SOCIAL') {
@@ -194,7 +202,7 @@ const MessengerPanel = ({ headerSlot = null }) => {
       el.scrollTop = el.scrollHeight;
       stickRef.current = true;
     }
-  }, [messages, loadingMsgs]);
+  }, [messages, loadingMsgs, peerTyping]);
 
   const handleThreadScroll = () => {
     const el = scrollRef.current;
@@ -227,19 +235,58 @@ const MessengerPanel = ({ headerSlot = null }) => {
     wasSendingRef.current = isSending;
   }, [isSending]);
 
-  const openChat = (contact) => {
+  const openChat = useCallback((contact) => {
     stickRef.current = true;
     setAtBottom(true);
     setSeenCount(0);
     setActiveContact(contact);
     setShowContactPanel(false);
-  };
+  }, []);
 
   const acceptThenMaybeOpen = async (requesterId) => {
     await handleAccept(requesterId);
     const who = requests.find((r) => r.id === requesterId);
     if (who) openChat(who);
   };
+
+  // ── Deep links from notifications: /community/messages?with=<userId>|?panel=requests ──
+  // `with` only opens a chat for someone in the viewer's own contacts list (loaded
+  // through the authenticated API), so a forged id can never open a stranger's thread.
+  const { pathname, search } = useLocation();
+  const navigate = useNavigate();
+  const handledIntentRef = useRef('');
+  const reloadedForRef = useRef(new Set());
+  const requestsRef = useRef(null);
+  const [flashRequests, setFlashRequests] = useState(false);
+  useEffect(() => {
+    const { withId, panel } = readMessengerIntent(search);
+    if (!withId && !panel) { handledIntentRef.current = ''; return; }
+    if (handledIntentRef.current === search) return;
+    const done = () => { handledIntentRef.current = search; navigate(pathname, { replace: true }); };
+    if (withId) {
+      if (loadingContacts) return; // wait for the contact list
+      const contact = contacts.find((c) => Number(c.id) === withId);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (contact) { openChat(contact); done(); return; }
+      if (!reloadedForRef.current.has(withId)) { // maybe a brand-new friend: refresh once
+        reloadedForRef.current.add(withId);
+        reloadContacts();
+        return;
+      }
+      useToastStore.getState().addToast('That conversation is no longer available.', 'info');
+      done();
+      return;
+    }
+    setShowContactPanel(true);
+    if (requestsRef.current) {
+      requestsRef.current.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+      setFlashRequests(true);
+      setTimeout(() => setFlashRequests(false), 2500);
+      done();
+    } else if (!loadingContacts) {
+      done(); // requests already handled elsewhere: just show the list
+    }
+  }, [search, pathname, navigate, contacts, loadingContacts, reloadContacts, openChat, requests]);
 
   const query = searchTerm.trim().toLowerCase();
   const onlineCount = useMemo(() => contacts.filter((c) => c.is_online).length, [contacts]);
@@ -303,7 +350,7 @@ const MessengerPanel = ({ headerSlot = null }) => {
           <div className="vmsg-list">
             {/* Friend requests */}
             {requests.length > 0 && (
-              <section aria-label="Friend requests">
+              <section aria-label="Friend requests" ref={requestsRef} className={flashRequests ? 'vmsg-flash' : undefined}>
                 <p className="vmsg-section">Friend requests</p>
                 {requests.map((r) => (
                   <div key={r.id} className="vmsg-row">
@@ -365,8 +412,14 @@ const MessengerPanel = ({ headerSlot = null }) => {
                           <span className="vmsg-row-name">{contact.name}</span>
                         </span>
                         <span className="vmsg-row-sub block">
-                          {contact.is_online ? <span className="is-online">Active now</span> : 'Offline'}
-                          {goal && <> · {goal}</>}
+                          {typingIds.has(String(contact.id)) ? (
+                            <span className="vmsg-row-typing" role="status">typing<span className="vmsg-row-typing-dots" aria-hidden="true">…</span></span>
+                          ) : (
+                            <>
+                              {contact.is_online ? <span className="is-online">Active now</span> : 'Offline'}
+                              {goal && <> · {goal}</>}
+                            </>
+                          )}
                         </span>
                       </span>
                     </button>
@@ -465,6 +518,7 @@ const MessengerPanel = ({ headerSlot = null }) => {
                       );
                     })
                   )}
+                  {activeContact && <TypingIndicator name={activeContact.name} show={peerTyping} />}
                   {showJump && (
                     <button type="button" className="vmsg-jump" onClick={jumpToLatest}>
                       <span className="material-symbols-outlined" aria-hidden="true">arrow_downward</span>

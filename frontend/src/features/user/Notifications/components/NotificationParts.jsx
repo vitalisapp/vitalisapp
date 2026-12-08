@@ -7,20 +7,24 @@ import {
   formatRelativeTime,
   formatFullTime,
 } from '../notificationPresentation.js';
+import { resolveNotificationDestination } from '../notificationNavigation.js';
 import '../notifications.css';
 
 /**
- * One notification card. Unread cards render as a <button> — activating it
- * marks the notification read (the only existing per-item action). Read
- * cards are static.
+ * One notification card.
+ * - With `onOpen` (preferred): every card is a <button> (read ones too). Activating it
+ *   calls onOpen(notification) — mark read + navigate, see useNotificationNavigation.
+ * - Without it (legacy): unread cards are a <button> that only marks read; read cards are static.
  */
-export function NotificationCard({ notification = undefined, onMarkRead = undefined, compact = false }) {
+export function NotificationCard({ notification = undefined, onMarkRead = undefined, onOpen = undefined, compact = false }) {
   const n = notification;
   const meta = getNotificationMeta(n);
   const { title, body } = splitTitle(n.message, meta.label);
   const unread = !n.is_read;
   const time = formatRelativeTime(n.created_at);
   const fullTime = formatFullTime(n.created_at);
+  const { actionable } = resolveNotificationDestination(n);
+  const hint = actionable ? 'Open' : unread ? 'Mark as read' : '';
 
   const content = (
     <>
@@ -42,7 +46,7 @@ export function NotificationCard({ notification = undefined, onMarkRead = undefi
           {time && <time className="vn-card__time" dateTime={String(n.created_at)} title={fullTime}>{time}</time>}
           {time && <span className="vn-card__sep" aria-hidden="true">·</span>}
           <span className="vn-chip">{meta.label}</span>
-          {unread && <span className="vn-card__hint">Mark as read</span>}
+          {hint && <span className="vn-card__hint">{hint}</span>}
         </span>
       </span>
     </>
@@ -50,6 +54,19 @@ export function NotificationCard({ notification = undefined, onMarkRead = undefi
 
   const cls = `vn-card${unread ? ' is-unread' : ''}${compact ? ' is-compact' : ''}`;
 
+  if (onOpen) {
+    const action = actionable ? 'Open' : unread ? 'Mark as read' : '';
+    return (
+      <button
+        type="button"
+        className={cls}
+        onClick={(e) => { e.stopPropagation(); onOpen(n); }}
+        aria-label={`${unread ? 'Unread: ' : ''}${title}. ${body}. ${fullTime}.${action ? ` ${action}` : ''}`}
+      >
+        {content}
+      </button>
+    );
+  }
   if (unread) {
     return (
       <button

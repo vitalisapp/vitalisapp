@@ -69,6 +69,12 @@ async function postmessages(req, res, next) {
       return res.status(403).json({ error: 'Forbidden' });
     }
     try {
+      // Same rule as the chat list and the typing indicator: friends only (self-notes allowed).
+      // Checked before the recipient lookup so it doesn't reveal which user ids exist.
+      if (receiver_id !== sender_id
+        && (await messengerService.getFriendStatus(sender_id, receiver_id)) !== 'friends') {
+        return res.status(403).json({ error: 'You can only message your friends' });
+      }
       const row = await messengerService.createMessage(sender_id, receiver_id, content);
       if (!row) return res.status(404).json({ error: 'Recipient not found' });
 
@@ -83,7 +89,11 @@ async function postmessages(req, res, next) {
             type: 'info',
             category: 'SOCIAL',
             source: 'message',
-            url: '/community/messages',
+            // Opens this sender's chat. The client only honours ids found in the
+            // viewer's own contacts, so the id grants no access by itself.
+            url: `/community/messages?with=${Number(sender_id)}`,
+            relatedType: 'user',
+            relatedId: Number(sender_id),
             // Messenger-style alert: who it is from + a short preview. One tag per sender,
             // so a burst of messages updates one notification instead of stacking many.
             title: `New chat from ${senderName}`,
@@ -166,7 +176,7 @@ async function postfriendsRequest(req, res, next) {
           type: 'info',
           category: 'SOCIAL',
           source: 'friend',
-          url: '/community',
+          url: '/community/messages?panel=requests',
           title: 'Friend request',
           pushBody: `${result.requesterName || 'Someone'} sent you a friend request.`,
           // One alert per requester per day: re-sending a request can't spam the recipient.
@@ -181,7 +191,9 @@ async function postfriendsRequest(req, res, next) {
           type: 'success',
           category: 'SOCIAL',
           source: 'friend',
-          url: '/community',
+          url: `/community/messages?with=${Number(req.user.id)}`,
+          relatedType: 'user',
+          relatedId: Number(req.user.id),
           title: 'New friend',
           pushBody: `You are now friends with ${result.requesterName || 'someone'}.`,
         });
@@ -228,7 +240,9 @@ async function postfriendsAccept(req, res, next) {
         type: 'success',
         category: 'SOCIAL',
         source: 'friend',
-        url: '/community',
+        url: `/community/messages?with=${Number(req.user.id)}`,
+        relatedType: 'user',
+        relatedId: Number(req.user.id),
         title: 'Friend request accepted',
         pushBody: `${me?.name || 'Someone'} accepted your friend request.`,
       });

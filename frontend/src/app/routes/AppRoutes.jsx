@@ -3,7 +3,8 @@ import { lazyWithReload as lazy } from '../../lib/lazyWithReload.js';
 import { Route, Routes, Navigate, useLocation } from 'react-router-dom';
 import { legacyMemberDestination } from '../../lib/routePaths.js';
 import { useAuth } from '../../hooks/useAuth.jsx';
-import { MemberRoute, ProtectedRoute, PublicRoute } from '../../hooks/useMiddleware.jsx';
+import { usePushClickNavigation } from '../../hooks/usePushClickNavigation.js';
+import { MemberRoute, PostLoginRedirect, ProtectedRoute, PublicRoute } from '../../hooks/useMiddleware.jsx';
 import { ErrorBoundary } from '../../components/ErrorBoundary.jsx';
 import { FullPageLoader } from '../../components/feedback/LoadingState.jsx';
 
@@ -53,6 +54,7 @@ function LegacyMemberRedirect() {
 
 export default function AppRoutes() {
   const { user, loading } = useAuth();
+  usePushClickNavigation(Boolean(user));
   if (loading) return <RouteFallback />;
   // Logged-in home: admins go straight to the console (Module 7).
   const authenticatedHome = user?.role === 'admin' ? '/admin' : '/dashboard';
@@ -61,8 +63,8 @@ export default function AppRoutes() {
     <Suspense fallback={<RouteFallback />}>
       <Routes>
         <Route path="/" element={user ? <Navigate to={authenticatedHome} replace /> : <Landing />} />
-        <Route path="/login" element={user ? <Navigate to={authenticatedHome} replace /> : <PublicRoute><Login /></PublicRoute>} />
-        <Route path="/register" element={user ? <Navigate to={authenticatedHome} replace /> : <PublicRoute><Register /></PublicRoute>} />
+        <Route path="/login" element={user ? <PostLoginRedirect /> : <PublicRoute><Login /></PublicRoute>} />
+        <Route path="/register" element={user ? <PostLoginRedirect /> : <PublicRoute><Register /></PublicRoute>} />
         {/* Member app — MemberRoute bounces admins back to their console. */}
         <Route path="/dashboard" element={<MemberRoute><Dashboard /></MemberRoute>} />
 

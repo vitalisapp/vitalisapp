@@ -1,4 +1,6 @@
-import { Navigate } from "react-router-dom";
+import { useEffect } from "react";
+import { Navigate, useLocation } from "react-router-dom";
+import { rememberDestination, peekDestination, clearDestination } from "../lib/postLoginRedirect.js";
 import { useAuth, isCacheFresh } from "./useAuth.jsx";
 import { safeGet } from "../lib/storage.js";
 import { FullPageLoader } from "../components/feedback/LoadingState.jsx";
@@ -11,12 +13,11 @@ const GuardFallback = FullPageLoader;
 // VerifyEmailBanner (AppShell) reminds them to confirm.
 export const ProtectedRoute = ({ children = undefined, requireOnboarding = true }) => {
   const { user, loading, sessionValid } = useAuth();
+  const location = useLocation();
 
   if (loading) return <GuardFallback />;
-  if (!user) {
-    return <Navigate to="/login" replace />;
-  }
-  if (sessionValid === false && !isCacheFresh()) {
+  if (!user || (sessionValid === false && !isCacheFresh())) {
+    rememberDestination(location); // e.g. a push deep link opened after the session expired
     return <Navigate to="/login" replace />;
   }
 
@@ -30,6 +31,16 @@ export const ProtectedRoute = ({ children = undefined, requireOnboarding = true 
   return children;
 };
 
+// Signed-in landing: back to the page the visitor was heading to (if remembered), else the dashboard.
+// Peeks during render and forgets in an effect, so React StrictMode's double render can't lose it.
+export const PostLoginRedirect = ({ user = undefined }) => {
+  const { user: authed } = useAuth();
+  const u = user || authed;
+  const to = u?.role === 'admin' ? '/admin' : (peekDestination() || '/dashboard');
+  useEffect(() => { clearDestination(); }, []);
+  return <Navigate to={to} replace />;
+};
+
 // Blocks logged-in users from Login/Register pages.
 export const PublicRoute = ({ children = undefined }) => {
   const { user, loading, sessionValid } = useAuth();
@@ -37,7 +48,8 @@ export const PublicRoute = ({ children = undefined }) => {
   if (loading) return <GuardFallback />;
   // Redirect only on proven session or fresh cache (avoids dashboard↔login bounce).
   if (user && (sessionValid !== false || isCacheFresh())) {
-    return <Navigate to={user.role === 'admin' ? '/admin' : '/dashboard'} replace />;
+    if (user.role === 'admin') return <Navigate to="/admin" replace />;
+    return <PostLoginRedirect />;
   }
 
   return children;

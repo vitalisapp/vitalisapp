@@ -629,3 +629,44 @@ button.vmsg-row:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Brief highlight when a friend-request notification lands here. */
+.vmsg-flash { animation: vmsg-flash 2.4s ease-out; border-radius: 12px; }
+@keyframes vmsg-flash {
+  0%, 40% { background: color-mix(in srgb, var(--accent-bg) 80%, transparent); }
+  100% { background: transparent; }
+}
+@media (prefers-reduced-motion: reduce) { .vmsg-flash { animation: none; } }
+
+/* Typing indicator: three dots in an incoming bubble (hidden text for screen readers). */
+.vmsg-sr {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.vmsg-typing-row { margin-top: 8px; animation: vmsg-typing-in 160ms ease-out both; }
+.vmsg-typing-row.is-closing { animation: vmsg-typing-out 160ms ease-in both; }
+.vmsg-typing { display: inline-flex; align-items: center; gap: 5px; padding: 14px 16px; }
+.vmsg-typing i {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--m-muted); opacity: 0.55;
+  animation: vmsg-typing-dot 1.2s ease-in-out infinite;
+}
+.vmsg-typing i:nth-child(2) { animation-delay: 0.16s; }
+.vmsg-typing i:nth-child(3) { animation-delay: 0.32s; }
+@keyframes vmsg-typing-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+@keyframes vmsg-typing-in { from { opacity: 0; transform: translateY(6px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes vmsg-typing-out { from { opacity: 1; } to { opacity: 0; transform: translateY(4px) scale(0.96); } }
+@media (prefers-reduced-motion: reduce) {
+  /* Keep a static cue: dots stay visible, only the motion goes away. */
+  .vmsg-typing i { animation: none !important; opacity: 0.8; }
+  .vmsg-typing-row, .vmsg-typing-row.is-closing { animation: none !important; }
+}
+
+/* Conversation list: "typing..." replaces the presence line while that friend types. */
+.vmsg-row-typing { color: var(--accent, var(--m-text)); font-weight: 600; }
+.vmsg-row-typing-dots { animation: vmsg-row-typing-blink 1.2s ease-in-out infinite; }
+@keyframes vmsg-row-typing-blink { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .vmsg-row-typing-dots { animation: none; opacity: 1; } }

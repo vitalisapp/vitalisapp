@@ -188,6 +188,7 @@ async function notifyUser(userId, { message, type = 'info', category = 'SYSTEM',
     if (extra.title) payload.title = extra.title;
     if (extra.url) payload.url = extra.url;
     if (extra.priority) payload.priority = extra.priority;
+    if (extra.relatedType && extra.relatedId) { payload.related_type = extra.relatedType; payload.related_id = extra.relatedId; }
     broadcast(String(userId), payload);
     // Web Push for closed/background apps. Fire-and-forget: the business operation
     // that triggered this notification must never wait on, or fail because of, a push.

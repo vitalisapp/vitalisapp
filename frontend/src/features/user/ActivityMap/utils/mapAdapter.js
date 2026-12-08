@@ -173,3 +173,93 @@ export const carryOverVitalisLayers = (previous, next) => {
   const baseLayers = (base.layers || []).filter((l) => !l.id.startsWith(VITALIS_PREFIX));
   return { ...base, sources, layers: [...baseLayers, ...carried] };
 };
+
+// ─── Dark-theme contrast (labels, roads, road outlines, building outlines) ──
+// OpenFreeMap's "dark" style draws street names, roads and their outlines in
+// very dim greys that disappear on the dark tiles. Each affected layer gets
+// lighter paint instead; sizes, fonts, widths and placement stay the style's own.
+export const DARK_LABEL_TEXT = '#e8ebf2';
+export const DARK_LABEL_HALO = '#0c1017';
+export const DARK_ROAD_COLORS = {
+  major: '#c3cadb',  // motorway / trunk / primary
+  medium: '#a0abc0', // secondary / tertiary
+  minor: '#7c879d',  // residential, service, links, paths, rail
+  casing: '#3d4659', // outline under every road: lighter than the ground, darker than the road
+};
+export const DARK_BUILDING_OUTLINE = '#4b556a';
+
+const isVitalis = (layer) => Boolean(layer.id && layer.id.startsWith(VITALIS_PREFIX));
+const idOf = (layer) => String(layer.id || '').toLowerCase();
+
+// Text layers → light text + dark halo.
+const labelPaint = (layer) => {
+  if (layer.type !== 'symbol' || !layer.layout || layer.layout['text-field'] == null) return null;
+  const width = Number(layer.paint?.['text-halo-width']);
+  return {
+    'text-color': DARK_LABEL_TEXT,
+    'text-halo-color': DARK_LABEL_HALO,
+    'text-halo-width': Number.isFinite(width) && width > 1.2 ? width : 1.2,
+  };
+};
+
+// Road lines (the style's `transportation` data) → brighter fill, visible casing.
+const roadPaint = (layer) => {
+  if (layer.type !== 'line') return null;
+  const id = idOf(layer);
+  const isRoad = layer['source-layer'] === 'transportation'
+    || /(^|_)(highway|road|bridge|tunnel|motorway|trunk|primary|secondary|tertiary|minor|service|path|street|link)(_|$)/.test(id);
+  if (!isRoad || /name|label/.test(id)) return null;
+  let color;
+  if (/casing|outline/.test(id)) color = DARK_ROAD_COLORS.casing;
+  else if (/motorway|trunk|primary/.test(id)) color = DARK_ROAD_COLORS.major;
+  else if (/secondary|tertiary/.test(id)) color = DARK_ROAD_COLORS.medium;
+  else color = DARK_ROAD_COLORS.minor;
+  const paint = { 'line-color': color };
+  const opacity = layer.paint?.['line-opacity'];
+  if (typeof opacity === 'number' && opacity < 0.9) paint['line-opacity'] = 0.95; // dimmed layers stay visible
+  return paint;
+};
+
+// Building footprints keep their fill; only the outline is lifted.
+const buildingPaint = (layer) => (
+  layer.type === 'fill' && layer['source-layer'] === 'building'
+    ? { 'fill-outline-color': DARK_BUILDING_OUTLINE }
+    : null
+);
+
+/** Paint overrides for one style layer, or null when it needs none. */
+export const darkPaintFor = (layer) => {
+  if (!layer || typeof layer !== 'object' || isVitalis(layer)) return null;
+  return labelPaint(layer) || roadPaint(layer) || buildingPaint(layer);
+};
+
+// Style-object form (for setStyle's transformStyle): returns a new style, input untouched.
+export const withDarkContrast = (style) => {
+  if (!style || !Array.isArray(style.layers)) return style;
+  return {
+    ...style,
+    layers: style.layers.map((layer) => {
+      const paint = darkPaintFor(layer);
+      return paint ? { ...layer, paint: { ...(layer.paint || {}), ...paint } } : layer;
+    }),
+  };
+};
+
+// Live-map form (first load, no refetch). Never throws: a missing layer is skipped.
+export const applyDarkContrast = (map) => {
+  let layers = [];
+  try { layers = map.getStyle()?.layers || []; } catch { return; }
+  for (const layer of layers) {
+    const paint = darkPaintFor(layer);
+    if (!paint) continue;
+    for (const [prop, value] of Object.entries(paint)) {
+      try { map.setPaintProperty(layer.id, prop, value); } catch { /* layer vanished mid-swap */ }
+    }
+  }
+};
+
+// Theme-swap transform: carry Vitalis layers over, then lift contrast when going dark.
+export const themeTransform = (isDark) => (previous, next) => {
+  const merged = carryOverVitalisLayers(previous, next);
+  return isDark ? withDarkContrast(merged) : merged;
+};

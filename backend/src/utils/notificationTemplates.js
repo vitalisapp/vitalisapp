@@ -22,7 +22,7 @@ const DAY = 60 * 60 * 24;
 // Same-origin paths only (see safeUrl). Keys are notification `source` values.
 const TEMPLATES = {
   message:  { group: 'messages',  title: 'New message',       pushBody: 'You have a new message.',       url: '/community/messages', priority: 'normal', urgency: 'high', ttl: DAY },
-  friend:   { group: 'friends',   title: 'Friends',           pushBody: 'You have a new friend update.', url: '/community',          priority: 'normal', ttl: DAY * 3 },
+  friend:   { group: 'friends',   title: 'Friends',           pushBody: 'You have a new friend update.', url: '/community/messages', priority: 'normal', ttl: DAY * 3 },
   reminder: { group: 'reminders', title: 'Vitalis reminder',  pushBody: 'You have a new reminder.',      url: '/dashboard',          priority: 'low',    ttl: 60 * 60 * 6 },
   auth:     { group: 'system',    title: 'Security notice',   pushBody: 'There was new activity on your account. Open Vitalis to review it.', url: '/profile', priority: 'high', urgency: 'high', ttl: DAY },
   plan:     { group: 'goals',     title: 'Plan complete',     pushBody: 'You finished your plan. Choose your next one.', url: '/plans', priority: 'normal', ttl: DAY * 3 },

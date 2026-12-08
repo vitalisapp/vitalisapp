@@ -20,6 +20,7 @@ import FeedbackModal from './FeedbackModal.jsx';
 import LogoutConfirmDialog from './ui/LogoutConfirmDialog.jsx';
 import { NotificationCard, NotificationEmpty } from '../features/user/Notifications/components/NotificationParts.jsx';
 import { groupByDay } from '../features/user/Notifications/notificationPresentation.js';
+import { useNotificationNavigation } from '../features/user/Notifications/useNotificationNavigation.js';
 
 // Single nav lives in Sidebar/BottomNav (constants/nav.js). Topbar keeps only notifications/settings/avatar.
 
@@ -29,7 +30,7 @@ import { groupByDay } from '../features/user/Notifications/notificationPresentat
    Mobile (<768px): bottom sheet in a portal (#notif-portal — the
    Topbar outside-click handler relies on that id).
 ══════════════════════════════════════════════════════════════ */
-function NotificationOverlay({ notifications = undefined, onMarkRead = undefined, onMarkAllRead = undefined, onClose = undefined, onViewAll = undefined, closing = false }) {
+function NotificationOverlay({ notifications = undefined, onOpen = undefined, onMarkAllRead = undefined, onClose = undefined, onViewAll = undefined, closing = false }) {
   const closingCls = closing ? ' is-closing' : '';
   const [filter, setFilter] = useState('all');
   const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' ? window.innerWidth < 768 : false);
@@ -118,7 +119,7 @@ function NotificationOverlay({ notifications = undefined, onMarkRead = undefined
               <ul className="vn-list">
                 {group.items.map(notif => (
                   <li key={notif.id}>
-                    <NotificationCard notification={notif} onMarkRead={onMarkRead} compact />
+                    <NotificationCard notification={notif} onOpen={onOpen} compact />
                   </li>
                 ))}
               </ul>
@@ -331,7 +332,7 @@ const Topbar = ({ sidebarExpanded = false, userId = undefined, leftSlot = null, 
     if (ev?.type === 'read' || ev?.type === 'resync') fetchNotifications();
   }), [subscribeSync, fetchNotifications]);
 
-  const handleMarkRead = async (id) => {
+  const handleMarkRead = useCallback(async (id) => {
     try {
       await apiFetch(`/api/notifications/${id}/read`, { method: 'PUT' });
       setNotifications(prev => prev.map(n => n.id === id ? { ...n, is_read: true } : n));
@@ -339,7 +340,11 @@ const Topbar = ({ sidebarExpanded = false, userId = undefined, leftSlot = null, 
     } catch (err) {
       if (import.meta.env.DEV) console.error('Mark read failed', err);
     }
-  };
+  }, []);
+
+  // Click on a notification: mark read, close the panel, go to its destination.
+  const closeNotifPanel = useCallback(() => setNotifOpen(false), []);
+  const openNotification = useNotificationNavigation({ onMarkRead: handleMarkRead, onBeforeNavigate: closeNotifPanel });
 
   const handleMarkAllRead = async () => {
     if (!authedUserId) return;
@@ -441,7 +446,7 @@ const Topbar = ({ sidebarExpanded = false, userId = undefined, leftSlot = null, 
             {notifPresence.mounted && (
               <NotificationOverlay
                 notifications={notifications}
-                onMarkRead={handleMarkRead}
+                onOpen={openNotification}
                 onMarkAllRead={handleMarkAllRead}
                 onClose={() => setNotifOpen(false)}
                 closing={notifPresence.closing}

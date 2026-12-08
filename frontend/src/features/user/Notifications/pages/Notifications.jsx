@@ -9,6 +9,7 @@ import { apiGet, apiFetch } from '../../../../lib/apiClient.js';
 import { useNotificationStream } from '../../../../context/NotificationStream.jsx';
 import { useToastStore } from '../../../../stores/toastStore.js';
 import ErrorState from '../../../../components/feedback/ErrorState.jsx';
+import { useNotificationNavigation } from '../useNotificationNavigation.js';
 import { NotificationCard, NotificationEmpty, NotificationSkeleton } from '../components/NotificationParts.jsx';
 import {
   NOTIFICATION_CATEGORIES,
@@ -65,14 +66,15 @@ const Notifications = ({ embedded = false }) => {
   useEffect(() => subscribe(() => { load(); }), [subscribe, load]);
   useEffect(() => subscribeSync(() => { load(); }), [subscribeSync, load]);
 
-  const markRead = async (id) => {
+  const markRead = useCallback(async (id) => {
     try {
       await apiFetch(`/api/notifications/${id}/read`, { method: 'PUT' });
       setItems((p) => p.map((n) => (n.id === id ? { ...n, is_read: true } : n)));
     } catch (err) {
       if (import.meta.env.DEV) console.error('Mark read failed:', err);
     }
-  };
+  }, []);
+  const openNotification = useNotificationNavigation({ onMarkRead: markRead });
 
   const markAll = async () => {
     if (!user?.id) return;
@@ -212,7 +214,7 @@ const Notifications = ({ embedded = false }) => {
               <ul className="vn-list">
                 {group.items.map((n) => (
                   <li key={n.id}>
-                    <NotificationCard notification={n} onMarkRead={markRead} />
+                    <NotificationCard notification={n} onOpen={openNotification} />
                   </li>
                 ))}
               </ul>
