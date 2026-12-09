@@ -1782,9 +1782,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/user/CameraWorkout/components/PoseSkeletonOverlay.jsx": {
-    "mtime": 1795311205.9079685,
-    "seen": 1795311886.106886,
-    "ast_hash": "9f85b2061e9402f380dbe3c9064449c5",
+    "mtime": 1796806798.318308,
+    "seen": 1796806913.9687593,
+    "ast_hash": "cb80e569c2faeba471b946d0c0d9f21f",
     "semantic_hash": ""
   },
   "frontend/src/features/user/CameraWorkout/components/PoseStatusBadge.jsx": {
@@ -1854,9 +1854,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/user/CameraWorkout/components/WebcamFeed.jsx": {
-    "mtime": 1796806171.646029,
-    "seen": 1796806338.2037036,
-    "ast_hash": "4e461ff110b329d06696cbacb284c6af",
+    "mtime": 1796807240.290295,
+    "seen": 1796807281.6149337,
+    "ast_hash": "3ed4e186e97ec67d44519cd0992b7245",
     "semantic_hash": ""
   },
   "frontend/src/features/user/CameraWorkout/components/WorkoutFeedbackSheet.jsx": {

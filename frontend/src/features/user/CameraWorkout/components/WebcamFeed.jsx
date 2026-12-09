@@ -76,12 +76,25 @@ export default function WebcamFeed({
   // Landscape fullscreen: controls move to a side rail so the camera area is
   // as wide as possible and nothing sits on the user's body.
   const rail = isFullscreen && viewportLandscape;
-  const RAIL_W = 232;
+  const RAIL_W = 208;
+  // Fullscreen fills the whole screen (no bars); windowed keeps the full frame.
+  const fit = isFullscreen ? 'cover' : 'contain';
   const [streamLive, setStreamLive] = useState(false);
   const [streamError, setStreamError] = useState('');
   const [cameraAttempt, setCameraAttempt] = useState(0);
   const [facing, setFacing] = useState(() => safeGet('vitalis_facing', 'user') || 'user');
   const [actualFacing, setActualFacing] = useState(null);
+  // Camera switched on/off from anywhere (header, placeholder, voice): drop the
+  // previous stream's "live"/error state so a re-enable never shows a stale feed.
+  const [prevCameraOn, setPrevCameraOn] = useState(cameraOn);
+  if (prevCameraOn !== cameraOn) {
+    setPrevCameraOn(cameraOn);
+    setStreamLive(false);
+    setStreamError('');
+  }
+  const retryTimerRef = useRef(0);
+  const autoRetriesRef = useRef(0);
+  useEffect(() => () => clearTimeout(retryTimerRef.current), []);
   const containerRef = useRef(null);
 
   // getUserMedia is missing on HTTP origins and camera-less devices — without
@@ -166,13 +179,19 @@ export default function WebcamFeed({
     isFullscreen ? exitFullscreen() : enterFullscreen();
   }, [isFullscreen, enterFullscreen, exitFullscreen]);
 
+  // "Turn on" must be idempotent: the page callback is a toggle, so a stale or
+  // double tap would otherwise switch the camera straight back off.
   const handleTurnOn = useCallback(() => {
+    if (cameraOn) { setStreamError(''); setCameraAttempt((n) => n + 1); return; }
+    autoRetriesRef.current = 0;
     setStreamLive(false);
     setStreamError('');
     onCameraToggle?.();
-  }, [onCameraToggle]);
+  }, [cameraOn, onCameraToggle]);
 
   const handleRetry = useCallback(() => {
+    autoRetriesRef.current = 0;
+    clearTimeout(retryTimerRef.current);
     setStreamLive(false);
     setStreamError('');
     onStreamReset?.();
@@ -261,7 +280,7 @@ export default function WebcamFeed({
        style={{
          width: '100%',
          height: '100%',
-         objectFit: 'contain',
+         objectFit: fit,
          objectPosition: 'center',
          display: 'block',
          backgroundColor: isFullscreen ? 'transparent' : '#000',
@@ -272,12 +291,28 @@ export default function WebcamFeed({
       onUserMedia={(stream) => {
         const track = stream.getVideoTracks()[0];
         setActualFacing(track?.getSettings?.().facingMode || facing);
+        autoRetriesRef.current = 0;
         setStreamLive(true);
         setStreamError('');
+        // Camera revoked / unplugged / taken by another app mid-session.
+        track?.addEventListener?.('ended', () => {
+          if (webcamRef.current?.stream !== stream) return; // superseded stream
+          onStreamReset?.();
+          setStreamLive(false);
+          setStreamError('Camera disconnected — tap Retry to reconnect.');
+        }, { once: true });
       }}
       onUserMediaError={(err) => {
         setStreamLive(false);
         onStreamReset?.();
+        // Right after switching off/on (or flipping lens) the device can still be
+        // releasing: retry once quietly before showing an error.
+        if ((err?.name === 'NotReadableError' || err?.name === 'AbortError') && autoRetriesRef.current < 2) {
+          autoRetriesRef.current += 1;
+          clearTimeout(retryTimerRef.current);
+          retryTimerRef.current = setTimeout(() => setCameraAttempt((n) => n + 1), 700);
+          return;
+        }
         setStreamError(describeStreamError(err));
       }}
     />
@@ -363,20 +398,18 @@ export default function WebcamFeed({
       ) : (
         <>
           {!isFullscreen && <ScanLineOverlay isRecording={isRecording} cameraOn={cameraOn} />}
-          <CameraOffPlaceholder cameraOn={cameraOn} onTurnOn={() => { setStreamLive(false); setStreamError(''); onCameraToggle?.(); }} />
+          <CameraOffPlaceholder cameraOn={cameraOn} onTurnOn={handleTurnOn} />
         </>
       )}
 
-      {/* Video + skeleton share one always-mounted wrapper: only its inset
-          changes (landscape rail), so the stream never remounts and the
-          overlay keeps measuring the same box as the video. */}
-      <div
-        className="absolute inset-0"
-        style={rail ? { right: `calc(${RAIL_W}px + env(safe-area-inset-right, 0px))` } : undefined}
-      >
+      {/* Video + skeleton share one always-mounted full-size wrapper, so the
+          stream never remounts and the overlay measures the same box as the video. */}
+      {/* pointer-events-none: this layer is non-interactive and must never cover
+          the banner / placeholder buttons that sit beneath it in the DOM. */}
+      <div className="pointer-events-none absolute inset-0">
         {webcamEl}
         {/* Skeleton tracker over the live feed */}
-        {!collapsed && <PoseSkeletonOverlay landmarksRef={landmarksRef} webcamRef={webcamRef} mirrored={mirrored} />}
+        {!collapsed && <PoseSkeletonOverlay landmarksRef={landmarksRef} webcamRef={webcamRef} mirrored={mirrored} fit={fit} />}
       </div>
 
       {/* Framing guidance remains visible in both preview and fullscreen. */}
@@ -531,7 +564,7 @@ export default function WebcamFeed({
           return (
             <>
               <div
-                className="absolute inset-y-0 right-0 z-30 flex flex-col justify-between gap-2 border-l border-white/10 bg-black/70 backdrop-blur-xl"
+                className="absolute inset-y-0 right-0 z-30 flex flex-col justify-between gap-2 border-l border-white/10 bg-black/45 backdrop-blur-md"
                 style={{
                   width: railInset,
                   padding: 'max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) 10px',

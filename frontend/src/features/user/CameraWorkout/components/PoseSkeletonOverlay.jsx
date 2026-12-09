@@ -34,7 +34,7 @@ const DOT_MIN_VIS = 0.6;
 // MediaPipe pose: 0-10 = face, 11-32 = torso + limbs.
 const isFaceLandmark = (i) => i <= 10;
 
-export default function PoseSkeletonOverlay({ landmarksRef = undefined, webcamRef = undefined, mirrored = true }) {
+export default function PoseSkeletonOverlay({ landmarksRef = undefined, webcamRef = undefined, mirrored = true, fit = 'contain' }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -64,10 +64,11 @@ export default function PoseSkeletonOverlay({ landmarksRef = undefined, webcamRe
 
       const visOf = (p) => (Number.isFinite(p?.x) && Number.isFinite(p?.y) && p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1 ? p.visibility ?? 0 : 0);
 
-      // Match the complete camera frame, contained without crop or stretch.
+      // Match the video's object-fit: 'contain' shows the whole frame (bars),
+      // 'cover' fills the box and crops the overflow — same math as the browser.
       const vw = video.videoWidth;
       const vh = video.videoHeight;
-      const scale = Math.min(cw / vw, ch / vh);
+      const scale = fit === 'cover' ? Math.max(cw / vw, ch / vh) : Math.min(cw / vw, ch / vh);
       const dw = vw * scale;
       const dh = vh * scale;
       const dx = (cw - dw) / 2;
@@ -126,7 +127,7 @@ export default function PoseSkeletonOverlay({ landmarksRef = undefined, webcamRe
 
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
-  }, [landmarksRef, webcamRef, mirrored]);
+  }, [landmarksRef, webcamRef, mirrored, fit]);
 
   return (
     <canvas
