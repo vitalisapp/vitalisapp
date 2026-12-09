@@ -8,6 +8,9 @@ import CoachFeedbackOverlay from "./CoachFeedbackOverlay.jsx";
 import RepCounterOverlay from "./RepCounterOverlay.jsx";
 import PoseStatusBadge from "./PoseStatusBadge.jsx";
 import PoseSkeletonOverlay from "./PoseSkeletonOverlay.jsx";
+import OrientationMenu from "./OrientationMenu.jsx";
+import { useViewportLandscape, useOrientationPref, useOrientationLock } from "../hooks/useOrientation.js";
+import { isCompactDevice, rotateHint } from "../hooks/orientation.js";
 
 const mobileConstraints  = {
   facingMode: 'user',
@@ -23,15 +26,15 @@ const desktopConstraints = {
   resizeMode: 'none',
 };
 
-// Viewport tracking: narrow screens get the portrait camera profile.
-// Fullscreen stays in whatever orientation the user holds — no forced
-// rotation, portrait camera keeps its complete frame visible on portrait screens.
+// Viewport tracking: phone-sized devices get the portrait camera profile.
+// Keyed on the SHORT side so rotating a phone keeps the same profile — the
+// stream (and pose state) is never renegotiated by an orientation change.
 function useViewport() {
   const [isNarrow, setIsNarrow] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth < 768 : true
+    typeof window !== 'undefined' ? isCompactDevice(window.innerWidth, window.innerHeight) : true
   );
   useEffect(() => {
-    const update = () => setIsNarrow(window.innerWidth < 768);
+    const update = () => setIsNarrow(isCompactDevice(window.innerWidth, window.innerHeight));
     update();
     window.addEventListener('resize', update);
     return () => window.removeEventListener('resize', update);
@@ -62,10 +65,18 @@ export default function WebcamFeed({
   dismissFullscreen = false,
 }) {
   const isNarrow = useViewport();
+  const viewportLandscape = useViewportLandscape();
+  const [orientPref, setOrientPref] = useOrientationPref();
   // fsMode: 'api' = Fullscreen API, 'css' = fixed-position fallback for
   // browsers without element fullscreen (iPhone Safari). null = windowed.
   const [fsMode, setFsMode] = useState(null);
   const isFullscreen = fsMode !== null;
+  const orientLocked = useOrientationLock(orientPref, isFullscreen);
+  const orientHint = isFullscreen ? rotateHint(orientPref, viewportLandscape, orientLocked) : '';
+  // Landscape fullscreen: controls move to a side rail so the camera area is
+  // as wide as possible and nothing sits on the user's body.
+  const rail = isFullscreen && viewportLandscape;
+  const RAIL_W = 232;
   const [streamLive, setStreamLive] = useState(false);
   const [streamError, setStreamError] = useState('');
   const [cameraAttempt, setCameraAttempt] = useState(0);
@@ -298,7 +309,7 @@ export default function WebcamFeed({
               ? 'fixed inset-0 z-[200] w-screen h-[100dvh] max-h-[100dvh] rounded-none'
               : fsMode === 'css'
                 ? 'fixed inset-0 z-[200] w-screen h-[100dvh] max-h-[100dvh] rounded-none'
-                : 'rounded-2xl aspect-[3/4] sm:aspect-[4/5] md:aspect-video w-full',
+                : 'rounded-2xl aspect-[3/4] sm:aspect-[4/5] md:aspect-video [@media(orientation:landscape)_and_(max-height:520px)]:aspect-video w-full',
           ].join(' ')}
     >
       {collapsed ? (
@@ -356,11 +367,17 @@ export default function WebcamFeed({
         </>
       )}
 
-      {webcamEl}
-
-
-      {/* Skeleton tracker over the live feed */}
-      {!collapsed && <PoseSkeletonOverlay landmarksRef={landmarksRef} webcamRef={webcamRef} mirrored={mirrored} />}
+      {/* Video + skeleton share one always-mounted wrapper: only its inset
+          changes (landscape rail), so the stream never remounts and the
+          overlay keeps measuring the same box as the video. */}
+      <div
+        className="absolute inset-0"
+        style={rail ? { right: `calc(${RAIL_W}px + env(safe-area-inset-right, 0px))` } : undefined}
+      >
+        {webcamEl}
+        {/* Skeleton tracker over the live feed */}
+        {!collapsed && <PoseSkeletonOverlay landmarksRef={landmarksRef} webcamRef={webcamRef} mirrored={mirrored} />}
+      </div>
 
       {/* Framing guidance remains visible in both preview and fullscreen. */}
       {!collapsed && !isFullscreen && feedLive && !tracking && (
@@ -375,30 +392,90 @@ export default function WebcamFeed({
         </div>
       )}
 
-      {/* Fullscreen — deliberately minimal: the feed is the interface.
-          Only a slim glass top bar, one hint line and a compact control bar
-          sit over the video. Neutral glass + fixed light text keeps it legible
-          over any camera image in both light and dark theme. */}
-      {isFullscreen && (
-        <>
-          <div className="absolute inset-x-0 top-0 z-20 h-24 bg-gradient-to-b from-black/55 to-transparent pointer-events-none" />
-          <div className="absolute inset-x-0 bottom-0 z-20 h-40 bg-gradient-to-t from-black/65 to-transparent pointer-events-none" />
-
-          <div
-            className="absolute inset-x-0 top-0 z-30 flex items-center gap-2 px-3 pb-2.5"
-            style={{ paddingTop: 'max(10px, env(safe-area-inset-top))' }}
-          >
+      {/* Fullscreen — the feed is the interface. Portrait: slim top bar +
+          bottom control bar over the video. Landscape: the video fills the
+          left area and all controls live in a side rail (no overlap with the
+          body). Neutral glass + fixed light text stays legible over any image. */}
+      {isFullscreen && (() => {
+        const railInset = `calc(${RAIL_W}px + env(safe-area-inset-right, 0px))`;
+        const feedbackEl = aiFeedback && aiFeedback !== 'Select Exercise & Start' && (
+          <div className="pointer-events-auto flex w-full max-w-[420px] items-start gap-2 rounded-2xl border border-white/10 bg-black/45 px-3 py-2 backdrop-blur-md">
+            <span
+              aria-hidden="true"
+              className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${isAnalyzing ? 'animate-pulse' : ''}`}
+              style={{ background: 'var(--accent)' }}
+            />
+            <p className={`${rail ? 'line-clamp-4' : 'line-clamp-2'} flex-1 text-[12px] leading-snug text-white/90`} aria-live="polite">{aiFeedback}</p>
+            {onVoiceToggle && (
+              <button
+                onClick={onVoiceToggle}
+                aria-label={voiceEnabled ? 'Mute coaching' : 'Enable voice coaching'}
+                className="pointer-events-auto -my-1 -mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/70 transition-transform active:scale-95"
+              >
+                <Icon name={voiceEnabled ? 'volume_up' : 'volume_off'} className="text-base" />
+              </button>
+            )}
+          </div>
+        );
+        const addRepEl = onAddRep && isRecording && (
+          <div className="flex w-full max-w-[420px] justify-end">
             <button
-              onClick={exitFullscreen}
-              aria-label="Back to workout"
-              className="pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition-transform active:scale-95"
+              type="button"
+              onClick={onAddRep}
+              disabled={paused}
+              className="pointer-events-auto min-h-[36px] rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-md transition-transform active:scale-95 disabled:opacity-40"
             >
-              <Icon name="arrow_back" className="text-xl" />
+              +1 rep · {elapsedTime}
             </button>
-            <div className="min-w-0 flex-1 px-0.5">
-              <p className="truncate text-[13px] font-semibold leading-tight text-white">{workoutLabel}</p>
-              <p className="truncate text-[11px] leading-tight text-white/65">{workoutSub}</p>
-            </div>
+          </div>
+        );
+        const repBox = (
+          <div className="min-w-0 rounded-2xl border border-white/10 bg-white/10 px-3 py-2 backdrop-blur-md">
+            <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-white/55">
+              {workoutSub?.includes('hold') ? 'Seconds' : 'Reps'}
+            </p>
+            <p className="mt-0.5 text-xl font-semibold leading-none tabular-nums text-white">
+              {repCount}
+              <span className="ml-1 text-[12px] font-normal text-white/50">/ {target}</span>
+            </p>
+          </div>
+        );
+        const setBox = (
+          <div className="min-w-0 rounded-2xl border border-white/10 bg-white/10 px-3 py-2 text-right backdrop-blur-md">
+            <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-white/55">Set</p>
+            <p className="mt-0.5 text-xl font-semibold leading-none tabular-nums text-white">
+              {setNumber}
+              <span className="ml-1 text-[12px] font-normal text-white/50">/ {setTarget}</span>
+            </p>
+          </div>
+        );
+        const controlsEl = (
+          <div className="flex items-center justify-center gap-2">
+            {isRecording && (
+              <button
+                onClick={onPauseToggle}
+                aria-label={paused ? 'Resume workout' : 'Pause workout'}
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition-transform active:scale-95"
+              >
+                <Icon name={paused ? 'play_arrow' : 'pause'} className="text-lg" fill={1} />
+              </button>
+            )}
+            <button
+              onClick={onStartStop}
+              disabled={(!feedLive || !poseReady) && !isRecording}
+              aria-label={isRecording ? 'Stop workout' : 'Start workout'}
+              className={`flex h-14 w-14 items-center justify-center rounded-full shadow-lg transition-transform active:scale-95 disabled:opacity-40 ${
+                isRecording ? 'bg-[#ff3b30] text-white' : 'bg-[var(--accent)] text-[var(--text-inverse)]'
+              }`}
+            >
+              {isRecording
+                ? <span className="h-5 w-5 rounded-[5px] bg-white" />
+                : <Icon name="play_arrow" className="text-2xl" fill={1} />}
+            </button>
+          </div>
+        );
+        const headerBtns = (
+          <>
             <button
               onClick={flipCamera}
               disabled={!feedLive}
@@ -407,6 +484,7 @@ export default function WebcamFeed({
             >
               <Icon name="flip_camera_ios" className="text-lg" />
             </button>
+            <OrientationMenu value={orientPref} onChange={setOrientPref} />
             <button
               onClick={exitFullscreen}
               aria-label="Exit fullscreen"
@@ -414,98 +492,96 @@ export default function WebcamFeed({
             >
               <Icon name="fullscreen_exit" className="text-lg" />
             </button>
-          </div>
-
-          {/* One quiet line until the model finds a body — no cards, no HUD. */}
-          {!tracking && (
-            <p className="pointer-events-none absolute inset-x-0 top-[42%] z-30 mx-auto max-w-[290px] px-8 text-center text-[12.5px] leading-snug text-white/85 [text-shadow:0_1px_6px_rgba(0,0,0,.9)]">
-              {trackingHint}
-            </p>
-          )}
-
-          <div
-            className="absolute inset-x-0 bottom-0 z-30 flex flex-col items-center gap-2 px-3 pt-6"
-            style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}
+          </>
+        );
+        const backBtn = (
+          <button
+            onClick={exitFullscreen}
+            aria-label="Back to workout"
+            className="pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition-transform active:scale-95"
           >
-            {aiFeedback && aiFeedback !== 'Select Exercise & Start' && (
-              <div className="pointer-events-auto flex w-full max-w-[420px] items-start gap-2 rounded-2xl border border-white/10 bg-black/45 px-3 py-2 backdrop-blur-md">
-                <span
-                  aria-hidden="true"
-                  className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${isAnalyzing ? 'animate-pulse' : ''}`}
-                  style={{ background: 'var(--accent)' }}
-                />
-                <p className="line-clamp-2 flex-1 text-[12px] leading-snug text-white/90">{aiFeedback}</p>
-                {onVoiceToggle && (
-                  <button
-                    onClick={onVoiceToggle}
-                    aria-label={voiceEnabled ? 'Mute coaching' : 'Enable voice coaching'}
-                    className="pointer-events-auto -my-1 -mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/70 transition-transform active:scale-95"
-                  >
-                    <Icon name={voiceEnabled ? 'volume_up' : 'volume_off'} className="text-base" />
-                  </button>
-                )}
-              </div>
-            )}
+            <Icon name="arrow_back" className="text-xl" />
+          </button>
+        );
+        const title = (
+          <div className="min-w-0 flex-1 px-0.5">
+            <p className="truncate text-[13px] font-semibold leading-tight text-white">{workoutLabel}</p>
+            <p className="truncate text-[11px] leading-tight text-white/65">{workoutSub}</p>
+          </div>
+        );
+        const hintEl = orientHint && (
+          <p
+            role="status"
+            className="pointer-events-none absolute inset-x-0 top-16 z-30 mx-auto w-fit max-w-[88%] rounded-full border border-white/15 bg-black/60 px-3 py-1.5 text-center text-[12px] text-white backdrop-blur-md"
+            style={rail ? { right: railInset } : undefined}
+          >
+            {orientHint}
+          </p>
+        );
+        const trackingEl = !tracking && (
+          <p
+            className="pointer-events-none absolute z-30 mx-auto max-w-[290px] px-8 text-center text-[12.5px] leading-snug text-white/85 [text-shadow:0_1px_6px_rgba(0,0,0,.9)]"
+            style={{ top: '42%', left: 0, right: rail ? railInset : 0 }}
+          >
+            {trackingHint}
+          </p>
+        );
 
-            {onAddRep && isRecording && (
-              <div className="flex w-full max-w-[420px] justify-end">
-                <button
-                  type="button"
-                  onClick={onAddRep}
-                  disabled={paused}
-                  className="pointer-events-auto rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-md transition-transform active:scale-95 disabled:opacity-40"
-                >
-                  +1 rep · {elapsedTime}
-                </button>
+        if (rail) {
+          return (
+            <>
+              <div
+                className="absolute inset-y-0 right-0 z-30 flex flex-col justify-between gap-2 border-l border-white/10 bg-black/70 backdrop-blur-xl"
+                style={{
+                  width: railInset,
+                  padding: 'max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) 10px',
+                }}
+              >
+                <div className="flex items-center gap-1.5">
+                  {backBtn}
+                  {title}
+                </div>
+                <div className="flex items-center justify-end gap-1.5">{headerBtns}</div>
+                <div className="min-h-0 flex-1 overflow-y-auto">{feedbackEl}</div>
+                {addRepEl}
+                <div className="grid grid-cols-2 gap-2">{repBox}{setBox}</div>
+                {controlsEl}
               </div>
-            )}
+              {hintEl}
+              {trackingEl}
+            </>
+          );
+        }
 
-            <div className="pointer-events-auto grid w-full max-w-[420px] grid-cols-[1fr_auto_1fr] items-center gap-2">
-              <div className="min-w-0 rounded-2xl border border-white/10 bg-white/10 px-3 py-2 backdrop-blur-md">
-                <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-white/55">
-                  {workoutSub?.includes('hold') ? 'Seconds' : 'Reps'}
-                </p>
-                <p className="mt-0.5 text-xl font-semibold leading-none tabular-nums text-white">
-                  {repCount}
-                  <span className="ml-1 text-[12px] font-normal text-white/50">/ {target}</span>
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2">
-                {isRecording && (
-                  <button
-                    onClick={onPauseToggle}
-                    aria-label={paused ? 'Resume workout' : 'Pause workout'}
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition-transform active:scale-95"
-                  >
-                    <Icon name={paused ? 'play_arrow' : 'pause'} className="text-lg" fill={1} />
-                  </button>
-                )}
-                <button
-                  onClick={onStartStop}
-                  disabled={(!feedLive || !poseReady) && !isRecording}
-                  aria-label={isRecording ? 'Stop workout' : 'Start workout'}
-                  className={`flex h-14 w-14 items-center justify-center rounded-full shadow-lg transition-transform active:scale-95 disabled:opacity-40 ${
-                    isRecording ? 'bg-[#ff3b30] text-white' : 'bg-[var(--accent)] text-[var(--text-inverse)]'
-                  }`}
-                >
-                  {isRecording
-                    ? <span className="h-5 w-5 rounded-[5px] bg-white" />
-                    : <Icon name="play_arrow" className="text-2xl" fill={1} />}
-                </button>
-              </div>
-
-              <div className="min-w-0 rounded-2xl border border-white/10 bg-white/10 px-3 py-2 text-right backdrop-blur-md">
-                <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-white/55">Set</p>
-                <p className="mt-0.5 text-xl font-semibold leading-none tabular-nums text-white">
-                  {setNumber}
-                  <span className="ml-1 text-[12px] font-normal text-white/50">/ {setTarget}</span>
-                </p>
+        return (
+          <>
+            <div className="absolute inset-x-0 top-0 z-20 h-24 bg-gradient-to-b from-black/55 to-transparent pointer-events-none" />
+            <div className="absolute inset-x-0 bottom-0 z-20 h-40 bg-gradient-to-t from-black/65 to-transparent pointer-events-none" />
+            <div
+              className="absolute inset-x-0 top-0 z-30 flex items-center gap-2 px-3 pb-2.5"
+              style={{ paddingTop: 'max(10px, env(safe-area-inset-top))' }}
+            >
+              {backBtn}
+              {title}
+              {headerBtns}
+            </div>
+            {hintEl}
+            {trackingEl}
+            <div
+              className="absolute inset-x-0 bottom-0 z-30 flex flex-col items-center gap-2 px-3 pt-6"
+              style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}
+            >
+              {feedbackEl}
+              {addRepEl}
+              <div className="pointer-events-auto grid w-full max-w-[420px] grid-cols-[1fr_auto_1fr] items-center gap-2">
+                {repBox}
+                {controlsEl}
+                {setBox}
               </div>
             </div>
-          </div>
-        </>
-      )}
+          </>
+        );
+      })()}
 
       {cameraOn && !streamLive && !collapsed && (
         <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 p-6 text-center bg-black">

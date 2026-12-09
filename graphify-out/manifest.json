@@ -1854,9 +1854,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/user/CameraWorkout/components/WebcamFeed.jsx": {
-    "mtime": 1795417895.129541,
-    "seen": 1795418075.6885252,
-    "ast_hash": "cd4e76c6c92ea578652572b37c70d526",
+    "mtime": 1796806171.646029,
+    "seen": 1796806338.2037036,
+    "ast_hash": "4e461ff110b329d06696cbacb284c6af",
     "semantic_hash": ""
   },
   "frontend/src/features/user/CameraWorkout/components/WorkoutFeedbackSheet.jsx": {
@@ -2496,9 +2496,9 @@
     "semantic_hash": ""
   },
   "frontend/vite.config.js": {
-    "mtime": 1796433089.6502848,
-    "seen": 1796433224.1670148,
-    "ast_hash": "9796a0bef756a3feadb0d2f8a071c7a8",
+    "mtime": 1796806171.8428512,
+    "seen": 1796806338.2856567,
+    "ast_hash": "353548415ccb562c752c307ec6049605",
     "semantic_hash": ""
   },
   "package.json": {
@@ -8175,6 +8175,30 @@
     "mtime": 1796722139.083397,
     "seen": 1796722652.1449249,
     "ast_hash": "4f04ad0e9132f0336b61df2f762b8f6b",
+    "semantic_hash": ""
+  },
+  "frontend/src/features/user/CameraWorkout/components/OrientationMenu.jsx": {
+    "mtime": 1796806098.694341,
+    "seen": 1796806338.1988535,
+    "ast_hash": "4e907f50c7b7a687efc9dde0cfcdb8b1",
+    "semantic_hash": ""
+  },
+  "frontend/src/features/user/CameraWorkout/hooks/orientation.js": {
+    "mtime": 1796806098.393654,
+    "seen": 1796806338.206453,
+    "ast_hash": "76e28efb206ea466ca9fbddf6a4167c3",
+    "semantic_hash": ""
+  },
+  "frontend/src/features/user/CameraWorkout/hooks/useOrientation.js": {
+    "mtime": 1796806209.043018,
+    "seen": 1796806338.2070696,
+    "ast_hash": "4cd37472a6bf740fa25c91d88ee37f3a",
+    "semantic_hash": ""
+  },
+  "frontend/tests/unit/orientation.test.js": {
+    "mtime": 1796806172.2459824,
+    "seen": 1796806338.2822075,
+    "ast_hash": "c0f8b57d7fa3264098e065825c11a8c1",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {

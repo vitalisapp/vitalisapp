@@ -101,7 +101,7 @@ export default defineConfig(({ mode }) => {
           theme_color: '#050501',
           background_color: '#050501',
           display: 'standalone',
-          orientation: 'portrait',
+          orientation: 'any',
           scope: '/',
           start_url: '/',
           categories: ['health', 'fitness', 'lifestyle'],
