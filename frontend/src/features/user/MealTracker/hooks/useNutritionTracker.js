@@ -4,7 +4,8 @@ import { apiFetch } from '../../../../lib/apiClient.js';
 import { qk, queryFns, swr } from '../../../../lib/queries.js';
 import { useToastStore } from '../../../../stores/toastStore.js';
 import { scalePortion } from '../../../../lib/nutrition.js';
-import { userMessage, getUserFriendlyError } from '../../../../lib/errorMessages.js';
+import { reviewItemPayload, scaleReviewItem, withReviewBase } from '../../../../lib/mealReview.js';
+import { getUserFriendlyError } from '../../../../lib/errorMessages.js';
 
 async function compressImageToBase64(dataUrl) {
   return new Promise((resolve, reject) => {
@@ -61,57 +62,6 @@ async function apiAnalyzeFoodImage(dataUrl, { force = false } = {}) {
   });
 }
 
-async function apiSaveFoodLog(userId, meal, imageBlob) {
-  // With a photo (scan flow, first item): multipart. Without: plain JSON.
-  if (imageBlob) {
-    const form = new FormData();
-    form.append("image", imageBlob, "meal.jpg");
-    for (const [k, v] of Object.entries({
-      food_name: meal.food_name,
-      serving: meal.serving || "",
-      // Visible weight from the scan (or the user's correction).
-      grams: meal.grams ?? "",
-      meal_type: meal.meal_type || "",
-      calories: meal.calories ?? 0,
-      protein: meal.protein ?? 0,
-      carbs: meal.carbs ?? 0,
-      fat: meal.fat ?? 0,
-      saturated_fat: meal.saturated_fat ?? 0,
-      trans_fat: meal.trans_fat ?? 0,
-      polyunsaturated_fat: meal.polyunsaturated_fat ?? 0,
-      monounsaturated_fat: meal.monounsaturated_fat ?? 0,
-      sugar: meal.sugar ?? "",
-      sodium: meal.sodium ?? "",
-    })) {
-      form.append(k, String(v ?? ""));
-    }
-    return apiFetch(`/api/food-logs/${userId}`, { method: "POST", body: form });
-  }
-  return apiFetch(`/api/food-logs/${userId}`, {
-    method: "POST",
-    body: JSON.stringify({
-      food_name: meal.food_name,
-      serving:   meal.serving   || null,
-      // Weight-based manual entry: the portion the user weighed.
-      grams:     meal.grams     ?? null,
-      // Module 4 — persisted meal slot (Breakfast/Lunch/Dinner/Snack/Other).
-      meal_type: meal.meal_type || null,
-      calories:  meal.calories  || 0,
-      protein:   meal.protein   || 0,
-      carbs:     meal.carbs     || 0,
-      fat:       meal.fat       || 0,
-      saturated_fat: meal.saturated_fat || 0,
-      trans_fat: meal.trans_fat || 0,
-      polyunsaturated_fat: meal.polyunsaturated_fat || 0,
-      monounsaturated_fat: meal.monounsaturated_fat || 0,
-      // Section 6: null = unknown (not counted in daily sugar / sodium).
-      sugar:     meal.sugar  ?? null,
-      sodium:    meal.sodium ?? null,
-      image_url: meal.image_url || null,
-    }),
-  });
-}
-
 // Per-100 g density for a typed dish name (manual form). AI-backed and cached
 // server-side; slow first call, instant afterwards. `signal` lets the form drop
 // a stale request when the user keeps typing.
@@ -128,6 +78,23 @@ async function apiDeleteFoodLog(userId, mealId) {
   return apiFetch(`/api/food-logs/${userId}/${mealId}`, { method: 'DELETE' });
 }
 
+// Meal Review & Adjustment: the review form saves the whole confirmed meal in
+// one request (parent meal + items + extras), and edits go through PUT.
+async function apiSaveReviewedMeal(userId, payload) {
+  return apiFetch(`/api/food-logs/${userId}/meal`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    timeoutMs: 60000,
+  });
+}
+
+async function apiUpdateFoodLog(userId, itemId, payload) {
+  return apiFetch(`/api/food-logs/${userId}/${itemId}`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
+}
+
 // Date.now alone collides on fast double-analyze.
 function uniqueKey(prefix) {
   try {
@@ -136,12 +103,14 @@ function uniqueKey(prefix) {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${prefix}`;
 }
 
-// Normalize analyze-pic payloads to the checklist shape ScanResult consumes.
+// Normalize analyze-pic payloads to the item shape MealReviewModal edits.
 function toScanResult(data) {
   if (!data) return null;
   if (Array.isArray(data.items)) {
     return {
-      items: data.items.filter(Boolean).map((it, i) => ({
+      // The photo estimate is each item's base: oil and extras the user adds
+      // in the review sheet go on top of it (see lib/mealReview.js).
+      items: data.items.filter(Boolean).map((it, i) => withReviewBase({
         key: uniqueKey(i),
         food_name: String(it.food_name || 'Unknown food'),
         serving: String(it.serving || ''),
@@ -167,6 +136,17 @@ function toScanResult(data) {
           : [],
         review_reasons: Array.isArray(it.review_reasons) ? it.review_reasons : [],
         reviewed: false,
+        // Meal Review & Adjustment: preparation, added fat and extras.
+        cooking_method: 'unknown',
+        oil: { type: 'none', quantity: '', unit: 'tsp', grams: null, included: false },
+        extras: [],
+        manual: null,
+        ai_estimate: {
+          calories: Math.round(Number(it.calories) || 0),
+          protein: Math.round((Number(it.protein) || 0) * 10) / 10,
+          carbs: Math.round((Number(it.carbs) || 0) * 10) / 10,
+          fat: Math.round((Number(it.fat) || 0) * 10) / 10,
+        },
         // Allergen flag from analyze-pic: matches against your onboarding list
         allergy_matches: Array.isArray(it.allergy_matches)
           ? it.allergy_matches.filter((x) => typeof x === 'string' && x)
@@ -174,7 +154,7 @@ function toScanResult(data) {
         selected: true,
         corrected: false,
         custom: false,
-      })),
+      }, 'ai')),
       suggestion: typeof data.suggestion === 'string' ? data.suggestion : '',
       scene: data.scene === 'shared_table' ? 'shared_table' : 'single_meal',
       reliabilityNotes: Array.isArray(data.reliability?.notes) ? data.reliability.notes.filter((n) => typeof n === 'string') : [],
@@ -342,9 +322,11 @@ export function useNutritionTracker(USER_ID) {
       if (!prev) return prev;
       return {
         ...prev,
+        // Oil, extras and any override scale with the portion too, so the
+        // sheet keeps showing exactly what will be saved.
         items: prev.items.map(it => {
           if (!it.selected) return it;
-          return scalePortion(it, f);
+          return scaleReviewItem(scalePortion(it, f), f);
         }),
       };
     });
@@ -373,14 +355,28 @@ export function useNutritionTracker(USER_ID) {
           next.protein = protein; next.carbs = carbs; next.fat = fat;
           if (patch.food_name !== undefined) next.food_name = String(patch.food_name).trim().slice(0, 150) || it.food_name;
           if (patch.serving !== undefined) next.serving = String(patch.serving).trim().slice(0, 100);
-          if (patch.grams !== undefined) next.grams = Number(patch.grams) > 0 ? Math.min(10000, Math.round(Number(patch.grams))) : null;
+          // 0.1 g like the review maths, so base_values stay tied to this weight.
+          if (patch.grams !== undefined) next.grams = Number(patch.grams) > 0 ? Math.min(10000, Math.round(Number(patch.grams) * 10) / 10) : null;
           next.corrected = true;
           next.reviewed = true; // the user looked at it and saved their version
+          // Review sheet extras: an undefined `manual` means "recalculate from
+          // the reference again", so clear any earlier override instead of
+          // keeping stale hand-typed numbers.
+          next.manual = patch.manual ?? null;
+          if (patch.reference !== undefined) next.reference = patch.reference;
+          if (patch.ai_estimate !== undefined) next.ai_estimate = patch.ai_estimate;
           delete next.portionBase;
           return next;
         }),
       };
     });
+  }, []);
+
+  // The review modal hands back its items (edits included) when it closes
+  // without logging, so "Continue review" reopens exactly where it was.
+  const applyReviewedItems = useCallback((items) => {
+    if (!Array.isArray(items)) return;
+    setResult((prev) => (prev ? { ...prev, items } : prev));
   }, []);
 
   // "Looks right": the user checked a flagged item and keeps the AI values.
@@ -395,7 +391,7 @@ export function useNutritionTracker(USER_ID) {
     const name = String(food_name || '').trim();
     if (!name) return false;
     setResult(prev => {
-      const item = {
+      const item = withReviewBase({
         key: uniqueKey('custom'),
         food_name: name.slice(0, 150),
         serving: String(serving || '').slice(0, 100),
@@ -406,78 +402,46 @@ export function useNutritionTracker(USER_ID) {
         selected: true,
         corrected: true, // user-entered, not an AI estimate
         custom: true,
-      };
+      }, 'user');
       if (!prev) return { items: [item], suggestion: '' };
       return { ...prev, items: [...prev.items, item] };
     });
     return true;
   }, []);
 
-  // Each checked item saves as its own food-log. mealType (Module 4) is the
-  // slot chosen on the scan result sheet — stored per log, not jammed into
-  // `serving` like the legacy flow did.
-  // The scan photo rides along as a multipart file on the first item; the
-  // backend compresses it with sharp and stores a /uploads URL — this used to
-  // send a raw 8MB dataURL that failed the 2000-char `image_url` check.
-  const handleLogSelected = async (previewUrl, mealType) => {
-    const selected = (result?.items || []).filter(it => it.selected);
+  // Meal Review & Adjustment — "Confirm & log meal". Everything the review
+  // sheet shows is recomputed by the server from the reference + oil + extras,
+  // then written as one meal (parent row + items + extras) in one transaction.
+  // The photo travels as the short /uploads URL analyze-pic already stored.
+  // `items` = what the review modal shows (its last state); defaults to the
+  // items kept on the result.
+  const handleSaveReviewedMeal = async ({ mealType, entryMethod = 'photo', imageUrl = null, items = null } = {}) => {
+    const selected = (items || result?.items || []).filter((it) => it.selected);
     if (selected.length === 0) {
       showToast('❌ Tick at least one item to log.');
-      return;
+      return false;
     }
     setIsLogging(true);
-    let saved = 0;
-    let lastErr = null;
-    let photoBlob = null;
     try {
-      try { photoBlob = previewUrl ? dataUrlToBlob(previewUrl) : null; } catch { photoBlob = null; }
-      for (let i = 0; i < selected.length; i++) {
-        const it = selected[i];
-        // Prefer the short /uploads URL the scan response already stored; the
-        // multipart file is for scans whose analyze response lacked one.
-        const imageUrl = i === 0 ? (result?.imageUrl || null) : null;
-        const payload = { ...it, meal_type: mealType || null, image_url: imageUrl };
-        try {
-          await apiSaveFoodLog(USER_ID, payload, i === 0 && !imageUrl ? photoBlob : null);
-          saved += 1;
-        } catch (e) {
-          lastErr = e; // keep going so one failure doesn't lose the rest
-        }
-      }
-      if (saved === 0) throw lastErr || new Error('Failed to save. Try again.');
-      const sum = (k) => selected.slice(0, saved).reduce((a, it) => a + (Number(it[k]) || 0), 0);
-      const names = selected.slice(0, saved).map(it => it.food_name).join(' + ');
-      showToast(saved < selected.length ? `✓ ${saved}/${selected.length} saved (${(userMessage(lastErr, 'one failed'))}). Retry the rest.` : `✓ ${selected.length} item${selected.length > 1 ? 's' : ''} saved!`);
+      const data = await apiSaveReviewedMeal(USER_ID, {
+        entry_method: entryMethod,
+        meal_type: mealType || null,
+        image_url: imageUrl || result?.imageUrl || null,
+        items: selected.map((it) => reviewItemPayload(it)),
+      });
+      const totals = data?.totals || {};
+      const kcal = Math.round(Number(totals.calories) || 0);
+      showToast(`✓ ${selected.length} item${selected.length > 1 ? 's' : ''} saved — ${kcal} kcal`);
       setResult(null);
       setLastLoggedMeal({
-        food_name: names,
-        serving: `${selected.length} items`,
-        calories: Math.round(sum('calories')),
-        protein: Math.round(sum('protein')),
-        carbs: Math.round(sum('carbs')),
-        fat: Math.round(sum('fat')),
+        food_name: selected.map((it) => it.food_name).join(' + '),
+        serving: `${selected.length} item${selected.length > 1 ? 's' : ''}`,
+        calories: kcal,
+        protein: Math.round(Number(totals.protein) || 0),
+        carbs: Math.round(Number(totals.carbs) || 0),
+        fat: Math.round(Number(totals.fat) || 0),
         _ts: Date.now(),
       });
-      qc.invalidateQueries({ queryKey: qk.todayMeals(USER_ID) });
-      qc.invalidateQueries({ queryKey: qk.dashboard(USER_ID) });
-      await loadHistory();
-      setSummarySeed((s) => s + 1);
-    } catch (err) {
-      { const m = getUserFriendlyError(err, { context: 'food' }); if (m) showToast("❌ " + m); }
-    } finally {
-      setIsLogging(false);
-    }
-  };
-
-  // Returns true only when the log actually saved, so the manual form can keep
-  // the user's typed portion on screen after a failure instead of discarding it.
-  const handleLog = async (meal) => {
-    setIsLogging(true);
-    try {
-      await apiSaveFoodLog(USER_ID, meal);
-      showToast(`✓ ${meal.food_name} saved!`);
-      setResult(null);
-      setLastLoggedMeal({ ...meal, _ts: Date.now() });
       qc.invalidateQueries({ queryKey: qk.todayMeals(USER_ID) });
       qc.invalidateQueries({ queryKey: qk.dashboard(USER_ID) });
       await loadHistory();
@@ -486,6 +450,84 @@ export function useNutritionTracker(USER_ID) {
     } catch (err) {
       { const m = getUserFriendlyError(err, { context: 'food' }); if (m) showToast("❌ " + m); }
       return false;
+    } finally {
+      setIsLogging(false);
+    }
+  };
+
+  // Manual entry opens the SAME review sheet: the typed dish becomes one item
+  // in `result`, so the user can still add cooking method, oil and extras
+  // before confirming. Saving is the same grouped endpoint as a photo scan.
+  const addManualDraft = useCallback((meal) => {
+    const name = String(meal.food_name || '').trim().slice(0, 150);
+    const grams = Number(meal.grams) > 0 ? Math.round(Number(meal.grams) * 10) / 10 : null;
+    // Values scaled from a catalog / AI density (not hand-edited) keep that
+    // density as their reference; typed values are the user's own.
+    const fromDensity = Boolean(meal.per100 && !meal.macroOverride && grams);
+    const per100 = fromDensity ? { ...meal.per100 } : null;
+    if (per100) {
+      // Sugar/sodium are separate form fields (picked food or typed): the
+      // values on screen win, so the saved numbers match what the user saw.
+      for (const k of ['sugar', 'sodium']) {
+        if (meal[k] != null) per100[k] = (Number(meal[k]) * 100) / grams;
+      }
+    }
+    // The typed (or scaled) values are the food itself — the base. Oil and
+    // extras added in the review sheet go on top, exactly like a photo item.
+    const item = withReviewBase({
+      key: uniqueKey('manual'),
+      food_name: name,
+      serving: String(meal.serving || '').slice(0, 100),
+      grams,
+      calories: Math.max(0, Math.round(Number(meal.calories) || 0)),
+      protein: Math.max(0, Math.round((Number(meal.protein) || 0) * 10) / 10),
+      carbs: Math.max(0, Math.round((Number(meal.carbs) || 0) * 10) / 10),
+      fat: Math.max(0, Math.round((Number(meal.fat) || 0) * 10) / 10),
+      saturated_fat: null, trans_fat: null, polyunsaturated_fat: null, monounsaturated_fat: null,
+      sugar: meal.sugar ?? null,
+      sodium: meal.sodium ?? null,
+      selected: true,
+      corrected: true,
+      custom: true,
+      reviewed: true,
+      reference: per100 ? { name, source: meal.densitySource || 'catalog', per100 } : null,
+      cooking_method: 'unknown',
+      oil: { type: 'none', quantity: '', unit: 'tsp', grams: null, included: false },
+      extras: [],
+      manual: null,
+      manual_override: false,
+      ai_estimate: null,
+      allergy_matches: [],
+      review_reasons: [],
+      alternatives: [],
+    }, per100 ? 'reference' : 'user');
+    setResult((prev) => {
+      if (!prev) return { items: [item], suggestion: '', scene: 'single_meal', entryMethod: 'manual' };
+      return { ...prev, entryMethod: prev.entryMethod === 'manual' && prev.items.length === 0 ? 'manual' : prev.entryMethod, items: [...prev.items, item] };
+    });
+    return item.key;
+  }, []);
+
+  // Edit an already logged item (pencil in the diary). Same review maths, PUT.
+  const handleUpdateFoodLog = async (itemId, patch, mealType) => {
+    setIsLogging(true);
+    try {
+      const data = await apiUpdateFoodLog(USER_ID, itemId, {
+        meal_type: mealType || null,
+        item: reviewItemPayload(patch),
+      });
+      showToast(`✓ ${patch.food_name || 'Item'} updated`);
+      // The Macro Coach must not reason about the pre-edit values: drop the
+      // remembered meal so it reads the latest saved record instead.
+      setLastLoggedMeal(null);
+      qc.invalidateQueries({ queryKey: qk.todayMeals(USER_ID) });
+      qc.invalidateQueries({ queryKey: qk.dashboard(USER_ID) });
+      await loadHistory();
+      setSummarySeed((s) => s + 1);
+      return data;
+    } catch (err) {
+      { const m = getUserFriendlyError(err, { context: 'food' }); if (m) showToast("❌ " + m); }
+      return null;
     } finally {
       setIsLogging(false);
     }
@@ -502,6 +544,8 @@ export function useNutritionTracker(USER_ID) {
         if (Array.isArray(prev.records)) return { ...prev, records: prev.records.filter((m) => m.id !== mealId) };
         return prev;
       });
+      // A deleted meal must not keep feeding the Macro Coach suggestion.
+      setLastLoggedMeal(null);
       setSummarySeed((s) => s + 1);
       showToast("🗑️ Meal deleted");
     } catch (err) {
@@ -515,7 +559,8 @@ export function useNutritionTracker(USER_ID) {
     history, historyLoading, historyError, loadHistory,
     toast, summarySeed,
     lastLoggedMeal,
-    handleAnalyze, handleLog, handleLogSelected, toggleItem, scaleSelected, editItem, confirmItem, addCustomItem, clearResult, handleDeleteMeal, setToast,
+    handleAnalyze, handleSaveReviewedMeal, addManualDraft, handleUpdateFoodLog,
+    toggleItem, scaleSelected, editItem, confirmItem, addCustomItem, applyReviewedItems, clearResult, handleDeleteMeal, setToast,
     estimateFoodDensity,
   };
 }

@@ -2983,3 +2983,1006 @@
     font-size: 16px;
   }
 }
+
+/* -- Meal Review & Adjustment: preparation, oil and extras --------------- */
+.meal-tracker .mt-prep-block {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--mt-line);
+}
+.meal-tracker .mt-prep-block .mt-result-section-label {
+  margin-top: 0;
+}
+.meal-tracker .mt-prep-methods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.meal-tracker .mt-prep-chip {
+  min-height: 25px;
+  padding: 0 9px;
+  border: 1px solid var(--mt-line);
+  border-radius: 999px;
+  background: var(--mt-card);
+  color: var(--text-muted);
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.meal-tracker .mt-prep-chip:hover {
+  border-color: var(--mt-line-strong);
+  color: var(--text-primary);
+}
+.meal-tracker .mt-prep-chip.is-active {
+  border-color: transparent;
+  background: var(--mt-strong-bg);
+  color: var(--mt-strong-fg);
+}
+.meal-tracker .mt-oil-block,
+.meal-tracker .mt-extras-block {
+  margin-bottom: 9px;
+  padding: 8px;
+  border: 1px solid var(--mt-line);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--mt-card) 88%, transparent);
+}
+.meal-tracker .mt-oil-head,
+.meal-tracker .mt-extras-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+.meal-tracker .mt-prep-select {
+  width: auto;
+  min-width: 104px;
+  max-width: 58%;
+}
+.meal-tracker .mt-oil-row {
+  display: grid;
+  grid-template-columns: 68px 58px minmax(0, 1fr);
+  align-items: end;
+  gap: 4px;
+}
+.meal-tracker .mt-prep-check {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-bottom: 6px;
+  color: var(--text-muted);
+  font-size: 7.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.meal-tracker .mt-prep-check input {
+  width: 12px;
+  height: 12px;
+  accent-color: var(--accent);
+}
+.meal-tracker .mt-prep-note {
+  margin: 5px 0 0;
+  color: var(--text-muted);
+  font-size: 8px;
+  line-height: 1.35;
+}
+.meal-tracker .mt-prep-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 5px 0 0;
+  color: var(--warning, #b45309);
+  font-size: 8px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.meal-tracker .mt-prep-warning-icon {
+  font-size: 12px;
+}
+.meal-tracker .mt-extras-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 24px;
+  padding: 0 8px;
+  border: 1px dashed var(--accent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent-strong, var(--accent));
+  font-size: 8px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.meal-tracker .mt-extras-add-icon {
+  font-size: 13px;
+}
+.meal-tracker .mt-extra-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) 50px 54px 22px;
+  align-items: center;
+  gap: 4px;
+  margin-top: 5px;
+}
+.meal-tracker .mt-extra-row:has(.mt-extra-custom) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 50px 54px 22px;
+}
+.meal-tracker .mt-extra-name,
+.meal-tracker .mt-extra-custom {
+  font-size: 8.5px;
+}
+.meal-tracker .mt-extra-loading {
+  grid-column: 1 / -1;
+  color: var(--text-muted);
+  font-size: 7.5px;
+}
+.meal-tracker .mt-extra-remove {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.meal-tracker .mt-extra-remove:hover {
+  background: color-mix(in srgb, var(--error) 12%, transparent);
+  color: var(--error);
+}
+.meal-tracker .mt-prep-manual {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+@media (max-width: 380px) {
+  .meal-tracker .mt-oil-row {
+    grid-template-columns: 64px 54px minmax(0, 1fr);
+  }
+  .meal-tracker .mt-extra-row,
+  .meal-tracker .mt-extra-row:has(.mt-extra-custom) {
+    grid-template-columns: minmax(0, 1fr) 46px 50px 22px;
+  }
+  .meal-tracker .mt-extra-custom {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Meal Review & Adjustment — 3-step flow ("Meal UI and Flow")
+   Photo-to-Macro card → Review & Adjust Meal → Nutritional Estimate → Log
+   The modal is portaled to <body>; its card carries .meal-tracker so the
+   --mt-* tokens resolve there too.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── Step 1 · Photo-to-Macro card ─────────────────────────────────────── */
+.meal-tracker .mt-ptm {
+  display: grid;
+  gap: 12px;
+}
+.meal-tracker .mt-ptm-drop {
+  display: flex;
+  min-height: 168px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 20px 16px;
+  border: 1.5px dashed var(--mt-line-strong);
+  border-radius: var(--mt-radius-sm);
+  background: var(--mt-soft);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  text-align: center;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.meal-tracker .mt-ptm-drop:hover,
+.meal-tracker .mt-ptm-drop.is-dragging {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent-bg) 60%, var(--mt-card));
+}
+.meal-tracker .mt-ptm-drop:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.meal-tracker .mt-ptm-drop-icon {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 6px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 28px;
+}
+.meal-tracker .mt-ptm-drop strong {
+  font-size: 14px;
+  font-weight: 750;
+}
+.meal-tracker .mt-ptm-drop small {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.meal-tracker .mt-ptm-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.meal-tracker .mt-ptm-btn {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--mt-line-strong);
+  border-radius: 12px;
+  background: var(--mt-card);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  transition: border-color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
+}
+.meal-tracker .mt-ptm-btn:hover {
+  border-color: var(--accent);
+}
+.meal-tracker .mt-ptm-btn:active {
+  transform: scale(0.985);
+}
+.meal-tracker .mt-ptm-btn--primary {
+  border-color: transparent;
+  background: var(--mt-strong-bg);
+  color: var(--mt-strong-fg);
+}
+.meal-tracker .mt-ptm-btn--primary:hover {
+  border-color: transparent;
+  opacity: 0.92;
+}
+.meal-tracker .mt-ptm-btn-icon {
+  font-size: 19px;
+}
+.meal-tracker .mt-ptm-manual {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+}
+.meal-tracker .mt-ptm-manual strong {
+  color: var(--accent);
+  font-weight: 700;
+}
+.meal-tracker .mt-ptm-manual:hover strong {
+  text-decoration: underline;
+}
+.meal-tracker .mt-ptm-manual-icon {
+  font-size: 17px;
+}
+.meal-tracker .mt-photo-review {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--mt-strong-bg);
+  color: var(--mt-strong-fg);
+  font-size: 11px;
+}
+.meal-tracker .mt-photo-review:hover {
+  text-decoration: none;
+  opacity: 0.92;
+}
+
+/* ── Steps 2–3 · Review modal ─────────────────────────────────────────── */
+.mt-rv {
+  font-family: var(--font-sans);
+}
+.mt-rv .mt-rv-review,
+.mt-rv .mt-rv-estimate {
+  display: grid;
+  gap: 14px;
+  animation: mt-rv-in 0.18s ease;
+}
+@keyframes mt-rv-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mt-rv .mt-rv-review,
+  .mt-rv .mt-rv-estimate {
+    animation: none;
+  }
+}
+
+.mt-rv .mt-rv-hero {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+.mt-rv .mt-rv-thumb {
+  display: block;
+  width: 132px;
+  height: 96px;
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  object-fit: cover;
+}
+.mt-rv .mt-rv-thumb--empty {
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  font-size: 34px;
+}
+.mt-rv .mt-rv-hero-copy {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+.mt-rv .mt-rv-kicker {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.mt-rv .mt-rv-title {
+  color: var(--text-primary);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.mt-rv .mt-rv-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mt-rv .mt-rv-chips:empty {
+  display: none;
+}
+.mt-rv .mt-rv-chip {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+}
+.mt-rv .mt-rv-chip.is-active {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.mt-rv .mt-rv-chip.is-excluded {
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+.mt-rv .mt-rv-chip--add {
+  border: 1px dashed var(--border-medium);
+  background: transparent;
+  color: var(--text-secondary);
+}
+.mt-rv .mt-rv-chip-icon {
+  font-size: 15px;
+}
+.mt-rv .mt-rv-chip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--warning);
+}
+
+.mt-rv .mt-rv-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.mt-rv .mt-rv-notice ul {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding-left: 16px;
+}
+.mt-rv .mt-rv-notice-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+  font-size: 19px;
+}
+.mt-rv .mt-rv-notice--info {
+  border-color: color-mix(in srgb, var(--info) 22%, transparent);
+  background: var(--info-bg);
+}
+.mt-rv .mt-rv-notice--info .mt-rv-notice-icon {
+  color: var(--info);
+}
+.mt-rv .mt-rv-notice--warn {
+  border-color: color-mix(in srgb, var(--warning) 25%, transparent);
+  background: var(--warning-bg);
+}
+.mt-rv .mt-rv-notice--warn .mt-rv-notice-icon {
+  color: var(--warning);
+}
+.mt-rv .mt-rv-notice--alert {
+  border-color: color-mix(in srgb, var(--error) 25%, transparent);
+  background: var(--error-bg);
+}
+.mt-rv .mt-rv-notice--alert .mt-rv-notice-icon {
+  color: var(--error);
+}
+
+/* Form */
+.mt-rv .mt-rv-form,
+.mt-rv .mt-rv-fields {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+.mt-rv .mt-rv-fields {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.mt-rv .mt-rv-fields:disabled {
+  opacity: 0.5;
+}
+.mt-rv .mt-rv-row {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+.mt-rv .mt-rv-label {
+  padding-top: 10px;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+.mt-rv .mt-rv-label-hint {
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.mt-rv .mt-rv-row .mt-rv-label-hint {
+  display: block;
+}
+.mt-rv .mt-rv-control {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+.mt-rv .mt-rv-input,
+.mt-rv .mt-rv-select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border-medium);
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13.5px;
+}
+.mt-rv .mt-rv-input:focus,
+.mt-rv .mt-rv-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+  outline: none;
+}
+.mt-rv .mt-rv-select:disabled {
+  opacity: 0.55;
+}
+.mt-rv .mt-rv-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.mt-rv .mt-rv-inline .mt-rv-select {
+  width: auto;
+  min-width: 104px;
+}
+.mt-rv .mt-rv-input--qty {
+  width: 96px;
+}
+.mt-rv .mt-rv-approx {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+.mt-rv .mt-rv-select-wrap {
+  position: relative;
+}
+.mt-rv .mt-rv-select-icon {
+  position: absolute;
+  top: 50%;
+  left: 11px;
+  color: var(--text-secondary);
+  font-size: 18px;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+.mt-rv .mt-rv-select--icon {
+  padding-left: 36px;
+}
+.mt-rv .mt-rv-oil {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  align-items: end;
+  gap: 8px;
+}
+.mt-rv .mt-rv-amount {
+  display: grid;
+  gap: 3px;
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+.mt-rv .mt-rv-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 12.5px;
+}
+.mt-rv .mt-rv-check input,
+.mt-rv .mt-rv-addon input {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}
+.mt-rv .mt-rv-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.mt-rv .mt-rv-hint.is-warn {
+  color: var(--warning);
+}
+.mt-rv .mt-rv-hint-icon {
+  font-size: 16px;
+}
+.mt-rv .mt-rv-error {
+  color: var(--error);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.mt-rv .mt-rv-link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 5px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+.mt-rv .mt-rv-link:hover:not(:disabled) {
+  text-decoration: underline;
+}
+.mt-rv .mt-rv-link:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.mt-rv .mt-rv-link--inline {
+  display: inline;
+  padding: 0;
+}
+.mt-rv .mt-rv-link-icon {
+  font-size: 16px;
+}
+.mt-rv .mt-rv-alts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.mt-rv .mt-rv-alt {
+  padding: 3px 10px;
+  border: 1px solid var(--border-medium);
+  border-radius: 999px;
+  background: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+}
+.mt-rv .mt-rv-item-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+}
+.mt-rv .mt-rv-reasons {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  color: var(--warning);
+  font-size: 12.5px;
+  list-style: none;
+}
+.mt-rv .mt-rv-reasons li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mt-rv .mt-rv-reason-icon {
+  font-size: 16px;
+}
+
+/* Additional ingredients */
+.mt-rv .mt-rv-block {
+  display: grid;
+  gap: 8px;
+}
+.mt-rv .mt-rv-block > .mt-rv-label {
+  padding-top: 0;
+}
+.mt-rv .mt-rv-addons {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.mt-rv .mt-rv-addon {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--border-medium);
+  border-radius: 10px;
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+.mt-rv .mt-rv-addon.is-on {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+.mt-rv .mt-rv-extra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.mt-rv .mt-rv-extra-name,
+.mt-rv .mt-rv-extra-custom {
+  flex: 1 1 140px;
+  width: auto;
+  min-width: 0;
+}
+.mt-rv .mt-rv-extra-qty {
+  width: 72px;
+}
+.mt-rv .mt-rv-extra-unit {
+  width: 84px;
+}
+.mt-rv .mt-rv-icon-btn {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.mt-rv .mt-rv-icon-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+/* Manual correction */
+.mt-rv .mt-rv-manual {
+  padding-top: 10px;
+  border-top: 1px solid var(--border-light);
+}
+.mt-rv .mt-rv-manual summary {
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+.mt-rv .mt-rv-macros {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 6px;
+}
+.mt-rv .mt-rv-macro {
+  display: grid;
+  gap: 4px;
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+.mt-rv .mt-rv-manual-note {
+  display: grid;
+  gap: 4px;
+}
+
+/* Footer */
+.mt-rv .mt-rv-footer {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 10px;
+}
+.mt-rv .mt-rv-btn {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 750;
+  transition: background 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
+}
+.mt-rv .mt-rv-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+.mt-rv .mt-rv-btn:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.mt-rv .mt-rv-btn--ghost {
+  border: 1px solid var(--border-medium);
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+.mt-rv .mt-rv-btn--ghost:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+.mt-rv .mt-rv-btn--primary {
+  border: 0;
+  background: var(--mt-strong-bg);
+  color: var(--mt-strong-fg);
+}
+.mt-rv .mt-rv-btn--primary:hover:not(:disabled) {
+  opacity: 0.92;
+}
+.mt-rv .mt-rv-btn-icon {
+  font-size: 20px;
+}
+.mt-rv .mt-rv-btn-spinner {
+  width: 18px;
+  height: 18px;
+}
+
+/* Step 3 · Nutritional Estimate */
+.mt-rv .mt-rv-kcal {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--accent-bg);
+}
+.mt-rv .mt-rv-kcal-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--accent-bg));
+}
+.mt-rv .mt-rv-kcal-icon {
+  color: var(--accent);
+  font-size: 26px;
+}
+.mt-rv .mt-rv-kcal-label {
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 650;
+}
+.mt-rv .mt-rv-kcal-value {
+  color: var(--text-primary);
+  font-size: 30px;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+.mt-rv .mt-rv-kcal-value span {
+  font-size: 18px;
+  font-weight: 750;
+}
+.mt-rv .mt-rv-kcal-macro {
+  padding: 4px 12px;
+  border-left: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.mt-rv .mt-rv-kcal-macro p {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.mt-rv .mt-rv-kcal-macro strong {
+  color: var(--text-primary);
+  font-size: 17px;
+  font-weight: 800;
+}
+.mt-rv .mt-rv-micro {
+  color: var(--text-secondary);
+  font-size: 12.5px;
+}
+.mt-rv .mt-rv-micro.is-warn {
+  color: var(--warning);
+}
+.mt-rv .mt-rv-card {
+  padding: 14px 16px;
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  background: var(--bg-card);
+}
+.mt-rv .mt-rv-card-title {
+  margin-bottom: 10px;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 800;
+}
+.mt-rv .mt-rv-details,
+.mt-rv .mt-rv-items {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mt-rv .mt-rv-details {
+  gap: 9px;
+}
+.mt-rv .mt-rv-details li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-primary);
+  font-size: 13.5px;
+}
+.mt-rv .mt-rv-detail-icon {
+  width: 20px;
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  font-size: 19px;
+}
+.mt-rv .mt-rv-items {
+  gap: 10px;
+}
+.mt-rv .mt-rv-items li + li {
+  padding-top: 10px;
+  border-top: 1px solid var(--border-light);
+}
+.mt-rv .mt-rv-items-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--text-primary);
+  font-size: 13.5px;
+}
+.mt-rv .mt-rv-items-head span {
+  color: var(--text-secondary);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.mt-rv .mt-rv-items p {
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.mt-rv .mt-rv-slots {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.mt-rv .mt-rv-slots .mt-rv-label {
+  padding-top: 0;
+}
+.mt-rv .mt-rv-slot-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mt-rv .mt-rv-slot {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border-medium);
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+.mt-rv .mt-rv-slot.is-active {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+.mt-rv .mt-rv-notes {
+  margin: 6px 0 0;
+  padding-left: 16px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.mt-rv .mt-rv-suggestion {
+  margin-top: 6px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+@media (max-width: 520px) {
+  .mt-rv .mt-rv-hero {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+  .mt-rv .mt-rv-thumb {
+    width: 96px;
+    height: 76px;
+  }
+  .mt-rv .mt-rv-row,
+  .mt-rv .mt-rv-slots {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .mt-rv .mt-rv-label {
+    padding-top: 0;
+  }
+  .mt-rv .mt-rv-row .mt-rv-label-hint {
+    display: inline;
+  }
+  .mt-rv .mt-rv-oil,
+  .mt-rv .mt-rv-addons,
+  .mt-rv .mt-rv-macros {
+    grid-template-columns: 1fr 1fr;
+  }
+  .mt-rv .mt-rv-kcal {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .mt-rv .mt-rv-kcal-main {
+    grid-column: 1 / -1;
+  }
+  .mt-rv .mt-rv-kcal-main + .mt-rv-kcal-macro {
+    border-left: 0;
+  }
+}

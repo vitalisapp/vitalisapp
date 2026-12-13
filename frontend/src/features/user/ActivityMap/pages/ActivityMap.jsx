@@ -286,7 +286,7 @@ const ActivityMap = () => {
   return (
     <AppShell
       userId={USER_ID}
-      mobileTitle="Activity Map"
+      mobileTitle="Outdoor Activities"
       mainClassName="app-main--workbench"
       contentClassName="app-workbench"
       bottomNav={<BottomNav />}

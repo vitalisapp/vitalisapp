@@ -12,6 +12,7 @@ function normalize(items) {
   return items.slice(0, 4).map((it, idx) => ({
     key: it.key || it.label || it.name || `nav-${idx}`,
     label: it.label || it.name || '',
+    shortLabel: it.shortLabel || '',
     icon: it.icon,
     path: it.path,
   }));
@@ -99,7 +100,7 @@ const BottomNav = ({
       }`}
     >
       <Icon name={item.icon} className="text-[length:var(--fs-20)]" fill={isActive ? 1 : 0} />
-      {isActive && <span className="text-[length:var(--fs-11)] font-bold capitalize">{item.label}</span>}
+      {isActive && <span className="text-[length:var(--fs-11)] font-bold capitalize">{item.shortLabel || item.label}</span>}
     </button>
   );
 

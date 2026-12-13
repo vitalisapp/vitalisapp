@@ -35,10 +35,58 @@ async function insert(m, tx) {
       calories: m.calories, protein: m.protein, carbs: m.carbs, fat: m.fat, sugar: m.sugar, sodium: m.sodium,
       saturated_fat: m.saturatedFat, trans_fat: m.transFat, polyunsaturated_fat: m.polyunsaturatedFat,
       monounsaturated_fat: m.monounsaturatedFat, image_url: m.imageUrl, logged_at: new Date(),
+      // Meal Review & Adjustment — nullable for legacy rows / old clients.
+      meal_id: m.mealId ?? null,
+      cooking_method: m.cookingMethod ?? null,
+      oil_type: m.oilType ?? null,
+      oil_grams: m.oilGrams ?? null,
+      oil_included: Boolean(m.oilIncluded),
+      estimate_source: m.estimateSource ?? null,
+      manual_override: Boolean(m.manualOverride),
+      // Prisma rejects a plain null for a Json column; DbNull writes SQL NULL.
+      original_ai: m.originalAi ?? Prisma.DbNull,
+      reference_source: m.referenceSource ?? null,
     },
     select: { id: true },
   });
   return { id: row.id };
+}
+
+/** One item the user owns, full row (edit flow). */
+async function findOwned(id, userId, tx) {
+  return client(tx).food_logs.findFirst({ where: { id, user_id: userId } });
+}
+
+/** Update one item the user owns. Returns whether a row was changed. */
+async function updateOwned(id, userId, m, tx) {
+  const data = {
+    food_name: m.foodName,
+    serving: m.serving,
+    grams: m.grams,
+    meal_type: m.mealType,
+    calories: m.calories,
+    protein: m.protein,
+    carbs: m.carbs,
+    fat: m.fat,
+    sugar: m.sugar,
+    sodium: m.sodium,
+    saturated_fat: m.saturatedFat,
+    trans_fat: m.transFat,
+    polyunsaturated_fat: m.polyunsaturatedFat,
+    monounsaturated_fat: m.monounsaturatedFat,
+    cooking_method: m.cookingMethod ?? null,
+    oil_type: m.oilType ?? null,
+    oil_grams: m.oilGrams ?? null,
+    oil_included: Boolean(m.oilIncluded),
+    estimate_source: m.estimateSource ?? null,
+    manual_override: Boolean(m.manualOverride),
+    // undefined = leave as is; null → DbNull (Prisma rejects a plain null for Json).
+    original_ai: m.originalAi === undefined ? undefined : (m.originalAi ?? Prisma.DbNull),
+    reference_source: m.referenceSource ?? null,
+  };
+  for (const k of Object.keys(data)) if (data[k] === undefined) delete data[k];
+  const { count } = await client(tx).food_logs.updateMany({ where: { id, user_id: userId }, data });
+  return count > 0;
 }
 
 /** One page of the diary, newest first; logged_at is formatted 'YYYY-MM-DD HH:MM'. */
@@ -46,6 +94,7 @@ async function listPage(userId, limit, offset, tx) {
   return query(tx, Prisma.sql`
     SELECT id, food_name, serving, grams, meal_type, calories, protein, carbs, fat, sugar, sodium,
            saturated_fat, trans_fat, polyunsaturated_fat, monounsaturated_fat, image_url,
+           meal_id, cooking_method, oil_type, oil_grams, oil_included, estimate_source, manual_override,
            DATE_FORMAT(logged_at, '%Y-%m-%d %H:%i') AS logged_at
       FROM food_logs WHERE user_id = ${userId} ORDER BY logged_at DESC, id DESC LIMIT ${limit} OFFSET ${offset}`);
 }
@@ -90,5 +139,5 @@ async function loggedDaysInLastDays(userId, days, tx) {
 }
 
 module.exports = {
-  loggedDaysInLastDays, countOnDay, distinctDaysAfter, latestDay, insert, listPage, countForUser, deleteOwned, sumToday, caloriesToday,
+  loggedDaysInLastDays, countOnDay, distinctDaysAfter, latestDay, insert, findOwned, updateOwned, listPage, countForUser, deleteOwned, sumToday, caloriesToday,
 };

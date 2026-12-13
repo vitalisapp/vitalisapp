@@ -354,10 +354,109 @@ async function getFoodCatalog(req, res, next) {
   }
 }
 
+// GET /api/food-logs/review-reference — prep methods, oils and extra-ingredient
+// references for the review form (public reference data, auth required).
+async function getReviewReference(req, res, next) {
+  try {
+    res.json(service.reviewReferencePayload());
+  } catch (e) {
+    next(e);
+  }
+}
+
+// POST /api/food-logs/preview — recalculate without saving ("Recalculate").
+async function postPreview(req, res, next) {
+  try {
+    res.json(service.previewMeal(req.body || {}));
+  } catch (e) {
+    next(e);
+  }
+}
+
+function assertMealBody(req, res) {
+  const body = req.body || {};
+  if (body.meal_type && !service.MEAL_TYPES.includes(body.meal_type)) {
+    res.status(400).json({ error: "meal_type must be one of: " + service.MEAL_TYPES.join(", ") });
+    return false;
+  }
+  if (typeof body.image_url === "string" && body.image_url.length > 500) {
+    res.status(400).json({ error: "image_url too long (max 500 chars)" });
+    return false;
+  }
+  return true;
+}
+
+// POST /api/food-logs/:userId/meal — the review form's "Confirm & Log Meal".
+async function postUserIdMeal(req, res, next) {
+  try {
+    const { userId } = req.params;
+    if (!assertMealBody(req, res)) return;
+
+    const result = await service.saveMeal(userId, req.body || {});
+    const { email, summary } = await service.getMealContext(userId);
+
+    if (email) {
+      setImmediate(async () => {
+        try {
+          await sendMealSummaryEmail(email, summary);
+        } catch (err) {
+          console.error("❌ MAILER FAILED:", err.message);
+        }
+      });
+    }
+
+    try {
+      const remaining = await service.getRemainingToday(userId, summary);
+      const names = (req.body?.items || [])
+        .map((it) => String(it?.food_name || "").trim())
+        .filter(Boolean)
+        .slice(0, 3)
+        .join(", ");
+      tasks.notifyTask(userId, {
+        category: "NUTRITION",
+        source: "meal",
+        message: tasks.mealMessage(
+          {
+            name: names || "Meal",
+            calories: result.totals.calories,
+            protein: result.totals.protein,
+            carbs: result.totals.carbs,
+            fat: result.totals.fat,
+          },
+          remaining,
+        ),
+      });
+    } catch (err) {
+      console.error("❌ NOTIFICATION FAILED:", err.message);
+    }
+
+    res.status(200).json({ message: "Meal saved", ...result });
+  } catch (e) {
+    next(e);
+  }
+}
+
+// PUT /api/food-logs/:userId/:mealId — edit a confirmed item in place.
+async function putUserIdMealId(req, res, next) {
+  try {
+    const { userId, mealId } = req.params;
+    if (!assertMealBody(req, res)) return;
+    const result = await service.updateFoodLog(userId, mealId, req.body || {});
+    if (!result) return res.status(404).json({ error: "Meal not found" });
+    res.status(200).json({ message: "Meal updated", ...result });
+  } catch (e) {
+    next(e);
+  }
+}
+
 module.exports = {
   postanalyzePic,
   postUserIdSuggestPlan,
   postUserId,
+  postUserIdMeal,
+  putUserIdMealId,
+  postPreview,
+  getReviewReference,
   postEstimateDensity,
   getFoodCatalog,
   getUserId,

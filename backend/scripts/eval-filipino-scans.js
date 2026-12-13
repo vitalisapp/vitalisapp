@@ -1,115 +1,225 @@
-// Accuracy check for Revision #2 (Filipino dish recognition).
+// Photo-to-Macro accuracy evaluation (Objective 2.2 evidence).
 //
-// Runs real meal photos through the SAME vision chain the app uses and compares
-// each result with the dish reference (src/utils/filipinoDishes.js —
-// approximate values; cross-check with the FNRI PhilFCT).
+// Runs real meal photos through the SAME pipeline the app uses (compress →
+// vision AI → validation → one correction retry → dish review) and compares
+// every result with what was really on the plate: weighed on a kitchen scale,
+// calories from a nutrition label or FNRI PhilFCT per-100 g × weight.
+// Scoring lives in scripts/lib/scanAccuracy.js (pure, unit-tested).
 //
-//   1. Put photos in testing-photo/filipino/
-//   2. Copy testing-photo/filipino/manifest.example.json → manifest.json and
-//      list each photo's real dish (and grams if you weighed it)
-//   3. npm run eval:filipino            (needs the AI keys in backend/.env)
+// From backend/:
+//   npm run eval:accuracy -- --init      list the photos in the folder into manifest.json
+//                                        (then fill in the real values — see the README)
+//   npm run eval:accuracy                evaluate every photo (live AI calls, uses quota)
+//   npm run eval:accuracy -- --only adobo-1.jpg
+//   npm run eval:accuracy -- --rescore ../testing-photo/filipino/report-<time>.json
+//                                        re-score saved AI answers, NO new AI calls
+//                                        (after fixing the manifest or the reference table)
+//   --dir <folder>   photos + manifest (default ../testing-photo/filipino)
+//   --delay <ms>     pause between photos to stay under provider rate limits (default 1500)
 //
-// Uses live AI calls (counts against provider quota). Writes a JSON report to
-// testing-photo/filipino/report-<timestamp>.json.
-require('../src/config/env');
+// Never touches the database. Writes report-<time>.json and report-<time>.csv
+// next to the photos.
 const fs = require('fs');
 const path = require('path');
-const { analyzeFoodImage } = require('../src/config/gemini');
-const { compressImageBase64 } = require('../src/utils/upload');
-const { findDish, nutritionFor } = require('../src/utils/filipinoDishes');
+const {
+  normalizeEntry, scoreEntry, summarize, toCsv,
+} = require('./lib/scanAccuracy');
 
-const DIR = path.join(__dirname, '..', '..', 'testing-photo', 'filipino');
-const KCAL_TOLERANCE = 0.3; // ±30 % of the reference counts as "in range"
+const IMAGE_EXT = /\.(jpe?g|jfif|png|webp|heic|heif|avif|tiff?)$/i;
 
-function parse(raw) {
-  try {
-    return JSON.parse(String(raw).replace(/```json|```/gi, '').trim().match(/\{[\s\S]*\}/)[0]);
-  } catch {
-    return null;
+function parseArgs(argv) {
+  const args = { dir: path.join(__dirname, '..', '..', 'testing-photo', 'filipino'), delay: 1500 };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--init') args.init = true;
+    else if (a === '--only') args.only = argv[++i];
+    else if (a === '--rescore') args.rescore = argv[++i];
+    else if (a === '--dir') args.dir = path.resolve(argv[++i]);
+    else if (a === '--delay') args.delay = Math.max(0, Number(argv[++i]) || 0);
+    else if (a === '--help' || a === '-h') args.help = true;
+    else throw new Error(`Unknown option: ${a}`);
   }
+  return args;
 }
 
-async function evaluate(entry) {
-  const file = path.join(DIR, entry.file);
-  if (!fs.existsSync(file)) return { ...entry, error: 'file not found' };
-  const expectedDish = findDish(entry.expected);
-  if (!expectedDish) return { ...entry, error: `"${entry.expected}" is not in filipinoDishes.js` };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const signed = (v) => (v === null || v === undefined ? '—' : `${v > 0 ? '+' : ''}${v}%`);
 
-  const { base64 } = await compressImageBase64(fs.readFileSync(file).toString('base64'));
-  const t0 = Date.now();
-  const parsed = parse(await analyzeFoodImage(base64));
-  const seconds = (Date.now() - t0) / 1000;
-  if (!parsed || parsed.success === false || !Array.isArray(parsed.items) || !parsed.items.length) {
-    return { ...entry, seconds, error: parsed?.suggestion || parsed?.code || 'no result' };
-  }
-
-  // The item that is the expected dish (top-1), else one listing it as an alternative.
-  const items = parsed.items;
-  const top = items.find((it) => findDish(it.food_name)?.key === expectedDish.key);
-  const viaAlt = !top && items.find((it) =>
-    (it.alternatives || []).some((a) => findDish(a.name)?.key === expectedDish.key));
-  const item = top || viaAlt || items[0];
-
-  const grams = Number(entry.grams) || Number(item.estimated_weight_g) || expectedDish.serving.grams;
-  const reference = nutritionFor(expectedDish, grams);
-  const kcalError = reference ? (item.calories - reference.calories) / reference.calories : null;
-
-  return {
-    file: entry.file,
-    expected: expectedDish.name,
-    got: item.food_name,
-    identified: top ? 'top-1' : viaAlt ? 'alternative' : 'missed',
-    dish_confidence: item.dish_confidence || null,
-    flagged: Boolean(item.low_confidence),
-    review_reasons: item.review_reasons || [],
-    grams_used: grams,
-    grams_source: entry.grams ? 'weighed' : item.estimated_weight_g ? 'ai' : 'typical serving',
-    ai_kcal: item.calories,
-    reference_kcal: reference?.calories ?? null,
-    kcal_error_pct: kcalError == null ? null : Math.round(kcalError * 100),
-    kcal_in_range: kcalError == null ? null : Math.abs(kcalError) <= KCAL_TOLERANCE,
-    seconds,
-  };
-}
-
-async function main() {
-  const manifestPath = path.join(DIR, 'manifest.json');
-  if (!fs.existsSync(manifestPath)) {
-    console.error(`No manifest at ${manifestPath}. Copy manifest.example.json to manifest.json first.`);
+// ── --init: a manifest skeleton for the photos already in the folder ───────
+function init(dir) {
+  const photos = fs.readdirSync(dir).filter((f) => IMAGE_EXT.test(f)).sort();
+  if (photos.length === 0) {
+    console.error(`No photos in ${dir}. Add your meal photos first.`);
     process.exit(1);
   }
-  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  const results = [];
-  for (const entry of manifest) {
-    process.stdout.write(`… ${entry.file} `);
-    try {
-      const r = await evaluate(entry);
-      results.push(r);
-      console.log(r.error ? `ERROR: ${r.error}` : `${r.identified} | ${r.got} | ${r.ai_kcal} vs ${r.reference_kcal} kcal (${r.kcal_error_pct}%)${r.flagged ? ' | flagged' : ''}`);
-    } catch (e) {
-      results.push({ ...entry, error: e.message });
-      console.log(`ERROR: ${e.message}`);
-    }
-  }
-
-  const ok = results.filter((r) => !r.error);
-  const pct = (n) => (ok.length ? `${Math.round((n / ok.length) * 100)}%` : 'n/a');
-  const top1 = ok.filter((r) => r.identified === 'top-1').length;
-  const anyId = ok.filter((r) => r.identified !== 'missed').length;
-  const inRange = ok.filter((r) => r.kcal_in_range).length;
-  const missedNotFlagged = ok.filter((r) => r.identified === 'missed' && !r.flagged).length;
-
-  console.log('\n──── Summary ────');
-  console.log(`Photos evaluated:          ${ok.length}/${results.length}`);
-  console.log(`Dish correct (top-1):      ${top1} (${pct(top1)})`);
-  console.log(`Correct or in alternatives:${anyId} (${pct(anyId)})`);
-  console.log(`kcal within ±${KCAL_TOLERANCE * 100}% of ref:  ${inRange} (${pct(inRange)})`);
-  console.log(`Wrong dish NOT flagged:    ${missedNotFlagged}  (should be 0 — these mislead users)`);
-  console.log('Reference values are approximate (src/utils/filipinoDishes.js); verify with FNRI PhilFCT.');
-
-  const out = path.join(DIR, `report-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
-  fs.writeFileSync(out, JSON.stringify({ when: new Date().toISOString(), tolerance: KCAL_TOLERANCE, results }, null, 2));
-  console.log(`Report: ${out}`);
+  const skeleton = photos.map((file) => ({
+    file,
+    note: '',
+    foods: [{ name: '', grams: null, pieces: null, kcal: null, source: '' }],
+  }));
+  const target = fs.existsSync(path.join(dir, 'manifest.json'))
+    ? path.join(dir, 'manifest.template.json')
+    : path.join(dir, 'manifest.json');
+  fs.writeFileSync(target, `${JSON.stringify(skeleton, null, 2)}\n`);
+  console.log(`Wrote ${target} with ${photos.length} photo(s). Fill in every food's real values (see README.md).`);
 }
 
-main().catch((e) => { console.error('[eval] crashed:', e); process.exit(1); });
+// ── Running the app's scan pipeline on one photo ───────────────────────────
+let pipeline = null;
+function loadPipeline() {
+  if (pipeline) return pipeline;
+  require('../src/config/env');
+  const { aiConfigured } = require('../src/config/gemini');
+  if (typeof aiConfigured === 'function' && !aiConfigured()) {
+    throw new Error('No AI provider key configured in backend/.env (GEMINI / GROQ / OPENROUTER).');
+  }
+  const { analyzeAndClamp } = require('../src/services/foodLogs.service');
+  const { compressImageBuffer } = require('../src/utils/upload');
+  pipeline = { analyzeAndClamp, compressImageBuffer };
+  return pipeline;
+}
+
+async function scanPhoto(file) {
+  const { analyzeAndClamp, compressImageBuffer } = loadPipeline();
+  const jpeg = await compressImageBuffer(fs.readFileSync(file)); // same as the upload path
+  const t0 = Date.now();
+  const result = await analyzeAndClamp(jpeg.toString('base64'));
+  return { result, seconds: Math.round((Date.now() - t0) / 100) / 10 };
+}
+
+// ── Output ─────────────────────────────────────────────────────────────────
+function photoLine(r) {
+  if (r.error) return `ERROR: ${r.error}`;
+  const found = r.foods.filter((f) => f.match === 'top-1').length;
+  const parts = [`${found}/${r.foods.length} foods named`];
+  if (r.meal.real_kcal !== null) parts.push(`meal ${r.meal.ai_kcal} vs ${r.meal.real_kcal} kcal (${signed(r.meal.kcal_pct)})`);
+  else parts.push(`meal ${r.meal.ai_kcal} kcal (no complete real value)`);
+  const missed = r.foods.filter((f) => f.match === 'missed').map((f) => f.name);
+  if (missed.length) parts.push(`missed: ${missed.join(', ')}`);
+  if (r.extra_items.length) parts.push(`extra: ${r.extra_items.map((x) => x.food_name).join(', ')}`);
+  return parts.join(' | ');
+}
+
+const statLine = (label, s, extra = '') => (s && s.n
+  ? `${label.padEnd(44)} ±${s.mape.toFixed(1).padStart(5)}%   median ±${s.median.toFixed(1)}%   bias ${signed(s.bias)}   within ±20%: ${s.within20}/${s.n}${extra}`
+  : `${label.padEnd(44)} n/a`);
+
+function printSummary(sum) {
+  const id = sum.identification;
+  const pct = (n) => (sum.foods ? `${Math.round((n / sum.foods) * 100)}%` : 'n/a');
+  console.log('\n──────────────── Accuracy summary ────────────────');
+  console.log(`Meals (photos): ${sum.meals}   Foods on the plates: ${sum.foods}`);
+  console.log('\nIdentification');
+  console.log(`  named correctly (top-1)        ${id.top1} (${pct(id.top1)})`);
+  console.log(`  only in "Did you mean…"         ${id.alternative} (${pct(id.alternative)})`);
+  console.log(`  missed                          ${id.missed} (${pct(id.missed)})`);
+  console.log(`  wrong/missed and NOT flagged    ${id.wrong_not_flagged}   (should be 0 — misleads users)`);
+  console.log(`  extra items not on the list     ${id.extra_items}   (garnish/sauce, or invented)`);
+  console.log('\nAverage error (± = mean absolute %, bias + = over-estimates)');
+  console.log(statLine('  Weight (AI grams vs kitchen scale)', sum.weight));
+  console.log(statLine('  kcal per meal — AI only', sum.kcal_meal));
+  console.log(statLine('  kcal per food — AI only', sum.kcal_food.ai));
+  const k = sum.kcal_food;
+  const vs = (s) => (s.ai_same_foods?.n ? `  (AI only on same foods: ±${s.ai_same_foods.mape}%)` : '');
+  console.log('\nWhat-if (same foods, no extra AI calls)');
+  console.log(statLine('  user fixes the piece count', k.pieces_fixed, vs(k.pieces_fixed)));
+  console.log(statLine('  user enters the real weight', k.weight_fixed, vs(k.weight_fixed)));
+  console.log(statLine('  reference per-100 g × AI weight', k.reference_ai_weight, vs(k.reference_ai_weight)));
+  console.log(statLine('  reference per-100 g × real weight', k.reference_real_weight, '  (checks the reference table)'));
+  if (sum.approximate_excluded) {
+    console.log(`\n${sum.approximate_excluded} food(s) use the app's own reference table as the "real" value —`);
+    console.log('left out of the accuracy numbers. Weigh them and use a label or FNRI value instead.');
+  }
+  if (sum.no_real_value) console.log(`${sum.no_real_value} food(s) have no real kcal value yet — left out of the kcal numbers.`);
+  console.log('Real values come from your manifest: the numbers are only as good as the weighing and the source.');
+}
+
+function writeReport(dir, payload, scored) {
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const json = path.join(dir, `report-${stamp}.json`);
+  const csv = path.join(dir, `report-${stamp}.csv`);
+  fs.writeFileSync(json, `${JSON.stringify(payload, null, 2)}\n`);
+  fs.writeFileSync(csv, toCsv(scored));
+  console.log(`\nReport: ${json}\nTable:  ${csv}`);
+}
+
+// ── Main ───────────────────────────────────────────────────────────────────
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  if (args.help) {
+    console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(0, 22).join('\n'));
+    return;
+  }
+  if (!fs.existsSync(args.dir)) throw new Error(`Folder not found: ${args.dir}`);
+  if (args.init) return init(args.dir);
+
+  const manifestPath = path.join(args.dir, 'manifest.json');
+  if (!fs.existsSync(manifestPath)) {
+    throw new Error(`No manifest at ${manifestPath}. Run with --init first (or copy manifest.example.json).`);
+  }
+  const raw = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  let entries = (Array.isArray(raw) ? raw : raw.meals || []).map(normalizeEntry);
+  if (args.only) entries = entries.filter((e) => e.file === args.only);
+  if (entries.length === 0) throw new Error('Nothing to evaluate (empty manifest or --only did not match).');
+
+  for (const e of entries) {
+    for (const w of e.warnings) console.warn(`  ! ${e.file || '(no file)'}: ${w}`);
+  }
+
+  // --rescore: the AI answers saved in an earlier report, keyed by photo.
+  let saved = null;
+  if (args.rescore) {
+    const report = JSON.parse(fs.readFileSync(path.resolve(args.rescore), 'utf8'));
+    saved = new Map((report.photos || []).filter((p) => p.ai).map((p) => [p.file, p.ai]));
+    console.log(`Re-scoring ${saved.size} saved AI answer(s) — no AI calls.`);
+  }
+
+  const photos = [];
+  const scored = [];
+  for (const [i, entry] of entries.entries()) {
+    process.stdout.write(`… ${entry.file} `);
+    const photo = { file: entry.file, note: entry.note };
+    try {
+      if (entry.errors.length) throw new Error(entry.errors.join('; '));
+      let ai;
+      if (saved) {
+        ai = saved.get(entry.file);
+        if (!ai) throw new Error('not in the saved report');
+      } else {
+        const file = path.join(args.dir, entry.file);
+        if (!fs.existsSync(file)) throw new Error('photo not found');
+        if (i > 0 && args.delay) await sleep(args.delay);
+        const { result, seconds } = await scanPhoto(file);
+        photo.seconds = seconds;
+        if (!result || result.success === false) {
+          photo.ai_failure = result ? { code: result.code, suggestion: result.suggestion } : null;
+          throw new Error(`scan failed: ${result?.code || 'no result'}${result?.suggestion ? ` — ${result.suggestion}` : ''}`);
+        }
+        ai = { items: result.items, totals: result.totals, notes: result.reliability?.notes || [], scene: result.scene };
+      }
+      photo.ai = ai;
+      const score = scoreEntry(entry, ai);
+      photo.score = score;
+      scored.push(score);
+      console.log(photoLine(score));
+    } catch (err) {
+      photo.error = err.message;
+      console.log(`ERROR: ${err.message}`);
+    }
+    photos.push(photo);
+  }
+
+  const summary = summarize(scored);
+  printSummary(summary);
+  writeReport(args.dir, {
+    when: new Date().toISOString(),
+    mode: saved ? `rescore of ${path.basename(args.rescore)}` : 'live',
+    summary,
+    photos,
+  }, scored);
+}
+
+main().catch((e) => {
+  console.error(`[eval] ${e.message}`);
+  process.exit(1);
+});

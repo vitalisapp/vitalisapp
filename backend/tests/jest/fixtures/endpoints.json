@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-08T01:48:15.828Z",
-  "total": 193,
+  "generatedAt": "2026-12-13T13:43:28.600Z",
+  "total": 197,
   "endpoints": [
     {
       "id": "DELETE /api/activity/:id",
@@ -630,6 +630,19 @@
       "id": "GET /api/food-logs/food-catalog",
       "method": "GET",
       "path": "/api/food-logs/food-catalog",
+      "module": "foodLogs",
+      "source": "src\\routes\\foodLogs.routes.js",
+      "auth": true,
+      "requireAdmin": false,
+      "requireMember": false,
+      "requireOwner": false,
+      "validation": false,
+      "rateLimited": true
+    },
+    {
+      "id": "GET /api/food-logs/review-reference",
+      "method": "GET",
+      "path": "/api/food-logs/review-reference",
       "module": "foodLogs",
       "source": "src\\routes\\foodLogs.routes.js",
       "auth": true,
@@ -1914,6 +1927,19 @@
       "rateLimited": true
     },
     {
+      "id": "POST /api/food-logs/:userId/meal",
+      "method": "POST",
+      "path": "/api/food-logs/:userId/meal",
+      "module": "foodLogs",
+      "source": "src\\routes\\foodLogs.routes.js",
+      "auth": true,
+      "requireAdmin": false,
+      "requireMember": false,
+      "requireOwner": true,
+      "validation": true,
+      "rateLimited": true
+    },
+    {
       "id": "POST /api/food-logs/:userId/suggest-plan",
       "method": "POST",
       "path": "/api/food-logs/:userId/suggest-plan",
@@ -1943,6 +1969,19 @@
       "id": "POST /api/food-logs/estimate-density",
       "method": "POST",
       "path": "/api/food-logs/estimate-density",
+      "module": "foodLogs",
+      "source": "src\\routes\\foodLogs.routes.js",
+      "auth": true,
+      "requireAdmin": false,
+      "requireMember": false,
+      "requireOwner": false,
+      "validation": false,
+      "rateLimited": true
+    },
+    {
+      "id": "POST /api/food-logs/preview",
+      "method": "POST",
+      "path": "/api/food-logs/preview",
       "module": "foodLogs",
       "source": "src\\routes\\foodLogs.routes.js",
       "auth": true,
@@ -2406,6 +2445,19 @@
       "requireOwner": false,
       "validation": false,
       "rateLimited": false
+    },
+    {
+      "id": "PUT /api/food-logs/:userId/:mealId",
+      "method": "PUT",
+      "path": "/api/food-logs/:userId/:mealId",
+      "module": "foodLogs",
+      "source": "src\\routes\\foodLogs.routes.js",
+      "auth": true,
+      "requireAdmin": false,
+      "requireMember": false,
+      "requireOwner": true,
+      "validation": true,
+      "rateLimited": true
     },
     {
       "id": "PUT /api/notifications/:id/read",

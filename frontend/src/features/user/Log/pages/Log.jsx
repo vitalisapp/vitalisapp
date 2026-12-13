@@ -696,7 +696,7 @@ const Log = () => {
   }, [updateParams]);
 
   return (
-    <AppShell userId={user?.id} mobileTitle="Progress" bottomNav={<BottomNav />}>
+    <AppShell userId={user?.id} mobileTitle="Progress & Analytics" bottomNav={<BottomNav />}>
       <PageHeader
         className="lg-head"
         title="Progress"

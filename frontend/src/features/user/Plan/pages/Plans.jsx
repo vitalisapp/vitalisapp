@@ -234,7 +234,7 @@ const Plans = () => {
   };
 
   return (
-    <AppShell mobileTitle="Plans" contentClassName="app-container plans-container" bottomNav={<BottomNav variant="biometrics" />}>
+    <AppShell mobileTitle="Workout Plans" contentClassName="app-container plans-container" bottomNav={<BottomNav variant="biometrics" />}>
         <div className="vplans min-w-0">
           <PageHeader
             className="plans-page-head"

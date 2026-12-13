@@ -47,7 +47,7 @@ function MealThumbnail({ imageUrl = undefined, type = undefined }) {
   );
 }
 
-function MealItem({ item = undefined, type = undefined, onDelete = undefined, deleting = undefined }) {
+function MealItem({ item = undefined, type = undefined, onDelete = undefined, onEdit = undefined, deleting = undefined }) {
   const name = String(item.food_name || 'Meal').trim() || 'Meal';
   const time = loggedTime(item.logged_at);
   const serving = String(item.serving || '').trim();
@@ -86,6 +86,16 @@ function MealItem({ item = undefined, type = undefined, onDelete = undefined, de
           </span>
         </div>
       </div>
+
+      <button
+        type="button"
+        className="mt-icon-button mt-edit-button"
+        onClick={() => onEdit?.({ ...item, meal_type: item.meal_type || type })}
+        aria-label={`Edit ${name}`}
+        title={`Edit ${name}`}
+      >
+        <Icon name="edit" className="mt-edit-icon" />
+      </button>
 
       <button
         type="button"
@@ -135,6 +145,7 @@ export default function MealDiary({
   onRetry = undefined,
   onAdd = undefined,
   onDelete = undefined,
+  onEdit = undefined,
   deletingId = null,
   dateLabel = 'Today',
   caloriesToday = 0,
@@ -221,6 +232,7 @@ export default function MealDiary({
                           item={item}
                           type={group.type}
                           onDelete={onDelete}
+                          onEdit={onEdit}
                           deleting={deletingId === item.id}
                         />
                       ))}

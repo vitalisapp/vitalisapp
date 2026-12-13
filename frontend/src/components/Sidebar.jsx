@@ -243,24 +243,32 @@ const Sidebar = ({ onClick = undefined, collapsed = false, onToggle = undefined 
                 />
               </SidebarSection>
             )}
+            <SidebarSection label="Account">
+              <SidebarRow
+                href="/preferences"
+                active={isRowActive('/preferences')}
+                icon="settings"
+                label="Preferences"
+                {...rowProps}
+              />
+              <SidebarRow
+                icon="chat"
+                label="Feedback"
+                onClick={() => setShowFeedback(true)}
+                {...rowProps}
+              />
+              <SidebarRow
+                icon="logout"
+                label="Log out"
+                danger
+                onClick={() => setLogoutOpen(true)}
+                {...rowProps}
+              />
+            </SidebarSection>
           </nav>
         </div>
 
         <div className="v-sidebar__foot">
-          <SidebarRow
-            icon="rate_review"
-            label="Feedback"
-            onClick={() => setShowFeedback(true)}
-            {...rowProps}
-          />
-          <SidebarRow
-            icon="logout"
-            label="Log out"
-            danger
-            onClick={() => setLogoutOpen(true)}
-            {...rowProps}
-          />
-
           <SidebarAccount
             to={profileItem?.path || '/profile'}
             name={displayName}

@@ -6,7 +6,8 @@ import PageHeader from "../../../../components/app/PageHeader.jsx";
 import Icon from "../../../../components/Icon.jsx";
 import MacroCoachCard from "../components/MacroCoachCard.jsx";
 import SugarSodiumCard from "../components/SugarSodiumCard.jsx";
-import ScanResult from "../components/ScanResult.jsx";
+import MealReviewModal from "../components/MealReviewModal.jsx";
+import { MEAL_SLOTS } from "../utils/mealSlots.js";
 import CameraScanner from "../components/CameraScanner.jsx";
 import { assessFile } from "../../../../lib/imageQualityDom.js";
 import MealDiary from "../components/MealTrackerDiary.jsx";
@@ -357,13 +358,10 @@ export default function MealTracker() {
     loadHistory,
     lastLoggedMeal,
     handleAnalyze,
-    handleLog,
-    handleLogSelected,
-    toggleItem,
-    scaleSelected,
-    editItem,
-    confirmItem,
-    addCustomItem,
+    handleSaveReviewedMeal,
+    addManualDraft,
+    handleUpdateFoodLog,
+    applyReviewedItems,
     clearResult,
     handleDeleteMeal,
     estimateFoodDensity,
@@ -376,6 +374,12 @@ export default function MealTracker() {
   const [densityError, setDensityError] = useState("");
   const [isEstimating, setIsEstimating] = useState(false);
   const [showManual, setShowManual] = useState(false);
+  // Meal Review & Adjustment ("Meal UI and Flow"): every way of logging —
+  // camera, upload, manual entry — and every diary edit goes through one
+  // modal: Review & Adjust → Nutritional Estimate → Log Meal. `review` is the
+  // open session; its key remounts the modal so each session starts fresh.
+  const [review, setReview] = useState(null);
+  const [editingLog, setEditingLog] = useState(null);
   const [selectedDate, setSelectedDate] = useState(() => toLocalKey(new Date()));
   const [showScanner, setShowScanner] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -390,12 +394,32 @@ export default function MealTracker() {
   const estimateAbortRef = useRef(null);
   const today = toLocalKey(new Date());
 
+  const openReview = useCallback((session) => {
+    setReview((prev) => ({ ...session, key: (prev?.key || 0) + 1, open: true }));
+  }, []);
+  const closeReview = useCallback(() => {
+    setReview((prev) => (prev ? { ...prev, open: false } : prev));
+  }, []);
+
+  // A finished photo analysis opens the review at once (nothing is logged
+  // until "Log Meal"); a cleared or saved result closes it. Adjusting state
+  // while rendering, not in an effect, avoids a second render pass.
+  const [seenResult, setSeenResult] = useState(result);
+  if (seenResult !== result) {
+    setSeenResult(result);
+    if (!result && review?.open && review.mode !== "edit") closeReview();
+    else if (result && !seenResult && result.entryMethod !== "manual" && result.items?.length) {
+      openReview({ mode: "photo", initialKey: null, defaultSlot: undefined });
+    }
+  }
+
   const openManualFor = useCallback((mealType) => {
     if (mealType) {
       setManualForm((current) => ({ ...current, mealType }));
     }
     setManualError("");
     setDensityError("");
+    setEditingLog(null);
     setShowManual(true);
     window.setTimeout(() => {
       manualRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -826,16 +850,19 @@ export default function MealTracker() {
   }, [selectedDate, today]);
 
   const onFile = (event) => {
-    if (isAnalyzing || isLogging) {
-      event.target.value = "";
-      return;
-    }
     const file = event.target.files?.[0];
     event.target.value = "";
-    if (!file) return;
+    handleFile(file);
+  };
+
+  // Gallery picker and drag-and-drop on the Photo-to-Macro card.
+  const handleFile = (file) => {
+    if (!file || isAnalyzing || isLogging) return;
+    if (file.type && !file.type.startsWith("image/")) return;
     const reader = new FileReader();
     reader.onload = async () => {
       setPreview(reader.result);
+      setEditingLog(null);
       // Same measurements as the live camera. null = the browser can't decode it (e.g. HEIC):
       // let the server decide. Only SEVERE problems stop the upload; "Use anyway" overrides.
       const verdict = await assessFile(file);
@@ -852,6 +879,7 @@ export default function MealTracker() {
     setShowScanner(false);
     if (!dataUrl) return;
     setPreview(dataUrl);
+    setEditingLog(null);
     handleAnalyze(dataUrl);
   };
 
@@ -866,30 +894,87 @@ export default function MealTracker() {
       return Number.isFinite(n) && n > 0 ? n : 0;
     };
     setManualError("");
-    const saved = await handleLog({
+    // Same review sheet as a scan: the typed dish becomes one item, and the
+    // user can still pick the cooking method, oil and extras before saving.
+    const key = addManualDraft({
       food_name: manualForm.name.trim(),
       // Diary shows the portion; `grams` keeps it queryable for stats.
-      serving: grams ? `${toInputValue(grams)} g` : null,
+      serving: grams ? `${toInputValue(grams)} g` : "",
       grams: grams || null,
-      meal_type: manualForm.mealType,
       calories: toNum(manualForm.calories),
       protein: toNum(manualForm.protein),
       carbs: toNum(manualForm.carbs),
       fat: toNum(manualForm.fat),
       sugar: manualForm.sugar === "" || manualForm.sugar == null ? null : toNum(manualForm.sugar),
       sodium: manualForm.sodium === "" || manualForm.sodium == null ? null : toNum(manualForm.sodium),
-      image_url: manualForm.image_url || null,
+      // Catalog / AI density the values were scaled from (unless hand-edited),
+      // kept as the item's nutrition reference.
+      per100: manualForm.per100 || null,
+      densitySource: manualForm.densitySource || "",
+      macroOverride: Boolean(manualForm.macroOverride),
     });
-    if (!saved) return; // keep the typed values for a retry
     setManualForm(EMPTY_FORM);
     setShowManual(false);
     setDensityError("");
+    setEditingLog(null);
+    // Nothing is logged yet: the same Review & Adjust modal as a photo opens
+    // on the typed food, in the slot picked in the form.
+    // (Added to a pending photo scan, the meal stays a photo meal.)
+    openReview({
+      mode: result && result.entryMethod !== "manual" ? "photo" : "manual",
+      initialKey: key || null,
+      defaultSlot: manualForm.mealType || undefined,
+    });
   };
 
-  const handleResultSave = async ({ mealType } = {}) => {
-    await handleLogSelected(preview, mealType);
-    setPreview(null);
+  // Diary pencil: the logged item reopens in the same modal (PUT on save).
+  const openLogEditor = (item) => {
+    setShowManual(false);
+    setEditingLog(item);
+    const slot = MEAL_SLOTS.find((s) => s.toLowerCase() === String(item.meal_type || "").toLowerCase());
+    openReview({ mode: "edit", initialKey: null, defaultSlot: slot });
   };
+
+  // Modal closed without logging: keep its edits on the pending result so
+  // "Review & log" on the card reopens exactly where the user left off.
+  const handleReviewClose = (items) => {
+    if (review?.mode === "edit") setEditingLog(null);
+    else applyReviewedItems(items);
+    closeReview();
+  };
+
+  const handleReviewLog = async ({ items, mealType }) => {
+    if (review?.mode === "edit") {
+      if (!editingLog) return;
+      const data = await handleUpdateFoodLog(editingLog.id, items[0], mealType);
+      if (data) {
+        closeReview();
+        setEditingLog(null);
+      }
+      return;
+    }
+    const ok = await handleSaveReviewedMeal({
+      mealType,
+      entryMethod: result?.entryMethod === "manual" ? "manual" : "photo",
+      items,
+    });
+    if (ok) {
+      closeReview();
+      setPreview(null);
+    }
+  };
+
+  const discardResult = () => {
+    clearResult();
+    setPreview(null);
+    closeReview();
+  };
+
+  const reviewItems = review
+    ? review.mode === "edit"
+      ? editingLog ? [{ ...editingLog, key: `log-${editingLog.id}`, selected: true, reviewed: true }] : []
+      : result?.items || []
+    : [];
 
   const onDeleteMeal = async (id) => {
     if (deletingId) return;
@@ -981,17 +1066,23 @@ export default function MealTracker() {
               preview={preview}
               isAnalyzing={isAnalyzing}
               hasResult={Boolean(result?.items?.length)}
+              pendingCount={result?.items?.filter((it) => it.selected).length || 0}
               scanError={scanError}
               onRetry={retryAnalyze}
               onForce={forceAnalyze}
               manualOpen={showManual}
               onCamera={() => setShowScanner(true)}
               onUpload={() => fileRef.current?.click()}
+              onDropFile={handleFile}
               onManual={toggleManual}
-              onClear={() => {
-                clearResult();
-                setPreview(null);
-              }}
+              onReview={() =>
+                openReview({
+                  mode: result?.entryMethod === "manual" ? "manual" : "photo",
+                  initialKey: null,
+                  defaultSlot: undefined,
+                })
+              }
+              onClear={discardResult}
             />
 
             {showManual && (
@@ -1018,27 +1109,6 @@ export default function MealTracker() {
               />
             )}
 
-            {result && (
-              <div className="mt-result-slot">
-                <ScanResult
-                  result={result}
-                  isLogging={isLogging}
-                  onToggle={toggleItem}
-                  onScale={scaleSelected}
-                  onEditItem={editItem}
-                  onConfirmItem={confirmItem}
-                  onEstimateDish={estimateFoodDensity}
-                  onAddCustom={addCustomItem}
-                  onSave={handleResultSave}
-                  onRescan={() => fileRef.current?.click()}
-                  onClear={() => {
-                    clearResult();
-                    setPreview(null);
-                  }}
-                />
-              </div>
-            )}
-
             <div className="mt-coach-slot">
               <MacroCoachCard userId={userId} lastMeal={lastLoggedMeal} />
             </div>
@@ -1051,6 +1121,7 @@ export default function MealTracker() {
             onRetry={loadHistory}
             onAdd={openManualFor}
             onDelete={onDeleteMeal}
+            onEdit={openLogEditor}
             deletingId={deletingId}
             dateLabel={dateLabel}
             caloriesToday={caloriesToday}
@@ -1070,6 +1141,26 @@ export default function MealTracker() {
 
       {showScanner && (
         <CameraScanner onCapture={onScanCapture} onClose={() => setShowScanner(false)} />
+      )}
+
+      {review && (
+        <MealReviewModal
+          key={review.key}
+          open={review.open}
+          mode={review.mode}
+          items={reviewItems}
+          photo={review.mode === "edit" ? null : preview || result?.imageUrl || null}
+          initialKey={review.initialKey}
+          defaultSlot={review.defaultSlot}
+          isLogging={isLogging}
+          retryable={review.mode !== "edit" && Boolean(result?.retryable)}
+          reliabilityNotes={review.mode === "edit" ? undefined : result?.reliabilityNotes}
+          suggestion={review.mode === "edit" ? "" : result?.suggestion || ""}
+          onClose={handleReviewClose}
+          onLog={handleReviewLog}
+          onRetake={discardResult}
+          onEstimateDish={estimateFoodDensity}
+        />
       )}
     </AppShell>
   );

@@ -1,12 +1,13 @@
 export const MAIN_NAV = [
-  { key: 'dashboard',   label: 'Dashboard',  icon: 'dashboard',       path: '/dashboard',              group: 'overview' },
+  { key: 'dashboard',   label: 'Dashboard',  icon: 'grid_view',       path: '/dashboard',              group: 'overview' },
 
+  { key: 'fitness-profile', label: 'Fitness Profile', icon: 'person',   path: '/profile',      group: 'fitness' },
   { key: 'nutrition',   label: 'Nutrition',  icon: 'restaurant',      path: '/meal-tracker', group: 'fitness' },
-  { key: 'training',    label: 'Training',   icon: 'exercise',        path: '/workouts',     group: 'fitness' },
   // Plans sits with Training (plan programs drive workouts) — kept reachable per master plan.
-  { key: 'plans',       label: 'Plans',      icon: 'book',            path: '/plans',        group: 'fitness' },
-  { key: 'activity',    label: 'Activity',   icon: 'directions_run',  path: '/activity-map', group: 'fitness' },
-  { key: 'progress',    label: 'Progress',   icon: 'history',         path: '/logs',         group: 'fitness' },
+  { key: 'plans',       label: 'Workout Plans', icon: 'assignment',   path: '/plans',        group: 'fitness' },
+  { key: 'training',    label: 'Training',   icon: 'fitness_center',  path: '/workouts',     group: 'fitness' },
+  { key: 'activity',    label: 'Outdoor Activities', icon: 'directions_run', path: '/activity-map', group: 'fitness' },
+  { key: 'progress',    label: 'Progress & Analytics', icon: 'bar_chart', path: '/logs',      group: 'fitness' },
   // Community hub: Feed + Messages (/community/messages) on one page.
   { key: 'community',   label: 'Community',  icon: 'groups',          path: '/community',    group: 'social' },
 ];
@@ -36,18 +37,19 @@ export const SIDEBAR_BOTTOM_NAV = [
 
 export const ACTIVE_NAV_KEY = 'vitalis:activeNav';
 
-// Mobile bottom bar — exactly what the phones show.
-// Main 4 (always visible): Dashboard, Progress, Workout, Plans.
-// Plus (+) sheet: MealTracker, Jogging, Community (Feed + Messages).
+// Mobile bottom bar — exactly what the phones show (desktop-only items such
+// as Fitness Profile are intentionally not repeated here).
+// Main 4 (always visible): Dashboard, Progress & Analytics, Training, Workout Plans.
+// Plus (+) sheet: Nutrition, Outdoor Activities, Community (Feed + Messages).
 export const MOBILE_MAIN_NAV = [
   { key: 'dashboard', label: 'Dashboard', icon: 'grid_view',     path: '/dashboard' },
-  { key: 'progress',   label: 'Progress',   icon: 'history',       path: '/logs' },
-  { key: 'workout',   label: 'Workout',   icon: 'exercise',      path: '/workouts' },
-  { key: 'plans',     label: 'Plans',     icon: 'book',          path: '/plans' },
+  { key: 'progress',   label: 'Progress & Analytics', shortLabel: 'Analytics',   icon: 'history',       path: '/logs' },
+  { key: 'workout',   label: 'Training', shortLabel: 'Training',   icon: 'exercise',      path: '/workouts' },
+  { key: 'plans',     label: 'Workout Plans', shortLabel: 'Plans',     icon: 'book',          path: '/plans' },
 ];
 
 export const MOBILE_MORE_NAV = [
-  { key: 'mealtracker', label: 'Meal Tracker', icon: 'restaurant',      path: '/meal-tracker' },
-  { key: 'jogging',     label: 'Activity',     icon: 'directions_run',  path: '/activity-map' },
-  { key: 'community',   label: 'Community',    icon: 'groups',          path: '/community' },
+  { key: 'mealtracker', label: 'Nutrition', shortLabel: 'Nutrition', icon: 'restaurant',      path: '/meal-tracker' },
+  { key: 'jogging',     label: 'Outdoor Activities', shortLabel: 'Activities',     icon: 'directions_run',  path: '/activity-map' },
+  { key: 'community',   label: 'Community', shortLabel: 'Community',    icon: 'groups',          path: '/community' },
 ];

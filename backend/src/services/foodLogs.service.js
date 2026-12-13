@@ -3,10 +3,11 @@
 const FoodLogRepo = require("../repositories/FoodLogRepo");
 const FoodCatalogRepo = require("../repositories/FoodCatalogRepo");
 const FoodNutritionCacheRepo = require("../repositories/FoodNutritionCacheRepo");
+const MealRepo = require("../repositories/MealRepo");
 const PlanRepo = require("../repositories/PlanRepo");
 const FitnessGoalRepo = require("../repositories/FitnessGoalRepo");
 const UserRepo = require("../repositories/UserRepo");
-const { dbToday, isMissingTable } = require("../repositories/_helpers");
+const { dbToday, isMissingTable, withTransaction } = require("../repositories/_helpers");
 const crypto = require("crypto");
 const {
   analyzeFoodImage,
@@ -27,6 +28,8 @@ const {
 const { CATEGORIES, describeFood } = require("../utils/foodTraits");
 const { findDish, referenceOf } = require("../utils/filipinoDishes");
 const { REVIEW_REASONS } = require("../utils/dishReview");
+const { COOKING_METHODS, OIL_TYPES, UNITS, reviewReference } = require("../constants/cookingReference");
+const { computeMeal, baseFromStored, BASE_SOURCES, normalizeGrams: calcGrams } = require("../utils/mealCalc");
 const foodImages = require("./foodImage.service");
 const { applyTargetOverridesToRow } = require("./nutrientGoals.service");
 const { getBurnForDay } = require("./energy.service");
@@ -550,7 +553,45 @@ async function getRemainingToday(userId, summary) {
 async function listFoodLogs(userId, limit, offset) {
   const rows = await FoodLogRepo.listPage(userId, limit, offset);
   const total = await FoodLogRepo.countForUser(userId);
-  return { records: rows, total };
+  // Attach the extra-ingredient breakdown (one extra query per page, not per row).
+  let records = rows;
+  try {
+    // Every row on the page: a log saved before Meal Review (meal_id NULL) can
+    // still get oil/extras through the edit form.
+    const extras = await MealRepo.listExtrasFor(rows.map((r) => r.id));
+    const byItem = new Map();
+    const decimal = (v) => (v == null ? null : Number(v));
+    for (const extra of extras) {
+      const key = Number(extra.food_log_id);
+      if (!byItem.has(key)) byItem.set(key, []);
+      byItem.get(key).push({
+        id: extra.id,
+        name: extra.name,
+        quantity: decimal(extra.quantity),
+        unit: extra.unit,
+        grams: decimal(extra.grams),
+        calories: Number(extra.calories) || 0,
+        protein: Number(extra.protein) || 0,
+        carbs: Number(extra.carbs) || 0,
+        fat: Number(extra.fat) || 0,
+        sugar: decimal(extra.sugar),
+        sodium: decimal(extra.sodium),
+        source: extra.source,
+      });
+    }
+    // Items with review data also carry `base` (the food before added oil and
+    // extras) so the edit form re-applies them instead of adding them twice.
+    // Untouched legacy rows are returned as they always were.
+    records = rows.map((r) => {
+      const itemExtras = byItem.get(Number(r.id)) || [];
+      const reviewed = r.meal_id != null || (r.oil_type && r.oil_type !== "none") || itemExtras.length > 0;
+      if (!reviewed) return r;
+      return { ...r, extras: itemExtras, base: baseFromStored(r, itemExtras) };
+    });
+  } catch (err) {
+    if (!isMissingTable(err)) throw err;
+  }
+  return { records, total };
 }
 
 // Module 4 — food catalog autocomplete (GET /api/food-logs/food-catalog?q=).
@@ -594,7 +635,313 @@ async function activeGoalType(userId) {
 }
 
 async function deleteFoodLog(userId, mealId) {
-  return FoodLogRepo.deleteOwned(mealId, userId);
+  const existing = await FoodLogRepo.findOwned(mealId, userId);
+  const removed = await FoodLogRepo.deleteOwned(mealId, userId);
+  // A meal lives only as long as it has items; drop the now-empty parent.
+  if (removed && existing?.meal_id) {
+    try {
+      await MealRepo.deleteIfEmpty(existing.meal_id);
+    } catch (err) {
+      if (!isMissingTable(err)) console.warn("[meal] parent cleanup failed:", err.code || err.message);
+    }
+  }
+  return removed;
+}
+
+// ─── MEAL REVIEW & ADJUSTMENT ───────────────────────────────────────────────
+// The review form (photo or manual) posts the items the user confirmed. The
+// server recomputes every number from the reference + oil + extras and stores
+// the meal, its items and their extras in one transaction. Client totals are
+// never trusted.
+const MAX_REVIEW_ITEMS = 24;
+const MAX_REVIEW_EXTRAS = 20;
+const MAX_JSON_CHARS = 20000;
+const NUTRIENT_KEYS = [
+  "calories", "protein", "carbs", "fat", "sugar", "sodium",
+  "saturated_fat", "trans_fat", "polyunsaturated_fat", "monounsaturated_fat",
+];
+
+const cleanText = (v, max) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+
+/** A number the client sent, only if it is a sane non-negative value. */
+function cleanNumber(v, max = 100000) {
+  if (v === null || v === undefined || v === "") return null;
+  const n = Number(v);
+  return Number.isFinite(n) && n >= 0 && n <= max ? n : null;
+}
+
+/** Keep only known nutrient keys; anything absent is an explicit unknown (null). */
+function cleanNutrients(obj) {
+  if (!obj || typeof obj !== "object") return null;
+  const out = {};
+  let any = false;
+  for (const k of NUTRIENT_KEYS) {
+    const n = cleanNumber(obj[k], 1000000);
+    out[k] = n;
+    if (n !== null) any = true;
+  }
+  return any ? out : null;
+}
+
+function cleanJson(value) {
+  if (value === null || value === undefined) return null;
+  try {
+    const text = JSON.stringify(value);
+    if (!text || text.length > MAX_JSON_CHARS) return null;
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+function cleanExtra(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const name = cleanText(raw.name, 120);
+  const key = cleanText(raw.key, 40);
+  if (!name && !key) return null;
+  const extra = {
+    key: key || null,
+    name: name || null,
+    quantity: cleanNumber(raw.quantity, 10000),
+    unit: UNITS.includes(raw.unit) ? raw.unit : null,
+    grams: calcGrams(raw.grams),
+    per100: raw.per100 ? cleanNutrients(raw.per100) : null,
+    source: cleanText(raw.source, 30) || null,
+  };
+  // Values typed for the consumed portion (custom extra with no per-100 density).
+  for (const k of NUTRIENT_KEYS) {
+    const n = cleanNumber(raw[k], 1000000);
+    if (n !== null) extra[k] = n;
+  }
+  return extra;
+}
+
+/** Validate + sanitize one review item. `error` is a user-facing sentence. */
+function normalizeReviewItem(raw) {
+  const item = raw && typeof raw === "object" ? raw : {};
+  const food_name = cleanText(item.food_name, 200);
+  if (!food_name) return { error: "Every item needs a food name." };
+
+  const reference = item.reference && typeof item.reference === "object" && cleanNutrients(item.reference.per100)
+    ? {
+        name: cleanText(item.reference.name, 150) || food_name,
+        source: cleanText(item.reference.source, 60) || null,
+        serving: item.reference.serving && typeof item.reference.serving === "object"
+          ? { label: cleanText(item.reference.serving.label, 60) || null, grams: calcGrams(item.reference.serving.grams) }
+          : null,
+        per100: cleanNutrients(item.reference.per100),
+      }
+    : null;
+
+  const oilRaw = item.oil && typeof item.oil === "object" ? item.oil : null;
+  const oil = oilRaw
+    ? {
+        type: OIL_TYPES.includes(oilRaw.type) ? oilRaw.type : "unknown",
+        quantity: cleanNumber(oilRaw.quantity, 10000),
+        unit: UNITS.includes(oilRaw.unit) ? oilRaw.unit : null,
+        grams: calcGrams(oilRaw.grams),
+        included: Boolean(oilRaw.included),
+      }
+    : null;
+
+  const extras = (Array.isArray(item.extras) ? item.extras : [])
+    .slice(0, MAX_REVIEW_EXTRAS)
+    .map(cleanExtra)
+    .filter(Boolean);
+
+  const normalized = {
+    food_name,
+    serving: cleanText(item.serving, 100) || null,
+    grams: calcGrams(item.grams),
+    cooking_method: COOKING_METHODS.includes(item.cooking_method) ? item.cooking_method : "unknown",
+    reference,
+    oil,
+    extras,
+    ai_estimate: cleanJson(item.ai_estimate),
+    // Provenance of the top-level base values (photo estimate / typed / reference).
+    source: BASE_SOURCES.includes(item.source) ? item.source : null,
+  };
+
+  // Explicit user-corrected values for the whole portion (manual override).
+  const manual = cleanNutrients(item.manual);
+  if (manual) normalized.manual = manual;
+
+  // AI/scan values carried from the photo (used when there is no reference).
+  for (const k of NUTRIENT_KEYS) {
+    const n = cleanNumber(item[k], 1000000);
+    if (n !== null) normalized[k] = n;
+  }
+  return { item: normalized };
+}
+
+function normalizeReviewItems(list) {
+  if (!Array.isArray(list) || list.length === 0) {
+    return { error: "Add at least one food item before saving." };
+  }
+  if (list.length > MAX_REVIEW_ITEMS) {
+    return { error: `A meal can have at most ${MAX_REVIEW_ITEMS} items.` };
+  }
+  const items = [];
+  for (const raw of list) {
+    const parsed = normalizeReviewItem(raw);
+    if (parsed.error) return { error: parsed.error };
+    items.push(parsed.item);
+  }
+  return { items };
+}
+
+/** Everything the review form needs to render its pickers. */
+function reviewReferencePayload() {
+  return reviewReference();
+}
+
+/** Recalculate a meal without writing anything (the "Recalculate" button). */
+function previewMeal(body) {
+  const { items, error } = normalizeReviewItems(body?.items);
+  if (error) throw new AppError(error, 400, "INVALID_MEAL_ITEMS");
+  return { ...computeMeal(items), source: "server" };
+}
+
+// The photo URL is set by the caller (first item only), not here.
+function itemRow(item, computed, { userId, mealId, mealType }) {
+  const n = computed.nutrients || {};
+  const serving = item.serving || (item.grams ? `${item.grams} g` : null);
+  return {
+    userId,
+    mealId,
+    mealType,
+    foodName: item.food_name,
+    serving,
+    grams: item.grams,
+    calories: n.calories ?? 0,
+    protein: n.protein ?? 0,
+    carbs: n.carbs ?? 0,
+    fat: n.fat ?? 0,
+    sugar: n.sugar ?? null,
+    sodium: n.sodium ?? null,
+    saturatedFat: n.saturated_fat ?? null,
+    transFat: n.trans_fat ?? null,
+    polyunsaturatedFat: n.polyunsaturated_fat ?? null,
+    monounsaturatedFat: n.monounsaturated_fat ?? null,
+    imageUrl: null,
+    cookingMethod: item.cooking_method,
+    oilType: item.oil?.type || null,
+    // The amount actually resolved (quantity × unit weight, or grams) — also kept
+    // for oil already in the base so an edit can show it again.
+    oilGrams: computed.oil?.grams ?? null,
+    oilIncluded: computed.oil?.status === 'included',
+    estimateSource: computed.base_source,
+    manualOverride: Boolean(computed.manual_override),
+    originalAi: item.ai_estimate ?? null,
+    referenceSource: item.reference?.source || item.reference?.name || null,
+  };
+}
+
+function extraRows(computedExtras) {
+  return computedExtras
+    .filter((e) => e.nutrients)
+    .map((e) => ({
+      name: e.name,
+      quantity: e.quantity ?? null,
+      unit: e.unit ? String(e.unit).slice(0, 20) : null,
+      grams: e.grams,
+      calories: e.nutrients.calories ?? 0,
+      protein: e.nutrients.protein ?? 0,
+      carbs: e.nutrients.carbs ?? 0,
+      fat: e.nutrients.fat ?? 0,
+      sugar: e.nutrients.sugar ?? null,
+      sodium: e.nutrients.sodium ?? null,
+      source: e.source || null,
+    }));
+}
+
+/** Save a reviewed meal (photo or manual) as meals + food_logs + extras. */
+async function saveMeal(userId, body) {
+  const { items, error } = normalizeReviewItems(body?.items);
+  if (error) throw new AppError(error, 400, "INVALID_MEAL_ITEMS");
+
+  const mealType = MEAL_TYPES.includes(body?.meal_type) ? body.meal_type : null;
+  const entryMethod = body?.entry_method === "photo" ? "photo" : "manual";
+  const imageUrl = cleanText(body?.image_url, 500) || null;
+  const aiOriginal = cleanJson(body?.ai_original);
+  const calc = computeMeal(items);
+
+  // Unknown oil is allowed (it is labeled and excluded); a missing/!unresolved
+  // item or extra is not — the user must finish it first.
+  if (calc.incomplete) {
+    throw new AppError(
+      "Some items still need a portion or ingredient amount before saving.",
+      400,
+      "MEAL_INCOMPLETE",
+    );
+  }
+
+  const saved = await withTransaction(async (tx) => {
+    const mealId = await MealRepo.createMeal(
+      { userId, mealType, entryMethod, imageUrl, aiOriginal },
+      tx,
+    );
+    const itemIds = [];
+    for (let i = 0; i < calc.items.length; i += 1) {
+      const computed = calc.items[i];
+      const { id } = await FoodLogRepo.insert(
+        { ...itemRow(items[i], computed, { userId, mealId, mealType }), imageUrl: i === 0 ? imageUrl : null },
+        tx,
+      );
+      await MealRepo.insertExtras(id, extraRows(computed.extras), tx);
+      itemIds.push(id);
+    }
+    return { mealId, itemIds };
+  });
+
+  return {
+    meal_id: saved.mealId,
+    item_ids: saved.itemIds,
+    totals: calc.totals,
+    warnings: calc.warnings,
+    entry_method: entryMethod,
+    meal_type: mealType,
+  };
+}
+
+/** Edit one confirmed item: recompute, replace extras, keep the meal group. */
+async function updateFoodLog(userId, itemId, body) {
+  const existing = await FoodLogRepo.findOwned(itemId, userId);
+  if (!existing) return null;
+
+  const source = body?.item ? body.item : body;
+  const { items, error } = normalizeReviewItems([source]);
+  if (error) throw new AppError(error, 400, "INVALID_MEAL_ITEMS");
+
+  const calc = computeMeal(items);
+  if (calc.incomplete) {
+    throw new AppError(
+      "Finish the flagged portion or ingredient amount before saving.",
+      400,
+      "MEAL_INCOMPLETE",
+    );
+  }
+
+  const computed = calc.items[0];
+  const mealType = MEAL_TYPES.includes(body?.meal_type) ? body.meal_type : null;
+  const row = itemRow(items[0], computed, { userId, mealId: existing.meal_id, mealType: mealType ?? existing.meal_type });
+  // The original AI estimate is kept apart from confirmed values: an edit never
+  // replaces it (the diary row the edit form starts from does not carry it).
+  row.originalAi = items[0].ai_estimate ?? existing.original_ai ?? null;
+  // Same for the reference name: a diary row reopens without the reference
+  // object, so a still reference-based item keeps the source it was saved with.
+  if (!row.referenceSource && computed.base_source === "reference") {
+    row.referenceSource = existing.reference_source ?? null;
+  }
+  await withTransaction(async (tx) => {
+    await FoodLogRepo.updateOwned(itemId, userId, row, tx);
+    await MealRepo.replaceExtras(itemId, extraRows(computed.extras), tx);
+    if (existing.meal_id && mealType) {
+      await MealRepo.updateOwned(existing.meal_id, userId, { mealType }, tx);
+    }
+  });
+
+  return { id: itemId, totals: calc.totals, warnings: calc.warnings };
 }
 
 module.exports = {
@@ -603,6 +950,10 @@ module.exports = {
   analyzeAndClamp,
   suggestPlan,
   saveFoodLog,
+  saveMeal,
+  previewMeal,
+  reviewReferencePayload,
+  updateFoodLog,
   getMealContext,
   getRemainingToday,
   listFoodLogs,

@@ -42,6 +42,7 @@
     "foods:images": "node scripts/fillFoodImages.js",
     "push:keys": "node scripts/generate-vapid-keys.js",
     "eval:filipino": "node scripts/eval-filipino-scans.js",
+    "eval:accuracy": "node scripts/eval-filipino-scans.js",
     "prisma:validate": "node scripts/prisma-cli.js validate",
     "prisma:generate": "node scripts/prisma-cli.js generate",
     "prisma:pull": "node scripts/prisma-cli.js --target=production db pull",

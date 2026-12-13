@@ -1,8 +1,24 @@
 [
-  { "file": "chicken-adobo-1.jpg", "expected": "Chicken adobo" },
-  { "file": "pork-adobo-1.jpg", "expected": "Pork adobo", "grams": 160 },
-  { "file": "sinigang-baboy-1.jpg", "expected": "Sinigang na baboy" },
-  { "file": "kare-kare-1.jpg", "expected": "Kare-kare", "grams": 250 },
-  { "file": "menudo-1.jpg", "expected": "Pork menudo" },
-  { "file": "tinola-1.jpg", "expected": "Tinola" }
+  {
+    "file": "empanada-1.jpg",
+    "note": "EXAMPLE — store-bought, values from the box label. Replace with your own measurements.",
+    "foods": [
+      { "name": "Empanada", "grams": 160, "pieces": 2, "kcal": 480, "protein": 12, "carbs": 52, "fat": 24, "source": "label" }
+    ]
+  },
+  {
+    "file": "adobo-rice-1.jpg",
+    "note": "EXAMPLE — home-cooked; each food weighed before eating. The per100 numbers below are placeholders, NOT FNRI data: look up the real PhilFCT values.",
+    "foods": [
+      { "name": "Chicken adobo", "aliases": ["adobong manok"], "grams": 190, "per100": { "calories": 165, "protein": 15, "carbs": 3.5, "fat": 10 }, "source": "FNRI PhilFCT <item code>" },
+      { "name": "Kanin", "aliases": ["steamed rice"], "grams": 165, "per100": { "calories": 129, "protein": 2.4, "carbs": 28, "fat": 0.2 }, "source": "FNRI PhilFCT <item code>" }
+    ]
+  },
+  {
+    "file": "pork-bbq-1.jpg",
+    "note": "EXAMPLE — fast-food item with published nutrition.",
+    "foods": [
+      { "name": "Pork BBQ", "aliases": ["pork barbecue"], "grams": 120, "pieces": 2, "kcal": 330, "source": "restaurant nutrition info" }
+    ]
+  }
 ]

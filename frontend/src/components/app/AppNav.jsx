@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import SeasonalLogo from '../../features/seasonal/SeasonalLogo.jsx';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Icon from '../Icon.jsx';
-import { NAV_ITEMS, SIDEBAR_BOTTOM_NAV } from '../../constants/nav.js';
+import { NAV_ITEMS } from '../../constants/nav.js';
 import { useAuth } from '../../hooks/useAuth.jsx';
 import './app-ui.css';
 
@@ -15,7 +15,6 @@ import './app-ui.css';
  */
 const QUICK_LINKS = [
   ...NAV_ITEMS.map(({ label, path, icon }) => ({ label, path, icon })),
-  ...SIDEBAR_BOTTOM_NAV.map(({ label, path, icon }) => ({ label, path, icon })),
   { label: 'Preferences', path: '/preferences', icon: 'tune' },
   { label: 'Notifications', path: '/notifications', icon: 'notifications' },
   { label: 'Help & Support', path: '/help-support', icon: 'help' },
@@ -157,9 +156,9 @@ export function AppMobileTitle({ title = undefined }) {
 const TITLES = [
   ['/meal-tracker', 'Nutrition'],
   ['/workouts', 'Training'],
-  ['/activity-map', 'Activity'],
-  ['/logs', 'Progress'],
-  ['/plans', 'Plans'],
+  ['/activity-map', 'Outdoor Activities'],
+  ['/logs', 'Progress & Analytics'],
+  ['/plans', 'Workout Plans'],
   ['/community/messages', 'Messages'],
   ['/community', 'Community'],
   ['/profile', 'Profile'],

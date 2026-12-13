@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import Icon from '../../../../components/Icon.jsx';
 import Spinner from '../../../../components/ui/Spinner.jsx';
 import CatalogNameField from './CatalogNameField.jsx';
@@ -54,23 +55,37 @@ function MealInput({
   );
 }
 
+// Step 1 of the Meal Review flow ("Photo-to-Macro"): take a photo or upload
+// one (click or drop). The review modal opens when the analysis is done;
+// nothing is logged from here.
 export function QuickLogCard({
   preview = null,
   isAnalyzing = false,
   hasResult = false,
+  pendingCount = 0,
   scanError = null,
   manualOpen = false,
   onCamera = undefined,
   onUpload = undefined,
+  onDropFile = undefined,
   onManual = undefined,
+  onReview = undefined,
   onClear = undefined,
   onRetry = undefined,
   onForce = undefined,
 }) {
-  const hasPreview = Boolean(preview) || isAnalyzing;
+  const [dragging, setDragging] = useState(false);
+  const hasPreview = Boolean(preview) || isAnalyzing || hasResult;
   const failed = Boolean(scanError) && !isAnalyzing && !hasResult;
   const noFood = failed && scanError?.code === 'NO_FOOD_DETECTED';
   const unsuitable = failed && scanError?.code === 'IMAGE_UNSUITABLE';
+
+  const onDrop = (event) => {
+    event.preventDefault();
+    setDragging(false);
+    const file = event.dataTransfer?.files?.[0];
+    if (file) onDropFile?.(file);
+  };
 
   return (
     <section className="mt-log mt-panel" aria-labelledby="mt-log-title">
@@ -78,7 +93,7 @@ export function QuickLogCard({
         <div className="mt-card-head-copy">
           <p className="mt-kicker">Quick add</p>
           <h2 className="mt-card-title" id="mt-log-title">
-            Log a meal
+            Photo-to-Macro
           </h2>
         </div>
       </div>
@@ -98,7 +113,7 @@ export function QuickLogCard({
               {isAnalyzing
                 ? 'Analyzing photo'
                 : hasResult
-                  ? 'Photo ready'
+                  ? 'Not logged yet'
                   : noFood
                     ? 'This isn’t food'
                     : unsuitable
@@ -111,11 +126,17 @@ export function QuickLogCard({
               {isAnalyzing
                 ? 'Finding foods and estimating nutrition…'
                 : hasResult
-                  ? 'Review the detected items below.'
+                  ? `${pendingCount || 'No'} item${pendingCount === 1 ? '' : 's'} waiting — check the details, then log the meal.`
                   : failed
                     ? scanError.message
                     : 'No items were detected. Try again — clearer, brighter photo or another angle.'}
             </p>
+            {hasResult && !isAnalyzing && onReview && (
+              <button type="button" className="mt-photo-retry mt-photo-review" onClick={onReview}>
+                <Icon name="fact_check" className="mt-photo-retry-icon" />
+                Review &amp; log
+              </button>
+            )}
             {noFood && onClear && (
               <button
                 type="button"
@@ -161,51 +182,54 @@ export function QuickLogCard({
               type="button"
               className="mt-icon-button mt-photo-clear"
               onClick={onClear}
-              aria-label="Clear selected photo"
+              aria-label={hasResult ? 'Discard this meal (not logged)' : 'Clear selected photo'}
+              title={hasResult ? 'Discard — nothing was logged' : undefined}
             >
               <Icon name="close" className="mt-icon-symbol" />
             </button>
           )}
         </div>
       ) : (
-        <div className="mt-log-actions">
-          <button type="button" className="mt-log-primary" onClick={onCamera}>
-            <span className="mt-log-primary-icon">
-              <Icon name="photo_camera" className="mt-log-primary-symbol" />
+        <div className="mt-ptm">
+          <button
+            type="button"
+            className={`mt-ptm-drop ${dragging ? 'is-dragging' : ''}`}
+            onClick={onUpload}
+            onDragOver={(event) => {
+              event.preventDefault();
+              if (!dragging) setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={onDrop}
+            aria-label="Upload a food image"
+          >
+            <span className="mt-ptm-drop-icon">
+              <Icon name="photo_camera" />
             </span>
-            <span className="mt-log-primary-copy">
-              <strong>Scan a meal</strong>
-              <small>Use your camera and AI</small>
-            </span>
-            <Icon name="arrow_forward" className="mt-log-arrow" />
+            <strong>Take a photo or upload a food image</strong>
+            <small>{dragging ? 'Drop the image here' : 'Supported: JPG, PNG, HEIC'}</small>
           </button>
 
-          <div className="mt-log-secondary">
-            <button type="button" className="mt-log-alternative" onClick={onUpload}>
-              <span className="mt-log-alt-icon">
-                <Icon name="upload" className="mt-log-alt-symbol" />
-              </span>
-              <span>
-                <strong>Upload</strong>
-                <small>Gallery</small>
-              </span>
+          <div className="mt-ptm-actions">
+            <button type="button" className="mt-ptm-btn mt-ptm-btn--primary" onClick={onCamera}>
+              <Icon name="photo_camera" className="mt-ptm-btn-icon" />
+              Take Photo
             </button>
-
-            <button
-              type="button"
-              className="mt-log-alternative"
-              onClick={onManual}
-              aria-expanded={manualOpen}
-            >
-              <span className="mt-log-alt-icon">
-                <Icon name="edit_note" className="mt-log-alt-symbol" />
-              </span>
-              <span>
-                <strong>Manual</strong>
-                <small>Enter values</small>
-              </span>
+            <button type="button" className="mt-ptm-btn" onClick={onUpload}>
+              <Icon name="image" className="mt-ptm-btn-icon" />
+              Upload Image
             </button>
           </div>
+
+          <button
+            type="button"
+            className="mt-ptm-manual"
+            onClick={onManual}
+            aria-expanded={manualOpen}
+          >
+            <Icon name="edit_note" className="mt-ptm-manual-icon" />
+            No photo? <strong>Enter it manually</strong>
+          </button>
         </div>
       )}
     </section>
@@ -431,15 +455,17 @@ export function ManualMealForm({
           {isLogging ? (
             <Spinner className="mt-save-spinner" />
           ) : (
-            <Icon name="check" className="mt-save-icon" />
+            <Icon name="arrow_forward" className="mt-save-icon" />
           )}
-          <span>{isLogging ? 'Saving…' : `Save to ${form.mealType}`}</span>
+          {/* Meal Review & Adjustment: this opens the review sheet (cooking
+              method, oil, extras); "Add to <slot>" there is what saves. */}
+          <span>{isLogging ? 'Saving…' : `Review · ${form.mealType}`}</span>
         </button>
 
         <p className="mt-form-note">
           {hasDensity
-            ? 'Macros scale from the weight. Edit a value to override, then recalculate if needed.'
-            : 'Nutrition values are saved to your food log.'}
+            ? 'Macros scale from the weight (edit a value to override). Next, add how it was cooked, oil and extras, then confirm to log.'
+            : 'Next, add how it was cooked, oil and extras, then confirm to log.'}
         </p>
       </form>
     </section>
