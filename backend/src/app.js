@@ -3,6 +3,7 @@ const express = require("express");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const helmet = require("helmet").default;
+const compression = require("compression");
 const { rateLimit } = require("express-rate-limit");
 const { corsOptions, isAllowed } = require("./config/cors");
 const errorHandler = require("./middleware/errorHandler");
@@ -26,6 +27,17 @@ function createApp(io) {
   app.set("trust proxy", 1);
   // First: every later middleware, log line and error response shares one request id.
   app.use(requestContext);
+  // gzip JSON/HTML responses. Server-Sent Events are skipped: a compressed
+  // stream is buffered, which would delay live notifications.
+  app.use(
+    compression({
+      filter: (req, res) => {
+        if (String(req.headers.accept || "").includes("text/event-stream")) return false;
+        if (String(res.getHeader("Content-Type") || "").includes("text/event-stream")) return false;
+        return compression.filter(req, res);
+      },
+    }),
+  );
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: "same-origin" },

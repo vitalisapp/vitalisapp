@@ -80,8 +80,10 @@ async function saveBmi(userId, { weight, height, bmi, age, gender }) {
 }
 
 async function listRecords(userId, limit, offset) {
-  const rows = await BmiRecordRepo.listPage(userId, limit, offset);
-  const total = await BmiRecordRepo.countForUser(userId);
+  const [rows, total] = await Promise.all([
+    BmiRecordRepo.listPage(userId, limit, offset),
+    BmiRecordRepo.countForUser(userId),
+  ]);
   return { records: rows, total };
 }
 

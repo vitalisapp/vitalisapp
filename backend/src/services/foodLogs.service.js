@@ -522,8 +522,10 @@ async function saveFoodLog(userId, body) {
 }
 
 async function getMealContext(userId) {
-  const email = await UserRepo.findEmailById(userId);
-  const summary = await FoodLogRepo.sumToday(userId);
+  const [email, summary] = await Promise.all([
+    UserRepo.findEmailById(userId),
+    FoodLogRepo.sumToday(userId),
+  ]);
   return { email: email || null, summary };
 }
 
@@ -551,8 +553,10 @@ async function getRemainingToday(userId, summary) {
 }
 
 async function listFoodLogs(userId, limit, offset) {
-  const rows = await FoodLogRepo.listPage(userId, limit, offset);
-  const total = await FoodLogRepo.countForUser(userId);
+  const [rows, total] = await Promise.all([
+    FoodLogRepo.listPage(userId, limit, offset),
+    FoodLogRepo.countForUser(userId),
+  ]);
   // Attach the extra-ingredient breakdown (one extra query per page, not per row).
   let records = rows;
   try {

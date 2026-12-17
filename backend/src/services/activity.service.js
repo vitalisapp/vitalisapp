@@ -115,12 +115,15 @@ async function updateActivity(id, userId, { duration, distance, measured_calorie
 }
 
 async function getStats(userId) {
-  const row = await ActivityLogRepo.aggregateForUser(userId);
-  const legacyRows = await ActivityLogRepo.listWithoutCalories(userId);
+  // Independent reads run together (one DB round trip instead of three).
+  const [row, legacyRows, best] = await Promise.all([
+    ActivityLogRepo.aggregateForUser(userId),
+    ActivityLogRepo.listWithoutCalories(userId),
+    ActivityLogRepo.findBest(userId),
+  ]);
   const weightKg = legacyRows.length ? await getUserWeightKg(userId) : 0;
   const totalCalories = Math.round((Number(row.storedCalories) || 0)
     + legacyRows.reduce((sum, r) => sum + activityKcal(r, weightKg), 0));
-  const best = await ActivityLogRepo.findBest(userId);
   const { storedCalories, ...baseStats } = row;
   return { success: true, stats: { ...baseStats, totalCalories, totalRuns: row.totalActivities, bestRun: best || null } };
 }

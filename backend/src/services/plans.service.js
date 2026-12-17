@@ -265,12 +265,14 @@ async function getDayRoutine(userId, planId, dayNumber) {
         [planId, dayNumber]
     );
     if (!day) throw new AppError('Plan day not found', 404, 'PLAN_DAY_NOT_FOUND');
-    const [exercises] = await db.execute(
-        'SELECT exercise_name AS name FROM plan_exercises WHERE plan_content_id = ? ORDER BY exercise_order ASC',
-        [day.id]
-    );
-    const goal = await loadActiveGoal(userId);
-    const prefs = await loadPrefs(userId);
+    const [[exercises], goal, prefs] = await Promise.all([
+        db.execute(
+            'SELECT exercise_name AS name FROM plan_exercises WHERE plan_content_id = ? ORDER BY exercise_order ASC',
+            [day.id]
+        ),
+        loadActiveGoal(userId),
+        loadPrefs(userId),
+    ]);
     return recommendRoutine(routineInput(goal, prefs, { ...day, exercises }));
 }
 

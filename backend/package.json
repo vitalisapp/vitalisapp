@@ -1,7 +1,7 @@
 {
   "name": "backend",
   "version": "1.0.0",
-  "description": "Vitalis backend \u2014 Express + MySQL + Socket.io API",
+  "description": "Vitalis backend — Express + MySQL + Socket.io API",
   "main": "server.js",
   "scripts": {
     "test": "node scripts/run-tests.js",
@@ -65,6 +65,7 @@
     "@openrouter/sdk": "^1.5.116",
     "@prisma/client": "^6.19.3",
     "bcryptjs": "^3.0.3",
+    "compression": "^1.8.2",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^17.4.0",

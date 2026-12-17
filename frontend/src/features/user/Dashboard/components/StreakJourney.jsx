@@ -12,13 +12,14 @@ const parseISO = (iso) => {
   return new Date(y, m - 1, d);
 };
 
-const formatLongDate = (iso) => parseISO(iso).toLocaleDateString('en-US', {
-  weekday: 'long', month: 'long', day: 'numeric',
-});
+// Formatters are built once: toLocaleDateString() with options constructs a new
+// Intl.DateTimeFormat on every call. Same locale + options = identical output.
+const LONG_DATE_FMT = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+const MONTH_DAY_FMT = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
 
-const monthDay = (iso) => parseISO(iso).toLocaleDateString('en-US', {
-  month: 'short', day: 'numeric',
-});
+const formatLongDate = (iso) => LONG_DATE_FMT.format(parseISO(iso));
+
+const monthDay = (iso) => MONTH_DAY_FMT.format(parseISO(iso));
 
 const rangeLabel = (start, end) => {
   if (!start || !end) return 'This week';

@@ -14,7 +14,7 @@ import '@fontsource/dm-sans/300.css';
 import '@fontsource/dm-sans/400.css';
 import '@fontsource/dm-sans/500.css';
 import '@fontsource/dm-sans/600.css';
-import 'material-symbols/outlined.css';
+import './assets/fonts/material-symbols-outlined.css';
 import './index.css';
 
 import App from './App.jsx';

@@ -15,16 +15,18 @@ const NEEDS_MIGRATION = () => new AppError('Progression needs database migration
 const CHALLENGE_MAX_AGE_HOURS = 24;
 
 async function collectStats(userId) {
-  const sessions = await WorkoutLogRepo.countQualifying(userId, SESSION_MIN_SECONDS);
-  // Longest consistency window is 8 weeks → 9 weeks of dates is plenty.
-  const dates = await WorkoutLogRepo.qualifyingDaysInLastDays(userId, SESSION_MIN_SECONDS, 63);
-  const ratings = await WorkoutLogRepo.recentRatings(userId, 5);
-  let forms = [];
-  try {
-    forms = await WorkoutLogRepo.recentFormScores(userId, 5);
-  } catch (e) {
-    if (!isMissingSchema(e)) throw e;
-  }
+  // Independent reads run together; a missing form-score column still
+  // degrades to [] exactly as before.
+  const [sessions, dates, ratings, forms] = await Promise.all([
+    WorkoutLogRepo.countQualifying(userId, SESSION_MIN_SECONDS),
+    // Longest consistency window is 8 weeks → 9 weeks of dates is plenty.
+    WorkoutLogRepo.qualifyingDaysInLastDays(userId, SESSION_MIN_SECONDS, 63),
+    WorkoutLogRepo.recentRatings(userId, 5),
+    WorkoutLogRepo.recentFormScores(userId, 5).catch((e) => {
+      if (!isMissingSchema(e)) throw e;
+      return [];
+    }),
+  ]);
   return {
     sessions: Number(sessions || 0),
     sessionDates: dates,
@@ -63,8 +65,11 @@ async function loadExclusions(userId) {
 
 /** Evaluate + persist a newly earned level. Returns { result, seen }. */
 async function computeLevel(userId) {
-  const { stored, seen } = await loadUserLevel(userId);
-  const [stats, selfAdvanced] = await Promise.all([collectStats(userId), isSelfAdvanced(userId)]);
+  const [{ stored, seen }, stats, selfAdvanced] = await Promise.all([
+    loadUserLevel(userId),
+    collectStats(userId),
+    isSelfAdvanced(userId),
+  ]);
   const result = evaluate(stats, { storedLevel: stored, selfAdvanced });
   if (result.level > stored) {
     await UserRepo.raiseProgressionLevel(userId, result.level);

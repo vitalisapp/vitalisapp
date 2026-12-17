@@ -510,7 +510,9 @@ const CameraWorkout = () => {
   }, [isRecording, fromPlan, navigate]);
 
   const { poseReady, loadError, retryPose } = usePoseEngine({
-    cameraOn,
+    // Load the pose model once an exercise is picked (the camera feed only
+    // mounts then), not while the user is still browsing the exercise list.
+    cameraOn: cameraOn && chosen,
     webcamRef,
     workoutType: counterType,
     onPoseResult: (landmarks, type, world) => {

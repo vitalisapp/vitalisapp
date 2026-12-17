@@ -406,11 +406,13 @@ async function setCadence(userId, cadence) {
 
 // Full check-in state for the Log tab: chosen cadence + per-pose cooldowns.
 async function getCheckinState(userId) {
-  const days = await getCadenceRow(userId);
-  const [rows] = await db.execute(
-    `SELECT pose, MAX(captured_at) AS last_at FROM progress_photos WHERE user_id = ? GROUP BY pose`,
-    [userId],
-  );
+  const [days, [rows]] = await Promise.all([
+    getCadenceRow(userId),
+    db.execute(
+      `SELECT pose, MAX(captured_at) AS last_at FROM progress_photos WHERE user_id = ? GROUP BY pose`,
+      [userId],
+    ),
+  ]);
   const byLastPose = new Map(rows.map((r) => [r.pose, r.last_at]));
   const intervalMs = days * 86400000;
   const now = Date.now();
