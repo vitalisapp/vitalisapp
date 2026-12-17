@@ -540,3 +540,6 @@
   text-transform: uppercase;
 }
 .auth-otp input { font-family: inherit; font-weight: 700; }
+
+/* Login: "Forgot password?" sits under the password box, right-aligned (below the eye icon) */
+.auth-forgot { display: flex; justify-content: flex-end; margin-top: 8px; }

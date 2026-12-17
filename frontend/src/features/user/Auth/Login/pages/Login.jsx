@@ -114,9 +114,6 @@ const Login = () => {
               <div className="auth-field">
                 <div className={`auth-label${focused === 'password' ? ' is-focused' : ''}`}>
                   <label htmlFor="login-password">Password</label>
-                  <Link to="/reset-password" className="auth-link auth-link--sm v-touch-target">
-                    Forgot password?
-                  </Link>
                 </div>
                 <div className="auth-input-wrap">
                   <span className="material-symbols-outlined auth-input-icon" aria-hidden="true">lock</span>
@@ -143,6 +140,11 @@ const Login = () => {
                       <span className="material-symbols-outlined">{showPw ? 'visibility_off' : 'visibility'}</span>
                     </button>
                   </div>
+                </div>
+                <div className="auth-forgot">
+                  <Link to="/reset-password" className="auth-link auth-link--sm v-touch-target">
+                    Forgot password?
+                  </Link>
                 </div>
               </div>
 

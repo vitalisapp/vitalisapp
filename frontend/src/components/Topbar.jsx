@@ -301,8 +301,11 @@ const Topbar = ({ sidebarExpanded = false, userId = undefined, leftSlot = null, 
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const isAdminUser = user?.role === 'admin';
   useEffect(() => {
-    if (!authedUserId) return;
+    // /api/dashboard/:id is member-only (admins get 403); the admin's name and
+    // avatar already come from the auth session, so skip the lookup for them.
+    if (!authedUserId || isAdminUser) return;
     let cancelled = false;
     const fetchTopbarData = async () => {
       try {
@@ -326,7 +329,7 @@ const Topbar = ({ sidebarExpanded = false, userId = undefined, leftSlot = null, 
     };
     fetchTopbarData();
     return () => { cancelled = true; };
-  }, [authedUserId]);
+  }, [authedUserId, isAdminUser]);
 
   // Live notifications reach the shared store through <NotificationSync/> (one SSE listener for the app,
   // no list refetch). The Topbar only shows the toast, once per notification id.
