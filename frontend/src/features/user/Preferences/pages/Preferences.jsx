@@ -17,6 +17,52 @@ import PushNotificationSettings from '../components/PushNotificationSettings.jsx
 import SeasonalAppearanceSettings from '../../../seasonal/SeasonalAppearanceSettings.jsx';
 import { userMessage } from '../../../../lib/errorMessages.js';
 
+// Section index for the settings page (navigation only — jumps to the
+// existing section headings and highlights the one in view).
+const SETTINGS_SECTIONS = [
+  { id: 'pref-appearance-title', label: 'Appearance', icon: 'palette' },
+  { id: 'pref-seasonal-title', label: 'Seasonal', icon: 'celebration' },
+  { id: 'pref-units-title', label: 'Units & step goal', icon: 'straighten' },
+  { id: 'pref-push-title', label: 'Push notifications', icon: 'notifications' },
+  { id: 'pref-reminders-title', label: 'Reminders', icon: 'schedule' },
+  { id: 'pref-goal-setup-title', label: 'Goal setup', icon: 'flag' },
+  { id: 'pref-reset-title', label: 'Reset', icon: 'restart_alt' },
+];
+
+function SettingsNav() {
+  const [active, setActive] = useState(SETTINGS_SECTIONS[0].id);
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return undefined;
+    const heads = SETTINGS_SECTIONS.map((sec) => document.getElementById(sec.id)).filter(Boolean);
+    const io = new IntersectionObserver((entries) => {
+      const seen = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      if (seen[0]) setActive(seen[0].target.id);
+    }, { rootMargin: '-80px 0px -60% 0px' });
+    heads.forEach((h) => io.observe(h));
+    return () => io.disconnect();
+  }, []);
+  const jump = (id) => {
+    setActive(id);
+    document.getElementById(id)?.closest('section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  return (
+    <nav className="pref-nav" aria-label="Settings sections">
+      {SETTINGS_SECTIONS.map((sec) => (
+        <button
+          key={sec.id}
+          type="button"
+          className={`pref-nav-item${active === sec.id ? ' is-active' : ''}`}
+          aria-current={active === sec.id ? 'true' : undefined}
+          onClick={() => jump(sec.id)}
+        >
+          <Icon name={sec.icon} />
+          <span>{sec.label}</span>
+        </button>
+      ))}
+    </nav>
+  );
+}
+
 const THEME_OPTIONS = [
   { value: 'light', label: 'Light', icon: 'light_mode', preview: 'light', radioLabel: 'Light theme' },
   { value: 'system', label: 'System', icon: 'brightness_auto', preview: 'system', radioLabel: 'Match system theme' },
@@ -189,8 +235,8 @@ const Preferences = ({ embedded = false }) => {
       <div className="pref-page">
         <PageHeader
           className="pref-page-head"
-          eyebrow="Settings"
-          title="Preferences"
+          eyebrow="Account"
+          title="Settings"
           description="Choose how Vitalis looks, measures your activity and tracks your daily target."
           actions={(
             <span className={`pref-sync pref-sync--${saveStatus.tone}`} role="status" aria-live="polite">
@@ -202,6 +248,8 @@ const Preferences = ({ embedded = false }) => {
 
         {pageError && <div className="pref-alert"><ErrorState message={pageError} onRetry={load} /></div>}
 
+        <div className="pref-layout">
+        <SettingsNav />
         <div className="pref-panel" aria-busy={saving}>
           <section className="pref-section" aria-labelledby="pref-appearance-title">
             <div className="pref-section-head">
@@ -413,7 +461,7 @@ const Preferences = ({ embedded = false }) => {
                 <Icon name="restart_alt" />
               </span>
               <div className="pref-section-copy">
-                <h2 id="pref-reset-title">Reset preferences</h2>
+                <h2 id="pref-reset-title">Reset settings</h2>
                 <p>Restore defaults without touching your activity, meals, or plans.</p>
               </div>
             </div>
@@ -431,6 +479,7 @@ const Preferences = ({ embedded = false }) => {
               </div>
             </div>
           </section>
+        </div>
         </div>
       </div>
     </AccountPageShell>

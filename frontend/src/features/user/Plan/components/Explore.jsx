@@ -6,6 +6,26 @@ import { useUrlFilters } from '../../../../hooks/useUrlFilters.js';
 import { EXPLORE_FILTERS } from '../utils/planFilters.js';
 
 // DISCOVERY — search, categories, filters and the plan grid
+
+// Display-only grouping of the (already filtered) list by intensity, easiest
+// first. Order inside a group is unchanged; unknown values fall into "Other".
+const LEVEL_GROUPS = [
+  { key: 'Low', title: 'Low intensity', sub: 'Gentle sessions to ease in or recover.' },
+  { key: 'Beginner', title: 'Beginner', sub: 'Start here: simple routines that build the habit.' },
+  { key: 'Moderate', title: 'Moderate', sub: 'A steady step up once the basics feel easy.' },
+  { key: 'High', title: 'High intensity', sub: 'Harder sessions with less rest.' },
+  { key: 'Advanced', title: 'Advanced', sub: 'Higher volume for experienced trainees.' },
+  { key: 'Extreme', title: 'Extreme', sub: 'The hardest programs in the library.' },
+];
+const groupByLevel = (list) => {
+  const known = new Set(LEVEL_GROUPS.map((g) => g.key));
+  const groups = LEVEL_GROUPS
+    .map((g) => ({ ...g, plans: list.filter((pl) => pl.intensity === g.key) }))
+    .filter((g) => g.plans.length > 0);
+  const other = list.filter((pl) => !known.has(pl.intensity));
+  if (other.length) groups.push({ key: 'Other', title: 'Other plans', sub: 'Plans without a set level.', plans: other });
+  return groups;
+};
 const ContinueTrainingCard = ({ plan = undefined, onContinue = undefined }) => {
   const pct = Math.max(0, Math.min(100, Number(plan.progress_pct) || 0));
   const completedDays = Number(plan.completed_days) || 0;
@@ -76,6 +96,11 @@ const Explore = ({ plans = undefined, onOpen = undefined, onEnroll = undefined, 
   }), [plans, query, activeCategory, intensity, focus, duration]);
 
   const clearAll = clearFilters;
+  // Level tabs: show one level at a time (display only; defaults to the easiest).
+  const [levelTab, setLevelTab] = useState(null);
+  const levelGroups = useMemo(() => groupByLevel(filtered), [filtered]);
+  const shownGroup = levelGroups.find((g) => g.key === levelTab) || levelGroups[0];
+
   const advancedCount = [intensity, focus, duration].filter((v) => v !== 'All').length;
   const hasFilters = Boolean(query) || Boolean(activeCategory) || advancedCount > 0;
   const activePlan = plans.find((p) => p.is_enrolled === 1);
@@ -181,19 +206,53 @@ const Explore = ({ plans = undefined, onOpen = undefined, onEnroll = undefined, 
               {filtered.length} plan{filtered.length !== 1 ? 's' : ''}
             </span>
           </div>
-          <div className="p-grid">
-            {filtered.map((plan, i) => (
-              <PlanCard
-                key={plan.id}
-                plan={plan}
-                onOpen={onOpen}
-                onEnroll={onEnroll}
-                onContinue={onContinue}
-                onLocked={onLocked}
-                style={{ animation: `slideUp 0.3s ease ${Math.min(i, 8) * 0.04}s both` }}
-              />
-            ))}
-          </div>
+          {levelGroups.length > 1 ? (
+            <div className="p-level-jump" role="tablist" aria-label="Plan level">
+              {levelGroups.map((group) => {
+                const active = group.key === shownGroup?.key;
+                return (
+                  <button
+                    key={group.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    className={`p-level-chip${active ? ' is-active' : ''}`}
+                    data-level={group.key}
+                    onClick={() => setLevelTab(group.key)}
+                  >
+                    <span className="p-level-dot" aria-hidden="true" />
+                    {group.title}
+                    <span className="p-level-chip-count">{group.plans.length}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+          {shownGroup ? [shownGroup].map((group) => (
+            <section key={group.key} className="p-level" data-level={group.key} role="tabpanel" aria-labelledby={`p-level-${group.key}`}>
+              <header className="p-level-head">
+                <span className="p-level-dot" aria-hidden="true" />
+                <div className="p-level-copy">
+                  <h4 className="p-level-title" id={`p-level-${group.key}`}>{group.title}</h4>
+                  <p className="p-level-sub">{group.sub}</p>
+                </div>
+                <span className="p-level-count">{group.plans.length} plan{group.plans.length !== 1 ? 's' : ''}</span>
+              </header>
+              <div className="p-grid">
+                {group.plans.map((plan, i) => (
+                  <PlanCard
+                    key={plan.id}
+                    plan={plan}
+                    onOpen={onOpen}
+                    onEnroll={onEnroll}
+                    onContinue={onContinue}
+                    onLocked={onLocked}
+                    style={{ animation: `slideUp 0.3s ease ${Math.min(i, 8) * 0.04}s both` }}
+                  />
+                ))}
+              </div>
+            </section>
+          )) : null}
         </>
       )}
     </div>

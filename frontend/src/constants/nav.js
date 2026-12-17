@@ -25,7 +25,7 @@ export const NAV_ITEMS = MAIN_NAV.map(toNavEntry);
 
 export const getSettingsItems = (navigate, basePath = '') => [
   { icon: 'person',        label: 'Profile',        accent: true, action: () => navigate(`${basePath}/profile`) },
-  { icon: 'tune',          label: 'Preferences',                  action: () => navigate(`${basePath}/preferences`) },
+  { icon: 'settings',      label: 'Settings',                     action: () => navigate(`${basePath}/preferences`) },
   { icon: 'notifications', label: 'Notifications',               action: () => navigate(`${basePath}/notifications`) },
   { icon: 'help',  label: 'Help & Support',              action: () => navigate(`${basePath}/help-support`) },
 ];

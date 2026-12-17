@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { getPickerOptions, searchGuideExercises, frameUrl, BRYL_CREDIT, guideFilterOptions, getAllGuideExercises, exerciseTypeLabel } from '../constants/workoutGuide.js';
 import Modal from '../../../../components/ui/Modal.jsx';
 import { useUrlFilters } from '../../../../hooks/useUrlFilters.js';
+import './workoutChooser.css';
 
 // ── Workout chooser: pick a real Bryl exercise first, camera opens after ───
 // Search + filters live in the URL (?q=&type=&equipment=&muscle=) so refresh,
@@ -28,7 +29,7 @@ function CardArt({ src = null }) {
     return <span className="w-full h-full flex items-center justify-center material-symbols-outlined text-[length:var(--fs-28)] text-white/70">fitness_center</span>;
   }
   return (
-    <img src={src} alt="" loading="lazy" className="w-full h-full object-contain p-3 transition-transform duration-300 group-hover:scale-[1.04]"
+    <img src={src} alt="" loading="lazy" className="wc-art-img"
       onError={() => setFailedSrc(src)} />
   );
 }
@@ -62,8 +63,8 @@ function WorkoutChooser({ onPick = undefined, onBack = undefined }) {
     .map(g => ({ key: g.key, label: g.options.find(o => o.value === values[g.key])?.label ?? values[g.key] }));
 
   return (
-    <main className="p-4 sm:p-6 md:p-8 pb-28 md:pb-8 max-w-7xl 2xl:max-w-[1400px] mx-auto w-full">
-      <div className="glass-card border border-[var(--border-light)] rounded-3xl p-4 sm:p-6">
+    <main className="wc-page p-4 sm:p-6 md:p-8 pb-28 md:pb-8 max-w-7xl 2xl:max-w-[1400px] mx-auto w-full">
+      <div className="wc-shell glass-card border border-[var(--border-light)] rounded-3xl p-4 sm:p-6">
         {/* Header */}
         <div className="flex items-center gap-3">
           {onBack && (
@@ -151,7 +152,7 @@ function WorkoutChooser({ onPick = undefined, onBack = undefined }) {
         </p>
 
         {/* Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 mt-3 items-stretch">
+        <div className="wc-grid mt-3">
           {list.map((opt) => {
             const slug = opt.slug ?? opt.id;
             const img = frameUrl(slug, 1);
@@ -162,17 +163,21 @@ function WorkoutChooser({ onPick = undefined, onBack = undefined }) {
               : (isHold ? 'Timer' : 'Camera rep count');
             return (
               <button key={slug} type="button" onClick={() => onPick(opt)}
-                className="group text-left rounded-2xl border border-[var(--border-light)] hover:border-[var(--accent-border)] focus-visible:outline-2 focus-visible:outline-[var(--accent)] transition-colors overflow-hidden h-full flex flex-col">
-                <span className="relative block aspect-square overflow-hidden" style={{ background: '#1E1E1E' }}>
+                className="wc-card group">
+                <span className="wc-art">
                   <CardArt src={img} />
 
-                  <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/55 backdrop-blur-sm text-white text-[length:var(--fs-10)] font-semibold">
+                  <span className={`wc-badge${isHold ? ' is-hold' : ''}`}>
+                    <span className="material-symbols-outlined" aria-hidden="true">{isHold ? 'timer' : 'videocam'}</span>
                     {isHold ? 'Hold' : 'Reps'}
                   </span>
                 </span>
-                <span className="block px-3 py-2.5">
-                  <span className="block text-[length:var(--fs-13)] font-semibold text-[var(--text-primary)] truncate">{label}</span>
-                  <span className="block text-[length:var(--fs-11)] text-[var(--text-muted)] mt-0.5 truncate">{meta}</span>
+                <span className="wc-body">
+                  <span className="wc-copy">
+                    <span className="wc-name">{label}</span>
+                    <span className="wc-meta">{meta}</span>
+                  </span>
+                  <span className="wc-go material-symbols-outlined" aria-hidden="true">arrow_forward</span>
                 </span>
               </button>
             );

@@ -2709,3 +2709,70 @@
   .vd-stat--accent .vd-icon-tile { background: var(--accent-bg); }
   .vd-stat--warm .vd-icon-tile { background: var(--warning-bg); }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Dashboard v2 — compact layout (design only; same cards, data and actions)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* "Your Week": day tiles fill the card instead of floating in empty space */
+/* "Your Week": compact day tiles (no tall pills) */
+.vd-cal-day { justify-content: center; border-radius: 14px; }
+/* Desktop: the greeting spans the top row, so the week card only has to
+   match the hero's height instead of greeting + hero. */
+@media (min-width: 1200px) {
+  .vd-layout {
+    grid-template-areas:
+      'intro intro intro intro intro intro intro intro intro plan plan plan'
+      'hero hero hero hero hero weekly weekly weekly weekly plan plan plan'
+      'coach coach coach coach coach coach coach coach coach coach coach coach'
+      'streak streak streak streak streak streak streak streak streak streak streak streak'
+      'stats stats stats stats stats stats stats stats stats stats stats stats'
+      'lower lower lower lower lower lower lower lower lower lower lower lower'
+      'bottom bottom bottom bottom bottom bottom bottom bottom bottom bottom bottom bottom';
+  }
+  .vd-cal-card { min-height: 0; }
+  .vd-cal-strip { margin: 10px 0 12px; }
+}
+
+/* Shared card polish */
+.vd-stat, .vd-lower-card { border-radius: 22px; }
+.vd-lower-card { min-height: 0; }
+
+/* ── Phones: shorter page ─────────────────────────────────────────────── */
+@media (max-width: 767px) {
+  /* Stats: one row of three compact tiles, Macro Focus below */
+  .vd-stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .vd-stats-grid > .vd-stat:nth-child(3) { grid-column: auto; }
+  .vd-stats-grid > :not(.vd-stat) { grid-column: 1 / -1; }
+  .vd-stat { min-height: 0; padding: 12px; gap: 8px; border-radius: 18px; }
+  .vd-stat-value { font-size: 22px; }
+  .vd-stat-top > :last-child:not(.vd-stat-label) { transform: scale(.85); transform-origin: right center; }
+  .vd-stat-note { flex-direction: column; gap: 1px; }
+
+  /* Workout Progress · Motivation · This Week: swipeable row */
+  .vd-lower-grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 86%;
+    grid-template-columns: none;
+    gap: 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 0;
+    margin-inline: calc(var(--vd-page-x, 16px) * -1);
+    padding: 2px var(--vd-page-x, 16px) 8px;
+    scrollbar-width: none;
+  }
+  .vd-lower-grid::-webkit-scrollbar { display: none; }
+  .vd-lower-grid > * { scroll-snap-align: center; min-width: 0; }
+  .vd-lower-grid > .vd-motivation { order: initial; grid-column: auto; }
+
+  /* Streak card: tighter rhythm */
+  .vd-streak { padding: 16px; gap: 14px; }
+}
+
+/* ── Desktop: even rhythm ─────────────────────────────────────────────── */
+@media (min-width: 1280px) {
+  .vd-lower-grid > * { min-height: 236px; }
+}

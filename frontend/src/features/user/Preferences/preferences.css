@@ -923,3 +923,125 @@
 .pref-section-icon { border-radius: 12px; }
 .pref-choice-card { border-radius: 16px; }
 .pref-choice-card:hover { border-color: var(--border-medium); }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Settings v2 — section index + one card per section (design only)
+   ═══════════════════════════════════════════════════════════════════════ */
+.pref-layout { display: block; }
+
+/* Section index: sticky chip bar on phones/tablets, side rail on desktop */
+.pref-nav {
+  position: sticky;
+  top: 64px;
+  z-index: 5;
+  display: flex;
+  gap: 6px;
+  margin: 0 -16px 14px;
+  padding: 8px 16px;
+  overflow-x: auto;
+  background: var(--bg-primary);
+  scrollbar-width: none;
+}
+.pref-nav::-webkit-scrollbar { display: none; }
+.pref-nav-item {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border-light);
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.pref-nav-item .material-symbols-outlined { font-size: 17px; color: var(--text-muted); }
+.pref-nav-item:hover { color: var(--text-primary); border-color: var(--border-medium); }
+.pref-nav-item.is-active { border-color: var(--accent-border); background: var(--accent-bg); color: var(--accent); }
+.pref-nav-item.is-active .material-symbols-outlined { color: var(--accent); }
+
+/* Each section becomes its own card */
+.pref-panel {
+  display: grid;
+  gap: 14px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.pref-section,
+.pref-section + .pref-section {
+  border: 1px solid var(--border-light);
+  border-radius: 20px;
+  background: var(--bg-card);
+  scroll-margin-top: 130px;
+}
+.pref-section-copy h2 { scroll-margin-top: 130px; }
+
+/* Rows inside lists: even spacing, clear dividers */
+.pref-reminder-list { gap: 0; }
+.pref-reminder-list > li { padding: 12px 0; }
+.pref-reminder-list > li:first-child { padding-top: 2px; }
+.pref-reminder-list > li + li { padding-top: 12px; }
+.pref-section-body > .pref-action-row + .pref-reminder-list,
+.pref-section-body > .pref-field + .pref-reminder-list { margin-top: 10px; }
+.pref-action-row { gap: 20px; }
+.pref-action-desc { line-height: 1.5; }
+.pref-reminder-test {
+  height: 32px;
+  border-radius: 10px;
+  border-color: var(--border-light);
+  background: var(--bg-tertiary);
+}
+.pref-reminder-test:hover:not(:disabled) { border-color: var(--accent-border); color: var(--accent); }
+
+@media (min-width: 1024px) {
+  .pref-layout {
+    display: grid;
+    grid-template-columns: 196px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .pref-nav {
+    top: 88px;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: none;
+  }
+  .pref-nav-item {
+    width: 100%;
+    height: 38px;
+    border-color: transparent;
+    border-radius: 10px;
+    background: none;
+    font-size: 13px;
+  }
+  .pref-nav-item:hover { background: var(--bg-hover); border-color: transparent; }
+  .pref-nav-item.is-active { background: var(--bg-hover); border-color: transparent; color: var(--text-primary); }
+
+  /* Narrower content column: heading on top, controls below */
+  .pref-section,
+  .pref-section + .pref-section {
+    display: block;
+    padding: 22px 24px;
+  }
+  .pref-section-head { margin-bottom: 18px; }
+  .pref-section-copy p { max-width: none; }
+}
+/* Back-to-back lists read as one list (same divider rhythm) */
+.pref-section-body .pref-reminder-list ~ .pref-reminder-list,
+.pref-section-body .pref-reminder-list ~ * > .pref-reminder-list:first-child {
+  margin-top: 0;
+  border-top: 1px solid var(--border-light);
+}
+.pref-section-body .pref-reminder-list ~ .pref-reminder-list > li:first-child,
+.pref-section-body .pref-reminder-list ~ * > .pref-reminder-list:first-child > li:first-child { padding-top: 12px; }
+.pref-section-body .pref-field-help { margin-top: 10px; }

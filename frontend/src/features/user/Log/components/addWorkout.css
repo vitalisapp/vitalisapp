@@ -176,3 +176,77 @@
   .aw-input,
   .aw-btn { transition: none; }
 }
+
+/* ═══ Log a workout — v2 polish (design only) ═══ */
+.aw-form { gap: 18px; }
+.aw-label { font-weight: 600; color: var(--text-secondary); }
+
+/* Fields: soft filled surface instead of black "holes" */
+.aw-input {
+  min-height: 48px;
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  background: var(--bg-tertiary);
+  color-scheme: light dark;
+}
+.dark-theme .aw-input, [data-theme='dark'] .aw-input { color-scheme: dark; }
+.aw-input:focus { background: var(--bg-card); }
+.aw-input[type='date']::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .75; }
+.aw-suffix {
+  padding: 3px 7px;
+  border-radius: 8px;
+  background: var(--bg-hover);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Sets & reps: a card with its title inside, accent marker */
+.aw-group {
+  padding: 16px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--accent) 4%, var(--bg-card));
+  border-color: var(--border-light);
+}
+.aw-group-title {
+  float: left;
+  width: 100%;
+  margin: 0 0 10px;
+  padding: 0;
+}
+.aw-group-title::before {
+  content: '';
+  width: 4px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--accent);
+}
+.aw-group-title + * { clear: both; }
+.aw-group .aw-input { background: var(--bg-tertiary); }
+.aw-group .aw-row { margin-top: 0; }
+
+/* Live summary (e.g. "3 × 12 reps") as a pill */
+.aw-summary:not(:empty) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-light);
+  border-radius: 999px;
+  background: var(--bg-hover);
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* Footer buttons */
+.aw-btn { min-height: 46px; border-radius: 14px; padding-inline: 20px; }
+.aw-btn--ghost { background: transparent; border-color: var(--border-medium); }
+.aw-btn--primary:not(:disabled) { box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 26%, transparent); }
+
+/* Phones: Sets · Reps · Weight stay on one row */
+@media (max-width: 480px) {
+  .aw-row--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .aw-row--3 > :last-child { grid-column: auto; }
+  .aw-row--3 .aw-input { padding-inline: 10px; }
+  .aw-row--3 .aw-control.has-suffix .aw-input { padding-right: 36px; }
+  .aw-row--3 .aw-suffix { right: 6px; }
+}

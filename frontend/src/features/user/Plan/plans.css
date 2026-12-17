@@ -1291,3 +1291,173 @@
 @media (prefers-reduced-motion: reduce) {
   .vplans .p-card:hover .p-cover-img { transform: none; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Plans v2 — cleaner cards, shorter mobile list (design only)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* Cover badges: readable on any photo */
+.vplans .p-badge {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(10, 10, 10, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.vplans .p-badge--tag { color: #86efac; border-color: rgba(34, 197, 94, 0.35); }
+.vplans .p-badge--locked { color: #fcd34d; }
+.vplans .p-cover::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 45%;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.35));
+  pointer-events: none;
+}
+
+/* Body rhythm */
+.vplans .p-body { padding: 16px 16px 16px; }
+.vplans .p-title { min-height: 0; }
+.vplans .p-meta-item { border-radius: 999px; }
+
+/* CTA: soft by default, solid when the card is hovered — 24 bright buttons
+   in a row no longer compete with each other */
+.vplans .p-card .p-btn:not(.p-btn--locked):not(.p-btn--ghost) {
+  height: 42px;
+  border: 1px solid var(--accent-border);
+  border-radius: 14px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  transition: background-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.vplans .p-card:hover .p-btn:not(.p-btn--locked):not(.p-btn--ghost),
+.vplans .p-card .p-btn:not(.p-btn--locked):not(.p-btn--ghost):focus-visible {
+  background: var(--accent);
+  color: var(--text-inverse);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.vplans .p-card .p-btn--locked { height: 42px; border-radius: 14px; }
+
+/* ── Phones: compact horizontal cards (image left, details right) ───────── */
+@media (max-width: 599px) {
+  .vplans .p-grid { gap: 10px; }
+  .vplans .p-card {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    align-items: stretch;
+    border-radius: 18px;
+  }
+  .vplans .p-card:hover { transform: none; }
+  .vplans .p-cover {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 132px;
+    margin: 6px 0 6px 6px;
+    border-radius: 13px;
+  }
+  .vplans .p-cover-badges--end { display: none; }
+  .vplans .p-cover-badges:not(.p-cover-badges--end) { max-width: calc(100% - 12px); left: 6px; top: 6px; }
+  .vplans .p-badge { height: 19px; padding: 0 6px; font-size: 8.5px; }
+  .vplans .p-body { padding: 10px 12px 12px; }
+  .vplans .p-title { font-size: 14px; -webkit-line-clamp: 1; }
+  .vplans .p-desc { -webkit-line-clamp: 1; min-height: 0; margin-top: 2px; }
+  .vplans .p-meta { gap: 4px; margin-top: 8px; }
+  .vplans .p-meta-item:nth-child(3) { display: none; }
+  .vplans .p-footer { padding-top: 10px; }
+  .vplans .p-card .p-btn,
+  .vplans .p-card .p-btn:not(.p-btn--locked):not(.p-btn--ghost),
+  .vplans .p-card .p-btn--locked { height: 34px; border-radius: 11px; font-size: 11.5px; }
+}
+
+/* ── Plans grouped by level (Beginner → Extreme) ───────────────────────── */
+.vplans .p-level { --lvl: var(--accent); margin-top: 8px; }
+.vplans .p-level + .p-level { margin-top: 34px; }
+.vplans .p-level[data-level='Low']      { --lvl: #38bdf8; }
+.vplans .p-level[data-level='Beginner'] { --lvl: #22c55e; }
+.vplans .p-level[data-level='Moderate'] { --lvl: #eab308; }
+.vplans .p-level[data-level='High']     { --lvl: #f97316; }
+.vplans .p-level[data-level='Advanced'] { --lvl: #f97316; }
+.vplans .p-level[data-level='Extreme']  { --lvl: #ef4444; }
+.vplans .p-level[data-level='Other']    { --lvl: var(--text-muted); }
+.vplans .p-level-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-light);
+  border-left: 4px solid var(--lvl);
+  border-radius: 16px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--lvl) 10%, transparent), transparent 70%), var(--bg-card);
+}
+.vplans .p-level-dot {
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--lvl);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--lvl) 20%, transparent);
+}
+.vplans .p-level-copy { flex: 1 1 auto; min-width: 0; }
+.vplans .p-level-title { margin: 0; font-size: 15px; font-weight: 800; color: var(--text-primary); }
+.vplans .p-level-sub { margin: 2px 0 0; font-size: 12px; color: var(--text-muted); }
+.vplans .p-level-count {
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--lvl) 14%, transparent);
+  color: var(--lvl);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+/* Intensity chip on each card follows its level colour */
+.vplans .p-level .p-meta-item--accent,
+.vplans .p-level .p-meta-item--accent .material-symbols-outlined { color: var(--lvl); }
+
+/* Level jump chips */
+.vplans .p-level-jump {
+  display: flex;
+  gap: 8px;
+  margin: -4px 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.vplans .p-level-jump::-webkit-scrollbar { display: none; }
+.vplans .p-level-chip {
+  --lvl: var(--accent);
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border-light);
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.vplans .p-level-chip:hover { border-color: var(--lvl); background: color-mix(in srgb, var(--lvl) 8%, var(--bg-card)); }
+.vplans .p-level-chip .p-level-dot { width: 8px; height: 8px; box-shadow: none; }
+.vplans .p-level-chip[data-level='Low']      { --lvl: #38bdf8; }
+.vplans .p-level-chip[data-level='Beginner'] { --lvl: #22c55e; }
+.vplans .p-level-chip[data-level='Moderate'] { --lvl: #eab308; }
+.vplans .p-level-chip[data-level='High'],
+.vplans .p-level-chip[data-level='Advanced'] { --lvl: #f97316; }
+.vplans .p-level-chip[data-level='Extreme']  { --lvl: #ef4444; }
+.vplans .p-level-chip[data-level='Other']    { --lvl: var(--text-muted); }
+.vplans .p-level-chip-count { color: var(--text-muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.vplans .p-level { scroll-margin-top: 84px; }
+
+/* Level chips act as tabs: one level shown at a time */
+.vplans .p-level-chip.is-active {
+  border-color: var(--lvl);
+  background: color-mix(in srgb, var(--lvl) 16%, var(--bg-card));
+  box-shadow: 0 0 0 1px var(--lvl) inset;
+}
+.vplans .p-level-chip.is-active .p-level-chip-count { color: var(--lvl); }
+.vplans .p-level { animation: p-level-in .25s ease both; }
+@keyframes p-level-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .vplans .p-level { animation: none; } }

@@ -889,3 +889,114 @@
   opacity: 0.7;
 }
 .lg-kpi-value { font-size: 26px; }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Progress v2 layout (design only — same components, data and actions)
+   Desktop: KPIs → [Trends chart | Insights] → section tabs → panel
+   ═══════════════════════════════════════════════════════════════════════ */
+.lg-page { gap: 18px; }
+.lg-overview { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+@media (min-width: 1180px) {
+  .lg-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr);
+    align-items: stretch;
+  }
+  .lg-overview > * { min-width: 0; margin: 0; }
+  .lg-overview .ps-insights-card { display: flex; flex-direction: column; }
+  .lg-overview .ps-insights-foot { margin-top: auto; }
+}
+
+/* KPI tiles */
+.ps-stats { gap: 12px; }
+.ps-stat {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 18px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--accent) 6%, transparent), transparent 60%),
+    var(--bg-card);
+}
+.ps-stat::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+  opacity: .8;
+}
+.ps-stat--skeleton::before { display: none; }
+
+/* Trends card */
+.po-card { border-radius: 22px; padding: 22px; }
+.po-metrics { gap: 8px; border-bottom: 0; }
+.po-metric {
+  padding: 10px 12px;
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  background: var(--bg-tertiary);
+  text-align: left;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.po-metric:hover { border-color: var(--border-medium); }
+.po-metric.is-active {
+  border-color: var(--accent-border);
+  background: var(--accent-bg);
+}
+.po-metric.is-active::after { display: none; }
+.po-metric.is-active .po-metric-label { color: var(--accent); }
+.po-chart-body { height: 260px; }
+@media (max-width: 640px) {
+  .po-card { padding: 16px; }
+  .po-metrics {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(104px, 1fr);
+    grid-template-columns: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .po-metrics::-webkit-scrollbar { display: none; }
+}
+
+/* Insights: each item its own soft row with a tone stripe */
+.ps-insights-card { border-radius: 22px; }
+.ps-insights { display: flex; flex-direction: column; gap: 8px; }
+.ps-insight {
+  position: relative;
+  padding: 12px 14px 12px 14px;
+  border: 1px solid var(--border-light);
+  border-top: 1px solid var(--border-light);
+  border-radius: 14px;
+  background: var(--bg-tertiary);
+}
+.ps-insight:first-child { border-top: 1px solid var(--border-light); }
+.ps-insights-foot { border-top: 0; }
+
+/* Section tabs: segmented pill bar */
+.lg-tabs {
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border-light);
+  border-radius: 16px;
+  background: var(--bg-card);
+  align-self: flex-start;
+  max-width: 100%;
+}
+.lg-tab {
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 12px;
+  white-space: nowrap;
+  transition: background-color .15s ease, color .15s ease;
+}
+.lg-tab:hover:not(.is-active) { background: var(--bg-hover); }
+.lg-tab.is-active { background: var(--accent); color: var(--text-inverse); }
+.lg-tab.is-active::after { display: none; }
+@media (max-width: 640px) { .lg-tabs { align-self: stretch; } }
+
+/* Calendar / history cards */
+.lg-panel .lg-card { border-radius: 22px; }
+.lg-cal-day { border-radius: 12px; }

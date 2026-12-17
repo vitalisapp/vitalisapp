@@ -34,6 +34,7 @@ import { COUNTER_GUIDES, partialHint } from '../constants/exerciseInstructions.j
 import { useAICoach } from '../hooks/useAiCoach.js';
 import { usePoseEngine } from '../hooks/usePoseEngine.js';
 import EarlyExitDialog from '../components/EarlyExitDialog.jsx';
+import './workout-session.css';
 import WorkoutChooser from '../components/WorkoutChooser.jsx';
 import { userMessage } from '../../../../lib/errorMessages.js';
 
@@ -909,7 +910,6 @@ const CameraWorkout = () => {
                 </div>
               </div>
             </div>
-            <p className="text-[length:var(--fs-10)] font-black uppercase tracking-[0.2em] text-[var(--text-muted)] mt-4 mb-2">{workoutMode === 'hold' ? 'Hold target' : 'Reps per set'}</p>
             {selfTracked && (
               <div className="flex items-center justify-between gap-3 my-3">
                 <p className="text-xs text-[var(--text-muted)]">
@@ -921,75 +921,84 @@ const CameraWorkout = () => {
                 </button>
               </div>
             )}
+            <div className="cw-targets">
             {workoutMode === 'hold' ? (
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="cw-target-group">
+                <p className="cw-target-label">Hold target</p>
+                <div className="cw-target-row">
+                <div className="cw-seg" role="group" aria-label="Hold target">
                 {[30, 45, 60, 90].map((s) => (
-                  <button key={s} onClick={() => setHoldTarget(s)} disabled={isRecording}
-                    className={`px-4 py-2.5 min-h-[44px] rounded-xl text-[length:var(--fs-12)] font-bold border transition-all active:scale-95 ${holdTarget === s ? 'bg-[var(--accent)] text-[var(--text-inverse)] border-[var(--accent)]' : 'border-[var(--border-light)] text-[var(--text-muted)]'}`}>
+                  <button key={s} onClick={() => setHoldTarget(s)} disabled={isRecording} aria-pressed={holdTarget === s}
+                    className={`cw-seg-btn${holdTarget === s ? ' is-active' : ''}`}>
                     {s}s
                   </button>
                 ))}
-                <input type="number" min={5} max={600} placeholder="Custom (s)" value={holdCustom}
+                </div>
+                <input type="number" min={5} max={600} placeholder="Custom (s)" value={holdCustom} aria-label="Custom hold seconds"
                   disabled={isRecording}
                   onChange={(e) => {
                     setHoldCustom(e.target.value);
                     const v = Number(e.target.value);
                     if (Number.isFinite(v) && v >= 5 && v <= 600) setHoldTarget(Math.round(v));
                   }}
-                  className="flex-1 min-w-[110px] h-12 min-h-[48px] rounded-xl bg-[var(--bg-hover)] border border-[var(--border-light)] px-4 text-[length:var(--fs-16)] sm:text-[length:var(--fs-12)] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]" />
+                  className="cw-target-input" />
+                </div>
               </div>
             ) : (
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="cw-target-group">
+                <p className="cw-target-label">Reps per set</p>
+                <div className="cw-target-row">
+                <div className="cw-seg" role="group" aria-label="Reps per set">
                 {[5, 10, 15, 20].map((r) => (
-                  <button key={r} onClick={() => { setRepTarget(r); setRepCustom(''); }} disabled={isRecording}
-                    className={`px-4 py-2.5 min-h-[44px] rounded-xl text-[length:var(--fs-12)] font-bold border transition-all active:scale-95 ${repTarget === r ? 'bg-[var(--accent)] text-[var(--text-inverse)] border-[var(--accent)]' : 'border-[var(--border-light)] text-[var(--text-muted)]'}`}>
+                  <button key={r} onClick={() => { setRepTarget(r); setRepCustom(''); }} disabled={isRecording} aria-pressed={repTarget === r}
+                    className={`cw-seg-btn${repTarget === r ? ' is-active' : ''}`}>
                     {r}
                   </button>
                 ))}
-                <input type="number" min={1} max={500} placeholder="Custom reps" value={repCustom}
+                </div>
+                <input type="number" min={1} max={500} placeholder="Custom reps" value={repCustom} aria-label="Custom reps per set"
                   disabled={isRecording}
                   onChange={(e) => {
                     setRepCustom(e.target.value);
                     const v = Number(e.target.value);
                     if (Number.isFinite(v) && v >= 1 && v <= 500) setRepTarget(Math.round(v));
                   }}
-                  className="flex-1 min-w-[110px] h-12 min-h-[48px] rounded-xl bg-[var(--bg-hover)] border border-[var(--border-light)] px-4 text-[length:var(--fs-16)] sm:text-[length:var(--fs-12)] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]" />
+                  className="cw-target-input" />
+                </div>
               </div>
             )}
             {workoutMode !== 'hold' && (
-              <>
-                <p className="text-[length:var(--fs-10)] font-black uppercase tracking-[0.2em] text-[var(--text-muted)] mt-4 mb-2">Sets</p>
-                <div className="flex items-center gap-2 flex-wrap">
+              <div className="cw-target-group">
+                <p className="cw-target-label">Sets</p>
+                <div className="cw-target-row">
+                  <div className="cw-seg" role="group" aria-label="Sets">
                   {[1, 2, 3, 4, 5].map((count) => (
-                    <button key={count} onClick={() => { setSetTarget(count); setSetCustom(''); }} disabled={isRecording}
-                      className={`px-4 py-2.5 min-h-[44px] rounded-xl text-[length:var(--fs-12)] font-bold border transition-all active:scale-95 ${setTarget === count ? 'bg-[var(--accent)] text-[var(--text-inverse)] border-[var(--accent)]' : 'border-[var(--border-light)] text-[var(--text-muted)]'}`}>
+                    <button key={count} onClick={() => { setSetTarget(count); setSetCustom(''); }} disabled={isRecording} aria-pressed={setTarget === count}
+                      className={`cw-seg-btn${setTarget === count ? ' is-active' : ''}`}>
                       {count}
                     </button>
                   ))}
-                  <input type="number" min={1} max={20} placeholder="Custom sets" value={setCustom}
+                  </div>
+                  <input type="number" min={1} max={20} placeholder="Custom sets" value={setCustom} aria-label="Custom sets"
                     disabled={isRecording}
                     onChange={(e) => {
                       setSetCustom(e.target.value);
                       const value = Number(e.target.value);
                       if (Number.isInteger(value) && value >= 1 && value <= 20) setSetTarget(value);
                     }}
-                    className="flex-1 min-w-[110px] h-12 min-h-[48px] rounded-xl bg-[var(--bg-hover)] border border-[var(--border-light)] px-4 text-[length:var(--fs-16)] sm:text-[length:var(--fs-12)] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]" />
+                    className="cw-target-input" />
                 </div>
-              </>
+              </div>
             )}
+            </div>
           </div>
         </div>
 
-        <main className="p-4 sm:p-4 md:p-8 md:pt-4 pb-4 md:pb-6 max-w-7xl 2xl:max-w-[1400px] mx-auto w-full">
-          <div className="flex flex-col gap-4 sm:gap-6">
-            <RightPanel logs={logs} />
-          </div>
-        </main>
         {/* Mobile: float above the fixed BottomNav (12px offset + ~60px pill
             + gap), including the iOS home-indicator inset. Desktop: inline
             with breathing room under it, since app-main--flush drops padding. */}
         <div
-          className="sticky md:static z-30 px-[clamp(16px,3vw,32px)] max-w-7xl 2xl:max-w-[1400px] mx-auto w-full pb-2 md:pb-10 md:pt-2"
+          className="sticky md:static z-30 px-[clamp(16px,3vw,32px)] max-w-7xl 2xl:max-w-[1400px] mx-auto w-full pb-2 md:pb-2 md:pt-4 cw-actionbar"
           style={{ bottom: 'calc(84px + env(safe-area-inset-bottom, 0px))' }}
         >
           <div className="glass-card border border-[var(--border-light)] rounded-3xl p-3 shadow-lg md:shadow-none md:bg-none md:border-0 md:p-0 md:rounded-none md:shadow-none">
@@ -1002,6 +1011,11 @@ const CameraWorkout = () => {
             />
           </div>
         </div>
+        <main className="p-4 sm:p-4 md:p-8 md:pt-4 pb-4 md:pb-6 max-w-7xl 2xl:max-w-[1400px] mx-auto w-full">
+          <div className="flex flex-col gap-4 sm:gap-6">
+            <RightPanel logs={logs} />
+          </div>
+        </main>
         {/* Room for the fixed BottomNav so the bar never rests underneath it at page end. */}
         <div className="md:hidden" style={{ height: 'calc(84px + env(safe-area-inset-bottom, 0px))' }} aria-hidden="true" />
         <WorkoutSummary summary={summary} kcalBurned={sessionResult?.calories_burned ?? null} onDone={handleSummaryDone}>

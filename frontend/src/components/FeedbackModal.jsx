@@ -2,6 +2,8 @@ import { useState } from 'react';
 import Modal from './ui/Modal.jsx';
 import Input from './ui/Input.jsx';
 import Button from './ui/Button.jsx';
+import Icon from './Icon.jsx';
+import './feedbackModal.css';
 import { apiPost } from '../lib/apiClient.js';
 import { userMessage } from '../lib/errorMessages.js';
 
@@ -74,31 +76,35 @@ export default function FeedbackModal({ onClose = undefined }) {
           <Button type="button" variant="primary" size="lg" fullWidth onClick={close}>Close</Button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <form onSubmit={handleSubmit} className="fb-form">
           {error && (
-            <div className="bg-[var(--error-bg)] border border-[var(--error)]/30 rounded-xl px-3 py-2.5 text-[length:var(--fs-11)] font-semibold text-[var(--error)]">
+            <div className="fb-error" role="alert">
+              <Icon name="error" className="fb-error-icon" />
               {error}
             </div>
           )}
-          <Input label="Name" placeholder="Your name" value={form.name} onChange={(e) => setField('name', e.target.value)} required />
-          <Input label="Email" type="email" placeholder="athlete@vitalis.io" value={form.email} onChange={(e) => setField('email', e.target.value)} required />
-          <div className="flex flex-col gap-1.5">
-            <label className="text-[length:var(--fs-10)] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)]">Message <span className="text-[var(--error)]">*</span></label>
+          <div className="fb-row">
+            <Input label="Name" placeholder="Your name" icon="person" value={form.name} onChange={(e) => setField('name', e.target.value)} required />
+            <Input label="Email" type="email" placeholder="athlete@vitalis.io" icon="mail" value={form.email} onChange={(e) => setField('email', e.target.value)} required />
+          </div>
+          <div className="fb-message">
+            <label className="fb-label" htmlFor="fb-message">Message <span className="text-[var(--error)]">*</span></label>
             <textarea
+              id="fb-message"
               placeholder="Tell us what you think, what's broken, or what you'd love to see..."
               value={form.message}
               onChange={(e) => setField('message', e.target.value)}
-              rows={4}
+              rows={5}
               required
               maxLength={2000}
-              className="w-full rounded-xl bg-[var(--input-bg)] border border-[var(--input-border)] p-3 text-[length:var(--fs-13)] text-[var(--text-primary)] placeholder:text-[var(--input-placeholder)] focus:outline-none focus:border-[var(--accent-border)] focus:ring-1 focus:ring-[var(--accent-border)] resize-none"
+              className="fb-textarea"
             />
-            <p className="text-[length:var(--fs-10)] text-[var(--text-muted)] text-right">{form.message.length}/2000</p>
+            <p className="fb-count" aria-live="polite">{form.message.length}/2000</p>
           </div>
           <Button type="submit" variant="primary" size="lg" fullWidth loading={loading} icon="send">
             {loading ? 'Sending…' : 'Send Feedback'}
           </Button>
-          <p className="text-center text-[length:var(--fs-10)] text-[var(--text-muted)]">Your feedback is private and goes directly to our team.</p>
+          <p className="fb-note"><Icon name="lock" className="fb-note-icon" />Your feedback is private and goes directly to our team.</p>
         </form>
       )}
     </Modal>

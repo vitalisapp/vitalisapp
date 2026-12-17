@@ -153,7 +153,10 @@ const Notifications = ({ embedded = false }) => {
             </div>
           </div>
 
+          <div className="vn-inbox">
+          <aside className="vn-side" aria-label="Filters">
           <div className="vn-toolbar">
+            <p className="vn-side__label">Show</p>
             <div className="vn-segment" role="group" aria-label="Read status filter">
               {STATUS_FILTERS.map((f) => (
                 <button key={f.key} type="button" onClick={() => setFilter(f.key)} aria-pressed={filter === f.key} className="vn-segment__btn">
@@ -162,6 +165,7 @@ const Notifications = ({ embedded = false }) => {
                 </button>
               ))}
             </div>
+            <p className="vn-side__label">Category</p>
             <div className="vn-chips" role="group" aria-label="Category filter">
               <button type="button" onClick={() => setCat('ALL')} aria-pressed={cat === 'ALL'} className="vn-filter-chip">
                 <Icon name="apps" weight={400} />
@@ -176,6 +180,8 @@ const Notifications = ({ embedded = false }) => {
             </div>
           </div>
 
+          </aside>
+          <div className="vn-main">
           {failedFirstPage && <div className="mb-4"><ErrorState error={error} context="notifications" onRetry={reload} /></div>}
           {initialLoading && <NotificationSkeleton rows={5} />}
           {empty}
@@ -209,6 +215,8 @@ const Notifications = ({ embedded = false }) => {
               {error && !loadingMore && <p className="vn-more__err" role="alert">Couldn't load more. Check your connection and try again.</p>}
             </div>
           )}
+          </div>
+          </div>
         </div>
     </AccountPageShell>
   );

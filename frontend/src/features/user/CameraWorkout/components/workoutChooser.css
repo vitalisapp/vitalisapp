@@ -1,0 +1,116 @@
+/* Workout chooser — exercise library grid (design only) */
+.wc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+@media (min-width: 640px)  { .wc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } }
+@media (min-width: 1024px) { .wc-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1500px) { .wc-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+.wc-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  text-align: left;
+  border: 1px solid var(--border-light);
+  border-radius: 22px;
+  background: var(--bg-card);
+  cursor: pointer;
+  transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+@media (hover: hover) {
+  .wc-card:hover {
+    border-color: var(--accent-border);
+    transform: translateY(-3px);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, .28), 0 0 0 1px var(--accent-border);
+  }
+}
+.wc-card:active { transform: scale(.98); }
+.wc-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Artwork: white line art always sits on a dark stage (both themes) */
+.wc-art {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  margin: 6px 6px 0;
+  overflow: hidden;
+  border-radius: 17px;
+  background:
+    radial-gradient(90% 80% at 50% 100%, rgba(34, 197, 94, .16), transparent 65%),
+    linear-gradient(180deg, #232323, #161616);
+}
+.wc-art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 10px;
+  transition: transform .35s ease;
+}
+.wc-card:hover .wc-art-img { transform: scale(1.06); }
+
+.wc-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 9px 0 7px;
+  border: 1px solid rgba(34, 197, 94, .35);
+  border-radius: 999px;
+  background: rgba(10, 10, 10, .65);
+  backdrop-filter: blur(6px);
+  color: #86efac;
+  font-size: var(--fs-10);
+  font-weight: 600;
+}
+.wc-badge .material-symbols-outlined { font-size: 14px; }
+.wc-badge.is-hold { border-color: rgba(251, 191, 36, .35); color: #fcd34d; }
+
+.wc-body {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 12px 12px 14px;
+}
+.wc-copy { display: block; flex: 1 1 auto; min-width: 0; }
+.wc-name {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.wc-meta {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--fs-11);
+  color: var(--text-muted);
+}
+.wc-go {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--bg-hover);
+  color: var(--text-muted);
+  font-size: 16px;
+  transition: background-color .2s ease, color .2s ease, transform .2s ease;
+}
+.wc-card:hover .wc-go { background: var(--accent); color: var(--text-inverse); transform: translateX(2px); }
+@media (max-width: 400px) { .wc-go { display: none; } }
+
+/* Search row polish */
+.wc-shell input[type='search'], .wc-shell input[type='text'] { border-radius: 14px; }

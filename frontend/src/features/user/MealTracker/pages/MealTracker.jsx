@@ -1049,15 +1049,19 @@ export default function MealTracker() {
               fat={fatToday}
               fatGoal={macroTargets.fat}
             />
-
-            <SugarSodiumCard
-              entries={dayHistory}
-              goalType={goalType}
-              calories={caloriesToday}
-              calorieGoal={calorieBudget(calorieGoal, caloriesCreditedOnDay)}
-              protein={proteinToday}
-              proteinGoal={macroTargets.protein}
+  
+            <MealDiary
+              groups={mealGroups}
+              loading={historyLoading}
+              error={historyError}
+              onRetry={loadHistory}
+              onAdd={openManualFor}
+              onDelete={onDeleteMeal}
+              onEdit={openLogEditor}
+              deletingId={deletingId}
               dateLabel={dateLabel}
+              caloriesToday={caloriesToday}
+              calorieGoal={calorieBudget(calorieGoal, caloriesCreditedOnDay)}
             />
           </div>
 
@@ -1109,24 +1113,20 @@ export default function MealTracker() {
               />
             )}
 
+            <SugarSodiumCard
+              entries={dayHistory}
+              goalType={goalType}
+              calories={caloriesToday}
+              calorieGoal={calorieBudget(calorieGoal, caloriesCreditedOnDay)}
+              protein={proteinToday}
+              proteinGoal={macroTargets.protein}
+              dateLabel={dateLabel}
+            />
+
             <div className="mt-coach-slot">
               <MacroCoachCard userId={userId} lastMeal={lastLoggedMeal} />
             </div>
           </aside>
-
-          <MealDiary
-            groups={mealGroups}
-            loading={historyLoading}
-            error={historyError}
-            onRetry={loadHistory}
-            onAdd={openManualFor}
-            onDelete={onDeleteMeal}
-            onEdit={openLogEditor}
-            deletingId={deletingId}
-            dateLabel={dateLabel}
-            caloriesToday={caloriesToday}
-            calorieGoal={calorieBudget(calorieGoal, caloriesCreditedOnDay)}
-          />
         </div>
       </div>
 

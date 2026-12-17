@@ -15,7 +15,7 @@ import './app-ui.css';
  */
 const QUICK_LINKS = [
   ...NAV_ITEMS.map(({ label, path, icon }) => ({ label, path, icon })),
-  { label: 'Preferences', path: '/preferences', icon: 'tune' },
+  { label: 'Settings', path: '/preferences', icon: 'settings' },
   { label: 'Notifications', path: '/notifications', icon: 'notifications' },
   { label: 'Help & Support', path: '/help-support', icon: 'help' },
 ];
@@ -162,7 +162,7 @@ const TITLES = [
   ['/community/messages', 'Messages'],
   ['/community', 'Community'],
   ['/profile', 'Profile'],
-  ['/preferences', 'Preferences'],
+  ['/preferences', 'Settings'],
   ['/notifications', 'Notifications'],
   ['/help-support', 'Help & Support'],
   ['/dashboard', 'Dashboard'],

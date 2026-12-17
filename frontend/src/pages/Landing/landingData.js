@@ -124,7 +124,7 @@ export const FOOTER_LINKS = [
     title: "Account",
     links: [
       { label: "Profile", to: "/profile" },
-      { label: "Preferences", to: "/preferences" },
+      { label: "Settings", to: "/preferences" },
       { label: "Help & support", contact: true },
       { label: "Sign in", to: "/login" },
     ],

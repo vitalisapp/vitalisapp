@@ -1,0 +1,80 @@
+/* Send Feedback modal (design only) */
+.fb-form { display: flex; flex-direction: column; gap: 16px; }
+.fb-row { display: grid; gap: 14px; }
+@container (min-width: 560px) { .fb-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Soft filled fields (scoped to this form only) */
+.fb-form input,
+.fb-textarea {
+  border-radius: 14px !important;
+  background: var(--bg-tertiary) !important;
+  border-color: var(--border-light) !important;
+}
+.fb-form input { height: 48px !important; }
+.fb-form input:focus,
+.fb-textarea:focus {
+  background: var(--bg-card) !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.fb-message { position: relative; display: flex; flex-direction: column; gap: 6px; }
+.fb-label { font-size: var(--fs-13); font-weight: 500; color: var(--text-secondary); }
+.fb-message:focus-within .fb-label { color: var(--accent); }
+.fb-textarea {
+  width: 100%;
+  min-height: 132px;
+  padding: 12px 14px 30px;
+  border: 1px solid;
+  color: var(--text-primary);
+  font-size: var(--fs-13);
+  line-height: 1.55;
+  outline: none;
+  resize: none;
+  transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+.fb-textarea::placeholder { color: var(--input-placeholder, var(--text-muted)); }
+.fb-count {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  margin: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-hover);
+  color: var(--text-muted);
+  font-size: var(--fs-10);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.fb-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--error) 30%, transparent);
+  border-radius: 14px;
+  background: var(--error-bg);
+  color: var(--error);
+  font-size: var(--fs-12);
+  font-weight: 600;
+}
+.fb-error-icon { font-size: 18px; }
+
+.fb-form button[type='submit'] {
+  min-height: 50px;
+  border-radius: 14px;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+.fb-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-11);
+}
+.fb-note-icon { font-size: 14px; color: var(--accent); }

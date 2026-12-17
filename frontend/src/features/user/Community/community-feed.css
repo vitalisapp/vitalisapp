@@ -598,3 +598,61 @@
 .vcom-post-head { padding: 20px 20px 0; }
 .vcom-nav-item { border-radius: 12px; }
 .vcom-empty { border-radius: 20px; padding-block: 44px; }
+
+/* ═══ Community layout polish (design only) ═══════════════════════════ */
+
+/* 1. One set of feed-view filters: the left rail already has All / My /
+   Liked on wide layouts, so hide the inline copy there. (.vcom-filters is
+   declared after the container query above and was winning.) */
+@container vcom (min-width: 760px) {
+  .vcom-filters.vcom-scopes-inline { display: none; }
+}
+@supports not (container-type: inline-size) {
+  @media (min-width: 1024px) { .vcom-filters.vcom-scopes-inline { display: none; } }
+}
+
+/* 2. Composer: topics on their own row (no clipped chip), counter + post
+   button on a clean footer row under a hairline. */
+.vcom-composer { padding: 18px 18px 14px; }
+.vcom-composer textarea { min-height: 52px; border-radius: 16px; }
+.vcom-composer-foot { gap: 12px; }
+.vcom-composer-foot .vcom-filters {
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  overflow: visible;
+  padding-left: 56px;
+}
+.vcom-composer-actions {
+  flex: 1 1 100%;
+  justify-content: space-between;
+  margin-left: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--c-border);
+}
+.vcom-composer-actions .vcom-btn { min-width: 140px; justify-content: center; }
+@container vcom (max-width: 520px) {
+  .vcom-composer-foot .vcom-filters { padding-left: 0; }
+}
+
+/* 3. Posts: roomier text, ringed avatar, softer action bar */
+.vcom-feed { gap: 16px; }
+.vcom-post { overflow: hidden; }
+.vcom-post-head .vcom-avatar {
+  box-shadow: 0 0 0 2px var(--c-card), 0 0 0 3.5px color-mix(in srgb, var(--c-accent) 45%, transparent);
+}
+.vcom-post-name { letter-spacing: -0.01em; }
+.vcom-caption { margin-top: 14px; padding: 0 20px; font-size: 15px; line-height: 1.6; }
+.vcom-summary { margin: 16px 20px 0; }
+.vcom-actions { padding: 6px 8px 8px; gap: 6px; }
+.vcom-action { border-radius: 12px; }
+
+/* 4. Topic filter row + side panels */
+.vcom-filter { transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
+.vcom-panel-title { margin-bottom: 12px; }
+.vcom-stat { border-radius: 14px; }
+.vcom-stat:first-child {
+  background: color-mix(in srgb, var(--c-accent) 10%, var(--c-card));
+  border-color: color-mix(in srgb, var(--c-accent) 28%, transparent);
+}
+.vcom-stat:first-child .vcom-stat-value { color: var(--c-accent-text); }
+.vcom-topic { border-radius: 12px; }

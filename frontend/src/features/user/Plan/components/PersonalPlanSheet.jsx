@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import Modal from '../../../../components/ui/Modal.jsx';
+import Icon from '../../../../components/Icon.jsx';
+import './personalPlanSheet.css';
 
 const TAGS = ['General', 'Strength', 'Cardio', 'Fat Loss', 'Mobility', 'Flexibility', 'Performance'];
 const INTENSITIES = ['Low', 'Moderate', 'High'];
+// Display-only helpers for the picker UI (values above are unchanged).
+const TAG_ICONS = { General: 'apps', Strength: 'fitness_center', Cardio: 'directions_run', 'Fat Loss': 'local_fire_department', Mobility: 'self_improvement', Flexibility: 'sports_gymnastics', Performance: 'bolt' };
+const LENGTH_PRESETS = [7, 14, 28, 56];
 
-const selectCls = 'mt-1 w-full h-12 min-h-[44px] rounded-[12px] bg-[var(--input-bg)] border border-[var(--input-border)] px-3 text-[length:var(--fs-16)] sm:text-[length:var(--fs-14)] outline-none focus:border-[var(--accent)] text-[var(--text-primary)]';
-const inputCls = 'mt-1 w-full h-12 min-h-[44px] rounded-[12px] bg-[var(--input-bg)] border border-[var(--input-border)] px-3 text-[length:var(--fs-16)] sm:text-[length:var(--fs-14)] outline-none focus:border-[var(--accent)] text-[var(--text-primary)]';
 const labelCls = 'text-[length:var(--fs-10)] font-bold uppercase tracking-widest text-[var(--text-muted)]';
 
 // Create/edit sheet for user-owned plans. Pure presentational: all API lives in usePlan.
@@ -59,14 +62,15 @@ export default function PersonalPlanSheet({ open = undefined, onClose = undefine
       subtitle={isEdit ? 'Yours only — changes save instantly.' : 'Yours only — a 7-day starter is generated, edit anytime.'}
       icon={isEdit ? 'edit' : 'add'}
       footer={(
-        <div className="flex flex-col sm:flex-row gap-2">
+        <div className="pps-footer">
           {!isEdit && (
             <button
               type="button"
               onClick={generate}
               disabled={acting}
-              className="flex-1 h-12 min-h-[44px] px-4 rounded-[12px] border border-[var(--border-light)] text-[length:var(--fs-13)] font-bold disabled:opacity-40 active:scale-[0.98] transition-all"
+              className="pps-btn pps-btn--ghost"
             >
+              <Icon name="auto_awesome" className="pps-btn-icon" />
               {acting ? 'Working…' : 'Generate from my goal'}
             </button>
           )}
@@ -74,15 +78,16 @@ export default function PersonalPlanSheet({ open = undefined, onClose = undefine
             type="button"
             onClick={submit}
             disabled={!valid || acting}
-            className="flex-1 h-12 min-h-[44px] px-4 rounded-[12px] bg-[var(--accent)] text-[var(--text-inverse)] text-[length:var(--fs-13)] font-bold disabled:opacity-40 active:scale-[0.98] transition-all"
+            className="pps-btn pps-btn--primary"
           >
+            <Icon name={isEdit ? 'check' : 'add'} className="pps-btn-icon" />
             {acting ? 'Saving…' : isEdit ? 'Save changes' : 'Create plan'}
           </button>
         </div>
       )}
     >
-      <div className="space-y-3">
-        <div>
+      <div className="pps">
+        <div className="pps-field">
           <label className={labelCls} htmlFor="personal-plan-title">Title</label>
           <input
             id="personal-plan-title"
@@ -90,38 +95,83 @@ export default function PersonalPlanSheet({ open = undefined, onClose = undefine
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. My Night-Shift Strength"
             maxLength={100}
-            className={inputCls}
+            className="pps-input"
           />
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className={labelCls} htmlFor="personal-plan-tag">Focus</label>
-            <select id="personal-plan-tag" value={tag} onChange={(e) => setTag(e.target.value)} className={selectCls}>
-              {TAGS.map((t) => <option key={t} value={t}>{t}</option>)}
-            </select>
-          </div>
-          <div>
-            <label className={labelCls} htmlFor="personal-plan-intensity">Intensity</label>
-            <select id="personal-plan-intensity" value={intensity} onChange={(e) => setIntensity(e.target.value)} className={selectCls}>
-              {INTENSITIES.map((t) => <option key={t} value={t}>{t}</option>)}
-            </select>
+
+        <div className="pps-field">
+          <span className={labelCls} id="personal-plan-tag">Focus</span>
+          <div className="pps-tags" role="radiogroup" aria-labelledby="personal-plan-tag">
+            {TAGS.map((t) => (
+              <button
+                key={t}
+                type="button"
+                role="radio"
+                aria-checked={tag === t}
+                className={`pps-tag${tag === t ? ' is-active' : ''}`}
+                onClick={() => setTag(t)}
+              >
+                <Icon name={TAG_ICONS[t] || 'apps'} className="pps-tag-icon" />
+                <span>{t}</span>
+              </button>
+            ))}
           </div>
         </div>
+
+        <div className="pps-field">
+          <span className={labelCls} id="personal-plan-intensity">Intensity</span>
+          <div className="pps-seg" role="radiogroup" aria-labelledby="personal-plan-intensity">
+            {INTENSITIES.map((t) => (
+              <button
+                key={t}
+                type="button"
+                role="radio"
+                aria-checked={intensity === t}
+                data-level={t}
+                className={`pps-seg-btn${intensity === t ? ' is-active' : ''}`}
+                onClick={() => setIntensity(t)}
+              >
+                <span className="pps-seg-dot" aria-hidden="true" />
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {!isEdit && (
-          <div>
+          <div className="pps-field">
             <label className={labelCls} htmlFor="personal-plan-days">Length (days, 1–84)</label>
-            <input
-              id="personal-plan-days"
-              type="number"
-              min={1}
-              max={84}
-              value={durationDays}
-              onChange={(e) => setDurationDays(e.target.value)}
-              className={inputCls}
-            />
+            <div className="pps-length">
+              <div className="pps-presets" role="group" aria-label="Quick lengths">
+                {LENGTH_PRESETS.map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    aria-pressed={Number(durationDays) === d}
+                    className={`pps-preset${Number(durationDays) === d ? ' is-active' : ''}`}
+                    onClick={() => setDurationDays(d)}
+                  >
+                    {d === 7 ? '1 wk' : `${d / 7} wks`}
+                  </button>
+                ))}
+              </div>
+              <div className="pps-days">
+                <input
+                  id="personal-plan-days"
+                  type="number"
+                  min={1}
+                  max={84}
+                  value={durationDays}
+                  onChange={(e) => setDurationDays(e.target.value)}
+                  className="pps-input pps-input--days"
+                />
+                <span className="pps-suffix" aria-hidden="true">days</span>
+              </div>
+            </div>
           </div>
         )}
-        <div>
+
+        <div className="pps-field">
           <label className={labelCls} htmlFor="personal-plan-desc">Notes (optional)</label>
           <input
             id="personal-plan-desc"
@@ -129,10 +179,20 @@ export default function PersonalPlanSheet({ open = undefined, onClose = undefine
             onChange={(e) => setDescription(e.target.value)}
             placeholder="What is this plan for?"
             maxLength={2000}
-            className={inputCls}
+            className="pps-input"
           />
         </div>
-        {error ? <p role="alert" className="text-[length:var(--fs-12)] font-semibold text-[var(--error)]">{error}</p> : null}
+
+        <p className="pps-summary" aria-live="polite">
+          <Icon name="calendar_month" className="pps-summary-icon" />
+          <span>
+            {title.trim() ? <strong>{title.trim()}</strong> : 'Untitled plan'}
+            {' · '}{tag}{' · '}{intensity}
+            {!isEdit && Number(durationDays) >= 1 ? ` · ${Number(durationDays)} day${Number(durationDays) === 1 ? '' : 's'}` : ''}
+          </span>
+        </p>
+
+        {error ? <p role="alert" className="pps-error">{error}</p> : null}
       </div>
     </Modal>
   );

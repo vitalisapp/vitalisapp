@@ -248,7 +248,7 @@ const Sidebar = ({ onClick = undefined, collapsed = false, onToggle = undefined 
                 href="/preferences"
                 active={isRowActive('/preferences')}
                 icon="settings"
-                label="Preferences"
+                label="Settings"
                 {...rowProps}
               />
               <SidebarRow

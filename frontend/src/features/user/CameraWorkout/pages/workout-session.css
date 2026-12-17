@@ -1,0 +1,98 @@
+/* Camera workout — target controls + action bar (design only) */
+
+/* Targets: label, segmented choice, compact custom field */
+.cw-targets {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-light);
+}
+@media (min-width: 900px) {
+  .cw-targets { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+}
+.cw-target-group { min-width: 0; }
+.cw-target-label {
+  margin: 0 0 8px;
+  font-size: var(--fs-10);
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.cw-target-row { display: flex; align-items: stretch; gap: 8px; }
+.cw-seg {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border-light);
+  border-radius: 16px;
+  background: var(--bg-hover);
+}
+.cw-seg-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--fs-13);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease, transform .1s ease;
+  touch-action: manipulation;
+}
+.cw-seg-btn:hover:not(:disabled):not(.is-active) { background: var(--bg-card); color: var(--text-primary); }
+.cw-seg-btn:active:not(:disabled) { transform: scale(.95); }
+.cw-seg-btn.is-active {
+  background: var(--accent);
+  color: var(--text-inverse);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.cw-seg-btn:disabled { cursor: not-allowed; opacity: .55; }
+.cw-seg-btn.is-active:disabled { opacity: .8; }
+.cw-seg-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cw-target-input {
+  flex: 0 0 118px;
+  width: 118px;
+  min-height: 52px;
+  padding: 0 12px;
+  border: 1px solid var(--border-light);
+  border-radius: 16px;
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  font-size: 16px; /* 16px stops iOS zoom on focus */
+  text-align: center;
+  outline: none;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.cw-target-input::placeholder { color: var(--text-muted); font-size: 11.5px; }
+.cw-target-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.cw-target-input:disabled { opacity: .55; }
+@media (min-width: 640px) { .cw-target-input { font-size: var(--fs-13); } }
+
+/* Action bar: equal-height pause + primary Start/End */
+.cw-actionbar button { min-height: 56px; }
+.cw-actionbar button[aria-label$='workout'] {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+}
+.cw-actionbar .flex-1 > button { border-radius: 18px !important; }
+.cw-actionbar .flex-1 > button:not(:disabled):not(.bg-red-500) {
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+.cw-actionbar .flex-1 > button.bg-red-500 {
+  box-shadow: 0 10px 28px rgba(239, 68, 68, .28);
+}
+
+/* Pause button: clear outline even while disabled */
+.cw-actionbar button[aria-label$='workout'] { background: var(--bg-card); border-color: var(--border-medium); }
+.cw-actionbar .flex-1 > button { justify-content: center; }

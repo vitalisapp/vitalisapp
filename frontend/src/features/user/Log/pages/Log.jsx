@@ -717,14 +717,16 @@ const Log = () => {
       <div className="lg-page">
         <SummaryStats summary={summary} loading={summaryPanel.loading} />
 
-        <ProgressOverviewChart userId={user?.id} />
+        <div className="lg-overview">
+          <ProgressOverviewChart userId={user?.id} />
 
-        <SummaryInsights
-          summary={summary}
-          loading={summaryPanel.loading}
-          error={summaryPanel.error}
-          onRetry={summaryPanel.reload}
-        />
+          <SummaryInsights
+            summary={summary}
+            loading={summaryPanel.loading}
+            error={summaryPanel.error}
+            onRetry={summaryPanel.reload}
+          />
+        </div>
 
         <TabBar active={activeTab} onChange={setActiveTab} />
 
