@@ -69,67 +69,71 @@ async function listAudit({ limit = 50, offset = 0 } = {}) {
 
 // ─── 1. OVERVIEW STATS ─────────────────────────────────────────────────
 async function getOverview() {
-  const [[u]] = await db.execute(
-    `SELECT COUNT(*) AS total,
-            SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) AS active,
-            SUM(CASE WHEN status = 'deactivated' THEN 1 ELSE 0 END) AS deactivated,
-            SUM(CASE WHEN role = 'admin' THEN 1 ELSE 0 END) AS admins,
-            SUM(CASE WHEN is_verified = 0 THEN 1 ELSE 0 END) AS unverified,
-            SUM(CASE WHEN onboarding_completed = 0 THEN 1 ELSE 0 END) AS onboarding_incomplete,
-            SUM(CASE WHEN created_at >= NOW() - INTERVAL 7 DAY THEN 1 ELSE 0 END) AS new7d,
-            SUM(CASE WHEN created_at >= NOW() - INTERVAL 30 DAY THEN 1 ELSE 0 END) AS new30d
-     FROM users`,
-  );
-  const [[w]] = await db.execute(
-    `SELECT COUNT(*) AS total,
-            SUM(CASE WHEN start_time >= NOW() - INTERVAL 7 DAY THEN 1 ELSE 0 END) AS last7d,
-            SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS completed
-     FROM workout_logs`,
-  );
-  const [[f]] = await db.execute(
-    `SELECT COUNT(*) AS total,
-            SUM(CASE WHEN logged_at >= NOW() - INTERVAL 7 DAY THEN 1 ELSE 0 END) AS last7d
-     FROM food_logs`,
-  );
-  const [[p]] = await db.execute(
-    `SELECT (SELECT COUNT(*) FROM plans) AS plans,
-            (SELECT COUNT(*) FROM user_plans) AS enrollments
-     FROM DUAL`,
-  );
-  // personal_plans (migration 032) may not be applied on every environment —
-  // count it best-effort so the overview never 500s over an optional table.
-  let personalPlans = 0;
-  try {
-    const [[pp]] = await db.execute("SELECT COUNT(*) AS n FROM personal_plans");
-    personalPlans = Number(pp.n);
-  } catch (e) {
-    if (e.code !== "ER_NO_SUCH_TABLE") throw e;
-  }
-  const [[ai]] = await db.execute(
-    `SELECT COALESCE(SUM(count), 0) AS total,
-            COALESCE(SUM(CASE WHEN usage_day = UTC_DATE() THEN count END), 0) AS today
-     FROM ai_daily_usage`,
-  );
-  const [[s]] = await db.execute(
-    // No expires_at column (revocation is token_version-based) — "active"
-    // means a known device login in the last 30 days.
-    `SELECT COUNT(*) AS activeSessions FROM user_sessions
-     WHERE created_at >= NOW() - INTERVAL 30 DAY`,
-  );
-  const [[c]] = await db.execute(
-    `SELECT (SELECT COUNT(*) FROM community_posts) AS posts,
-            (SELECT COUNT(*) FROM progress_photos) AS photos,
-            (SELECT COUNT(*) FROM body_measurements) AS measurements,
-            (SELECT COUNT(DISTINCT visit_date) FROM landing_visits) AS landingDays
-     FROM DUAL`,
-  );
-  // Section 11: member engagement summary (fail-soft — never break Overview).
-  let engagement = null;
-  try {
-    engagement = await require("./adminMonitoring.service").getEngagement();
-  } catch (e) {
-    if (process.env.NODE_ENV !== "production") console.warn("[admin.getOverview] engagement skipped:", e.message);
-  }
+  // Independent read-only counts: run them together so the overview costs one
+  // round-trip to the database instead of nine in a row (same queries, same
+  // results; any failing query still rejects the request as before).
+  const [
+    [[u]], [[w]], [[f]], [[p]], personalPlans, [[ai]], [[s]], [[c]], engagement,
+  ] = await Promise.all([
+    db.execute(
+      `SELECT COUNT(*) AS total,
+              SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) AS active,
+              SUM(CASE WHEN status = 'deactivated' THEN 1 ELSE 0 END) AS deactivated,
+              SUM(CASE WHEN role = 'admin' THEN 1 ELSE 0 END) AS admins,
+              SUM(CASE WHEN is_verified = 0 THEN 1 ELSE 0 END) AS unverified,
+              SUM(CASE WHEN onboarding_completed = 0 THEN 1 ELSE 0 END) AS onboarding_incomplete,
+              SUM(CASE WHEN created_at >= NOW() - INTERVAL 7 DAY THEN 1 ELSE 0 END) AS new7d,
+              SUM(CASE WHEN created_at >= NOW() - INTERVAL 30 DAY THEN 1 ELSE 0 END) AS new30d
+       FROM users`,
+    ),
+    db.execute(
+      `SELECT COUNT(*) AS total,
+              SUM(CASE WHEN start_time >= NOW() - INTERVAL 7 DAY THEN 1 ELSE 0 END) AS last7d,
+              SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS completed
+       FROM workout_logs`,
+    ),
+    db.execute(
+      `SELECT COUNT(*) AS total,
+              SUM(CASE WHEN logged_at >= NOW() - INTERVAL 7 DAY THEN 1 ELSE 0 END) AS last7d
+       FROM food_logs`,
+    ),
+    db.execute(
+      `SELECT (SELECT COUNT(*) FROM plans) AS plans,
+              (SELECT COUNT(*) FROM user_plans) AS enrollments
+       FROM DUAL`,
+    ),
+    // personal_plans (migration 032) may not be applied on every environment —
+    // count it best-effort so the overview never 500s over an optional table.
+    db.execute("SELECT COUNT(*) AS n FROM personal_plans").then(
+      ([[pp]]) => Number(pp.n),
+      (e) => { if (e.code !== "ER_NO_SUCH_TABLE") throw e; return 0; },
+    ),
+    db.execute(
+      `SELECT COALESCE(SUM(count), 0) AS total,
+              COALESCE(SUM(CASE WHEN usage_day = UTC_DATE() THEN count END), 0) AS today
+       FROM ai_daily_usage`,
+    ),
+    db.execute(
+      // No expires_at column (revocation is token_version-based) — "active"
+      // means a known device login in the last 30 days.
+      `SELECT COUNT(*) AS activeSessions FROM user_sessions
+       WHERE created_at >= NOW() - INTERVAL 30 DAY`,
+    ),
+    db.execute(
+      `SELECT (SELECT COUNT(*) FROM community_posts) AS posts,
+              (SELECT COUNT(*) FROM progress_photos) AS photos,
+              (SELECT COUNT(*) FROM body_measurements) AS measurements,
+              (SELECT COUNT(DISTINCT visit_date) FROM landing_visits) AS landingDays
+       FROM DUAL`,
+    ),
+    // Section 11: member engagement summary (fail-soft — never break Overview).
+    Promise.resolve()
+      .then(() => require("./adminMonitoring.service").getEngagement())
+      .catch((e) => {
+        if (process.env.NODE_ENV !== "production") console.warn("[admin.getOverview] engagement skipped:", e.message);
+        return null;
+      }),
+  ]);
   return {
     engagement,
     users: {
