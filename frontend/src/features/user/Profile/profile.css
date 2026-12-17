@@ -2025,3 +2025,9 @@
   background: color-mix(in srgb, var(--warning) 16%, transparent);
   color: var(--warning);
 }
+
+/* ═══ Layout refinement (design only) ═══ */
+.pf-list { gap: 10px; }
+.pf-list-item { border-radius: 20px; }
+.pf-row { padding: 15px 16px; }
+.pf-row-icon { border-radius: 12px; }

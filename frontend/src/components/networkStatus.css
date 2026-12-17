@@ -11,7 +11,7 @@
   padding: 9px 14px;
   border: 1px solid var(--border-light);
   border-radius: 999px;
-  background: var(--bg-card, #141a12);
+  background: var(--bg-card, #121212);
   box-shadow: var(--shadow-md, 0 8px 24px rgba(0, 0, 0, 0.25));
   color: var(--text-secondary, #d6dccf);
   font-size: 12px;
@@ -22,14 +22,14 @@
 }
 
 .net-status .material-symbols-outlined { flex-shrink: 0; font-size: 18px; }
-.net-status strong { color: var(--text-primary, #f1f5ea); }
+.net-status strong { color: var(--text-primary, #ededed); }
 
 .net-status.is-offline {
   border-color: var(--warning, #f5b544);
 }
 .net-status.is-offline .material-symbols-outlined { color: var(--warning, #f5b544); }
 
-.net-status.is-online .material-symbols-outlined { color: var(--success, var(--accent, #c7f464)); }
+.net-status.is-online .material-symbols-outlined { color: var(--success, var(--accent, #22c55e)); }
 
 /* Real-time link dropped but the API is fine: quieter than the offline states. */
 .net-status.is-reconnecting .material-symbols-outlined { color: var(--text-muted, #9aa690); animation: net-spin 1.2s linear infinite; }
@@ -43,13 +43,13 @@
   border: 1px solid var(--border-light);
   border-radius: 999px;
   background: transparent;
-  color: var(--text-primary, #f1f5ea);
+  color: var(--text-primary, #ededed);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
 .net-status-action:hover { background: var(--bg-hover, rgba(255, 255, 255, 0.06)); }
-.net-status-action:focus-visible { outline: 2px solid var(--accent, #c7f464); outline-offset: 2px; }
+.net-status-action:focus-visible { outline: 2px solid var(--accent, #22c55e); outline-offset: 2px; }
 
 @keyframes net-spin { to { transform: rotate(360deg); } }
 

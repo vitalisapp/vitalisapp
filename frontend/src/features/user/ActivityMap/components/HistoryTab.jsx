@@ -99,7 +99,7 @@ const RouteThumbnail = ({ route = undefined }) => {
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <circle cx={x(sLng)} cy={y(sLat)} r="6.5" fill="#67d66d" stroke="#fff" strokeWidth="3" />
+        <circle cx={x(sLng)} cy={y(sLat)} r="6.5" fill="#22c55e" stroke="#fff" strokeWidth="3" />
         <circle cx={x(eLng)} cy={y(eLat)} r="6.5" fill="#f0a24d" stroke="#fff" strokeWidth="3" />
       </svg>
       <span className="am-route__badge">

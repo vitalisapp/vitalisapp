@@ -4,36 +4,27 @@ import { apiPost } from '../../../../../lib/apiClient.js';
 import { checkPassword, getPasswordStrength, MIN_LENGTH } from '../../../../../lib/passwordPolicy.js';
 import PasswordChecklist from '../../../../../components/password/PasswordChecklist.jsx';
 import { userMessage } from '../../../../../lib/errorMessages.js';
+import '../../auth.css';
 
 const post = async (url, body) => apiPost(url, body, { skipAuthRedirect: true });
 
 const STEPS = ['Email', 'Verify', 'Reset'];
 
 const StepBar = ({ current = undefined }) => (
-  <div className="flex items-center gap-2 mb-8">
+  <div className="auth-steps">
     {STEPS.map((label, i) => {
       const done   = i < current;
       const active = i === current;
       return (
         <React.Fragment key={label}>
-          <div className="flex items-center gap-1.5">
-            <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold transition-all duration-300
-              ${done   ? 'bg-[var(--accent)] text-[var(--text-inverse)]' : ''}
-              ${active ? 'bg-[var(--accent)]/15 border border-[var(--accent)]/50 text-[var(--accent)]' : ''}
-              ${!done && !active ? 'bg-white/5 border border-white/10 text-white/55' : ''}
-            `}>
-              {done ? (
-                <svg className="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                </svg>
-              ) : i + 1}
-            </div>
-            <span className={`text-[9px] font-semibold tracking-[0.2em] uppercase transition-colors duration-300
-              ${active ? 'text-[var(--accent)]' : done ? 'text-[var(--accent)]/50' : 'text-white/55'}
-            `}>{label}</span>
+          <div className={`auth-step${done ? ' is-done' : ''}${active ? ' is-active' : ''}`}>
+            <span className="auth-step__dot">
+              {done ? <span className="material-symbols-outlined" style={{ fontSize: 15 }} aria-hidden="true">check</span> : i + 1}
+            </span>
+            {label}
           </div>
           {i < STEPS.length - 1 && (
-            <div className={`flex-1 h-px transition-colors duration-500 ${i < current ? 'bg-[var(--accent)]/30' : 'bg-white/5'}`} />
+            <div className={`auth-step__line${i < current ? ' is-done' : ''}`} />
           )}
         </React.Fragment>
       );
@@ -68,8 +59,9 @@ const OtpInput = ({ value = undefined, onChange = undefined }) => {
     inputs.current[Math.min(pasted.length, 5)]?.focus();
   };
 
+
   return (
-    <div className="flex gap-2 justify-between" role="group" aria-label="6-digit verification code">
+    <div className="auth-otp" role="group" aria-label="6-digit verification code">
       {Array.from({ length: 6 }).map((_, i) => (
         <input
           key={i}
@@ -82,11 +74,7 @@ const OtpInput = ({ value = undefined, onChange = undefined }) => {
           onChange={e => handleChange(e, i)}
           onKeyDown={e => handleKey(e, i)}
           onPaste={handlePaste}
-          className={`w-full aspect-square max-w-[52px] text-center text-[20px] font-bold rounded-xl border bg-white/5 text-[#e5e2e1] outline-none transition-all duration-200
-            ${digits[i]
-              ? 'border-[var(--accent)]/50 bg-[var(--accent)]/[0.04] shadow-[0_0_0_3px_rgba(107,142,35,0.08)]'
-              : 'border-white/10 focus:border-[var(--accent)]/40 focus:bg-[var(--accent)]/[0.04] focus:shadow-[0_0_0_3px_rgba(107,142,35,0.08)]'
-            }`}
+          className={digits[i] ? 'is-filled' : undefined}
         />
       ))}
     </div>
@@ -94,21 +82,18 @@ const OtpInput = ({ value = undefined, onChange = undefined }) => {
 };
 
 const ErrorBox = ({ msg = undefined }) => (
-  <div className="bg-red-500/10 border border-red-500/20 rounded-lg text-red-400 text-[10px] font-semibold tracking-[0.1em] uppercase py-2.5 px-3.5 mb-5 text-center">
-    {msg}
+  <div className="auth-alert" role="alert">
+    <span className="material-symbols-outlined" aria-hidden="true">error</span>
+    <span>{msg}</span>
   </div>
 );
 
 const SubmitBtn = ({ loading = undefined, label = undefined, disabled = false }) => (
-  <button
-    type="submit"
-    disabled={loading || disabled}
-    className="btn-primary w-full bg-[var(--accent)] text-[var(--text-inverse)] font-bold text-[11px] tracking-[0.25em] uppercase p-[15px] rounded-[10px] cursor-pointer flex items-center justify-center gap-2 transition-all duration-200 relative overflow-hidden disabled:opacity-40 disabled:cursor-not-allowed"
-  >
+  <button type="submit" disabled={loading || disabled} className="auth-btn auth-btn--primary">
     {loading ? (
-      <><div className="w-[13px] h-[13px] rounded-full animate-spin border-2 border-black border-t-transparent" /> Processing...</>
+      <><span className="auth-spinner" /> Processing...</>
     ) : (
-      <>{label} <span style={{ fontSize: 15 }}>→</span></>
+      <>{label} <span className="material-symbols-outlined" aria-hidden="true">arrow_forward</span></>
     )}
   </button>
 );
@@ -202,185 +187,185 @@ const ForgotPassword = () => {
   const pwStrength = getPasswordStrength(newPassword);
 
   return (
-    <div data-theme="dark" className="min-h-viewport flex items-center justify-center font-['DM_Sans',sans-serif] text-[#e5e2e1] overflow-hidden relative bg-[#0e0e0e]">
-      <div className="bg-image fixed inset-0 z-0" />
+    <div data-theme="dark" className="auth">
+      <div className="auth__photo" aria-hidden="true" />
+      <div className="auth__shade" aria-hidden="true" style={{ background: 'rgba(10, 10, 10, 0.84)' }} />
 
-      <div className="relative z-30 w-full flex items-center justify-center p-5 sm:p-[40px_20px]">
+      <div className="auth__panel" style={{ width: '100%', padding: '40px 20px' }}>
 
         {done ? (
-          <div className="glass-card w-full max-w-[420px] border border-[var(--accent)]/20 rounded-[20px] p-6 sm:p-[40px_38px] text-center relative overflow-hidden">
-            <div className="w-20 h-20 bg-[var(--accent)]/10 border border-[var(--accent)]/20 rounded-full flex items-center justify-center mx-auto mb-6">
-              <svg className="w-10 h-10 text-[var(--accent)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-              </svg>
+          <div className="auth-card auth-card--center">
+            <div className="auth-badge-icon">
+              <span className="material-symbols-outlined" aria-hidden="true">check</span>
             </div>
-            <h2 className="font-['Bebas_Neue',sans-serif] text-[28px] tracking-widest text-[#e5e2e1] mb-2 uppercase">Password Reset</h2>
-            <p className="text-[12px] text-[#c4c9b0]/70 leading-relaxed mb-2">
+            <h2 className="auth-title">Password updated</h2>
+            <p className="auth-sub" style={{ marginBottom: 8 }}>
               Your credentials have been updated. Redirecting to login...
             </p>
-            <div className="flex gap-1 justify-center mt-4">
+            <div style={{ display: 'flex', gap: 6, justifyContent: 'center', marginTop: 16 }}>
               {[0, 1, 2].map(i => (
-                <div key={i} className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]/40 animate-pulse" style={{ animationDelay: `${i * 0.2}s` }} />
+                <div key={i} className="animate-pulse" style={{ width: 6, height: 6, borderRadius: 999, background: 'rgba(34,197,94,0.6)', animationDelay: `${i * 0.2}s` }} />
               ))}
             </div>
           </div>
         ) : (
 
-        <div className="glass-card w-full max-w-[420px] border border-[var(--accent)]/12 rounded-[20px] p-6 sm:p-[40px_38px] relative overflow-hidden">
-
-          {/* Logo */}
-          <div className="flex items-center gap-2.5 mb-7">
-            <div className="w-[34px] h-[34px] bg-[var(--accent)] rounded-lg flex items-center justify-center">
-              <svg className="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none">
+        <div className="auth-card">
+          <div className="auth-brand">
+            <span className="auth-brand__mark">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
                 <path d="M3 12h3l3-8 4 16 3-10 2 2h3" stroke="var(--text-inverse)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
-            </div>
-            <span className="font-['Bebas_Neue',sans-serif] text-[21px] tracking-[0.12em] text-[#e5e2e1]">VITALIS</span>
+            </span>
+            Vitalis
           </div>
 
           <StepBar current={step} />
 
           {step === 0 && (
             <>
-              <h2 className="font-['Bebas_Neue',sans-serif] text-[28px] tracking-[0.04em] text-[#e5e2e1] mb-1">RESET ACCESS</h2>
-              <p className="text-[12px] text-[#c4c9b0]/70 tracking-[0.02em] mb-6 leading-relaxed">
-                Enter the email linked to your account. We'll send you a 6-digit verification code.
+              <h2 className="auth-title">Reset your password</h2>
+              <p className="auth-sub">
+                Enter the email linked to your account. We&apos;ll send you a 6-digit verification code.
               </p>
-              <form onSubmit={handleSendOtp}>
+              <form onSubmit={handleSendOtp} className="auth-form">
                 {error && <ErrorBox msg={error} />}
-                <div className="mb-5">
-                  <label className={`block text-[10px] font-semibold tracking-[0.25em] uppercase mb-[7px] transition-colors duration-200 ${focused === 'email' ? 'text-[var(--accent)]' : 'text-[#c4c9b0]/70'}`}>
-                    Email Address
+                <div className="auth-field">
+                  <label htmlFor="fp-email" className={`auth-label${focused === 'email' ? ' is-focused' : ''}`}>
+                    Email address
                   </label>
-                  <input
-                    type="email" required
-                    placeholder="athlete@vitalis.io"
-                    value={email}
-                    onChange={e => { setEmail(e.target.value); clearError(); }}
-                    onFocus={() => setFocused('email')}
-                    onBlur={() => setFocused('')}
-                    className="w-full bg-white/5 border border-white/10 rounded-[10px] text-[#e5e2e1] text-[14px] p-[12px_15px] outline-none transition-all duration-200 placeholder:text-white/50 focus:border-[var(--accent)]/45 focus:bg-[var(--accent)]/[0.04] focus:ring-[3px] focus:ring-[var(--accent)]/10 box-border"
-                  />
+                  <div className="auth-input-wrap">
+                    <span className="material-symbols-outlined auth-input-icon" aria-hidden="true">mail</span>
+                    <input
+                      id="fp-email"
+                      type="email" required
+                      placeholder="you@example.com"
+                      value={email}
+                      onChange={e => { setEmail(e.target.value); clearError(); }}
+                      onFocus={() => setFocused('email')}
+                      onBlur={() => setFocused('')}
+                      className="auth-input auth-input--icon"
+                    />
+                  </div>
                 </div>
-                <SubmitBtn loading={loading} label="Send Verification Code" />
+                <SubmitBtn loading={loading} label="Send verification code" />
               </form>
             </>
           )}
 
           {step === 1 && (
             <>
-              <h2 className="font-['Bebas_Neue',sans-serif] text-[28px] tracking-[0.04em] text-[#e5e2e1] mb-1">CHECK YOUR EMAIL</h2>
-              <p className="text-[12px] text-[#c4c9b0]/70 tracking-[0.02em] mb-1 leading-relaxed">
-                A 6-digit code was sent to
-              </p>
-              <p className="text-[13px] font-semibold text-[var(--accent)] mb-6 truncate">{email}</p>
-              <form onSubmit={handleVerifyOtp}>
+              <h2 className="auth-title">Check your email</h2>
+              <p className="auth-sub" style={{ marginBottom: 4 }}>A 6-digit code was sent to</p>
+              <p className="auth-highlight" style={{ margin: '0 0 24px', fontSize: 14 }}>{email}</p>
+              <form onSubmit={handleVerifyOtp} className="auth-form">
                 {error && <ErrorBox msg={error} />}
-                <div className="mb-6">
-                  <label className="block text-[10px] font-semibold tracking-[0.25em] uppercase mb-4 text-[#c4c9b0]/70">
-                    Verification Code
-                  </label>
+                <div className="auth-field">
+                  <span className="auth-label">Verification code</span>
                   <OtpInput value={otp} onChange={v => { setOtp(v); clearError(); }} />
                 </div>
-                <div className="flex items-center justify-between mb-5">
-                  <span className="text-[11px] text-[#c4c9b0]/70">Didn't receive it?</span>
+                <div className="auth-row">
+                  <span>Didn&apos;t receive it?</span>
                   <button
                     type="button"
                     onClick={handleResend}
                     disabled={resendTimer > 0 || loading}
-                    className={`text-[11px] font-semibold transition-colors duration-200 ${resendTimer > 0 ? 'text-white/55 cursor-not-allowed' : 'text-[var(--accent-dark)] hover:text-[var(--accent)] cursor-pointer'}`}
+                    className="auth-link auth-link--sm"
                   >
                     {resendTimer > 0 ? `Resend in ${resendTimer}s` : 'Resend code'}
                   </button>
                 </div>
-                <SubmitBtn loading={loading} label="Verify Code" disabled={otp.replace(/\D/g, '').length < 6} />
+                <SubmitBtn loading={loading} label="Verify code" disabled={otp.replace(/\D/g, '').length < 6} />
               </form>
               <button
                 type="button"
                 onClick={() => { setStep(0); setOtp(''); clearError(); }}
-                className="w-full mt-3 text-[11px] text-white/55 hover:text-white/85 transition-colors duration-200 text-center py-1"
+                className="auth-btn auth-btn--ghost"
+                style={{ marginTop: 12 }}
               >
-                ← Use a different email
+                Use a different email
               </button>
             </>
           )}
 
           {step === 2 && (
             <>
-              <h2 className="font-['Bebas_Neue',sans-serif] text-[28px] tracking-[0.04em] text-[#e5e2e1] mb-1">NEW PASSWORD</h2>
-              <p className="text-[12px] text-[#c4c9b0]/70 tracking-[0.02em] mb-6 leading-relaxed">
+              <h2 className="auth-title">Create a new password</h2>
+              <p className="auth-sub">
                 Choose a strong password for your Vitalis account.
               </p>
-              <form onSubmit={handleReset}>
+              <form onSubmit={handleReset} className="auth-form">
                 {error && <ErrorBox msg={error} />}
 
-                <div className="mb-4">
-                  <label className={`block text-[10px] font-semibold tracking-[0.25em] uppercase mb-[7px] transition-colors duration-200 ${focused === 'newpw' ? 'text-[var(--accent)]' : 'text-[#c4c9b0]/70'}`}>
-                    New Password
+                <div className="auth-field">
+                  <label htmlFor="fp-newpw" className={`auth-label${focused === 'newpw' ? ' is-focused' : ''}`}>
+                    New password
                   </label>
-                  <div className="relative">
+                  <div className="auth-input-wrap">
+                    <span className="material-symbols-outlined auth-input-icon" aria-hidden="true">lock</span>
                     <input
+                      id="fp-newpw"
                       type={showPw ? 'text' : 'password'}
                       required minLength={MIN_LENGTH}
-                      placeholder="••••••••••••"
+                      placeholder={`Min. ${MIN_LENGTH} characters`}
                       value={newPassword}
                       onChange={e => { setNewPassword(e.target.value); clearError(); }}
                       onFocus={() => setFocused('newpw')}
                       onBlur={() => setFocused('')}
-                      className="w-full bg-white/5 border border-white/10 rounded-[10px] text-[#e5e2e1] text-[14px] p-[12px_44px_12px_15px] outline-none transition-all duration-200 placeholder:text-white/50 focus:border-[var(--accent)]/45 focus:bg-[var(--accent)]/[0.04] focus:ring-[3px] focus:ring-[var(--accent)]/10 box-border"
+                      className="auth-input auth-input--icon auth-input--end"
                     />
-                    <button type="button" onClick={() => setShowPw(s => !s)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-white/55 hover:text-white/85 transition-colors"
-                    >
-                      {showPw
-                        ? <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
-                        : <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                      }
-                    </button>
+                    <div className="auth-input-end">
+                      <button
+                        type="button"
+                        onClick={() => setShowPw(s => !s)}
+                        aria-label={showPw ? 'Hide password' : 'Show password'}
+                        className="auth-icon-btn"
+                      >
+                        <span className="material-symbols-outlined">{showPw ? 'visibility_off' : 'visibility'}</span>
+                      </button>
+                    </div>
                   </div>
                   {pwStrength && (
-                    <div className="mt-2">
-                      <div className="h-[2px] bg-white/5 rounded-full overflow-hidden">
-                        <div className="h-full rounded-full transition-all duration-500" style={{ width: pwStrength.pct, background: pwStrength.color }} />
+                    <div className="auth-meter">
+                      <div className="auth-meter__track">
+                        <div className="auth-meter__bar" style={{ width: pwStrength.pct, background: pwStrength.color }} />
                       </div>
-                      <p className="text-[10px] mt-1 font-semibold" style={{ color: pwStrength.color }}>{pwStrength.label}</p>
+                      <p className="auth-meter__label" style={{ color: pwStrength.color }}>{pwStrength.label}</p>
                     </div>
                   )}
                   <PasswordChecklist password={newPassword} />
                 </div>
 
-                <div className="mb-6">
-                  <label className={`block text-[10px] font-semibold tracking-[0.25em] uppercase mb-[7px] transition-colors duration-200 ${focused === 'confirmpw' ? 'text-[var(--accent)]' : 'text-[#c4c9b0]/70'}`}>
-                    Confirm Password
+                <div className="auth-field">
+                  <label htmlFor="fp-confirmpw" className={`auth-label${focused === 'confirmpw' ? ' is-focused' : ''}`}>
+                    Confirm password
                   </label>
-                  <input
-                    type="password" required
-                    placeholder="••••••••••••"
-                    value={confirmPw}
-                    onChange={e => { setConfirmPw(e.target.value); clearError(); }}
-                    onFocus={() => setFocused('confirmpw')}
-                    onBlur={() => setFocused('')}
-                    className={`w-full bg-white/5 border rounded-[10px] text-[#e5e2e1] text-[14px] p-[12px_15px] outline-none transition-all duration-200 placeholder:text-white/50 focus:ring-[3px] box-border
-                      ${confirmPw && newPassword !== confirmPw
-                        ? 'border-red-500/50 focus:border-red-500/50 focus:ring-red-500/10'
-                        : 'border-white/10 focus:border-[var(--accent)]/45 focus:bg-[var(--accent)]/[0.04] focus:ring-[var(--accent)]/10'
-                      }`}
-                  />
+                  <div className="auth-input-wrap">
+                    <span className="material-symbols-outlined auth-input-icon" aria-hidden="true">lock_reset</span>
+                    <input
+                      id="fp-confirmpw"
+                      type="password" required
+                      placeholder="Repeat your password"
+                      value={confirmPw}
+                      onChange={e => { setConfirmPw(e.target.value); clearError(); }}
+                      onFocus={() => setFocused('confirmpw')}
+                      onBlur={() => setFocused('')}
+                      className={`auth-input auth-input--icon${confirmPw && newPassword !== confirmPw ? ' auth-input--invalid' : ''}`}
+                    />
+                  </div>
                   {confirmPw && newPassword !== confirmPw && (
-                    <p className="text-[10px] text-red-400/70 mt-1.5 font-semibold">Passwords do not match</p>
+                    <p className="auth-field-error">Passwords do not match</p>
                   )}
                 </div>
 
-                <SubmitBtn loading={loading} label="Update Password" disabled={newPassword !== confirmPw || !newPassword} />
+                <SubmitBtn loading={loading} label="Update password" disabled={newPassword !== confirmPw || !newPassword} />
               </form>
             </>
           )}
 
-          <div className="mt-6 text-center text-[12px] text-[#c4c9b0]/70">
-            Remember it?{' '}
-            <Link to="/login" className="v-touch-target text-[var(--accent-dark)] font-semibold ml-1 no-underline transition-colors duration-200 hover:text-[var(--accent)]">
-              Sign in
-            </Link>
+          <div className="auth-footer">
+            Remember it?
+            <Link to="/login" className="auth-link v-touch-target">Sign in</Link>
           </div>
         </div>
         )}

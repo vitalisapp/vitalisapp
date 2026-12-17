@@ -155,7 +155,7 @@
 .vsb-fx--confetti i { border-radius: 1px; animation: vsb-confetti 3.2s ease-out 1 forwards; }
 .vsb-fx--confetti i[data-h='0'] { background: #f4c430; }
 .vsb-fx--confetti i[data-h='1'] { background: #e5566f; }
-.vsb-fx--confetti i[data-h='2'] { background: #c7f464; }
+.vsb-fx--confetti i[data-h='2'] { background: #22c55e; }
 .vsb-fx--confetti i[data-h='3'] { background: #6fb7e9; }
 .vsb-fx--bats i {
   top: 18%; width: 14px; height: 7px; background: #33284f;

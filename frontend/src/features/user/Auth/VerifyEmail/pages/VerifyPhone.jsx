@@ -122,23 +122,23 @@ const VerifyPhone = () => {
 
   return (
     <VerificationLayout>
-      <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-[var(--accent)]/20 bg-[var(--accent)]/10">
-        <span aria-hidden="true" className="material-symbols-outlined text-[28px] text-[var(--accent)]">
+      <div className="auth-badge-icon">
+        <span aria-hidden="true" className="material-symbols-outlined">
           smartphone
         </span>
       </div>
-      <h1 className="mb-2 font-['Bebas_Neue'] text-[32px] leading-none tracking-wider">VERIFY YOUR PHONE</h1>
-      <p className="mb-1 text-xs text-[#c4c9b0]/60">
+      <h1 className="auth-title">Verify your phone</h1>
+      <p className="auth-sub" style={{ marginBottom: 4 }}>
         {phoneMasked ? 'We sent a 6-digit code to:' : 'Confirm your number to receive a 6-digit code.'}
       </p>
       {phoneMasked && (
-        <p className="mb-6 break-all text-sm font-bold text-[var(--accent)]">{phoneMasked}</p>
+        <p className="auth-highlight" style={{ margin: "0 0 24px", fontSize: 15 }}>{phoneMasked}</p>
       )}
       {!phoneMasked && <div className="mb-4" />}
 
       {!location.state?.email && (
         <div className="mb-4 text-left">
-          <label htmlFor="sms-email" className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.25em] text-white/50">
+          <label htmlFor="sms-email" className="auth-label" style={{ marginBottom: 8 }}>
             Account email
           </label>
           <input
@@ -149,19 +149,19 @@ const VerifyPhone = () => {
             placeholder="you@example.com"
             value={email}
             onChange={(event) => { setEmail(event.target.value); if (error) setError(''); }}
-            className="w-full rounded-xl border border-white/10 bg-white/5 p-3 text-[16px] text-[#e5e2e1] outline-none transition-colors placeholder:text-white/50 focus:border-[var(--accent)]/50"
+            className="auth-input"
           />
         </div>
       )}
 
       {error && (
-        <p role="alert" className="mb-4 rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-left text-xs leading-relaxed text-red-400">
+        <p role="alert" className="auth-alert" style={{ marginBottom: 16, textAlign: "left" }}>
           {error}
         </p>
       )}
 
       {success && (
-        <div role="status" aria-live="polite" className="mb-4 rounded-xl border border-[var(--accent)]/25 bg-[var(--accent)]/10 p-3 text-left text-xs leading-relaxed text-[#e5e2e1]">
+        <div role="status" aria-live="polite" className="auth-alert auth-alert--accent" style={{ marginBottom: 16, textAlign: "left", display: "block" }}>
           <span aria-hidden="true" className="material-symbols-outlined mr-1 align-middle text-[16px] text-[var(--accent)]">
             check_circle
           </span>
@@ -173,13 +173,13 @@ const VerifyPhone = () => {
         <button
           type="button"
           onClick={() => navigate('/login')}
-          className="w-full rounded-xl bg-[var(--accent)] p-3.5 text-[11px] font-bold uppercase tracking-[0.25em] text-[var(--text-inverse)] transition-colors hover:bg-[var(--accent-dark)]"
+          className="auth-btn auth-btn--primary"
         >
-          Continue to Sign In
+          Continue to sign in
         </button>
       ) : (
         <form onSubmit={verify} noValidate>
-          <p id="sms-otp-label" className="mb-2 text-xs text-[#c4c9b0]/60">
+          <p id="sms-otp-label" className="auth-sub" style={{ marginBottom: 10 }}>
             Enter the 6-digit code
           </p>
           <div className="mb-4 flex justify-center">
@@ -195,24 +195,24 @@ const VerifyPhone = () => {
           <button
             type="submit"
             disabled={busy || code.length !== 6}
-            className="mb-3 w-full rounded-xl bg-[var(--accent)] p-3.5 text-[11px] font-bold uppercase tracking-[0.25em] text-[var(--text-inverse)] transition-colors hover:bg-[var(--accent-dark)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="auth-btn auth-btn--primary" style={{ marginBottom: 12 }}
           >
-            {busy ? 'Verifying…' : 'Verify Code'}
+            {busy ? 'Verifying…' : 'Verify code'}
           </button>
         </form>
       )}
 
       {!verified && (
-        <div className="mt-1 space-y-2 text-[12px] text-[#c4c9b0]/70">
+        <div className="mt-2 space-y-2 text-[14px] text-[#a3a3a3]">
           <p>
             {phoneMasked ? <>Didn&apos;t receive it?</> : 'Need a code?'}{' '}
             <button
               type="button"
               onClick={sendCode}
               disabled={busy || cooldown > 0}
-              className="cursor-pointer border-none bg-transparent p-0 font-semibold text-[var(--accent-dark)] hover:text-[var(--accent)] disabled:opacity-50"
+              className="auth-link"
             >
-              {busy ? 'Sending…' : cooldown > 0 ? `Resend in ${cooldown}s` : phoneMasked ? 'Resend Code' : 'Send Code'}
+              {busy ? 'Sending…' : cooldown > 0 ? `Resend in ${cooldown}s` : phoneMasked ? 'Resend code' : 'Send code'}
             </button>
           </p>
           <p>
@@ -220,9 +220,9 @@ const VerifyPhone = () => {
             <button
               type="button"
               onClick={() => { setChangingNumber((open) => !open); setError(''); setPhoneError(''); }}
-              className="cursor-pointer border-none bg-transparent p-0 font-semibold text-[var(--accent-dark)] hover:text-[var(--accent)]"
+              className="auth-link"
             >
-              {changingNumber ? 'Cancel' : 'Change Number'}
+              {changingNumber ? 'Cancel' : 'Change number'}
             </button>
           </p>
         </div>
@@ -230,7 +230,7 @@ const VerifyPhone = () => {
 
       {changingNumber && !verified && (
         <form onSubmit={sendCode} noValidate className="mt-4 text-left">
-          <label htmlFor="sms-phone" className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.25em] text-white/50">
+          <label htmlFor="sms-phone" className="auth-label" style={{ marginBottom: 8 }}>
             Mobile number
           </label>
           <input
@@ -242,16 +242,16 @@ const VerifyPhone = () => {
             value={phoneInput}
             aria-invalid={phoneError ? true : undefined}
             onChange={(event) => { setPhoneInput(event.target.value); setPhoneError(livePhoneError(event.target.value)); }}
-            className={`w-full rounded-xl border bg-white/5 p-3 text-[16px] text-[#e5e2e1] outline-none transition-colors placeholder:text-white/50 ${phoneError ? 'border-red-500/60' : 'border-white/10 focus:border-[var(--accent)]/50'}`}
+            className={`auth-input${phoneError ? ' auth-input--invalid' : ''}`}
           />
-          {phoneError && <p className="mt-1.5 px-1 text-[11px] text-red-400">{phoneError}</p>}
+          {phoneError && <p className="auth-field-error" style={{ marginTop: 6 }}>{phoneError}</p>}
           <NetworkNotice senderId={SMS_SENDER_ID} className="mt-2.5" />
           <button
             type="submit"
             disabled={busy}
-            className="mt-3 w-full rounded-xl border border-white/10 bg-white/5 p-3 text-[11px] font-semibold uppercase tracking-widest transition-colors hover:bg-white/10 disabled:opacity-50"
+            className="auth-btn auth-btn--ghost" style={{ marginTop: 12 }}
           >
-            {busy ? 'Sending…' : 'Send Code to This Number'}
+            {busy ? 'Sending…' : 'Send code to this number'}
           </button>
         </form>
       )}
@@ -259,9 +259,9 @@ const VerifyPhone = () => {
       <button
         type="button"
         onClick={() => navigate('/login')}
-        className="mt-4 w-full rounded-xl border border-white/10 bg-white/5 p-3.5 text-[11px] font-semibold uppercase tracking-widest transition-colors hover:bg-white/10"
+        className="auth-btn auth-btn--ghost" style={{ marginTop: 16 }}
       >
-        Back to Sign In
+        Back to sign in
       </button>
     </VerificationLayout>
   );

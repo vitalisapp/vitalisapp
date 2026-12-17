@@ -84,7 +84,7 @@ const HelpSupport = ({ embedded = false }) => {
             )}
           </div>
 
-          <section className="glass-card border border-[var(--border-light)] rounded-[18px] overflow-hidden divide-y divide-[var(--border-light)]">
+          <section className="space-y-2">
             {results.length === 0 && (
               <p className="text-[length:var(--fs-13)] text-[var(--text-muted)] p-4 text-center">No topics match “{query}”. Try fewer words, or send feedback below.</p>
             )}
@@ -92,16 +92,16 @@ const HelpSupport = ({ embedded = false }) => {
               const idx = FAQS.indexOf(f);
               const open = openIdx === idx;
               return (
-                <div key={f.q}>
+                <div key={f.q} className={`rounded-[18px] border bg-[var(--bg-card)] overflow-hidden transition-colors ${open ? 'border-[var(--accent-border)]' : 'border-[var(--border-light)]'}`}>
                   <button
                     onClick={() => setOpenIdx(open ? -1 : idx)}
                     aria-expanded={open}
-                    className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-[var(--bg-hover)] transition-colors"
+                    className="w-full flex items-center gap-3 px-5 py-4 text-left hover:bg-[var(--bg-hover)] transition-colors"
                   >
                     <span className="flex-1 min-w-0 text-[length:var(--fs-14)] font-bold">{f.q}</span>
                     <span className={`material-symbols-outlined text-[length:var(--fs-18)] text-[var(--text-muted)] shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}>expand_more</span>
                   </button>
-                  {open && <p className="px-4 pb-4 text-[length:var(--fs-13)] text-[var(--text-muted)] leading-relaxed">{f.a}</p>}
+                  {open && <p className="px-5 pb-5 text-[length:var(--fs-13)] text-[var(--text-muted)] leading-relaxed">{f.a}</p>}
                 </div>
               );
             })}

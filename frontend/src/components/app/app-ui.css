@@ -458,3 +458,9 @@
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* ═══ App-wide layout refinement (design only, fonts untouched) ═══ */
+.vapp .app-card { border-radius: 22px; }
+.vapp .app-page-head { margin-bottom: 24px; }
+.vapp .app-tabs { padding: 4px; }
+.vapp .app-container--reading { max-width: 960px; }

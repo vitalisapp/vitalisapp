@@ -659,3 +659,20 @@ button.vn-card:focus-visible .vn-card__hint { opacity: 1; }
 /* One account-wide figure (the page no longer derives Total/Read from the rows it happened to load). */
 .vn-page-summary--single { grid-template-columns: minmax(0, 240px); }
 @media (max-width: 480px) { .vn-page-summary--single { grid-template-columns: minmax(0, 1fr); } }
+
+/* ═══ Layout refinement (design only) ═══ */
+.vn-group > .vn-list { border-radius: 20px; }
+.vn-card { padding: 14px 18px; gap: 14px; }
+.vn-card.is-unread { background: transparent; }
+.vn-card.is-unread::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 12px; bottom: 12px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent);
+}
+button.vn-card.is-unread:hover { background: var(--bg-hover); }
+.vn-card__icon { border-radius: 12px; }
+.vn-stat { border-radius: 16px; }
+.vn-group__head { margin-bottom: 10px; }

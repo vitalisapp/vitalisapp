@@ -1954,14 +1954,14 @@
 /* ── App previews: mirror the real Vitalis dark UI ─────────────────────── */
 
 .u-screen {
-  --u-bg: #0d110c;
-  --u-card: #141a12;
-  --u-elevated: #202a1b;
-  --u-lime: #c7f464;
-  --u-lime-ink: #182110;
-  --u-text: #f1f5ea;
-  --u-muted: #8e9a86;
-  --u-border: rgba(43, 56, 38, 0.9);
+  --u-bg: #0a0a0a;
+  --u-card: #121212;
+  --u-elevated: #202020;
+  --u-lime: #22c55e;
+  --u-lime-ink: #052e16;
+  --u-text: #ededed;
+  --u-muted: #8a8a8a;
+  --u-border: rgba(255, 255, 255, 0.08);
   background: var(--u-bg);
   color: var(--u-text);
   font-family: var(--nn-font);
@@ -1999,7 +1999,7 @@
   height: 13px;
   flex: 0 0 auto;
   border-radius: 50%;
-  border: 1px solid rgba(199, 244, 100, 0.34);
+  border: 1px solid rgba(34, 197, 94, 0.34);
   background: url("/landing/hero-dumbbell.jpg") center 16% / 180% no-repeat;
 }
 
@@ -2070,7 +2070,7 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(90% 120% at 100% 0%, rgba(199, 244, 100, 0.16), transparent 55%),
+    radial-gradient(90% 120% at 100% 0%, rgba(34, 197, 94, 0.16), transparent 55%),
     linear-gradient(100deg, rgba(6, 17, 7, 0.96), rgba(9, 26, 10, 0.75) 60%, rgba(9, 22, 9, 0.4));
 }
 
@@ -2219,14 +2219,14 @@
 .u-bars > span {
   flex: 1;
   border-radius: 3px 3px 1px 1px;
-  background: linear-gradient(180deg, #d5ff85, var(--u-lime));
+  background: linear-gradient(180deg, #4ade80, var(--u-lime));
   min-height: 3px;
   opacity: 0.8;
 }
 
 .u-bars > span.is-today {
   opacity: 1;
-  box-shadow: 0 0 0 1.5px rgba(199, 244, 100, 0.18);
+  box-shadow: 0 0 0 1.5px rgba(34, 197, 94, 0.18);
 }
 
 .u-days {
@@ -2426,7 +2426,7 @@
   gap: 3px;
   margin-top: 3px;
   padding-top: 3px;
-  border-top: 1px solid rgba(43, 56, 38, 0.8);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .u-meal-thumb {
@@ -2516,7 +2516,7 @@
   height: 24px;
   flex: 0 0 auto;
   border-radius: 50%;
-  border: 1px solid rgba(199, 244, 100, 0.34);
+  border: 1px solid rgba(34, 197, 94, 0.34);
   background: url("/landing/hero-dumbbell.jpg") center 16% / 180% no-repeat;
 }
 
@@ -2795,7 +2795,7 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(75% 120% at 100% 0%, rgba(199, 244, 100, 0.16), transparent 55%),
+    radial-gradient(75% 120% at 100% 0%, rgba(34, 197, 94, 0.16), transparent 55%),
     linear-gradient(100deg, rgba(6, 17, 7, 0.96), rgba(9, 26, 10, 0.82) 55%, rgba(9, 22, 9, 0.32));
 }
 
@@ -2867,7 +2867,7 @@
   flex: 1;
   min-height: 4px;
   border-radius: 4px 4px 1px 1px;
-  background: linear-gradient(180deg, #d5ff85, var(--u-lime));
+  background: linear-gradient(180deg, #4ade80, var(--u-lime));
   opacity: 0.8;
 }
 
@@ -2897,7 +2897,7 @@
   align-items: center;
   gap: 7px;
   padding: 5px 0;
-  border-bottom: 1px solid rgba(43, 56, 38, 0.75);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .u-lg-plan-row:last-child {
@@ -2911,7 +2911,7 @@
   width: 19px;
   height: 19px;
   border-radius: 5px;
-  background: var(--accent-bg, #2a391f);
+  background: var(--accent-bg, #0f2a1a);
   color: var(--u-lime);
   font-size: 9px;
 }
@@ -3272,7 +3272,7 @@
   padding: clamp(22px, 3vw, 32px);
   border-radius: 28px;
   background:
-    radial-gradient(520px 240px at 100% 0%, rgba(199, 244, 100, 0.14), transparent 70%),
+    radial-gradient(520px 240px at 100% 0%, rgba(34, 197, 94, 0.14), transparent 70%),
     var(--nn-bg);
 }
 
@@ -3292,7 +3292,7 @@
   margin-top: 3px;
   border-radius: 15px;
   background: var(--nn-lime);
-  color: #182110;
+  color: #052e16;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
@@ -3349,7 +3349,7 @@
   justify-content: center;
   border-radius: 50%;
   background: var(--nn-lime);
-  color: #182110;
+  color: #052e16;
 }
 
 .nn-info-points li .material-symbols-outlined {
@@ -3364,7 +3364,7 @@
   margin-top: 14px;
   padding: 13px 15px;
   border-radius: 17px;
-  border: 1px solid rgba(199, 244, 100, 0.2);
+  border: 1px solid rgba(34, 197, 94, 0.2);
   background: var(--nn-surface-strong);
   color: var(--nn-white);
   text-decoration: none;
@@ -3372,7 +3372,7 @@
 }
 
 .nn-info-email:hover {
-  border-color: rgba(199, 244, 100, 0.48);
+  border-color: rgba(34, 197, 94, 0.48);
   transform: translateY(-1px);
 }
 
@@ -3383,7 +3383,7 @@
   display: grid;
   place-items: center;
   border-radius: 11px;
-  background: rgba(199, 244, 100, 0.12);
+  background: rgba(34, 197, 94, 0.12);
   color: var(--nn-lime);
 }
 
@@ -3424,7 +3424,7 @@
   place-items: center;
   border-radius: 50%;
   background: var(--nn-lime);
-  color: #182110;
+  color: #052e16;
 }
 
 .nn-info-email-arrow .material-symbols-outlined {
@@ -3446,7 +3446,7 @@
   padding: 0 7px 0 22px;
   border-radius: 999px;
   background: var(--nn-lime);
-  color: #182110;
+  color: #052e16;
   font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: -0.005em;
@@ -3455,7 +3455,7 @@
 
 .nn-info-primary:hover {
   transform: translateY(-1px);
-  background: #d5ff85;
+  background: #4ade80;
 }
 
 .nn-info-primary > span:last-child {
@@ -3464,7 +3464,7 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #182110;
+  background: #052e16;
   color: var(--nn-lime);
 }
 
@@ -4882,33 +4882,33 @@
 /* ── Dark mode — mirrors the user dashboard / admin console theme ─────────
    Scoped to html.dark-theme .nn-root only — the rest of the app is untouched.
    Tokens are copied 1:1 from index.css's `.dark-theme` palette (deep
-   green-black canvas #0d110c, forest cards #141a12, lime #c7f464, muted
-   #8e9a86) plus the same ambient lime/green radial wash, so switching themes
+   black canvas #0a0a0a, cards #121212, emerald #22c55e, muted
+   #8a8a8a) plus the same faint emerald radial wash, so switching themes
    on the landing feels identical to switching inside the app.
 
    Strategy: --nn-ink flips to light text, while --nn-surface-strong carries
    the dark card surface and --nn-lime-ink keeps icons readable on lime. ── */
 
 html.dark-theme .nn-root {
-  --nn-bg: #0d110c;
-  --nn-ink: #f1f5ea;
-  --nn-ink-soft: #bac5b1;
-  --nn-muted: #8e9a86;
-  --nn-muted-dark: #7c8875;
-  --nn-line: rgba(43, 56, 38, 0.7);
-  --nn-panel: #141a12;
-  --nn-soft: #141a12;
-  --nn-lime: #c7f464;
-  --nn-lime-hover: #d5ff85;
-  --nn-lime-ink: #182110;
-  --nn-surface-strong: #141a12;
-  --nn-surface-strong-hover: #1b2318;
-  --nn-white: #f1f5ea;
+  --nn-bg: #0a0a0a;
+  --nn-ink: #ededed;
+  --nn-ink-soft: #b3b3b3;
+  --nn-muted: #8a8a8a;
+  --nn-muted-dark: #7a7a7a;
+  --nn-line: rgba(255, 255, 255, 0.08);
+  --nn-panel: #121212;
+  --nn-soft: #121212;
+  --nn-lime: #22c55e;
+  --nn-lime-hover: #4ade80;
+  --nn-lime-ink: #052e16;
+  --nn-surface-strong: #121212;
+  --nn-surface-strong-hover: #1a1a1a;
+  --nn-white: #ededed;
 
   /* Dashboard's ambient wash — barely-there green light for depth. */
   background:
-    radial-gradient(1100px 680px at 84% -14%, rgba(199, 244, 100, 0.1), transparent 60%),
-    radial-gradient(900px 620px at -12% 4%, rgba(103, 214, 109, 0.1), transparent 62%),
+    radial-gradient(1100px 680px at 84% -14%, rgba(34, 197, 94, 0.1), transparent 60%),
+    radial-gradient(900px 620px at -12% 4%, rgba(34, 197, 94, 0.1), transparent 62%),
     var(--nn-bg);
 }
 
@@ -4936,7 +4936,7 @@ html.dark-theme .nn-root .nn-hero-orbit::before {
   width: 72%;
   height: 66%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(199, 244, 100, 0.09), transparent 72%);
+  background: radial-gradient(closest-side, rgba(34, 197, 94, 0.09), transparent 72%);
   pointer-events: none;
 }
 
@@ -4964,7 +4964,7 @@ html.dark-theme .nn-root .nn-theme-toggle {
 html.dark-theme .nn-root .nn-theme-toggle:hover {
   background: var(--nn-lime);
   color: var(--nn-lime-ink);
-  box-shadow: 0 6px 22px rgba(199, 244, 100, 0.28);
+  box-shadow: 0 6px 22px rgba(34, 197, 94, 0.28);
 }
 
 /* Dashboard-style primary CTA in the tour modal: lime pill, dark ink. */
@@ -4985,7 +4985,7 @@ html.dark-theme .nn-root .nn-footer {
 
 /* Two-tone plan cards: the price strip lifts above the card surface. */
 html.dark-theme .nn-root .nn-plan-footer {
-  background: #1b2318;
+  background: #1a1a1a;
   border-top: 0;
   box-shadow: inset 0 14px 22px -20px rgba(0, 0, 0, 0.9);
 }
@@ -4994,7 +4994,7 @@ html.dark-theme .nn-root .nn-feature-card.is-featured {
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.5),
     0 6px 18px rgba(0, 0, 0, 0.35),
-    0 10px 34px rgba(199, 244, 100, 0.12);
+    0 10px 34px rgba(34, 197, 94, 0.12);
 }
 
 /* Scrolled header blur used hardcoded light values — match the app's glass. */
@@ -5026,11 +5026,11 @@ html.dark-theme .nn-root .nn-service-media img {
 }
 
 html.dark-theme .nn-root .nn-service-media.tone-grey {
-  background: #1b2318;
+  background: #1a1a1a;
 }
 
 html.dark-theme .nn-root .nn-service-media.tone-white {
-  background: #202a1b;
+  background: #202020;
 }
 
 /* Play ring hairline was hardcoded to dark ink. */
@@ -5039,7 +5039,7 @@ html.dark-theme .nn-root .nn-play-ring {
 }
 
 html.dark-theme .nn-root .nn-play-ring::before {
-  box-shadow: 0 6px 24px rgba(199, 244, 100, 0.24);
+  box-shadow: 0 6px 24px rgba(34, 197, 94, 0.24);
 }
 
 /* Lime surfaces must keep dark ink copy: the "available" card inherits
@@ -5052,26 +5052,26 @@ html.dark-theme .nn-root .nn-available-card a {
 
 /* Buttons / sheets / modals use the app's card surface + shadow treatment. */
 html.dark-theme .nn-root .nn-mobile-sheet {
-  background: #0d110c;
+  background: #0a0a0a;
   border-left: 0;
   box-shadow: -24px 0 60px rgba(0, 0, 0, 0.5);
 }
 
 html.dark-theme .nn-root .nn-mobile-close,
 html.dark-theme .nn-root .nn-modal-close {
-  background: #202a1b;
+  background: #202020;
   border: 0;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.32);
 }
 
 html.dark-theme .nn-root .nn-modal {
-  background: #141a12;
+  background: #121212;
   border: 0;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
 
 html.dark-theme .nn-root .nn-install-tabs {
-  background: #202a1b;
+  background: #202020;
 }
 
 html.dark-theme .nn-root .nn-install-tab.is-active {
@@ -5081,12 +5081,12 @@ html.dark-theme .nn-root .nn-install-tab.is-active {
 
 html.dark-theme .nn-root .nn-install-steps li {
   border-color: transparent;
-  background: #1b2318;
+  background: #1a1a1a;
 }
 
 html.dark-theme .nn-root .nn-install-alert {
-  border-color: rgba(199, 244, 100, 0.22);
-  background: rgba(199, 244, 100, 0.1);
+  border-color: rgba(34, 197, 94, 0.22);
+  background: rgba(34, 197, 94, 0.1);
   color: var(--nn-ink);
 }
 
@@ -5096,11 +5096,11 @@ html.dark-theme .nn-root .nn-install-alert .material-symbols-outlined {
 
 html.dark-theme .nn-root .nn-install-download {
   border-color: transparent;
-  background: rgba(199, 244, 100, 0.08);
+  background: rgba(34, 197, 94, 0.08);
 }
 
 html.dark-theme .nn-root .nn-install-download-status {
-  background: #202a1b;
+  background: #202020;
   color: var(--nn-ink);
 }
 
@@ -5115,7 +5115,7 @@ html.dark-theme .nn-root .nn-mobile-signin {
 html.dark-theme .nn-root .nn-store-badge.is-outline,
 html.dark-theme .nn-root .nn-tour-nav button {
   border: 0;
-  background: #202a1b;
+  background: #202020;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.3);
 }
 
@@ -5126,11 +5126,11 @@ html.dark-theme .nn-root .nn-mobile-signin:hover {
 
 html.dark-theme .nn-root .nn-store-badge.is-outline:hover,
 html.dark-theme .nn-root .nn-tour-nav button:hover {
-  background: #283526;
+  background: #262626;
 }
 
 /* Text that was hardcoded to warm greys now uses the dashboard's muted
-   (#8e9a86) and primary (#f1f5ea) tones. */
+   (#8a8a8a) and primary (#ededed) tones. */
 html.dark-theme .nn-root .nn-stat strong,
 html.dark-theme .nn-root .nn-feature-card h3 {
   color: var(--nn-ink);
@@ -5169,3 +5169,105 @@ html.dark-theme .nn-root .nn-tour-step.is-active {
   background: var(--nn-lime);
 }
 
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Refinement pass — clean modern layout (both themes).
+   Layout/spacing only; colours keep coming from the --nn-* tokens above.
+   Appended last so it wins over earlier base + breakpoint rules.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* Calmer vertical rhythm between sections */
+.nn-root .nn-section { padding: clamp(64px, 6.4vw, 104px) 0; }
+.nn-root .nn-features { padding-top: clamp(72px, 7vw, 112px); padding-bottom: clamp(64px, 6.4vw, 104px); }
+.nn-root .nn-services { padding-top: 0; }
+.nn-root .nn-section-head { margin-bottom: clamp(32px, 3.4vw, 48px); align-items: end; }
+.nn-root .nn-h2 { letter-spacing: -0.035em; }
+
+/* Stats: a tidy rounded band with hairline dividers instead of a giant pill */
+.nn-root .nn-stats {
+  min-height: 0;
+  border-radius: 28px;
+  gap: 0;
+  padding: 36px 8px;
+  border: 1px solid var(--nn-line);
+}
+.nn-root .nn-stat { padding: 0 clamp(20px, 3vw, 40px); }
+.nn-root .nn-stat + .nn-stat { border-left: 1px solid rgba(255, 255, 255, 0.08); }
+.nn-root .nn-stat span { margin-top: 10px; }
+
+/* Feature cards: compact, icon in a tinted tile, CTA inside the card */
+.nn-root .nn-feature-track { gap: 20px; padding-bottom: 8px; margin-bottom: 0; }
+.nn-root .nn-feature-card {
+  flex-basis: calc((100% - 40px) / 3);
+  min-height: 0;
+  padding: 32px;
+  border-radius: 24px;
+  border: 1px solid var(--nn-line);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.nn-root .nn-feature-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--nn-lime) 35%, transparent); }
+.nn-root .nn-feature-icon {
+  justify-content: center;
+  align-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--nn-lime) 14%, transparent);
+  color: var(--nn-lime);
+}
+.nn-root .nn-feature-icon .material-symbols-outlined {
+  font-size: 30px;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+.nn-root .nn-feature-card.is-featured .nn-feature-icon { background: var(--nn-lime); color: var(--nn-lime-ink); }
+.nn-root .nn-feature-spacer { flex: 0 0 auto; min-height: 28px; }
+.nn-root .nn-feature-card h3 { margin-bottom: 10px; }
+.nn-root .nn-feature-card.is-featured p { padding-bottom: 0; }
+.nn-root .nn-discover {
+  position: static;
+  align-self: flex-start;
+  margin-top: 24px;
+  min-height: 44px;
+  padding: 0 22px;
+}
+
+/* Plan cards: left-aligned, no dead space, sentence-case titles */
+.nn-root .nn-pricing-grid { gap: 20px; }
+.nn-root .nn-plan-card {
+  min-height: 0;
+  border: 1px solid var(--nn-line);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.nn-root .nn-plan-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--nn-lime) 35%, transparent); }
+.nn-root .nn-plan-top { padding: 32px; text-align: left; align-items: flex-start; }
+.nn-root .nn-plan-num { width: 44px; height: 44px; border-radius: 14px; font-size: 1rem; }
+.nn-root .nn-plan-top h3 { margin-top: 28px; }
+.nn-root .nn-plan-top p { margin: 10px 0 0; max-width: none; }
+.nn-root .nn-plan-footer { min-height: 0; padding: 22px 24px 22px 32px; }
+
+/* Service cards: a touch more breathing room under the photo */
+.nn-root .nn-service-grid { gap: 20px; }
+
+@media (max-width: 1100px) {
+  .nn-root .nn-feature-card { flex-basis: calc((100% - 20px) / 2); }
+  .nn-root .nn-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; padding: 32px 8px; }
+  .nn-root .nn-stat:nth-child(3) { border-left: 0; }
+}
+
+@media (max-width: 640px) {
+  .nn-root .nn-section { padding: 64px 0; }
+  .nn-root .nn-features { padding-top: 64px; padding-bottom: 64px; }
+  .nn-root .nn-services { padding-top: 0; }
+  .nn-root .nn-stats { border-radius: 24px; padding: 24px 4px; row-gap: 24px; }
+  .nn-root .nn-stat { padding: 0 20px; }
+  .nn-root .nn-feature-track { gap: 14px; }
+  .nn-root .nn-feature-card { flex-basis: 86%; min-height: 0; padding: 26px; }
+  .nn-root .nn-plan-top { padding: 26px; }
+  .nn-root .nn-plan-top h3 { margin-top: 22px; }
+}
+
+/* Install card: size to content instead of a fixed tall box */
+.nn-root .nn-download-card { min-height: 0; border: 1px solid var(--nn-line); border-radius: 24px; }
+@media (max-width: 640px) {
+  .nn-root .nn-download-card { margin-top: 32px; }
+}

@@ -6,92 +6,91 @@
    `:where()` keeps specificity at 0 so utilities order normally. */
 @custom-variant dark (&:where(.dark-theme, .dark-theme *, [data-theme='dark'], [data-theme='dark'] *));
 
-/* Dark — deep green-black, electric lime accent (match brand reference) */
+/* Dark — neutral black surfaces, calm emerald accent (#22c55e) */
 :root,
 .dark-theme,
 [data-theme='dark'] {
-  /* ── Surfaces: deep near-black green → forest card → elevated ── */
-  --bg-primary: #0d110c;
-  /* Ambient page wash — barely-there green light for depth (stronger in light) */
+  /* ── Surfaces: neutral near-black → card → elevated (no green tint) ── */
+  --bg-primary: #0a0a0a;
+  /* Ambient page wash — one faint emerald glow, easy on the eyes */
   --app-bg:
-    radial-gradient(1100px 680px at 84% -14%, rgba(199, 244, 100, 0.1), transparent 60%),
-    radial-gradient(900px 620px at -12% 4%, rgba(103, 214, 109, 0.1), transparent 62%);
-  --bg-secondary: #141a12;
-  --bg-tertiary: #1b2318;
-  --bg-card: #141a12;
-  --bg-elevated: #202a1b;
-  --bg-hover: rgba(241, 245, 234, 0.055);
-  --bg-active: rgba(199, 244, 100, 0.14);
-  --bg-overlay: rgba(13, 17, 12, 0.8);
-  --surface: #141a12;
-  --surface-hover: #1b2318;
-  --surface-active: #202a1b;
-  --surface-elevated: #202a1b;
+    radial-gradient(1100px 680px at 84% -14%, rgba(34, 197, 94, 0.05), transparent 60%);
+  --bg-secondary: #121212;
+  --bg-tertiary: #1a1a1a;
+  --bg-card: #121212;
+  --bg-elevated: #202020;
+  --bg-hover: rgba(255, 255, 255, 0.05);
+  --bg-active: rgba(34, 197, 94, 0.14);
+  --bg-overlay: rgba(0, 0, 0, 0.78);
+  --surface: #121212;
+  --surface-hover: #1a1a1a;
+  --surface-active: #202020;
+  --surface-elevated: #202020;
 
-  /* ── Text: warm off-white greens ── */
-  --text-primary: #f1f5ea;
-  --text-secondary: #bac5b1;
-  --text-muted: #8e9a86;
-  --text-disabled: #5f6b58;
-  --text-inverse: #182110;
+  /* ── Text: neutral off-white greys (AA on #121212) ── */
+  --text-primary: #ededed;
+  --text-secondary: #b3b3b3;
+  --text-muted: #8a8a8a;
+  --text-disabled: #5c5c5c;
+  --text-inverse: #052e16;
 
-  /* ── Borders: subtle dark green ── */
-  --border-light: rgba(43, 56, 38, 0.7);
-  --border-medium: #2b3826;
-  --border-heavy: #3a4e36;
-  --border-olive: rgba(60, 82, 51, 0.4);
+  /* ── Borders: neutral, subtle ── */
+  --border-light: rgba(255, 255, 255, 0.08);
+  --border-medium: #262626;
+  --border-heavy: #333333;
+  --border-olive: rgba(34, 197, 94, 0.22);
 
-  /* ── Accent: soft athletic lime ── */
-  --accent: #c7f464;
-  --accent-dark: #a9d44a;
-  --accent-light: #d5ff85;
-  --accent-bg: #2a391f;
-  --accent-border: rgba(199, 244, 100, 0.3);
-  --accent-hover: #d5ff85;
+  /* ── Accent: calm emerald green ── */
+  --accent: #22c55e;
+  --accent-dark: #16a34a;
+  --accent-light: #4ade80;
+  --accent-bg: #0f2a1a;
+  --accent-border: rgba(34, 197, 94, 0.3);
+  --accent-hover: #4ade80;
 
-  /* ── Secondary green — fresh natural green + deep emerald ── */
-  --accent-2: #67d66d;
-  --accent-2-bg: rgba(103, 214, 109, 0.12);
-  --accent-2-border: rgba(103, 214, 109, 0.3);
-  --emerald: #2e7d46;
-  --emerald-bg: rgba(46, 125, 70, 0.16);
-  --olive: #3c5233;
-  --olive-bg: rgba(60, 82, 51, 0.18);
-  --olive-border: rgba(60, 82, 51, 0.4);
+  /* ── Secondary green — same hue family, deeper ── */
+  --accent-2: #16a34a;
+  --accent-2-bg: rgba(22, 163, 74, 0.14);
+  --accent-2-border: rgba(22, 163, 74, 0.32);
+  --emerald: #15803d;
+  --emerald-bg: rgba(21, 128, 61, 0.16);
+  --olive: #14532d;
+  --olive-bg: rgba(20, 83, 45, 0.22);
+  --olive-border: rgba(20, 83, 45, 0.45);
 
   /* ── Shadows: soft, low-contrast ── */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
   --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
   --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.5);
   --shadow-xl: 0 24px 60px rgba(0, 0, 0, 0.55);
-  --shadow-glow: 0 0 0 1px rgba(199, 244, 100, 0.14), 0 8px 30px rgba(199, 244, 100, 0.1);
+  --shadow-glow: 0 0 0 1px rgba(34, 197, 94, 0.12), 0 8px 30px rgba(34, 197, 94, 0.06);
 
   /* ── Glass ── */
-  --glass-bg: rgba(20, 26, 18, 0.72);
-  --glass-border: rgba(43, 56, 38, 0.6);
-  --glass-highlight: rgba(241, 245, 234, 0.05);
-  --glass-orb-1: rgba(199, 244, 100, 0.14);
-  --glass-orb-2: rgba(60, 82, 51, 0.35);
-  --glass-orb-3: rgba(103, 214, 109, 0.12);
+  --glass-bg: rgba(18, 18, 18, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.07);
+  --glass-highlight: rgba(255, 255, 255, 0.04);
+  --glass-orb-1: rgba(34, 197, 94, 0.08);
+  --glass-orb-2: rgba(20, 83, 45, 0.25);
+  --glass-orb-3: rgba(34, 197, 94, 0.05);
 
   /* ── Inputs ── */
-  --input-bg: #0d110c;
-  --input-border: rgba(43, 56, 38, 0.9);
-  --input-focus: rgba(199, 244, 100, 0.3);
-  --input-placeholder: #6e7a6c;
+  --input-bg: #0a0a0a;
+  --input-border: rgba(255, 255, 255, 0.12);
+  --input-focus: rgba(34, 197, 94, 0.3);
+  --input-placeholder: #737373;
 
   /* ── Navigation ── */
-  --nav-bg: #141a12;
-  --nav-fg: #c7f464;
-  --nav-fg-muted: #8e9a86;
+  --nav-bg: #121212;
+  --nav-fg: #22c55e;
+  --nav-fg-muted: #8a8a8a;
 
   --scrollbar-track: transparent;
-  --scrollbar-thumb: rgba(241, 245, 234, 0.1);
-  --scrollbar-thumb-hover: rgba(241, 245, 234, 0.18);
+  --scrollbar-thumb: rgba(255, 255, 255, 0.1);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.18);
 
   /* ── Status ── */
-  --success: #67d66d;
-  --success-bg: rgba(103, 214, 109, 0.12);
+  --success: #22c55e;
+  --success-bg: rgba(34, 197, 94, 0.12);
   --error: #ff6b5e;
   --error-bg: rgba(255, 107, 94, 0.14);
   --warning: #f0c34d;
@@ -112,8 +111,8 @@
   --notif-warning-bg: rgba(240, 195, 77, 0.14);
 
   /* ── Charts (Analytics) ── */
-  --chart-1: #c7f464;
-  --chart-2: #67d66d;
+  --chart-1: #22c55e;
+  --chart-2: #15803d;
   --chart-3: #8fb8ff;
   --chart-4: #f0c34d;
   --chart-5: #ff8a65;
@@ -1407,3 +1406,118 @@ button[data-loading='true'] {
    toolbars don't push content off-screen. Use instead of min-h-screen / h-screen. */
 @utility min-h-viewport { min-height: 100vh; min-height: 100dvh; }
 @utility h-viewport { height: 100vh; height: 100dvh; }
+
+/* ═══ Motion polish (design only) ═══════════════════════════════════════
+   Cards rise in with a short stagger when a page mounts. fill-mode is
+   `backwards` so no transform remains once the animation ends (a lingering
+   transform would re-anchor fixed modals rendered inside a card). */
+@keyframes v-rise {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+.vapp :is(.vd-card, .app-card, .mt-panel, .lg-card, .lg-kpi, .p-card, .vcom-post,
+  .vcom-panel, .vcom-composer, .pf-list-item, .pref-panel, .vn-group, .am-panel,
+  .am-stat-card, .mt-macro-tile) {
+  animation: v-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.vapp :is(.vd-card, .app-card, .mt-panel, .lg-card, .lg-kpi, .p-card, .vcom-post,
+  .vcom-panel, .pf-list-item, .vn-group, .am-panel, .am-stat-card, .mt-macro-tile):nth-child(2) { animation-delay: 50ms; }
+.vapp :is(.vd-card, .app-card, .mt-panel, .lg-card, .lg-kpi, .p-card, .vcom-post,
+  .vcom-panel, .pf-list-item, .vn-group, .am-panel, .am-stat-card, .mt-macro-tile):nth-child(3) { animation-delay: 100ms; }
+.vapp :is(.vd-card, .app-card, .mt-panel, .lg-card, .lg-kpi, .p-card, .vcom-post,
+  .vcom-panel, .pf-list-item, .vn-group, .am-panel, .am-stat-card, .mt-macro-tile):nth-child(4) { animation-delay: 150ms; }
+.vapp :is(.vd-card, .app-card, .mt-panel, .lg-card, .lg-kpi, .p-card, .vcom-post,
+  .vcom-panel, .pf-list-item, .vn-group, .am-panel, .am-stat-card, .mt-macro-tile):nth-child(n+5) { animation-delay: 200ms; }
+
+/* Gentle lift on hover (pointer devices only) */
+@media (hover: hover) {
+  .vapp :is(.vd-card, .app-card, .lg-kpi, .mt-macro-tile, .am-stat-card, .pf-list-item) {
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+  .vapp :is(.vd-card, .app-card, .lg-kpi, .mt-macro-tile, .am-stat-card, .pf-list-item):hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+/* Tactile press on buttons */
+.vapp :is(.app-btn, .mt-icon-button, .mt-add-button, .p-btn, .vcom-btn, .auth-btn):not(:disabled):active {
+  transform: scale(0.96);
+}
+
+/* Bottom nav: active tab pill grows in and the icon pops */
+@keyframes bn-pill-in {
+  0%   { transform: scaleX(0.4); opacity: 0; }
+  60%  { transform: scaleX(1.08); opacity: 1; }
+  100% { transform: scaleX(1); }
+}
+@keyframes bn-icon-pop {
+  0%   { transform: translateY(0) scale(1); }
+  40%  { transform: translateY(-3px) scale(1.18); }
+  100% { transform: none; }
+}
+nav[aria-label='Main navigation'] [aria-current='page'] > span:first-child {
+  animation: bn-pill-in 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+nav[aria-label='Main navigation'] [aria-current='page'] > span:first-child > * {
+  animation: bn-icon-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.08s both;
+}
+nav[aria-label='Main navigation'] button:active > span:first-child { transform: scale(0.9); }
+
+@media (prefers-reduced-motion: reduce) {
+  .vapp *, nav[aria-label='Main navigation'] * { animation: none !important; transition: none !important; }
+}
+
+/* ═══ Bottom nav: gooey "+" pop-up reveal ═══════════════════════════════
+   Per-item offsets/delays come from inline CSS vars (--x, --y, --d). */
+.bn-goo-blob {
+  transform: translate(-50%, -50%) translate(0, 9px) scale(0.5);
+  transition: transform 0.5s cubic-bezier(0.68, -0.25, 0.27, 1.3) var(--d, 0ms);
+}
+.bn-goo-blob.is-open {
+  transform: translate(-50%, -50%) translate(var(--x), var(--y)) scale(1);
+  transition: transform 0.62s cubic-bezier(0.68, -0.25, 0.27, 1.3) var(--d, 0ms);
+}
+.bn-fan-item {
+  opacity: 0;
+  transform: translate(-50%, -26px) translate(0, 9px) scale(0.2);
+  transition: transform 0.4s cubic-bezier(0.6, -0.28, 0.74, 0.05) var(--d, 0ms), opacity 0.2s ease-in var(--d, 0ms);
+}
+.bn-fan-item.is-open {
+  opacity: 1;
+  transform: translate(-50%, -26px) translate(var(--x), var(--y)) scale(1);
+  transition: transform 0.6s cubic-bezier(0.34, 1.7, 0.64, 1) var(--d, 0ms), opacity 0.2s ease-out var(--d, 0ms);
+}
+.bn-fan-label {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.7);
+  transition: transform 0.2s ease, opacity 0.12s ease;
+}
+.bn-fan-item.is-open .bn-fan-label {
+  opacity: 1;
+  transform: none;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--d, 0ms) + 220ms), opacity 0.25s ease calc(var(--d, 0ms) + 220ms);
+}
+.bn-plus {
+  transform: rotate(0deg) scale(1);
+  transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55), border-color 0.2s ease;
+}
+.bn-plus:active { transform: scale(0.88); }
+.bn-plus.is-open { transform: rotate(135deg) scale(0.92); }
+@keyframes bn-ping {
+  from { opacity: 0.8; transform: scale(0.8); }
+  to   { opacity: 0; transform: scale(2); }
+}
+.bn-ping { animation: bn-ping 0.6s ease-out forwards; }
+
+/* The + reveal is user-triggered and short, so it keeps playing even when
+   the OS asks for reduced motion (the global rule above disables all other
+   motion). Higher specificity + !important beats that rule. */
+@media (prefers-reduced-motion: reduce) {
+  nav[aria-label='Main navigation'] :is(.bn-goo-blob, .bn-fan-item, .bn-fan-label, .bn-plus).bn-motion {
+    transition-property: transform, opacity, border-color !important;
+    transition-duration: 0.5s !important;
+    transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+    transition-delay: var(--d, 0ms) !important;
+  }
+}

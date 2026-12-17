@@ -113,60 +113,60 @@ const CheckEmail = () => {
 
   return (
     <VerificationLayout>
-          <div className="w-16 h-16 bg-[var(--accent)]/10 border border-[var(--accent)]/20 rounded-2xl flex items-center justify-center mx-auto mb-6">
-            <span className="material-symbols-outlined text-[28px] text-[var(--accent)]">mark_email_unread</span>
+          <div className="auth-badge-icon">
+            <span className="material-symbols-outlined" aria-hidden="true">mark_email_unread</span>
           </div>
-          <h1 className="font-['Bebas_Neue'] text-[32px] tracking-wider leading-none mb-2">CHECK YOUR EMAIL</h1>
-          <p className="text-xs text-[#c4c9b0]/60 mb-1">Verification email address:</p>
-          <p className="text-sm font-bold text-[var(--accent)] mb-6 break-all">{email || 'your inbox'}</p>
+          <h1 className="auth-title">Check your email</h1>
+          <p className="auth-sub" style={{ marginBottom: 4 }}>We sent a verification link to</p>
+          <p className="auth-highlight" style={{ margin: '0 0 24px', fontSize: 15 }}>{email || 'your inbox'}</p>
           {!location.state?.email && (
             <input type="email" aria-label="Account email" placeholder="Enter your account email"
               value={email} onChange={(e) => setEmail(e.target.value)}
-              className="w-full bg-white/5 border border-white/10 rounded-xl p-3 mb-4 text-[16px]" />
+              className="auth-input" style={{ marginBottom: 16 }} />
           )}
 
-          {error && <p className="bg-red-500/10 border border-red-500/20 rounded-lg text-red-400 text-[10px] font-semibold tracking-widest uppercase p-2.5 mb-4">{error}</p>}
+          {error && <p className="auth-alert" style={{ marginBottom: 16, textAlign: 'left' }}>{error}</p>}
           {deliveryMessage && (
-            <div role="status" aria-live="polite" className={`border rounded-xl p-4 mb-4 text-xs leading-relaxed ${deliveryStatus === 'failed' ? 'bg-red-500/10 border-red-500/20 text-red-400' : 'bg-white/5 border-white/10 text-[#c4c9b0]'}`}>
-              {waiting && <span aria-hidden="true" className="block mx-auto mb-3 h-5 w-5 rounded-full border-2 border-white/15 border-t-[var(--accent)] animate-spin motion-reduce:animate-none" />}
-              {!busy && deliveryStatus === 'delivered' && <span aria-hidden="true" className="material-symbols-outlined block mb-2 text-[var(--accent)]">check_circle</span>}
+            <div role="status" aria-live="polite" className={`auth-alert ${deliveryStatus === 'failed' ? '' : 'auth-alert--info'}`} style={{ marginBottom: 16, flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+              {waiting && <span aria-hidden="true" className="auth-spinner" style={{ color: 'var(--accent)' }} />}
+              {!busy && deliveryStatus === 'delivered' && <span aria-hidden="true" className="material-symbols-outlined" style={{ color: 'var(--accent)' }}>check_circle</span>}
               {deliveryMessage}
             </div>
           )}
 
           {!isProd && devLink && (
-            <a href={devLink} className="block bg-white/5 border border-dashed border-white/20 rounded-lg text-[11px] text-white/60 p-3 mb-4 break-all hover:text-[var(--accent)] hover:border-[var(--accent)]/40 transition-colors">
+            <a href={devLink} className="auth-alert auth-alert--info" style={{ marginBottom: 16, borderStyle: 'dashed', justifyContent: 'center' }}>
               Dev mode: open verification link →
             </a>
           )}
 
-          <button onClick={() => navigate('/login')}
-            className="w-full bg-white/5 border border-white/10 rounded-xl text-[11px] font-semibold tracking-widest uppercase p-3.5 mb-3 hover:bg-white/10 transition-colors">
-            Back to Sign In
+          <button onClick={() => navigate('/login')} className="auth-btn auth-btn--ghost">
+            <span className="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+            Back to sign in
           </button>
 
           {!changing ? (
-            <div className="mt-2 text-[12px] text-[#c4c9b0]/70 space-y-2">
-              <p>Didn't receive it?{' '}
-                <button onClick={resend} disabled={busy || cooldown > 0} className="text-[var(--accent-dark)] font-semibold hover:text-[var(--accent)] disabled:opacity-50 bg-transparent border-none cursor-pointer p-0">
-                  {busy ? 'Sending...' : cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend Verification Email'}
+            <div style={{ marginTop: 24, display: 'grid', gap: 10, color: '#a3a3a3', fontSize: 14 }}>
+              <p style={{ margin: 0 }}>Didn&apos;t receive it?{' '}
+                <button onClick={resend} disabled={busy || cooldown > 0} className="auth-link">
+                  {busy ? 'Sending...' : cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend verification email'}
                 </button>
               </p>
-              <p>Wrong email?{' '}
-                <button onClick={() => setChanging(true)} className="text-[var(--accent-dark)] font-semibold hover:text-[var(--accent)] bg-transparent border-none cursor-pointer p-0">
-                  Change Email Address
+              <p style={{ margin: 0 }}>Wrong email?{' '}
+                <button onClick={() => setChanging(true)} className="auth-link">
+                  Change email address
                 </button>
               </p>
             </div>
           ) : (
-            <form onSubmit={changeEmail} className="mt-2 space-y-3 text-left">
+            <form onSubmit={changeEmail} className="auth-form" style={{ marginTop: 20, textAlign: 'left' }}>
               <input type="password" required placeholder="Current password" value={password} onChange={(e) => setPassword(e.target.value)}
-                 className="w-full bg-white/5 border border-white/10 rounded-xl text-[16px] p-3 outline-none focus:border-[var(--accent)]/50 placeholder:text-white/50" />
+                 className="auth-input" />
               <input type="email" required placeholder="New email address" value={newEmail} onChange={(e) => setNewEmail(e.target.value)}
-                 className="w-full bg-white/5 border border-white/10 rounded-xl text-[16px] p-3 outline-none focus:border-[var(--accent)]/50 placeholder:text-white/50" />
-              <div className="flex gap-2">
-                <button type="button" onClick={() => setChanging(false)} className="flex-1 bg-white/5 border border-white/10 rounded-xl text-[11px] font-semibold uppercase p-3">Cancel</button>
-                <button type="submit" disabled={busy} className="flex-1 bg-[var(--accent)] text-[var(--text-inverse)] font-bold text-[11px] uppercase p-3 rounded-xl disabled:opacity-50">
+                 className="auth-input" />
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button type="button" onClick={() => setChanging(false)} className="auth-btn auth-btn--ghost">Cancel</button>
+                <button type="submit" disabled={busy} className="auth-btn auth-btn--primary">
                   {busy ? 'Saving...' : 'Update'}
                 </button>
               </div>

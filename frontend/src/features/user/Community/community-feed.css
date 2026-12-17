@@ -586,3 +586,15 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ═══ Layout refinement (design only) ═══ */
+.vcom-main { max-width: 760px; }
+.vcom-panel,
+.vcom-composer,
+.vcom-post { border-radius: 20px; }
+.vcom-composer { padding: 18px; }
+.vcom-post { transition: border-color 0.18s ease; }
+.vcom-post:hover { border-color: var(--border-medium); }
+.vcom-post-head { padding: 20px 20px 0; }
+.vcom-nav-item { border-radius: 12px; }
+.vcom-empty { border-radius: 20px; padding-block: 44px; }

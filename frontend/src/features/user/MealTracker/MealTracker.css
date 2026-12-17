@@ -43,14 +43,14 @@
 
 .dark-theme .meal-tracker,
 [data-theme='dark'] .meal-tracker {
-  --mt-ink: #f1f5ea;
-  --mt-ink-contrast: #141a12;
+  --mt-ink: #ededed;
+  --mt-ink-contrast: #121212;
   --mt-strong-bg: var(--accent);
-  --mt-strong-fg: #141a12;
-  --mt-soft: rgba(241, 245, 234, 0.055);
-  --mt-soft-strong: rgba(241, 245, 234, 0.09);
-  --mt-line: rgba(241, 245, 234, 0.09);
-  --mt-line-strong: rgba(241, 245, 234, 0.16);
+  --mt-strong-fg: #121212;
+  --mt-soft: rgba(255, 255, 255, 0.055);
+  --mt-soft-strong: rgba(255, 255, 255, 0.09);
+  --mt-line: rgba(255, 255, 255, 0.09);
+  --mt-line-strong: rgba(255, 255, 255, 0.16);
   --mt-blue-strong: #b1c4d0;
   --mt-lavender-strong: #c3b3d2;
   --mt-beige-strong: #d0cca8;
@@ -3986,3 +3986,122 @@
     border-left: 0;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Dark-mode refinement — the reference pastels (slate / khaki / lavender /
+   sage) read as muddy on black. Keep each macro's hue only on its icon,
+   percentage and progress bar; surfaces stay neutral dark.
+   Fonts and light mode are untouched.
+   ═══════════════════════════════════════════════════════════════════════ */
+.dark-theme .meal-tracker .mt-macro-tile,
+[data-theme='dark'] .meal-tracker .mt-macro-tile {
+  background: color-mix(in srgb, var(--mt-macro-strong) 6%, var(--bg-card));
+  border-color: color-mix(in srgb, var(--mt-macro-strong) 20%, transparent);
+}
+.dark-theme .meal-tracker .mt-macro-icon,
+[data-theme='dark'] .meal-tracker .mt-macro-icon {
+  background: color-mix(in srgb, var(--mt-macro-strong) 14%, transparent);
+}
+
+.dark-theme .meal-tracker [class*='mt-meal-group-icon--'],
+[data-theme='dark'] .meal-tracker [class*='mt-meal-group-icon--'],
+.dark-theme .meal-tracker [class*='mt-meal-thumb--'],
+[data-theme='dark'] .meal-tracker [class*='mt-meal-thumb--'] {
+  background: color-mix(in srgb, currentColor 13%, var(--bg-card));
+}
+
+.dark-theme .meal-tracker .mt-coach,
+[data-theme='dark'] .meal-tracker .mt-coach {
+  border-color: var(--mt-line);
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(34, 197, 94, 0.08), transparent 60%),
+    var(--bg-card);
+}
+.dark-theme .meal-tracker .mt-coach-icon,
+[data-theme='dark'] .meal-tracker .mt-coach-icon {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.dark-theme .meal-tracker .mt-remaining.is-over,
+[data-theme='dark'] .meal-tracker .mt-remaining.is-over {
+  border-color: var(--warning-border);
+  background: var(--warning-bg);
+}
+.dark-theme .meal-tracker .mt-result-suggestion,
+[data-theme='dark'] .meal-tracker .mt-result-suggestion {
+  background: var(--mt-soft);
+}
+.dark-theme .meal-tracker .mt-result-suggestion-icon,
+[data-theme='dark'] .meal-tracker .mt-result-suggestion-icon {
+  color: var(--accent);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Nutrition layout refinement (design only — no flow/logic changes).
+   Fonts untouched.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* Mobile order: Sugar & sodium was un-ordered (order 0) and jumped above the
+   calorie tracker. Place it after the logging tools, before the diary. */
+.meal-tracker .mt-limits { order: 6; }
+@media (min-width: 1180px) {
+  .meal-tracker .mt-limits { order: initial; }
+}
+
+/* Week strip: real day tiles that use the full width */
+.meal-tracker .mt-week { padding: 12px 16px 16px; }
+.meal-tracker .mt-week-grid { gap: 8px; }
+.meal-tracker .mt-week-day {
+  max-width: none;
+  min-height: 64px;
+  gap: 6px;
+  border-color: var(--mt-line);
+  background: var(--mt-soft);
+}
+.meal-tracker .mt-week-day:disabled { background: transparent; border-color: transparent; }
+.meal-tracker .mt-week-day.is-selected { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent); }
+@media (max-width: 640px) {
+  .meal-tracker .mt-week { padding: 10px 10px 12px; }
+  .meal-tracker .mt-week-grid { gap: 4px; }
+  .meal-tracker .mt-week-day { min-height: 58px; border-radius: 14px; }
+}
+
+/* Calorie tracker: drop the stray decorative half-circle */
+.meal-tracker .mt-summary::before { display: none; }
+
+/* Diary rows: edit + delete sit side by side (the grid had 3 tracks for
+   4 children, so delete wrapped onto its own line under every food). */
+.meal-tracker .mt-meal-item {
+  grid-template-columns: 42px minmax(0, 1fr) auto auto;
+  gap: 4px 10px;
+  padding: 10px 6px;
+}
+.meal-tracker .mt-meal-thumb { width: 42px; height: 42px; border-radius: 12px; }
+.meal-tracker .mt-edit-button,
+.meal-tracker .mt-delete-button { width: 36px; height: 36px; }
+.meal-tracker .mt-delete-icon { color: var(--text-muted); transition: color 0.14s ease; }
+.meal-tracker .mt-delete-button:hover:not(:disabled) .mt-delete-icon { color: var(--error); }
+@media (max-width: 640px) {
+  .meal-tracker .mt-meal-item { grid-template-columns: 40px minmax(0, 1fr) auto auto; gap: 4px 6px; }
+  .meal-tracker .mt-meal-thumb { width: 40px; height: 40px; }
+  .meal-tracker .mt-edit-button,
+  .meal-tracker .mt-delete-button { width: 34px; height: 34px; }
+}
+
+/* Meal groups: clearer header, items sit in a soft inset list */
+.meal-tracker .mt-meal-group { padding: 14px; }
+.meal-tracker .mt-meal-items {
+  margin-top: 12px;
+  padding: 2px 4px;
+  border-radius: 16px;
+  background: var(--mt-soft);
+}
+.meal-tracker .mt-meal-items .mt-meal-item:first-child { border-top: 0; }
+
+/* Dark: the macros ring + legend used lavender — use a light mint so the
+   gauge reads as one green family on black. */
+.dark-theme .meal-tracker .mt-gauge-arc--macros,
+[data-theme='dark'] .meal-tracker .mt-gauge-arc--macros { stroke: #86efac; }
+.dark-theme .meal-tracker .mt-legend-dot--macros,
+[data-theme='dark'] .meal-tracker .mt-legend-dot--macros { background: #86efac; }

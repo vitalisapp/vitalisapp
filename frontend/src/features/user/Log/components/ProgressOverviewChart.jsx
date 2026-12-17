@@ -42,11 +42,11 @@ const BUCKET_WORD = { day: 'day', week: 'week', month: 'month' };
 const BUCKET_CAPTION = { day: 'Daily', week: 'Weekly', month: 'Monthly' };
 
 const FALLBACK_PALETTE = {
-  accent: '#c7f464',
-  card: '#141a12',
-  text: '#f1f5ea',
-  muted: '#8e9a86',
-  border: 'rgba(43, 56, 38, 0.7)',
+  accent: '#22c55e',
+  card: '#121212',
+  text: '#ededed',
+  muted: '#8a8a8a',
+  border: 'rgba(255, 255, 255, 0.08)',
 };
 
 const fmtNum = (value, decimals = 0) => Number(value).toLocaleString('en-US', {

@@ -59,10 +59,10 @@ const VerifyEmail = () => {
   }, [token, attempt]);
 
   const title = {
-    verifying: 'VERIFYING YOUR EMAIL',
-    done: 'EMAIL VERIFIED',
-    failed: errorCode === 'EXPIRED_TOKEN' ? 'LINK EXPIRED' : errorCode === 'INVALID_TOKEN' ? 'INVALID LINK' : 'COULD NOT VERIFY',
-    'no-token': 'VERIFY EMAIL',
+    verifying: 'Verifying your email',
+    done: 'Email verified',
+    failed: errorCode === 'EXPIRED_TOKEN' ? 'Link expired' : errorCode === 'INVALID_TOKEN' ? 'Invalid link' : 'Could not verify',
+    'no-token': 'Verify your email',
   }[state];
   const message = {
     verifying: 'Please wait while we confirm your email address.',
@@ -71,12 +71,12 @@ const VerifyEmail = () => {
     'no-token': 'Open the verification link from your inbox, or request a new one.',
   }[state];
   const continuePath = !user ? '/login' : user.role === 'admin' ? '/admin' : user.onboardingCompleted === false ? '/onboarding' : '/dashboard';
-  const buttonClass = 'w-full rounded-xl bg-[var(--accent)] p-4 text-sm font-bold text-[var(--text-inverse)] transition-colors hover:bg-[var(--accent-light)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]';
+  const buttonClass = 'auth-btn auth-btn--primary';
 
   return (
     <VerificationLayout>
       <div className="flex min-h-[360px] flex-col items-center" aria-busy={state === 'verifying'}>
-        <div aria-hidden="true" className={`mx-auto mb-6 flex h-20 w-20 shrink-0 items-center justify-center rounded-full border ${state === 'failed' ? 'border-red-500/20 bg-red-500/10 text-red-400' : 'border-[var(--accent)]/20 bg-[var(--accent)]/10 text-[var(--accent)]'}`}>
+        <div aria-hidden="true" className={`mx-auto mb-6 flex h-20 w-20 shrink-0 items-center justify-center rounded-[22px] border ${state === 'failed' ? 'border-red-500/20 bg-red-500/10 text-red-400' : 'border-[var(--accent)]/20 bg-[var(--accent)]/10 text-[var(--accent)]'}`}>
           {state === 'verifying' ? (
             <span className="h-8 w-8 animate-spin rounded-full border-2 border-white/15 border-t-[var(--accent)] motion-reduce:animate-none" />
           ) : (
@@ -84,18 +84,18 @@ const VerifyEmail = () => {
           )}
         </div>
         <div className="w-full" role="status" aria-live="polite" aria-atomic="true">
-          <h1 className="mb-3 font-['Bebas_Neue'] text-[30px] leading-tight tracking-wide">{title}</h1>
-          <p className="min-h-[72px] break-words text-sm leading-relaxed text-[#c4c9b0]">{message}</p>
+          <h1 className="auth-title" style={{ marginBottom: 10 }}>{title}</h1>
+          <p className="min-h-[72px] break-words text-[15px] leading-relaxed text-[#a3a3a3]">{message}</p>
         </div>
         <div className="mt-auto w-full pt-6">
           {state === 'verifying' && <p className="text-xs text-white/50">This usually takes a few seconds.</p>}
           {state === 'done' && <button type="button" onClick={() => navigate(continuePath, { replace: true })} className={buttonClass}>Continue</button>}
           {state === 'failed' && !invalidLink && (
-            <button type="button" onClick={() => setAttempt((value) => value + 1)} className={buttonClass}>Try Again</button>
+            <button type="button" onClick={() => setAttempt((value) => value + 1)} className={buttonClass}>Try again</button>
           )}
           {(state === 'failed' || state === 'no-token') && (
-            <button type="button" onClick={() => navigate('/check-email')} className={state === 'failed' && !invalidLink ? 'mt-4 p-2 text-sm text-[var(--accent)] underline underline-offset-4' : buttonClass}>
-              {state === 'no-token' ? 'Go to Check Email' : 'Request New Link'}
+            <button type="button" onClick={() => navigate('/check-email')} className={state === 'failed' && !invalidLink ? 'auth-link' + ' mt-4 p-2' : buttonClass}>
+              {state === 'no-token' ? 'Go to check email' : 'Request a new link'}
             </button>
           )}
         </div>

@@ -739,3 +739,26 @@ button.vmsg-row:focus-visible {
 }
 .vmsg-actcard-btn:hover { background: var(--m-accent-hover); }
 .vmsg-actcard-btn:focus-visible { outline: 2px solid var(--m-text); outline-offset: 2px; }
+
+/* ── Dark: black + emerald to match the rest of Vitalis (design only) ── */
+.dark-theme .vmsg,
+[data-theme='dark'] .vmsg {
+  --m-page: #0a0a0a;
+  --m-surface: #121212;
+  --m-sidebar: #121212;
+  --m-chat: #0e0e0e;
+  --m-selected: #0f2a1a;
+  --m-hover: #1a1a1a;
+  --m-in: #1f1f1f;
+  --m-in-text: #ededed;
+  --m-out: #22c55e;
+  --m-out-text: #052e16;
+  --m-accent: #22c55e;
+  --m-accent-hover: #16a34a;
+  --m-accent-soft: rgba(34, 197, 94, 0.14);
+  --m-text: #ededed;
+  --m-muted: #8a8a8a;
+  --m-border: #262626;
+  --m-input: #1a1a1a;
+  --m-online: #22c55e;
+}

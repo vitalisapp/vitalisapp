@@ -14,12 +14,12 @@ import { fmtDay } from '../utils/format.js';
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip);
 
 const FALLBACK = {
-  accent: '#c7f464',
-  accent2: '#67d66d',
-  card: '#141a12',
-  text: '#f1f5ea',
-  muted: '#8e9a86',
-  border: 'rgba(43, 56, 38, 0.7)',
+  accent: '#22c55e',
+  accent2: '#15803d',
+  card: '#121212',
+  text: '#ededed',
+  muted: '#8a8a8a',
+  border: 'rgba(255, 255, 255, 0.08)',
 };
 
 const withAlpha = (color, alpha) => {

@@ -23,14 +23,14 @@
 
 .dark-theme .onboarding,
 [data-theme='dark'] .onboarding {
-  --onb-page: #101510;
-  --onb-surface: #1a211b;
-  --onb-soft: #222b23;
-  --onb-ink: #ecf0e7;
-  --onb-muted: #a3afa1;
-  --onb-line: #354035;
-  --onb-accent: #c8e6a5;
-  --onb-selected: #2a3826;
+  --onb-page: #0a0a0a;
+  --onb-surface: #121212;
+  --onb-soft: #1a1a1a;
+  --onb-ink: #ededed;
+  --onb-muted: #a3a3a3;
+  --onb-line: #2a2a2a;
+  --onb-accent: #4ade80;
+  --onb-selected: #0f2a1a;
   color-scheme: dark;
 }
 

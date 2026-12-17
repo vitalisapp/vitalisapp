@@ -93,14 +93,15 @@ const BottomNav = ({
       onClick={() => handleNavClick(item.path)}
       aria-label={item.label}
       title={item.label}
-      className={`flex items-center justify-center gap-1 h-11 rounded-full transition-all duration-150 shrink-0 min-h-[44px] ${
-        isActive
-          ? 'bg-[var(--nav-fg)] text-[var(--nav-bg)] px-3 shadow-sm'
-          : 'text-[var(--nav-fg-muted)] hover:text-[var(--nav-fg)] w-11'
+      aria-current={isActive ? 'page' : undefined}
+      className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 h-14 transition-colors duration-150 ${
+        isActive ? 'text-[var(--accent)]' : 'text-[var(--nav-fg-muted)] hover:text-[var(--nav-fg)]'
       }`}
     >
-      <Icon name={item.icon} className="text-[length:var(--fs-20)]" fill={isActive ? 1 : 0} />
-      {isActive && <span className="text-[length:var(--fs-11)] font-bold capitalize">{item.shortLabel || item.label}</span>}
+      <span className={`flex items-center justify-center h-7 w-12 rounded-full transition-colors duration-150 ${isActive ? 'bg-[var(--accent-bg)]' : ''}`}>
+        <Icon name={item.icon} className="text-[length:var(--fs-20)]" fill={isActive ? 1 : 0} />
+      </span>
+      <span className="text-[length:var(--fs-10)] font-bold capitalize truncate max-w-full">{item.shortLabel || item.label}</span>
     </button>
   );
 
@@ -150,6 +151,7 @@ const BottomNav = ({
     ...MORE_ITEMS.map((item) => ({
       key: item.key,
       label: item.label,
+      shortLabel: item.shortLabel,
       icon: item.icon,
       active: isActivePath(item.path),
       primary: false,
@@ -165,7 +167,14 @@ const BottomNav = ({
     },
   ];
   const FAN_GAP = fanGap;
-  const fanPos = (idx) => ({ x: 0, y: -(idx + 1) * FAN_GAP });
+  // Arc above the centre + button: items fan out left → right.
+  const FAN_RADIUS = FAN_GAP * 2;
+  const fanPos = (idx) => {
+    const n = FAN_ITEMS.length;
+    const deg = n > 1 ? 160 - (140 * idx) / (n - 1) : 90;
+    const rad = (deg * Math.PI) / 180;
+    return { x: Math.round(Math.cos(rad) * FAN_RADIUS), y: Math.round(-Math.sin(rad) * FAN_RADIUS) - 30 };
+  };
 
   const handlePlusClick = (e) => {
     e.stopPropagation();
@@ -181,94 +190,128 @@ const BottomNav = ({
   return (
     <>
       <nav
-        className={`md:hidden fixed left-3 right-3 flex justify-center pointer-events-none ${menuOpen ? 'z-50' : 'z-30'}`}
-        style={{ bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))' }}
+        className={`md:hidden fixed inset-x-0 bottom-0 ${menuOpen ? 'z-50' : 'z-30'}`}
         role="navigation"
         aria-label="Main navigation"
       >
-        <div className="pointer-events-auto flex items-center gap-1 w-full max-w-[400px] justify-between relative min-w-0">
-          <div className="flex-1 flex items-center justify-around gap-1 px-2 py-1.5 bg-[var(--nav-bg)] border border-[var(--border-medium)] rounded-full shadow-[var(--shadow-lg)] min-w-0 overflow-x-auto no-scrollbar">
-            {NAV_ITEMS.map((item) => (
-              <NavButton key={item.key} item={item} isActive={isActivePath(item.path)} />
-            ))}
-            {onFeedback && (
-              <button
-                onClick={onFeedback}
-                aria-label="Feedback"
-                className="rounded-[12px] flex items-center justify-center text-[var(--nav-fg-muted)] hover:text-[var(--nav-fg)] min-h-[44px] min-w-[44px]"
-              >
-                <Icon name="rate_review" className="text-[length:var(--fs-18)]" />
-              </button>
-            )}
-          </div>
+        <div
+          className="relative bg-[var(--nav-bg)] border-t border-[var(--border-light)]"
+          style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+        >
+          <div className="relative mx-auto flex items-center w-full max-w-[520px] px-1">
+            <div className="flex flex-1 min-w-0 items-center">
+              {NAV_ITEMS.slice(0, 2).map((item) => (
+                <NavButton key={item.key} item={item} isActive={isActivePath(item.path)} />
+              ))}
+            </div>
 
-          <div className="relative shrink-0">
-            {/* Straight fan — vertical stack above the + button like MyFitnessPal */}
-            {FAN_ITEMS.map((item, idx) => {
-              const { x, y } = fanPos(idx);
-              const closeDelay = (FAN_ITEMS.length - 1 - idx) * 25;
-              return (
-                <div
-                  key={item.key}
-                  className={`absolute left-1/2 top-1/2 ${menuOpen ? 'opacity-100 scale-100 pointer-events-auto' : 'opacity-0 scale-50 pointer-events-none'}`}
-                  style={{
-                    transform: `translate(-50%, -50%) translate(${menuOpen ? x : 0}px, ${menuOpen ? y : 0}px)`,
-                    transition:
-                      'transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s ease-out, scale 0.25s ease-out',
-                    transitionDelay: menuOpen ? `${idx * 35}ms` : `${closeDelay}ms`,
-                    zIndex: 1,
-                  }}
-                  aria-hidden={!menuOpen}
-                >
-                  <button
-                    onClick={item.onPress}
-                    aria-label={item.label}
-                    title={item.label}
-                    tabIndex={menuOpen ? 0 : -1}
-                    className={`group relative w-12 h-12 rounded-full flex items-center justify-center border shadow-lg transition-all duration-200 hover:scale-110 active:scale-95 ${
-                      item.primary
-                        ? 'bg-[var(--accent)] border-[var(--accent-border)] text-[var(--text-inverse)]'
-                        : 'bg-[var(--bg-card)] border-[var(--border-light)] text-[var(--accent)] hover:bg-[var(--bg-hover)]'
-                    } ${item.active ? 'ring-2 ring-[var(--accent)] ring-offset-2 ring-offset-[var(--bg-card)]' : ''}`}
-                  >
-                    <span className="material-symbols-outlined text-[length:var(--fs-20)] transition-transform duration-200 group-hover:scale-110">
-                      {item.icon}
-                    </span>
-                  </button>
-                </div>
-              );
-            })}
-            <button
-              type="button"
-              onClick={handlePlusClick}
-              aria-label={menuOpen ? 'Close menu' : 'More actions'}
-              aria-expanded={menuOpen}
-              className={`relative w-14 h-14 rounded-full bg-[var(--accent)] text-[var(--text-inverse)] flex items-center justify-center border-2 border-[var(--bg-card)] hover:scale-[1.06] active:scale-90 cursor-pointer touch-manipulation select-none shadow-lg shadow-[var(--accent)]/30 ${menuOpen ? 'rotate-45 scale-95' : 'rotate-0 scale-100'}`}
-              style={{
-                zIndex: 2,
-                transition:
-                  'transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), scale 0.22s ease-out, background-color 0.2s ease-out',
-              }}
-            >
-              <span className="material-symbols-outlined text-[length:var(--fs-20)] font-bold select-none pointer-events-none">
-                add
-              </span>
-              {menuOpen && (
+            {/* Center + slot — gooey plus reveal */}
+            <div className="relative shrink-0 w-[72px] h-14 flex justify-center">
+              <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
+                <defs>
+                  <filter id="bn-goo" x="-50%" y="-50%" width="200%" height="200%">
+                    <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="blur" />
+                    <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" />
+                  </filter>
+                </defs>
+              </svg>
+
+              {/* Goo layer: liquid blobs that stretch out of the + button */}
+              <div
+                className="absolute pointer-events-none"
+                style={{ left: 'calc(50% - 170px)', top: -230, width: 340, height: 280, filter: 'url(#bn-goo)', zIndex: 1 }}
+                aria-hidden="true"
+              >
                 <span
-                  key={pulseKey}
-                  className="absolute inset-[-2px] rounded-full border-2 border-[var(--accent)] pointer-events-none"
-                  style={{ animation: 'fanPing 0.6s ease-out forwards' }}
-                  aria-hidden="true"
+                  className="absolute rounded-full bg-[var(--accent)]"
+                  style={{ left: 170, top: 239, width: 50, height: 50, transform: 'translate(-50%, -50%)' }}
                 />
+                {FAN_ITEMS.map((item, idx) => {
+                  const { x, y } = fanPos(idx);
+                  const d = menuOpen ? idx * 55 : (FAN_ITEMS.length - 1 - idx) * 40;
+                  return (
+                    <span
+                      key={item.key}
+                      className={`bn-goo-blob bn-motion absolute rounded-full bg-[var(--accent)]${menuOpen ? ' is-open' : ''}`}
+                      style={{ left: 170, top: 230, width: 52, height: 52, '--x': `${x}px`, '--y': `${y}px`, '--d': `${d}ms` }}
+                    />
+                  );
+                })}
+              </div>
+
+              {/* Crisp icons + labels pop in on top of the blobs */}
+              <div className="absolute left-1/2 top-0 w-0 h-0" style={{ zIndex: 2 }}>
+                {FAN_ITEMS.map((item, idx) => {
+                  const { x, y } = fanPos(idx);
+                  const d = menuOpen ? idx * 55 + 90 : (FAN_ITEMS.length - 1 - idx) * 40;
+                  return (
+                    <div
+                      key={item.key}
+                      className={`bn-fan-item bn-motion absolute left-0 top-0 flex flex-col items-center gap-1.5${menuOpen ? ' is-open pointer-events-auto' : ' pointer-events-none'}`}
+                      style={{ '--x': `${x}px`, '--y': `${y}px`, '--d': `${d}ms` }}
+                      aria-hidden={!menuOpen}
+                    >
+                      <button
+                        onClick={item.onPress}
+                        aria-label={item.label}
+                        title={item.label}
+                        tabIndex={menuOpen ? 0 : -1}
+                        className={`w-[52px] h-[52px] rounded-full flex items-center justify-center text-[var(--text-inverse)] transition-transform duration-200 hover:scale-110 active:scale-95 ${
+                          item.active ? 'ring-2 ring-[var(--text-primary)] ring-offset-2 ring-offset-[var(--accent)]' : ''
+                        }`}
+                      >
+                        <span className="material-symbols-outlined text-[length:var(--fs-22)]">{item.icon}</span>
+                      </button>
+                      <span className="bn-fan-label bn-motion px-2 py-0.5 rounded-full bg-[var(--bg-card)] border border-[var(--border-light)] text-[length:var(--fs-10)] font-bold text-[var(--text-primary)] whitespace-nowrap shadow-sm">
+                        {item.shortLabel || item.label}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={handlePlusClick}
+                aria-label={menuOpen ? 'Close menu' : 'More actions'}
+                aria-expanded={menuOpen}
+                className={`bn-plus bn-motion absolute -top-5 w-[58px] h-[58px] rounded-full bg-[var(--accent)] text-[var(--text-inverse)] flex items-center justify-center border-4 cursor-pointer touch-manipulation select-none shadow-lg shadow-[var(--accent)]/30 ${menuOpen ? 'is-open border-[var(--accent)]' : 'border-[var(--nav-bg)]'}`}
+                style={{ zIndex: 3 }}
+              >
+                <span className="material-symbols-outlined text-[length:var(--fs-24)] font-bold select-none pointer-events-none">
+                  add
+                </span>
+                {menuOpen && (
+                  <span
+                    key={pulseKey}
+                    className="bn-ping absolute inset-[-4px] rounded-full border-2 border-[var(--accent)] pointer-events-none"
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+            </div>
+
+            <div className="flex flex-1 min-w-0 items-center">
+              {NAV_ITEMS.slice(2).map((item) => (
+                <NavButton key={item.key} item={item} isActive={isActivePath(item.path)} />
+              ))}
+              {onFeedback && (
+                <button
+                  onClick={onFeedback}
+                  aria-label="Feedback"
+                  className="flex items-center justify-center text-[var(--nav-fg-muted)] hover:text-[var(--nav-fg)] min-h-[44px] min-w-[44px]"
+                >
+                  <Icon name="rate_review" className="text-[length:var(--fs-18)]" />
+                </button>
               )}
-            </button>
+            </div>
           </div>
         </div>
       </nav>
 
       {menuOpen && (
         <div
-          className="fixed inset-0 z-40 md:hidden bg-black/20 animate-[fadeIn_0.2s_ease] cursor-pointer"
+          className="fixed inset-0 z-40 md:hidden bg-black/50 backdrop-blur-[2px] animate-[fadeIn_0.2s_ease] cursor-pointer"
           onClick={() => setMenuOpen(false)}
           role="button"
           aria-label="Close menu"
