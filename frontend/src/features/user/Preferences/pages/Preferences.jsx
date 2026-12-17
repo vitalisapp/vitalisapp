@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AccountPageShell from '../../../../components/app/AccountPageShell.jsx';
 import { useAccountBasePath } from '../../../../hooks/useAccountBasePath.js';
@@ -29,25 +29,25 @@ const SETTINGS_SECTIONS = [
   { id: 'pref-reset-title', label: 'Reset', icon: 'restart_alt' },
 ];
 
-function SettingsNav() {
-  const [active, setActive] = useState(SETTINGS_SECTIONS[0].id);
+function SettingsNav({ sections = SETTINGS_SECTIONS }) {
+  const [active, setActive] = useState(sections[0].id);
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return undefined;
-    const heads = SETTINGS_SECTIONS.map((sec) => document.getElementById(sec.id)).filter(Boolean);
+    const heads = sections.map((sec) => document.getElementById(sec.id)).filter(Boolean);
     const io = new IntersectionObserver((entries) => {
       const seen = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
       if (seen[0]) setActive(seen[0].target.id);
     }, { rootMargin: '-80px 0px -60% 0px' });
     heads.forEach((h) => io.observe(h));
     return () => io.disconnect();
-  }, []);
+  }, [sections]);
   const jump = (id) => {
     setActive(id);
     document.getElementById(id)?.closest('section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   return (
     <nav className="pref-nav" aria-label="Settings sections">
-      {SETTINGS_SECTIONS.map((sec) => (
+      {sections.map((sec) => (
         <button
           key={sec.id}
           type="button"
@@ -95,6 +95,13 @@ const Preferences = ({ embedded = false }) => {
   const navigate = useNavigate();
   const accountBase = useAccountBasePath();
   const { user, loading, logout } = useAuth();
+  // Smart reminders are a member feature: /api/reminders is member-only (admins get 403),
+  // so the admin console's Settings page leaves that section out.
+  const isManagement = ['admin', 'super_admin', 'superadmin'].includes(user?.role);
+  const navSections = useMemo(
+    () => (isManagement ? SETTINGS_SECTIONS.filter((sec) => sec.id !== 'pref-reminders-title') : SETTINGS_SECTIONS),
+    [isManagement],
+  );
   const { preference, setPreference } = useTheme();
   const addToast = useToastStore((s) => s.addToast);
   const [units, setUnits] = useState('metric');
@@ -249,7 +256,7 @@ const Preferences = ({ embedded = false }) => {
         {pageError && <div className="pref-alert"><ErrorState message={pageError} onRetry={load} /></div>}
 
         <div className="pref-layout">
-        <SettingsNav />
+        <SettingsNav sections={navSections} />
         <div className="pref-panel" aria-busy={saving}>
           <section className="pref-section" aria-labelledby="pref-appearance-title">
             <div className="pref-section-head">
@@ -428,7 +435,7 @@ const Preferences = ({ embedded = false }) => {
 
           <PushNotificationSettings />
 
-          <ReminderSettings />
+          {!isManagement && <ReminderSettings />}
 
           <section className="pref-section" aria-labelledby="pref-goal-setup-title">
             <div className="pref-section-head">
