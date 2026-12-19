@@ -6,7 +6,7 @@
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="theme-color" content="#0d0e10" />
     <script>
       // Runs before the entry module: bundled recovery cannot run if that module is missing.
       (function () {
@@ -69,7 +69,7 @@
           var dark = pref === 'dark' || (!pref || pref === 'system') ? (pref === 'dark' || prefersDark) : false;
           document.documentElement.classList.add(dark ? 'dark-theme' : 'light-theme');
           var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', dark ? '#0a0a0a' : '#f5f7f1');
+          if (meta) meta.setAttribute('content', dark ? '#0d0e10' : '#f5f7f1');
         } catch (e) {}
       })();
     </script>
@@ -85,8 +85,6 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Vitalis" />
     <link rel="preconnect" href="https://accounts.google.com" />
-    <!-- Boot loader art: 9KB WebP (was a 2.4MB PNG), so it can load at normal priority. -->
-    <link rel="preload" as="image" href="/Loading_green.webp" type="image/webp" />
     <title>Vitalis</title>
   </head>
   <body>

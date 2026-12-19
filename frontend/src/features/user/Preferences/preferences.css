@@ -273,21 +273,21 @@
   --pv-edge: rgba(26, 36, 25, 0.08);
 }
 .pref-theme-preview--dark {
-  --pv-bg: #0a0a0a;
-  --pv-rail: #141414;
-  --pv-main: #0f0f0f;
+  --pv-bg: #0d0e10;
+  --pv-rail: #101113;
+  --pv-main: #121315;
   --pv-accent: #22c55e;
-  --pv-line: #262626;
-  --pv-muted: #333333;
+  --pv-line: #323439;
+  --pv-muted: #43464d;
   --pv-edge: rgba(255, 255, 255, 0.06);
 }
 .pref-theme-preview--system {
-  --pv-bg: linear-gradient(135deg, #edf1e8 0 49.5%, #0a0a0a 50.5% 100%);
-  --pv-rail: linear-gradient(180deg, #ffffff 0 50%, #141414 50% 100%);
-  --pv-main: linear-gradient(135deg, rgba(247, 249, 245, 0.9) 0 49%, rgba(15, 15, 15, 0.9) 51% 100%);
+  --pv-bg: linear-gradient(135deg, #edf1e8 0 49.5%, #0d0e10 50.5% 100%);
+  --pv-rail: linear-gradient(180deg, #ffffff 0 50%, #101113 50% 100%);
+  --pv-main: linear-gradient(135deg, rgba(247, 249, 245, 0.9) 0 49%, rgba(18, 19, 21, 0.9) 51% 100%);
   --pv-accent: linear-gradient(90deg, #347a2b 0 50%, #22c55e 50% 100%);
-  --pv-line: linear-gradient(90deg, #cfd9c7 0 50%, #262626 50% 100%);
-  --pv-muted: linear-gradient(90deg, #b8c4b0 0 50%, #333333 50% 100%);
+  --pv-line: linear-gradient(90deg, #cfd9c7 0 50%, #323439 50% 100%);
+  --pv-muted: linear-gradient(90deg, #b8c4b0 0 50%, #43464d 50% 100%);
   --pv-edge: rgba(26, 36, 25, 0.14);
 }
 

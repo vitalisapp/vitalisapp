@@ -43,14 +43,14 @@
 
 .dark-theme .meal-tracker,
 [data-theme='dark'] .meal-tracker {
-  --mt-ink: #ededed;
-  --mt-ink-contrast: #121212;
+  --mt-ink: #f5f5f5;
+  --mt-ink-contrast: #07150d;
   --mt-strong-bg: var(--accent);
-  --mt-strong-fg: #121212;
-  --mt-soft: rgba(255, 255, 255, 0.055);
-  --mt-soft-strong: rgba(255, 255, 255, 0.09);
-  --mt-line: rgba(255, 255, 255, 0.09);
-  --mt-line-strong: rgba(255, 255, 255, 0.16);
+  --mt-strong-fg: #07150d;
+  --mt-soft: rgba(245, 245, 245, 0.055);
+  --mt-soft-strong: rgba(245, 245, 245, 0.09);
+  --mt-line: rgba(245, 245, 245, 0.09);
+  --mt-line-strong: rgba(245, 245, 245, 0.16);
   --mt-blue-strong: #b1c4d0;
   --mt-lavender-strong: #c3b3d2;
   --mt-beige-strong: #d0cca8;

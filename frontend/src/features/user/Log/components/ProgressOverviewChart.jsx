@@ -43,10 +43,10 @@ const BUCKET_CAPTION = { day: 'Daily', week: 'Weekly', month: 'Monthly' };
 
 const FALLBACK_PALETTE = {
   accent: '#22c55e',
-  card: '#121212',
-  text: '#ededed',
-  muted: '#8a8a8a',
-  border: 'rgba(255, 255, 255, 0.08)',
+  card: '#18191c',
+  text: '#f5f5f5',
+  muted: '#9397a1',
+  border: '#27292d',
 };
 
 const fmtNum = (value, decimals = 0) => Number(value).toLocaleString('en-US', {

@@ -6,116 +6,120 @@
    `:where()` keeps specificity at 0 so utilities order normally. */
 @custom-variant dark (&:where(.dark-theme, .dark-theme *, [data-theme='dark'], [data-theme='dark'] *));
 
-/* Dark — neutral black surfaces, calm emerald accent (#22c55e) */
+/* Dark — neutral charcoal + graphite surfaces, restrained green accent.
+   Single source of truth: every dark surface/border/text colour in the app
+   resolves to one of these tokens. Legacy names (--bg-*, --border-*, --accent-*)
+   are kept so existing components pick up the palette without edits; the
+   semantic aliases (--background, --surface, --border, …) are defined below. */
 :root,
 .dark-theme,
 [data-theme='dark'] {
-  /* ── Surfaces: neutral near-black → card → elevated (no green tint) ── */
-  --bg-primary: #0a0a0a;
-  /* Ambient page wash — one faint emerald glow, easy on the eyes */
-  --app-bg:
-    radial-gradient(1100px 680px at 84% -14%, rgba(34, 197, 94, 0.05), transparent 60%);
-  --bg-secondary: #121212;
-  --bg-tertiary: #1a1a1a;
-  --bg-card: #121212;
-  --bg-elevated: #202020;
-  --bg-hover: rgba(255, 255, 255, 0.05);
-  --bg-active: rgba(34, 197, 94, 0.14);
-  --bg-overlay: rgba(0, 0, 0, 0.78);
-  --surface: #121212;
-  --surface-hover: #1a1a1a;
-  --surface-active: #202020;
-  --surface-elevated: #202020;
+  /* ── Surfaces: charcoal page → graphite card → elevated (no green cast) ── */
+  --bg-primary: #0d0e10;
+  /* Flat page canvas — the old green radial wash is gone. Kept as a valid
+     <image> so `background-image: var(--app-bg)` consumers still work. */
+  --app-bg: linear-gradient(var(--bg-primary), var(--bg-primary));
+  --bg-secondary: #121315;
+  --bg-tertiary: #1e2024;
+  --bg-card: #18191c;
+  --bg-elevated: #1e2024;
+  --bg-hover: rgba(245, 245, 245, 0.05);
+  --bg-active: rgba(34, 197, 94, 0.12);
+  --bg-overlay: rgba(5, 6, 7, 0.72);
+  --surface: #18191c;
+  --surface-hover: #25272b;
+  --surface-active: #2c2f33;
+  --surface-elevated: #1e2024;
 
-  /* ── Text: neutral off-white greys (AA on #121212) ── */
-  --text-primary: #ededed;
-  --text-secondary: #b3b3b3;
-  --text-muted: #8a8a8a;
-  --text-disabled: #5c5c5c;
-  --text-inverse: #052e16;
+  /* ── Text: neutral off-white → cool gray (all ≥ 4.5:1 on card #18191c) ── */
+  --text-primary: #f5f5f5;
+  --text-secondary: #b8bbc2;
+  --text-muted: #9397a1;
+  --text-disabled: #6b6f79;
+  --text-inverse: #07150d;
 
-  /* ── Borders: neutral, subtle ── */
-  --border-light: rgba(255, 255, 255, 0.08);
-  --border-medium: #262626;
-  --border-heavy: #333333;
-  --border-olive: rgba(34, 197, 94, 0.22);
+  /* ── Borders: neutral slate ── */
+  --border-light: #27292d;
+  --border-medium: #323439;
+  --border-heavy: #43464d;
+  --border-olive: rgba(100, 104, 115, 0.35);
 
-  /* ── Accent: calm emerald green ── */
+  /* ── Accent: single controlled green ── */
   --accent: #22c55e;
   --accent-dark: #16a34a;
   --accent-light: #4ade80;
-  --accent-bg: #0f2a1a;
-  --accent-border: rgba(34, 197, 94, 0.3);
+  --accent-bg: rgba(34, 197, 94, 0.08);
+  --accent-border: rgba(34, 197, 94, 0.22);
   --accent-hover: #4ade80;
 
-  /* ── Secondary green — same hue family, deeper ── */
-  --accent-2: #16a34a;
-  --accent-2-bg: rgba(22, 163, 74, 0.14);
-  --accent-2-border: rgba(22, 163, 74, 0.32);
-  --emerald: #15803d;
-  --emerald-bg: rgba(21, 128, 61, 0.16);
-  --olive: #14532d;
-  --olive-bg: rgba(20, 83, 45, 0.22);
-  --olive-border: rgba(20, 83, 45, 0.45);
+  /* ── Secondary green + neutral slate (replaces the old olive tints) ── */
+  --accent-2: #4ade80;
+  --accent-2-bg: rgba(74, 222, 128, 0.1);
+  --accent-2-border: rgba(74, 222, 128, 0.24);
+  --emerald: #16a34a;
+  --emerald-bg: rgba(22, 163, 74, 0.14);
+  --olive: #646873;
+  --olive-bg: rgba(100, 104, 115, 0.16);
+  --olive-border: rgba(100, 104, 115, 0.32);
 
-  /* ── Shadows: soft, low-contrast ── */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
-  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.5);
-  --shadow-xl: 0 24px 60px rgba(0, 0, 0, 0.55);
-  --shadow-glow: 0 0 0 1px rgba(34, 197, 94, 0.12), 0 8px 30px rgba(34, 197, 94, 0.06);
+  /* ── Shadows: subtle elevation, no coloured glow ── */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.42);
+  --shadow-xl: 0 24px 60px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 0 1px rgba(34, 197, 94, 0.18), 0 8px 24px rgba(0, 0, 0, 0.35);
 
   /* ── Glass ── */
-  --glass-bg: rgba(18, 18, 18, 0.72);
-  --glass-border: rgba(255, 255, 255, 0.07);
-  --glass-highlight: rgba(255, 255, 255, 0.04);
-  --glass-orb-1: rgba(34, 197, 94, 0.08);
-  --glass-orb-2: rgba(20, 83, 45, 0.25);
-  --glass-orb-3: rgba(34, 197, 94, 0.05);
+  --glass-bg: rgba(24, 25, 28, 0.8);
+  --glass-border: rgba(50, 52, 57, 0.7);
+  --glass-highlight: rgba(245, 245, 245, 0.05);
+  --glass-orb-1: rgba(34, 197, 94, 0.07);
+  --glass-orb-2: rgba(100, 104, 115, 0.14);
+  --glass-orb-3: rgba(96, 165, 250, 0.07);
 
-  /* ── Inputs ── */
-  --input-bg: #0a0a0a;
-  --input-border: rgba(255, 255, 255, 0.12);
-  --input-focus: rgba(34, 197, 94, 0.3);
-  --input-placeholder: #737373;
+  /* ── Inputs: --input-border is ≥ 3:1 against the field and the card ── */
+  --input-bg: #151619;
+  --input-border: #646873;
+  --input-focus: rgba(34, 197, 94, 0.35);
+  --input-placeholder: #898e99;
 
   /* ── Navigation ── */
-  --nav-bg: #121212;
+  --nav-bg: #101113;
   --nav-fg: #22c55e;
-  --nav-fg-muted: #8a8a8a;
+  --nav-fg-muted: #9397a1;
 
   --scrollbar-track: transparent;
-  --scrollbar-thumb: rgba(255, 255, 255, 0.1);
-  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.18);
+  --scrollbar-thumb: rgba(245, 245, 245, 0.12);
+  --scrollbar-thumb-hover: rgba(245, 245, 245, 0.22);
 
   /* ── Status ── */
-  --success: #22c55e;
-  --success-bg: rgba(34, 197, 94, 0.12);
-  --error: #ff6b5e;
-  --error-bg: rgba(255, 107, 94, 0.14);
-  --warning: #f0c34d;
-  --warning-bg: rgba(240, 195, 77, 0.12);
-  --warning-border: rgba(240, 195, 77, 0.32);
-  --info: #8fb8ff;
-  --info-bg: rgba(143, 184, 255, 0.12);
+  --success: #4ade80;
+  --success-bg: rgba(74, 222, 128, 0.12);
+  --error: #f87171;
+  --error-bg: rgba(248, 113, 113, 0.14);
+  --warning: #fbbf24;
+  --warning-bg: rgba(251, 191, 36, 0.12);
+  --warning-border: rgba(251, 191, 36, 0.32);
+  --info: #60a5fa;
+  --info-bg: rgba(96, 165, 250, 0.12);
   /* Notification categories — one hue per task type (dark). */
-  --notif-training: #ff9f5a;
-  --notif-training-bg: rgba(255, 159, 90, 0.14);
-  --notif-activity: #4fd1c5;
-  --notif-activity-bg: rgba(79, 209, 197, 0.14);
-  --notif-progress: #b794f6;
-  --notif-progress-bg: rgba(183, 148, 246, 0.14);
-  --notif-goal: #f687b3;
-  --notif-goal-bg: rgba(246, 135, 179, 0.14);
-  --notif-warning: #f0c34d;
-  --notif-warning-bg: rgba(240, 195, 77, 0.14);
+  --notif-training: #fb923c;
+  --notif-training-bg: rgba(251, 146, 60, 0.14);
+  --notif-activity: #2dd4bf;
+  --notif-activity-bg: rgba(45, 212, 191, 0.14);
+  --notif-progress: #a78bfa;
+  --notif-progress-bg: rgba(167, 139, 250, 0.14);
+  --notif-goal: #f472b6;
+  --notif-goal-bg: rgba(244, 114, 182, 0.14);
+  --notif-warning: #fbbf24;
+  --notif-warning-bg: rgba(251, 191, 36, 0.14);
 
-  /* ── Charts (Analytics) ── */
+  /* ── Charts (Analytics): green leads, other series stay distinguishable ── */
   --chart-1: #22c55e;
-  --chart-2: #15803d;
-  --chart-3: #8fb8ff;
-  --chart-4: #f0c34d;
-  --chart-5: #ff8a65;
+  --chart-2: #60a5fa;
+  --chart-3: #a78bfa;
+  --chart-4: #fbbf24;
+  --chart-5: #fb923c;
 
   /* ── Typography: native OS system stack (no webfonts → instant + native) ── */
   --font-sans: 'Inter', sans-serif;
@@ -266,6 +270,7 @@
   /* True yellow for warnings (app --warning is amber, too close to training orange). */
   --notif-warning: #854d0e;
   --notif-warning-bg: rgba(234, 179, 8, 0.14);
+  --warning-border: rgba(240, 195, 77, 0.32);
 
   /* ── Charts ── */
   --chart-1: #347a2b;
@@ -322,6 +327,29 @@
   --duration-slow: 400ms;
   --duration-sidebar: 260ms;
   --touch-target: 44px;
+}
+
+/* ── Semantic aliases ─────────────────────────────────────────────────────
+   One name per role, resolved from whichever theme block is active (declared
+   on every theme scope so a [data-theme='dark'] subtree inside a light page
+   re-resolves). New code should prefer these; legacy bg/border tokens remain. */
+:root,
+.dark-theme,
+.light-theme,
+[data-theme='dark'] {
+  --background: var(--bg-primary);
+  --background-secondary: var(--bg-secondary);
+  --surface-raised: var(--bg-elevated);
+  --border: var(--border-medium);
+  --border-subtle: var(--border-light);
+  --border-strong: var(--border-heavy);
+  --accent-foreground: var(--text-inverse);
+  --danger: var(--error);
+  --input-background: var(--input-bg);
+  --modal-background: var(--bg-elevated);
+  --sidebar-background: var(--nav-bg);
+  --overlay: var(--bg-overlay);
+  --focus-ring: var(--input-focus);
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -1520,4 +1548,12 @@ nav[aria-label='Main navigation'] button:active > span:first-child { transform: 
     transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1) !important;
     transition-delay: var(--d, 0ms) !important;
   }
+}
+
+/* ── Dark-only neutralisation of shared overlays ─────────────────────────
+   These rules are shared with light mode, so the neutral charcoal versions
+   live under the dark scope only; light mode keeps its original values. */
+.dark-theme .v-card-media::after,
+[data-theme='dark'] .v-card-media::after {
+  background: linear-gradient(180deg, rgba(13, 14, 16, 0.45) 0%, rgba(13, 14, 16, 0.85) 100%);
 }

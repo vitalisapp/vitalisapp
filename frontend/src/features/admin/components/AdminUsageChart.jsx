@@ -15,11 +15,11 @@ ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, 
 
 const FALLBACK = {
   accent: '#22c55e',
-  accent2: '#15803d',
-  card: '#121212',
-  text: '#ededed',
-  muted: '#8a8a8a',
-  border: 'rgba(255, 255, 255, 0.08)',
+  accent2: '#4ade80',
+  card: '#18191c',
+  text: '#f5f5f5',
+  muted: '#9397a1',
+  border: '#27292d',
 };
 
 const withAlpha = (color, alpha) => {

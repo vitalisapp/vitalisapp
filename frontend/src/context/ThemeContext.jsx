@@ -49,7 +49,7 @@ const applyRootTheme = (theme) => {
   root.classList.add(`${theme}-theme`);
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', theme === 'light' ? '#f5f7f1' : '#0a0a0a');
+    ?.setAttribute('content', theme === 'light' ? '#f5f7f1' : '#0d0e10');
 };
 
 const persistServerTheme = (theme) => {
