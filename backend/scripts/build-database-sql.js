@@ -16,6 +16,9 @@ const mysql = require('mysql2/promise');
 
 const TMP_DB = `vitalis_sqlbuild_${Date.now()}`;
 const OUT = path.join(__dirname, '..', '..', 'database.sql');
+// Database the exported file selects. Aiven's managed MySQL ships with `defaultdb`,
+// so that is the default; override with SQL_TARGET_DB=fitnessapp for a local import.
+const TARGET_DB = (process.env.SQL_TARGET_DB || 'defaultdb').replace(/[^A-Za-z0-9_$]/g, '');
 const DEMO = process.argv.includes('--demo');
 const conn = {
   host: process.env.DB_HOST || '127.0.0.1',
@@ -94,7 +97,7 @@ async function dump(srcDb, outFile) {
 
   const out = [];
   out.push(`-- database.sql - Vitalis full schema + seed data
--- Generated for a clean XAMPP (MariaDB 10.4) / MySQL 8 phpMyAdmin import.
+-- Generated for a clean Aiven MySQL 8 (\`${TARGET_DB}\`) / XAMPP (MariaDB 10.4) / phpMyAdmin import.
 --
 -- Source of truth: backend/prisma/migrations (${migs.length} migrations: ${migs.map((m) => m.name).join(', ')}).
 -- Built by applying every migration to an EMPTY database and exporting it,
@@ -105,7 +108,7 @@ ${DEMO ? '-- Demo photos are placeholder PNGs. Verification/reset records are us
 -- Regenerated: ${new Date().toISOString().slice(0, 10)}.
 --
 -- What this does:
---   1. Creates database \`fitnessapp\` and selects it.
+--   1. Selects database \`${TARGET_DB}\` (created only if it is missing).
 --   2. Creates each of the ${names.length - 1} application tables + \`_prisma_migrations\` only if
 --      it does not exist yet (CREATE TABLE IF NOT EXISTS).
 --   3. Loads seed rows with INSERT IGNORE: a row whose id/unique key already
@@ -118,16 +121,17 @@ ${DEMO ? '-- Demo photos are placeholder PNGs. Verification/reset records are us
 -- Default admin (from prisma/migrations/1_seed_reference_data): admin@gmail.com / 12345678.
 -- Change that password after the first sign-in.
 --
--- Safe to paste straight into the phpMyAdmin "Import" tab or the SQL tab.
+-- Safe to paste straight into the Aiven SQL console / phpMyAdmin "Import" or SQL tab.
+-- Deploy host: set DB_NAME=${TARGET_DB} so the API connects to this same database.
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 SET @OLD_SQL_MODE = @@SQL_MODE;
 SET SQL_MODE = 'NO_AUTO_VALUE_ON_ZERO';
 
-CREATE DATABASE IF NOT EXISTS \`fitnessapp\`
+CREATE DATABASE IF NOT EXISTS \`${TARGET_DB}\`
   DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE \`fitnessapp\`;`);
+USE \`${TARGET_DB}\`;`);
 
   let rowsTotal = 0;
   const seeded = [];
